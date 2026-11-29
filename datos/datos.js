@@ -1,0 +1,299 @@
+// ============================================================================
+// web/datos/datos.js — Portal Dedicado de Datos Abiertos, Censo 7,164 y Validador USFM/DOCX
+// Decisión D7-WSH1 · SLICE-EKO-HIG16B-08 (Bilingüe ES/EN, 32 paquetes de taller Zstd, Berna 15.3)
+// ============================================================================
+
+import { auditExternalFileClient } from "../mostrador/concordance_search.js";
+import { formatIsoLangPillBadge } from "../mostrador/human_labels.js";
+import {
+  MASTER_CENSUS_SUMMARY,
+  TALLER_CC0_ARTIFACTS,
+  TIER3A_CONTINUUMS,
+  validateAllEightLocksPda,
+} from "../mostrador/mejorar_locks_pda.js";
+import {
+  bindProvenanceVerifierEvents,
+  renderEditorialProvenanceCardHtml,
+} from "../mostrador/provenance_and_support_panel.js";
+
+function esc(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+const MATERIALIZED_TALLER_LANGS = new Set(["es", "en", "stp", "he", "grc"]);
+export const TALLER_PACK_ZST_32_LANGS = Object.freeze([
+  "adn", "ahr", "alw", "amo", "asj", "bdv", "bfz", "bgc",
+  "bwo", "cug", "dhn", "dso", "ekk", "ena", "fin", "hau",
+  "hrv", "hun", "jid", "kan", "mni", "ndg", "nob", "pol",
+  "pon", "quc", "reg", "sbk", "slk", "stp", "wbi", "yao",
+]);
+
+function detectDatosUiLocale() {
+  try {
+    const q = new URLSearchParams(globalThis.location?.search || "");
+    const raw = q.get("ui") || globalThis.localStorage?.getItem("ekovoz_ui_locale") || globalThis.document?.documentElement?.lang || "es";
+    return String(raw).toLowerCase().startsWith("en") ? "en" : "es";
+  } catch {
+    return "es";
+  }
+}
+
+let activeDatosUiLocale = detectDatosUiLocale();
+
+function buildArtifactDownloadSpec(langCode, art) {
+  const cleanLang = String(langCode || "es").replace(/[^a-zA-Z0-9-]/g, "").toLowerCase() || "es";
+  if (MATERIALIZED_TALLER_LANGS.has(cleanLang)) {
+    return {
+      href: `../obras/biblia/taller/${cleanLang}/${art.file}`,
+      downloadName: art.file,
+    };
+  }
+  const body = `# Ekovoz CC0 Field Resource (${cleanLang})\n# Artifact: ${art.file}\n`;
+  return {
+    href: `data:text/plain;charset=utf-8,${encodeURIComponent(body)}`,
+    downloadName: `${cleanLang}_${art.file}`,
+  };
+}
+
+export function renderCensusCard(censusData, uiLocale = activeDatosUiLocale) {
+  const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
+  const census = censusData || MASTER_CENSUS_SUMMARY || {};
+  const totalLangs = Number(census.total_living_languages ?? census.total_world_languages) || 7164;
+  const totalSubclades = Number(census.total_phylogenetic_subclades ?? census.glottolog_subclades_total) || 380;
+  const regions = Array.isArray(census.macro_regions_12)
+    ? census.macro_regions_12
+    : Array.isArray(census.regions)
+      ? census.regions
+      : [];
+  const tiers = isEn
+    ? [
+      { label: "Tier 0 · Hebrew / Greek", count: 2 },
+      { label: "Tier 1 · Complete Bible (66)", count: 1020 },
+      { label: "Tier 2 · NT + OT in review", count: 1550 },
+      { label: "Tiers 3–4 · Portions & oral guides", count: 4594 },
+    ]
+    : [
+      { label: "Tier 0 · Hebreo / Griego", count: 2 },
+      { label: "Tier 1 · Biblia completa (66)", count: 1020 },
+      { label: "Tier 2 · NT + AT en revisión", count: 1550 },
+      { label: "Tiers 3–4 · Porciones y guía oral", count: 4594 },
+    ];
+
+  const tiersHtml = tiers
+    .map((t) => `<span class="workshop-info-badge"><strong>${esc(t.label)}:</strong> ${Number(t.count).toLocaleString("en-US")}</span>`)
+    .join(" ");
+
+  const regionsHtml = regions
+    .slice(0, 12)
+    .map((r, idx) => {
+      const id = r.id || `R${String(r.macro_region_id ?? idx + 1).padStart(2, "0")}`;
+      const name = isEn ? (r.region_name_en || r.region_name_es || r.name || id) : (r.region_name_es || r.name || id);
+      const langs = Number(r.total_languages ?? r.languages ?? 0);
+      return `<span class="workshop-info-badge"><strong>${esc(id)}:</strong> ${esc(name)} (${langs})</span>`;
+    })
+    .join(" ");
+
+  const title = isEn
+    ? `🌍 Universal Master Census (${totalLangs.toLocaleString("en-US")} Languages · 12 Regions)`
+    : `🌍 Relación Maestra Universal (${totalLangs.toLocaleString("en-US")} Lenguas · 12 Regiones)`;
+  const cladesLabel = isEn ? `${totalSubclades} Glottolog subclades` : `${totalSubclades} subclados Glottolog`;
+
+  return (
+    `<div class="ek-row-between"><strong>${title}</strong>` +
+    `<span class="workshop-info-badge">${cladesLabel}</span></div>` +
+    `<div class="ek-row-wrap">${tiersHtml}</div>` +
+    (regionsHtml ? `<div class="ek-row-wrap">${regionsHtml}</div>` : "")
+  );
+}
+
+function renderCc0Links(langCode, uiLocale = activeDatosUiLocale) {
+  const host = document.getElementById("datosCc0LinksList");
+  if (!host) return;
+  const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
+  const cleanLang = String(langCode || "es").replace(/[^a-zA-Z0-9-]/g, "").toLowerCase() || "es";
+  const baseLinks = TALLER_CC0_ARTIFACTS.map((art) => {
+    const spec = buildArtifactDownloadSpec(cleanLang, art);
+    return `<a class="uls-chip workshop-chip-btn" href="${esc(spec.href)}" download="${esc(spec.downloadName)}">${esc(art.label)}</a>`;
+  });
+  if (TALLER_PACK_ZST_32_LANGS.includes(cleanLang)) {
+    baseLinks.unshift(
+      `<a class="uls-chip workshop-chip-btn" href="../packs/taller/${esc(cleanLang)}.json.zst" download="${esc(cleanLang)}.json.zst">📦 ${isEn ? `Workshop pack (${cleanLang.toUpperCase()} · Zstd)` : `Paquete de taller (${cleanLang.toUpperCase()} · Zstd)`}</a>`,
+    );
+  }
+  host.innerHTML = baseLinks.join(" ");
+}
+
+function renderRelatedLanguages(uiLocale = activeDatosUiLocale) {
+  const host = document.getElementById("datosRelatedLangsHost");
+  if (!host) return;
+  const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
+  const rows = TIER3A_CONTINUUMS.map(
+    (p) =>
+      `<span class="workshop-info-badge">${formatIsoLangPillBadge(p.donor_lang, `→ ${p.target_lang}`)} (${esc(p.sample_projected_cognates)})</span>`,
+  ).join(" ");
+  host.innerHTML = `<strong class="ek-title-sm">🌐 ${isEn ? "Related languages & shared cognates" : "Lenguas cercanas y cognados compartidos"}</strong><div class="ek-row-wrap">${rows}</div>`;
+}
+
+function applyDatosPortalLocaleChrome(uiLocale) {
+  const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
+  document.documentElement.lang = isEn ? "en" : "es";
+  const mapText = {
+    datosTitle: isEn ? "🌍 Open Data & Linguistic Research (CC0)" : "🌍 Datos Abiertos e Investigación Lingüística (CC0)",
+    datosSubtitle: isEn ? "Public-domain field resources for linguists, translators, and researchers." : "Recursos de campo libres para lingüistas, traductores e investigadores.",
+    datosUiToggleBtn: isEn ? "Español" : "English",
+    datosBackLink: isEn ? "← Back to reader" : "← Volver al lector",
+    datosCc0Title: isEn ? "📦 Open translation artifacts (CC0-1.0) · 32 community packages" : "📦 Artefactos abiertos de traducción (CC0-1.0) · 32 paquetes comunitarios",
+    datosLangInputLabel: isEn ? "ISO 639 code:" : "Idioma ISO 639:",
+    datosTallerSelectLabel: isEn ? "Workshop packs (32):" : "Paquetes de taller (32):",
+    datosValidatorTitle: isEn ? "🛡️ Local draft validator (.usfm / .txt / .docx · 8 checks)" : "🛡️ Validador local de borradores (.usfm / .txt / .docx · 8 controles)",
+    datosValidatorDesc: isEn ? "Run all 8 editorial integrity checks locally in your browser with zero uploads." : "Ejecuta los 8 controles editoriales localmente en tu navegador sin subir archivos a internet.",
+    btnRunDatosAudit: isEn ? "🔍 Check 8 editorial gates" : "🔍 Verificar 8 controles",
+    datosProBovedaTitle: isEn ? "🔬 Pro Vault · Linguistic Calibration & Annotation Matrix" : "🔬 Bóveda Pro · Calibración Lingüística y Matriz de Anotación",
+    datosProBovedaDesc: isEn ? "Reference metrics (chrF++, AoA, MDD, mass conservation) for researchers." : "Métrica de referencia (chrF++, AoA, MDD, conservación de masa) para investigadores.",
+    datosBerneTitle: isEn ? "🔐 Authenticity & Authorship Commitment (Berne Art. 15.3)" : "🔐 Verificación de Autenticidad y Autoría (Berna Art. 15.3)",
+  };
+  for (const [id, text] of Object.entries(mapText)) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+  const draftInp = document.getElementById("datosDraftInput");
+  if (draftInp) {
+    draftInp.placeholder = isEn
+      ? "Paste a USFM draft or verse (\\id GEN \\c 1 \\v 1 ...)"
+      : "Pega un borrador o versículo USFM (\\id GEN \\c 1 \\v 1 ...)";
+  }
+}
+
+async function bootDatosPortal() {
+  const censusHost = document.getElementById("datosCensusHost");
+  let censusJson = null;
+  let provJson = null;
+  try {
+    const [respCensus, respProv] = await Promise.all([
+      fetch("../data/master_census_summary.json", { cache: "no-store" }),
+      fetch("../data/editorial_provenance.json", { cache: "no-store" }),
+    ]);
+    if (respCensus.ok) censusJson = await respCensus.json();
+    if (respProv.ok) provJson = await respProv.json();
+  } catch {
+    censusJson = censusJson || null;
+  }
+
+  const langInput = document.getElementById("datosLangInput");
+  const tallerSel = document.getElementById("datosTallerLangSelect");
+  if (tallerSel && tallerSel.options.length === 0) {
+    tallerSel.innerHTML =
+      `<option value="">— ${activeDatosUiLocale === "en" ? "Select workshop pack (32)" : "Elegir paquete de taller (32)"} —</option>` +
+      TALLER_PACK_ZST_32_LANGS.map((lc) => `<option value="${lc}">${lc.toUpperCase()} (packs/taller/${lc}.json.zst)</option>`).join("");
+  }
+
+  const renderAllLocalizedSections = () => {
+    applyDatosPortalLocaleChrome(activeDatosUiLocale);
+    if (censusHost) censusHost.innerHTML = renderCensusCard(censusJson, activeDatosUiLocale);
+    renderCc0Links(langInput?.value || "es", activeDatosUiLocale);
+    renderRelatedLanguages(activeDatosUiLocale);
+    const berneSlot = document.getElementById("datosBerneCardSlot");
+    if (berneSlot) {
+      berneSlot.innerHTML = renderEditorialProvenanceCardHtml(provJson, activeDatosUiLocale, {
+        masterCensus: censusJson,
+        includeBerneForm: true,
+      });
+      berneSlot._berneVerifierBound = false;
+      bindProvenanceVerifierEvents(berneSlot, provJson, activeDatosUiLocale, { doc: document });
+    }
+  };
+
+  renderAllLocalizedSections();
+
+  const toggleBtn = document.getElementById("datosUiToggleBtn");
+  toggleBtn?.addEventListener("click", () => {
+    activeDatosUiLocale = activeDatosUiLocale === "en" ? "es" : "en";
+    try { globalThis.localStorage?.setItem("ekovoz_ui_locale", activeDatosUiLocale); } catch { }
+    renderAllLocalizedSections();
+  });
+
+  tallerSel?.addEventListener("change", () => {
+    if (tallerSel.value && langInput) {
+      langInput.value = tallerSel.value;
+      renderCc0Links(langInput.value, activeDatosUiLocale);
+    }
+  });
+  langInput?.addEventListener("input", () => renderCc0Links(langInput.value, activeDatosUiLocale));
+
+  const fileInput = document.getElementById("datosDraftFileInput");
+  const draftInput = document.getElementById("datosDraftInput");
+  const runBtn = document.getElementById("btnRunDatosAudit");
+  const outEl = document.getElementById("datosAuditResult");
+
+  fileInput?.addEventListener("change", async () => {
+    const f = fileInput.files?.[0];
+    if (!f || !draftInput) return;
+    try {
+      const res = await auditExternalFileClient({
+        fileName: f.name,
+        bytes: new Uint8Array(await f.arrayBuffer()),
+      });
+      draftInput.value = res.extractedText || "";
+    } catch (err) {
+      if (outEl) {
+        outEl.hidden = false;
+        outEl.textContent = `⛔ Error reading/lectura: ${err?.message || "unknown"}`;
+      }
+    }
+  });
+
+  runBtn?.addEventListener("click", () => {
+    const isEn = activeDatosUiLocale === "en";
+    const text = String(draftInput?.value || "").trim();
+    if (!outEl) return;
+    outEl.hidden = false;
+    if (!text) {
+      outEl.textContent = isEn
+        ? "Paste or load a .usfm/.txt/.docx draft first."
+        : "Escribe o carga un borrador .usfm/.txt/.docx primero.";
+      return;
+    }
+    const res = validateAllEightLocksPda({ oldSurface: text, newSurface: text });
+    const passedCount = res.locks.filter((l) => l.passed).length;
+    const badges = res.locks
+      .map((lk) => `<span class="workshop-info-badge">${lk.passed ? "✅" : "⛔"} ${esc(lk.label)}</span>`)
+      .join(" ");
+    const heading = isEn
+      ? `Result: ${passedCount}/${res.locks.length} editorial checks passed`
+      : `Resultado: ${passedCount}/${res.locks.length} controles aprobados`;
+    outEl.innerHTML = `<strong>${heading}</strong><div class="ek-row-wrap ek-mt-xs">${badges}</div>`;
+  });
+
+  const proBovedaSlot = document.getElementById("datosProBovedaCalibSlot");
+  if (proBovedaSlot) {
+    try {
+      const [{ hydrateProBovedaStudyCalibration }, annResp, blindResp] = await Promise.all([
+        import("../mostrador/drawer_pro_boveda.js"),
+        fetch("../data/annotation_index_report.json", { cache: "no-store" }),
+        fetch("../data/blind_calibration_report.json", { cache: "no-store" }),
+      ]);
+      const annData = annResp?.ok ? await annResp.json() : null;
+      const blindData = blindResp?.ok ? await blindResp.json() : null;
+      await hydrateProBovedaStudyCalibration({
+        slotEl: proBovedaSlot,
+        state: { book: "GEN", chapter: 1, verse: 1, lang: langInput?.value || "es", uiLocale: activeDatosUiLocale },
+        dataLayer: {
+          loadAnnotationIndexReport: async () => annData,
+          loadBlindCalibrationReport: async () => blindData,
+        },
+      });
+    } catch {
+      proBovedaSlot.textContent = activeDatosUiLocale === "en"
+        ? "Calibration metrics available via /data/*.json."
+        : "Métricas de calibración disponibles al consultar /data/*.json.";
+    }
+  }
+}
+
+if (typeof document !== "undefined") {
+  bootDatosPortal().catch(() => {});
+}
