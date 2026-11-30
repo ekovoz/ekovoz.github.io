@@ -292,6 +292,29 @@ async function bootDatosPortal() {
         : "Métricas de calibración disponibles al consultar /data/*.json.";
     }
   }
+
+  const ndRadarSlot = document.getElementById("datosOpenLicensingRadarSlot");
+  if (ndRadarSlot) {
+    try {
+      const resp = await fetch("../data/open_licensing_targets.json", { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const doc = await resp.json();
+      const rows = (Array.isArray(doc?.targets) ? doc.targets : [])
+        .map((t) => {
+          const l1m = (Number(t.l1_speakers || 0) / 1e6).toFixed(1);
+          return `<tr><td>${Number(t.rank)}</td><td><code>${esc(t.iso639_3)}</code></td><td>${l1m}M (${Number(t.pct_world_l1 || 0).toFixed(2)}%)</td><td>${esc(t.active_vehicular_bridge || "")}</td></tr>`;
+        })
+        .join("");
+      const headLabel = activeDatosUiLocale === "en"
+        ? `Total legal -ND / no open supply: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`
+        : `Barrera -ND / sin oferta abierta: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`;
+      ndRadarSlot.innerHTML = `<p class="ek-meta ek-m-0">${esc(headLabel)}</p><table class="ek-table"><thead><tr><th>#</th><th>ISO</th><th>L1</th><th>Puente T1</th></tr></thead><tbody>${rows}</tbody></table>`;
+    } catch {
+      ndRadarSlot.textContent = activeDatosUiLocale === "en"
+        ? "Open licensing radar available at /data/open_licensing_targets.json."
+        : "Radar de licenciamiento abierto disponible en /data/open_licensing_targets.json.";
+    }
+  }
 }
 
 if (typeof document !== "undefined") {
