@@ -324,8 +324,8 @@ async function bootDatosPortal() {
           ? `Noah's Ark · ${Number(countriesDoc.total_countries)} Countries (ISO 3166-1)`
           : `Arca de Noé · ${Number(countriesDoc.total_countries)} Países (ISO 3166-1)`;
         const cSummary = isEn
-          ? `T1 Native: ${Number(countriesDoc.t1_native_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_native_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_native_population || 0) / 1e6).toFixed(1)}M) · Active T1–T3: ${Number(countriesDoc.active_native_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_active_native_countries).toFixed(2)}%) · Vehicular Only: ${Number(countriesDoc.vehicular_only_countries)} · 0 Coverage: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`
-          : `T1 Nativa: ${Number(countriesDoc.t1_native_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_native_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_native_population || 0) / 1e6).toFixed(1)}M) · Activa T1–T3: ${Number(countriesDoc.active_native_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_active_native_countries).toFixed(2)}%) · Solo Puente: ${Number(countriesDoc.vehicular_only_countries)} · 0 Cobertura: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`;
+          ? `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nat: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Vehicular Only: ${Number(countriesDoc.vehicular_only_countries)} · 0 Coverage: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`
+          : `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nac: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Solo Puente: ${Number(countriesDoc.vehicular_only_countries)} · 0 Cobertura: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`;
         const gapRows = (Array.isArray(countriesDoc.top_priority_gaps) ? countriesDoc.top_priority_gaps : [])
           .slice(0, 15)
           .map((c) => {
@@ -333,7 +333,11 @@ async function bootDatosPortal() {
             const popM = (Number(c.population || 0) / 1e6).toFixed(2);
             const stLabel = c.status === "uncovered_zero"
               ? (isEn ? "0 Coverage" : "0 Cobertura")
-              : (c.status === "vehicular_only" ? (isEn ? "Vehicular Only" : "Solo Puente") : "T2/T3");
+              : c.status === "vehicular_only"
+                ? (isEn ? "Vehicular Only" : "Solo Puente")
+                : c.status === "t1_co_national"
+                  ? (isEn ? "Co-National T1 (L1 #1 missing)" : "T1 Co-Nac (falta L1 #1)")
+                  : "T2/T3";
             const bridgeNote = c.matched_bridge_iso3 ? ` (${c.matched_bridge_iso3})` : "";
             return `<tr><td><code>${esc(c.iso2)}</code></td><td>${esc(cName)}</td><td>${popM}M</td><td>${esc(stLabel + bridgeNote)}</td><td><code>${esc((c.primary_l1_iso3 || []).join(", "))}</code></td></tr>`;
           })
