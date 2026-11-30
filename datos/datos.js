@@ -296,13 +296,15 @@ async function bootDatosPortal() {
   const ndRadarSlot = document.getElementById("datosOpenLicensingRadarSlot");
   if (ndRadarSlot) {
     try {
-      const [resp, bridgesResp] = await Promise.all([
+      const [resp, bridgesResp, countriesResp] = await Promise.all([
         fetch("../data/open_licensing_targets.json", { cache: "no-store" }),
         fetch("../data/vehicular_bridges.json", { cache: "no-store" }).catch(() => null),
+        fetch("../data/country_noahs_ark.json", { cache: "no-store" }).catch(() => null),
       ]);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const doc = await resp.json();
       const bridgesDoc = bridgesResp?.ok ? await bridgesResp.json() : null;
+      const countriesDoc = countriesResp?.ok ? await countriesResp.json() : null;
       const bridgesMap = bridgesDoc?.bridges || {};
       const rows = (Array.isArray(doc?.targets) ? doc.targets : [])
         .map((t) => {
@@ -315,7 +317,30 @@ async function bootDatosPortal() {
       const headLabel = activeDatosUiLocale === "en"
         ? `Total legal -ND / no open supply: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`
         : `Barrera -ND / sin oferta abierta: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`;
-      ndRadarSlot.innerHTML = `<p class="ek-meta ek-m-0">${esc(headLabel)}</p><table class="ek-table"><thead><tr><th>#</th><th>ISO</th><th>L1</th><th>Puente T1</th></tr></thead><tbody>${rows}</tbody></table>`;
+      let countryBlockHtml = "";
+      if (countriesDoc && Number(countriesDoc.total_countries) > 0) {
+        const isEn = activeDatosUiLocale === "en";
+        const cTitle = isEn
+          ? `Noah's Ark · ${Number(countriesDoc.total_countries)} Countries (ISO 3166-1)`
+          : `Arca de Noé · ${Number(countriesDoc.total_countries)} Países (ISO 3166-1)`;
+        const cSummary = isEn
+          ? `T1 Native: ${Number(countriesDoc.t1_native_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_native_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_native_population || 0) / 1e6).toFixed(1)}M) · Active T1–T3: ${Number(countriesDoc.active_native_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_active_native_countries).toFixed(2)}%) · Vehicular Only: ${Number(countriesDoc.vehicular_only_countries)} · 0 Coverage: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`
+          : `T1 Nativa: ${Number(countriesDoc.t1_native_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_native_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_native_population || 0) / 1e6).toFixed(1)}M) · Activa T1–T3: ${Number(countriesDoc.active_native_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_active_native_countries).toFixed(2)}%) · Solo Puente: ${Number(countriesDoc.vehicular_only_countries)} · 0 Cobertura: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`;
+        const gapRows = (Array.isArray(countriesDoc.top_priority_gaps) ? countriesDoc.top_priority_gaps : [])
+          .slice(0, 15)
+          .map((c) => {
+            const cName = isEn ? c.name_en : c.name_es;
+            const popM = (Number(c.population || 0) / 1e6).toFixed(2);
+            const stLabel = c.status === "uncovered_zero"
+              ? (isEn ? "0 Coverage" : "0 Cobertura")
+              : (c.status === "vehicular_only" ? (isEn ? "Vehicular Only" : "Solo Puente") : "T2/T3");
+            const bridgeNote = c.matched_bridge_iso3 ? ` (${c.matched_bridge_iso3})` : "";
+            return `<tr><td><code>${esc(c.iso2)}</code></td><td>${esc(cName)}</td><td>${popM}M</td><td>${esc(stLabel + bridgeNote)}</td><td><code>${esc((c.primary_l1_iso3 || []).join(", "))}</code></td></tr>`;
+          })
+          .join("");
+        countryBlockHtml = `<section class="ek-mt-md"><h3 class="ek-h3">${esc(cTitle)}</h3><p class="ek-meta ek-m-0">${esc(cSummary)} · <a href="../data/country_noahs_ark.json" download>country_noahs_ark.json</a></p><table class="ek-table"><thead><tr><th>ISO2</th><th>${isEn ? "Country" : "País"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Status" : "Estado"}</th><th>L1</th></tr></thead><tbody>${gapRows}</tbody></table></section>`;
+      }
+      ndRadarSlot.innerHTML = `<p class="ek-meta ek-m-0">${esc(headLabel)}</p><table class="ek-table"><thead><tr><th>#</th><th>ISO</th><th>L1</th><th>Puente T1</th></tr></thead><tbody>${rows}</tbody></table>${countryBlockHtml}`;
     } catch {
       ndRadarSlot.textContent = activeDatosUiLocale === "en"
         ? "Open licensing radar available at /data/open_licensing_targets.json."
@@ -325,5 +350,5 @@ async function bootDatosPortal() {
 }
 
 if (typeof document !== "undefined") {
-  bootDatosPortal().catch(() => {});
+  bootDatosPortal().catch(() => { });
 }
