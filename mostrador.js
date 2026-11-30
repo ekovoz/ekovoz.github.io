@@ -334,9 +334,17 @@ export function createMostradorController(options = {}) {
                 Array.isArray(state.availablePackLangs24) && state.availablePackLangs24.length > 0
                     ? state.availablePackLangs24.length
                     : censusTiers.totalSealedEkpackBibles || SEED_PACKS_FALLBACK_COUNT;
+            const normStateLang = String(state.lang || "es").trim().toLowerCase();
+            const packPool =
+                Array.isArray(state.hydratedPacks24) && state.hydratedPacks24.length > 0
+                    ? state.hydratedPacks24
+                    : CANONICAL_ECO_PACKS_MANIFEST;
+            const activePackMeta =
+                packPool.find((p) => String(p?.lang || "").trim().toLowerCase() === normStateLang) || null;
             const rawBadge = formatActiveCorpusBadgeText(state.lang, packsCount, state.uiLocale, {
                 activeWork: state.activeWork,
                 register: state.register,
+                langLabel: activePackMeta?.autonym || activePackMeta?.name || "",
             });
             const sepIdx = rawBadge.indexOf(" · ");
             if (sepIdx > 0 && "innerHTML" in corpusLbl) {
@@ -513,12 +521,41 @@ export function createMostradorController(options = {}) {
             if (sec) sec.setAttribute("dir", appDir);
         }
 
-        const res = await dataLayer.navigate({
+        const langSwitched = Boolean(partial.lang);
+        const explicitBookOrChapter = Boolean(partial.book || partial.chapter !== undefined);
+        let res = await dataLayer.navigate({
             lang: effectiveCorpusLang,
             book: state.book,
             chapter: state.chapter,
             verse: state.verse,
         });
+
+        if (
+            !res.stale &&
+            res.status === STATUS.UNAVAILABLE &&
+            (res.reason === "book_missing_in_ekpack" || res.reason === "empty_chapter") &&
+            langSwitched &&
+            !explicitBookOrChapter &&
+            typeof dataLayer.findFirstAvailableChapter === "function"
+        ) {
+            const firstAvail = await dataLayer.findFirstAvailableChapter(effectiveCorpusLang, state.book);
+            if (firstAvail && firstAvail.book && firstAvail.chapter) {
+                state.book = firstAvail.book;
+                state.chapter = firstAvail.chapter;
+                state.verse = 1;
+                hydrateBookAndChapterSelectors(targetDoc);
+                syncUrlFromState(targetDoc, { push: false });
+                if (viewport) {
+                    viewport.setAttribute("data-current-ref", `${state.book}.${state.chapter}`);
+                }
+                res = await dataLayer.navigate({
+                    lang: effectiveCorpusLang,
+                    book: state.book,
+                    chapter: state.chapter,
+                    verse: state.verse,
+                });
+            }
+        }
 
         if (res.stale) {
             return res;
@@ -590,7 +627,17 @@ export function createMostradorController(options = {}) {
                 provenance: res.provenance || res.chapter?.provenance || null,
                 catalogEntry,
             });
-            if (sovereignTier === "TIER_1_PACK_UNREACHABLE") {
+            if (res.reason === "book_missing_in_ekpack" || res.reason === "empty_chapter") {
+                const availBooks =
+                    typeof dataLayer.getPackBooks === "function"
+                        ? await dataLayer.getPackBooks(effectiveCorpusLang)
+                        : [];
+                const listed = availBooks.slice(0, 12).join(", ");
+                state.lastDiglossicBridgeHtml =
+                    `<section class="tier1-offline-notice" data-sovereign-tier="TIER_3_PORTION_BOOK_UNAVAILABLE">` +
+                    `Este contenedor (<code>${escapeHtml(state.lang)}.ekpack</code>) contiene ${availBooks.length} libro(s) verificados${listed ? `: <strong>${escapeHtml(listed)}</strong>${availBooks.length > 12 ? "…" : ""}` : ""}. Selecciona uno de los libros disponibles.` +
+                    `</section>`;
+            } else if (sovereignTier === "TIER_1_PACK_UNREACHABLE") {
                 state.lastDiglossicBridgeHtml =
                     `<section class="tier1-offline-notice" data-sovereign-tier="TIER_1_PACK_UNREACHABLE" data-epistemic-seal="TIER1_OPEN_PACK_OFFLINE_NOTICE">` +
                     `El contenedor canónico <code>${escapeHtml(state.lang)}.ekpack</code> no está accesible sin red aún; impórtelo vía Sneakernet o conéctese una vez (0% Falsa Biblia GMIS).` +

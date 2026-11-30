@@ -1,8 +1,8 @@
-// Ekovoz Service Worker clásico (v64.0.0 — Bóveda Soberana ekovoz-mostrador-v64, supersede ekovoz-mostrador-v20..v63, Wave HIG16)
+// Ekovoz Service Worker clásico (v65.0.0 — Bóveda Soberana ekovoz-mostrador-v65, supersede ekovoz-mostrador-v20..v64, D14-SEO)
 // Cero sentencias ESM `export`/`import` para registro clásico universal; lógica pura espejo de `web/mostrador/sw_routing_core.js`.
 // Opt-in persistido en CacheStorage para sobrevivir la suspensión efímera de 30s; fallback HTML restringido a `mode === "navigate"`.
 
-const CACHE_NAME = "ekovoz-mostrador-v64";
+const CACHE_NAME = "ekovoz-mostrador-v65";
 const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -238,6 +238,10 @@ function classifyRequestRoute(rawUrl, options) {
     path.endsWith(".js") ||
     path.endsWith(".css") ||
     path.includes("/i18n/") ||
+    path === "/wasm/wasm_manifest.json" ||
+    path === "/data/offline_packs_catalog.json" ||
+    path === "/data/catalog.json" ||
+    path === "/downloads_manifest.json" ||
     /^\/[a-z]{2,3}(?:-[a-z0-9]+)?\/$/i.test(path)
   ) {
     return "network-first";

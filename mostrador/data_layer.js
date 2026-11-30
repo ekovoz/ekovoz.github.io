@@ -321,8 +321,10 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
       source?.isFetchNetworkSource &&
       Array.isArray(availLangs) &&
       availLangs.length > 0 &&
-      !availLangs.includes(baseLang) &&
-      !availLangs.includes(baseLang.toLowerCase())
+      !availLangs.some((a) => {
+        const s = String(a || "").trim().toLowerCase();
+        return s === baseLang.toLowerCase();
+      })
     ) {
       return [];
     }
@@ -751,7 +753,9 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     if (bookResult.status !== STATUS.READY) {
       return { status: STATUS.UNAVAILABLE, key, lang, verses: [], reason: bookResult.reason };
     }
-    const raw = Number.isInteger(ch) && ch >= 1 ? bookResult.data.chapters[ch - 1] : undefined;
+    const chapters = bookResult.data.chapters || [];
+    const chIdx = Number.isInteger(ch) && ch >= 1 ? ch - 1 : -1;
+    const raw = chIdx >= 0 ? chapters[chIdx] : undefined;
     if (!Array.isArray(raw) || raw.length === 0) {
       return {
         status: STATUS.UNAVAILABLE,
@@ -777,6 +781,54 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
       provenance: bookResult.provenance,
       corpusRev: bookResult.data.corpus_rev,
     };
+  }
+
+  /** Lista de códigos USFM de los libros realmente presentes dentro del `.ekpack` de `lang`. */
+  async function getPackBooks(lang) {
+    const reqLang = String(lang || "").trim();
+    if (!LANG_RE.test(reqLang)) return [];
+    const baseLang = reqLang.toLowerCase() === "es-1909" ? "es" : reqLang;
+    const hdrInfo = await resolvePackHeaderInfo(baseLang);
+    if (!hdrInfo || hdrInfo.ed25519Invalid) return [];
+    return (hdrInfo.hdr.books || []).map((b) => String(b.usfm_id || "").trim().toUpperCase()).filter(Boolean);
+  }
+
+  /**
+   * Localiza el primer `(book, chapter)` con versículos reales dentro del `.ekpack` de `lang`,
+   * priorizando `preferredBook` y luego evangelios/libros ancla para evitar pantallas vacías en packs T2/T3.
+   */
+  async function findFirstAvailableChapter(lang, preferredBook = "") {
+    const reqLang = String(lang || "").trim();
+    if (!LANG_RE.test(reqLang)) return null;
+    const packBooks = await getPackBooks(reqLang);
+    if (packBooks.length === 0) return null;
+    const packBookSet = new Set(packBooks);
+    const orderedCandidates = [];
+    for (const bk of [
+      String(preferredBook || "").trim().toUpperCase(),
+      "JHN",
+      "MAT",
+      "MRK",
+      "LUK",
+      "GEN",
+      "PSA",
+      "ACT",
+      "ROM",
+      ...packBooks,
+    ]) {
+      if (bk && packBookSet.has(bk) && !orderedCandidates.includes(bk)) {
+        orderedCandidates.push(bk);
+      }
+    }
+    for (const bk of orderedCandidates) {
+      const bkRes = await loadBookText(reqLang, bk);
+      if (bkRes.status !== STATUS.READY || !Array.isArray(bkRes.data?.chapters)) continue;
+      const idx = bkRes.data.chapters.findIndex((c) => Array.isArray(c) && c.length > 0);
+      if (idx >= 0) {
+        return { book: bk, chapter: idx + 1, availableBooks: packBooks };
+      }
+    }
+    return null;
   }
 
   function decodeBase64ToBytesJs(b64) {
@@ -1380,6 +1432,8 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     loadBookText,
     loadBookFromEkpackRange,
     loadVerseFromEkpackO1,
+    getPackBooks,
+    findFirstAvailableChapter,
     loadChapter,
     loadChapterMatrix,
     loadMatrixChapter: loadChapterMatrix,

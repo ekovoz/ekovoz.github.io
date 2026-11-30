@@ -7,11 +7,11 @@
 import { highlightSearchMatchHtml } from "./concordance_search.js";
 import { CROSS_WORK_BRIDGE_TABLE, projectCrossWorkCoordinate } from "./cross_work_bridge.js";
 import { MOSTRADOR_DOM_BINDINGS, STATUS } from "./data_layer.js";
-import { renderProgressiveTwoStrataDiglossicBridge } from "./diglossic_chapter_renderer.js";
 import {
   applySpanish21DiachronicRegister,
   computeAnalyticalRegisterMetrics,
 } from "./diachronic_register.js";
+import { renderProgressiveTwoStrataDiglossicBridge } from "./diglossic_chapter_renderer.js";
 import { detectContextualCulturalGlossesForVerse } from "./estudio.js";
 import { resolveMasoreticPericopeBreaks } from "./evangelios.js";
 import { formatLocalizedNumeralWeb, isRtlLocale } from "./i18n.js";
@@ -67,7 +67,7 @@ const CORPUS_AUTONYM_LABELS = Object.freeze({
   es: "Español", "es-1909": "Español (1909)", en: "English", pt: "Português", fr: "Français",
   de: "Deutsch", it: "Italiano", ru: "Русский", ar: "العربية", fa: "فارسی", ur: "اردو",
   hi: "हिन्दी", bn: "বাংলা", "bn-bd": "বাংলা (BD)", "bn-in": "বাংলা (IN)", id: "Indonesia",
-  sw: "Kiswahili", tr: "Türkçe", ja: "日本語", ko: "한국어", "zh-hans": "中文", he: "עברית",
+  sw: "Kiswahili", tr: "Türkçe", ja: "日本語", ko: "한국어", "zh-hans": "中文", "zh-hant": "繁體中文", he: "עברית",
   grc: "Ελληνικά", stp: "O'dam",
 });
 
@@ -80,9 +80,10 @@ export function formatActiveCorpusBadgeText(
   const rawCode = String(langCode || "es").trim();
   const reg = String(opts?.register || "").trim().toLowerCase();
   const norm = rawCode.toLowerCase();
+  const explicitLabel = String(opts?.langLabel || "").trim();
   const langLabel = reg === "clasica" && norm === "es"
     ? CORPUS_AUTONYM_LABELS["es-1909"]
-    : (CORPUS_AUTONYM_LABELS[norm] || rawCode);
+    : (CORPUS_AUTONYM_LABELS[norm] || explicitLabel || rawCode);
   const isUiEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   if (opts?.activeWork === "felices") {
     return isUiEn ? `${langLabel} · 18 languages` : `${langLabel} · 18 idiomas`;
