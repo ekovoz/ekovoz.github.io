@@ -1,12 +1,12 @@
 # Ekovoz — Sovereign Polyglot Bible & Offline Print Platform
 
-> Cryptographically verified (Ed25519 + SHA-256) open scripture containers across 242 active Bible editions and 7,164 living language metadata shards. Zero trackers, offline-first.
+> Cryptographically verified (Ed25519 + SHA-256) open scripture containers across 251 active Bible editions and 7,164 living language metadata shards. Zero trackers, offline-first.
 
 ## Primary Discovery Endpoints
 
 - [Ekovoz Sovereign Web Reader](https://ekovoz.github.io/): Interactive multi-Bible reader & two-sided home PDF generator.
-- [Printable Bible PDF Hub (242 Editions)](https://ekovoz.github.io/pdf/): Static zero-JS directory of all active Bible editions by macro-region.
-- [Polyglot Bible Structured Index](https://ekovoz.github.io/llms/biblia.md): Full machine-readable catalog of all 242 active `.ekpack` Bible editions.
+- [Printable Bible PDF Hub (251 Editions)](https://ekovoz.github.io/pdf/): Static zero-JS directory of all active Bible editions by macro-region.
+- [Polyglot Bible Structured Index](https://ekovoz.github.io/llms/biblia.md): Full machine-readable catalog of all 251 active `.ekpack` Bible editions.
 - [Open Licensing & Provenance Observatory](https://ekovoz.github.io/datos/): SPDX 0-ND audit and archival bundle manifests.
 - [Canonical Sitemap](https://ekovoz.github.io/sitemap.xml): Zero-404 verified URLs.
 

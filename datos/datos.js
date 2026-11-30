@@ -296,13 +296,20 @@ async function bootDatosPortal() {
   const ndRadarSlot = document.getElementById("datosOpenLicensingRadarSlot");
   if (ndRadarSlot) {
     try {
-      const resp = await fetch("../data/open_licensing_targets.json", { cache: "no-store" });
+      const [resp, bridgesResp] = await Promise.all([
+        fetch("../data/open_licensing_targets.json", { cache: "no-store" }),
+        fetch("../data/vehicular_bridges.json", { cache: "no-store" }).catch(() => null),
+      ]);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const doc = await resp.json();
+      const bridgesDoc = bridgesResp?.ok ? await bridgesResp.json() : null;
+      const bridgesMap = bridgesDoc?.bridges || {};
       const rows = (Array.isArray(doc?.targets) ? doc.targets : [])
         .map((t) => {
           const l1m = (Number(t.l1_speakers || 0) / 1e6).toFixed(1);
-          return `<tr><td>${Number(t.rank)}</td><td><code>${esc(t.iso639_3)}</code></td><td>${l1m}M (${Number(t.pct_world_l1 || 0).toFixed(2)}%)</td><td>${esc(t.active_vehicular_bridge || "")}</td></tr>`;
+          const isoKey = String(t.iso639_3 || "").toLowerCase();
+          const ssotBridge = bridgesMap[isoKey]?.bridge_label || t.active_vehicular_bridge || "";
+          return `<tr><td>${Number(t.rank)}</td><td><code>${esc(t.iso639_3)}</code></td><td>${l1m}M (${Number(t.pct_world_l1 || 0).toFixed(2)}%)</td><td>${esc(ssotBridge)}</td></tr>`;
         })
         .join("");
       const headLabel = activeDatosUiLocale === "en"

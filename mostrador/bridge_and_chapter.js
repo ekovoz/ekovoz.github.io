@@ -516,19 +516,51 @@ export const REGIONAL_BRIDGE_LANGUAGES_10 = {
   15: { code: "pt", label: "Português Contemporâneo (Puente Lusófono · Asia-Pacífico)" },
 };
 
+let cachedVehicularBridgesSsot = null;
+let pendingVehicularBridgesSsot = null;
+
+function applyVehicularBridgesSsot(doc) {
+  if (doc && typeof doc === "object" && doc.bridges && typeof doc.bridges === "object") {
+    cachedVehicularBridgesSsot = doc.bridges;
+  }
+  return cachedVehicularBridgesSsot;
+}
+
+async function loadVehicularBridgesSsot(fetchImpl = globalThis.fetch, url = "./data/vehicular_bridges.json") {
+  if (cachedVehicularBridgesSsot) return cachedVehicularBridgesSsot;
+  if (pendingVehicularBridgesSsot) return pendingVehicularBridgesSsot;
+  if (typeof fetchImpl !== "function") return null;
+  pendingVehicularBridgesSsot = Promise.resolve(fetchImpl(url, { cache: "no-store" }))
+    .then((r) => (r && r.ok ? r.json() : null))
+    .then((doc) => applyVehicularBridgesSsot(doc))
+    .catch(() => null)
+    .finally(() => {
+      pendingVehicularBridgesSsot = null;
+    });
+  return pendingVehicularBridgesSsot;
+}
+
 export function resolveRegionalBridgeLanguage21({ macroRegion = 0, bridgeLang = "", lang = "" } = {}) {
+  if (!cachedVehicularBridgesSsot && !pendingVehicularBridgesSsot && typeof globalThis.fetch === "function" && typeof globalThis.window !== "undefined") {
+    void loadVehicularBridgesSsot();
+  }
   const rawOverride = String(bridgeLang || "").trim();
   const lowerOverride = rawOverride.toLowerCase();
   const normalizedOverride =
     lowerOverride === "zh" || lowerOverride === "zh-hans" || lowerOverride === "cmn"
       ? "zh-Hans"
       : lowerOverride;
-  const validCodes = new Set(["es", "en", "fr", "pt", "sw", "ar", "hi", "id", "ru", "zh-Hans"]);
+  const validCodes = new Set(["es", "en", "fr", "pt", "sw", "ar", "hi", "id", "ru", "zh-Hans", "ur", "fa"]);
   if (validCodes.has(normalizedOverride)) {
     const found = Object.values(REGIONAL_BRIDGE_LANGUAGES_10).find(
       (x) => x.code.toLowerCase() === normalizedOverride.toLowerCase(),
     );
     return found || { code: normalizedOverride, label: normalizedOverride.toUpperCase() };
+  }
+  const isoKey = String(lang || "").trim().toLowerCase();
+  const ssotEntry = cachedVehicularBridgesSsot && isoKey ? cachedVehicularBridgesSsot[isoKey] : null;
+  if (ssotEntry && ssotEntry.bridge_web_code) {
+    return { code: ssotEntry.bridge_web_code, label: ssotEntry.bridge_label || ssotEntry.bridge_web_code };
   }
   let resolvedRegion = Number(macroRegion) || 0;
   if (lang) {

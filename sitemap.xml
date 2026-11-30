@@ -117,6 +117,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ekovoz.github.io/pdf/beo/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://ekovoz.github.io/pdf/bfz/</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
@@ -238,6 +244,12 @@
   </url>
   <url>
     <loc>https://ekovoz.github.io/pdf/cek/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ekovoz.github.io/pdf/ces/</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -525,6 +537,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ekovoz.github.io/pdf/hoy/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://ekovoz.github.io/pdf/hre/</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
@@ -550,6 +568,12 @@
   </url>
   <url>
     <loc>https://ekovoz.github.io/pdf/hwo/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ekovoz.github.io/pdf/ibb/</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -681,6 +705,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ekovoz.github.io/pdf/kin/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://ekovoz.github.io/pdf/kiz/</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
@@ -724,6 +754,12 @@
   </url>
   <url>
     <loc>https://ekovoz.github.io/pdf/lag/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ekovoz.github.io/pdf/lao/</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -1095,7 +1131,19 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ekovoz.github.io/pdf/run/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://ekovoz.github.io/pdf/rup/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ekovoz.github.io/pdf/sav/</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -1210,6 +1258,12 @@
   </url>
   <url>
     <loc>https://ekovoz.github.io/pdf/tcz/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ekovoz.github.io/pdf/tdx/</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
