@@ -144,6 +144,19 @@ const VERIFIED_BIBLE_AUTONYMS = Object.freeze({
   yor: "Èdè Yorùbá",
 });
 
+export function resolveVerifiedPackLabel(pack = {}) {
+  const code = String(pack?.lang || "").trim();
+  const explicitName =
+    String(pack?.autonym || "").trim() ||
+    VERIFIED_BIBLE_AUTONYMS[code] ||
+    VERIFIED_BIBLE_AUTONYMS[code.toLowerCase()] ||
+    String(pack?.name || "").trim();
+  const fallbackTitle = String(pack?.translationName || "").split(/[:(]/)[0].trim();
+  const label = explicitName || fallbackTitle || code.toUpperCase();
+  const hasHumanName = Boolean(explicitName || fallbackTitle);
+  return { code, label, hasHumanName };
+}
+
 export function resolveCorpusPackTier(pack = {}) {
   const explicitTier = Number(pack?.tier ?? NaN);
   if (explicitTier === 0 || explicitTier === 1 || explicitTier === 2 || explicitTier === 3) {
@@ -186,14 +199,8 @@ export function renderVerifiedCorpusPillsHtml(
 
   return list
     .map((p) => {
-      const code = String(p.lang || "").trim();
       const tier = resolveCorpusPackTier(p);
-      const label =
-        String(p.autonym || "").trim() ||
-        VERIFIED_BIBLE_AUTONYMS[code] ||
-        VERIFIED_BIBLE_AUTONYMS[code.toLowerCase()] ||
-        String(p.name || "").trim() ||
-        code.toUpperCase();
+      const { code, label, hasHumanName } = resolveVerifiedPackLabel(p);
       const badge =
         tier === "1"
           ? "66"
@@ -213,7 +220,8 @@ export function renderVerifiedCorpusPillsHtml(
       const pressed = code.toLowerCase() === cleanActive ? ' aria-pressed="true"' : "";
       const tag = code.toUpperCase().replace(/[^A-Z0-9-]/g, "");
       const quickId = `quickLang${code.replace(/(^|-)([a-zA-Z0-9])/g, (_, __, c) => c.toUpperCase()).replace(/[^a-zA-Z0-9]/g, "")}`;
-      const labelHtml = label.toUpperCase() === tag ? "" : ` <bdi dir="auto">${escapeHtml(label)}</bdi>`;
+      const labelHtml =
+        hasHumanName || label.toUpperCase() !== tag ? ` <bdi dir="auto">${escapeHtml(label)}</bdi>` : "";
       return (
         `<button type="button" id="${escapeHtml(quickId)}" class="uls-chip" data-i18n-autonym="true" ` +
         `data-corpus-lang="${escapeHtml(code)}" data-corpus-tier="${tier}"${yearAttr}${titleAttr}${pressed}>` +
@@ -638,9 +646,11 @@ export function bindCorpusPolyglotAndUiPreferences({
             const seenBridge = new Set(Array.from(bridgeSelect.options || []).map((o) => String(o?.value || "").trim()));
             for (const p of hydrated.packs) {
               if (!p.lang || seenBridge.has(p.lang)) continue;
+              const { label } = resolveVerifiedPackLabel(p);
+              const isoTag = p.lang.toUpperCase();
               const opt = targetDoc.createElement("option");
               opt.value = p.lang;
-              opt.textContent = p.lang.toUpperCase();
+              opt.textContent = label.toUpperCase() === isoTag ? label : `${label} (${isoTag})`;
               bridgeSelect.appendChild?.(opt);
             }
           }
@@ -648,9 +658,11 @@ export function bindCorpusPolyglotAndUiPreferences({
             const existingVals = new Set(Array.from(langSelect.options || []).map((o) => String(o?.value || "").trim()));
             for (const p of hydrated.packs) {
               if (!p.lang || existingVals.has(p.lang)) continue;
+              const { label } = resolveVerifiedPackLabel(p);
+              const isoTag = p.lang.toUpperCase();
               const opt = targetDoc.createElement("option");
               opt.value = p.lang;
-              opt.textContent = p.lang.toUpperCase();
+              opt.textContent = label.toUpperCase() === isoTag ? label : `${label} (${isoTag})`;
               opt.setAttribute?.("data-pack-url", p.sameOriginPackUrl);
               langSelect.appendChild?.(opt);
             }

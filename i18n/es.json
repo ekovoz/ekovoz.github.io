@@ -284,6 +284,8 @@
     "about.guides.summary": "Edición pública CC0 1.0 (Conv. de Berna 15.3) · Verificación criptográfica local SHA-256.",
     "about.guides.index": "Índice de 34 guías (llms.txt)",
     "about.guides.full": "Documentación completa",
-    "about.guides.manifest": "Manifiesto SHA-256"
+    "about.guides.manifest": "Manifiesto SHA-256",
+    "mostrador.status.unavailable": "Este idioma o pasaje aún no está disponible.",
+    "mostrador.action.retry": "Reintentar"
   }
 }

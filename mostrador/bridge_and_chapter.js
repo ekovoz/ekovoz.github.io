@@ -563,10 +563,22 @@ export function renderChapterPreviewHtml(
   options = {}
 ) {
   if (!chapterData || !chapterData.verses || Object.keys(chapterData.verses).length === 0) {
-    const msg = i18n
-      ? i18n.t("mostrador.status.unavailable")
-      : "This language or passage is not available yet.";
-    const retryLabel = i18n ? i18n.t("mostrador.action.retry") : "Retry";
+    const rawMsg = i18n ? String(i18n.t("mostrador.status.unavailable") || "").trim() : "";
+    const localeHint = String(i18n?.locale || i18n?.getLocale?.() || options.uiLocale || "es").toLowerCase();
+    const isEs = localeHint.startsWith("es");
+    const msg =
+      rawMsg && rawMsg !== "mostrador.status.unavailable"
+        ? rawMsg
+        : isEs
+          ? "Este idioma o pasaje aún no está disponible."
+          : "This language or passage is not available yet.";
+    const rawRetry = i18n ? String(i18n.t("mostrador.action.retry") || "").trim() : "";
+    const retryLabel =
+      rawRetry && rawRetry !== "mostrador.action.retry"
+        ? rawRetry
+        : isEs
+          ? "Reintentar"
+          : "Retry";
     return `<div class="mostrador-status-unavailable" data-status="unavailable"><p>${escapeHtml(
       msg
     )}</p><div class="ek-row-wrap ek-mt-sm"><button type="button" id="btnRetryNavigation" class="uls-chip" data-i18n="mostrador.action.retry">${escapeHtml(
