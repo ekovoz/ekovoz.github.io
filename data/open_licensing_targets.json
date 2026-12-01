@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "generated_from": "obras/biblia/corpora_registry.toml + hrv_waterfall",
-  "total_legal_nd_l1_speakers": 1758050000,
-  "pct_world_legal_nd": 21.55,
+  "total_legal_nd_l1_speakers": 1698550000,
+  "pct_world_legal_nd": 20.82,
   "targets": [
     {
       "rank": 1,

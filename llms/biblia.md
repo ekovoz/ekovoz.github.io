@@ -1,7 +1,7 @@
 # Ekovoz Polyglot Bible — Verified Open Editions Index
 
 - Canonical Origin: https://ekovoz.github.io
-- Editions Covered: 252
+- Editions Covered: 263
 - Format: Cryptographically signed `.ekpack` (Zstd + Ed25519) & printable offline PDF
 
 | Lang | ISO 639-3 | Tier | Autonym | Translation | Books | Verses | License | Landing | Container |
@@ -67,7 +67,9 @@
 | `lao` | `lao` | T1 | ພາສາລາວ | Biblica Open Lao Contemporary Version | 66 | 31102 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/lao/ | https://ekovoz.github.io/packs/lao.ekpack |
 | `ibb` | `ibb` | T1 | Ibibio | Ibibio Contemporary Bible | 66 | 31102 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/ibb/ | https://ekovoz.github.io/packs/ibb.ekpack |
 | `ton` | `ton` | T1 | Tonga (Tonga Islands) |  | 66 | 31102 | `PD` | https://ekovoz.github.io/pdf/ton/ | https://ekovoz.github.io/packs/ton.ekpack |
+| `ach` | `ach` | T1 | Lwo (Acoli) | Acoli Bible Revision | 66 | 31086 | `PD` | https://ekovoz.github.io/pdf/ach/ | https://ekovoz.github.io/packs/ach.ekpack |
 | `cth` | `cth` | T1 | Thaiphum Chin | Thai Phum Bible | 66 | 31102 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/cth/ | https://ekovoz.github.io/packs/cth.ekpack |
+| `drs` | `drs` | T1 | Woyyichchaa Maxaafa | Gedeo Bible | 66 | 31095 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/drs/ | https://ekovoz.github.io/packs/drs.ekpack |
 | `dwr` | `dwr` | T1 | Dawro | The Holy Bible in the Dawuro language of Ethiopia, Latin script | 66 | 30812 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/dwr/ | https://ekovoz.github.io/packs/dwr.ekpack |
 | `gax` | `gax` | T1 | Borana-Arsi-Guji Oromo | Guji Oromo Bible | 66 | 31066 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/gax/ | https://ekovoz.github.io/packs/gax.ekpack |
 | `gaz` | `gaz` | T1 | West Central Oromo | New Oromo Contemporary Version | 66 | 31101 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/gaz/ | https://ekovoz.github.io/packs/gaz.ekpack |
@@ -76,20 +78,27 @@
 | `mkw` | `mkw` | T1 | Kituba (Congo) | Kituba Bible | 66 | 31095 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/mkw/ | https://ekovoz.github.io/packs/mkw.ekpack |
 | `msy` | `msy` | T1 | Aruamu | Aruamu Bible | 66 | 29915 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/msy/ | https://ekovoz.github.io/packs/msy.ekpack |
 | `nde` | `nde` | T1 | North Ndebele | Ndebele Bible | 66 | 31102 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/nde/ | https://ekovoz.github.io/packs/nde.ekpack |
+| `nme` | `nme` | T1 | Mzieme Naga | Northern Zeme Bible | 66 | 31101 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/nme/ | https://ekovoz.github.io/packs/nme.ekpack |
+| `nyn` | `nyn` | T1 | Runyankore-Rukiga | Runyankore - Rukiga Bible 1964 | 66 | 31097 | `PD` | https://ekovoz.github.io/pdf/nyn/ | https://ekovoz.github.io/packs/nyn.ekpack |
+| `rmc` | `rmc` | T1 | Romaňi Čhib | Eastern Slovak Romani Bible | 66 | 30963 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/rmc/ | https://ekovoz.github.io/packs/rmc.ekpack |
 | `shr` | `shr` | T1 | Shi | Mashi Bible | 66 | 31260 | `CC-BY-4.0` | https://ekovoz.github.io/pdf/shr/ | https://ekovoz.github.io/packs/shr.ekpack |
 | `tcz` | `tcz` | T1 | Thado Chin | Chongthu Bible | 66 | 31063 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/tcz/ | https://ekovoz.github.io/packs/tcz.ekpack |
 | `tdx` | `tdx` | T1 | Tandroy-Mahafaly Malagasy | Tandroy Bible | 66 | 31074 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/tdx/ | https://ekovoz.github.io/packs/tdx.ekpack |
+| `bis` | `bis` | T1 | Bislama | Open Bislama Bible Revised | 66 | 29859 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/bis/ | https://ekovoz.github.io/packs/bis.ekpack |
 | `hlt` | `hlt` | T1 | Matu Chin |  | 66 | 31102 | `PD` | https://ekovoz.github.io/pdf/hlt/ | https://ekovoz.github.io/packs/hlt.ekpack |
 | `haw` | `haw` | T1 | Hawaiian |  | 66 | 31102 | `PD` | https://ekovoz.github.io/pdf/haw/ | https://ekovoz.github.io/packs/haw.ekpack |
 | `cek` | `cek` | T1 | Eastern Khumi Chin |  | 66 | 31074 | `PD` | https://ekovoz.github.io/pdf/cek/ | https://ekovoz.github.io/packs/cek.ekpack |
 | `kos` | `kos` | T1 | Kosraean |  | 66 | 30943 | `PD` | https://ekovoz.github.io/pdf/kos/ | https://ekovoz.github.io/packs/kos.ekpack |
 | `beo` | `beo` | T1 | Beami | Bedamuni Bible | 66 | 30057 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/beo/ | https://ekovoz.github.io/packs/beo.ekpack |
 | `pol` | `pol` | T2 | Polish | Polish OPLNT | 27 | 7914 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/pol/ | https://ekovoz.github.io/packs/pol.ekpack |
+| `mai` | `mai` | T2 | मैथिली | Maithili Easy to Read Version | 39 | 16038 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/mai/ | https://ekovoz.github.io/packs/mai.ekpack |
 | `kin` | `kin` | T2 | Ikinyarwanda | Rufumbira New Testament | 27 | 7957 | `CC-BY-4.0` | https://ekovoz.github.io/pdf/kin/ | https://ekovoz.github.io/packs/kin.ekpack |
+| `mag` | `mag` | T2 | मगही | Magahi Easy to Read Version | 39 | 16054 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/mag/ | https://ekovoz.github.io/packs/mag.ekpack |
 | `hun` | `hun` | T2 | Hungarian | Hungarian Bible | 27 | 7955 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/hun/ | https://ekovoz.github.io/packs/hun.ekpack |
 | `ces` | `ces` | T2 | Čeština | Open Slovo na cestu | 27 | 7300 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/ces/ | https://ekovoz.github.io/packs/ces.ekpack |
 | `bgc` | `bgc` | T2 | Haryanvi | Haryanvi Bible | 27 | 7916 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/bgc/ | https://ekovoz.github.io/packs/bgc.ekpack |
 | `tsn` | `tsn` | T2 | Tswana | Biblica Open Lefoko: La Botshelo | 27 | 7585 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/tsn/ | https://ekovoz.github.io/packs/tsn.ekpack |
+| `kas` | `kas` | T2 | کٲشُر | Kashmiri Easy to Read Version | 39 | 15882 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/kas/ | https://ekovoz.github.io/packs/kas.ekpack |
 | `fin` | `fin` | T2 | Finnish | Finnish: Biblica® Avoin Elävä uutinen: Uusi testamentti vapaasti kerrottuna (New Testament) | 27 | 7636 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/fin/ | https://ekovoz.github.io/packs/fin.ekpack |
 | `nob` | `nob` | T2 | Norwegian Bokmål | Norwegian Living NT | 27 | 7747 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/nob/ | https://ekovoz.github.io/packs/nob.ekpack |
 | `slk` | `slk` | T2 | Slovak | Slovak NT | 27 | 7953 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/slk/ | https://ekovoz.github.io/packs/slk.ekpack |
@@ -97,7 +106,9 @@
 | `mni` | `mni` | T2 | Manipuri | Meitei Bible | 27 | 7927 | `CC-BY-4.0` | https://ekovoz.github.io/pdf/mni/ | https://ekovoz.github.io/packs/mni.ekpack |
 | `ahr` | `ahr` | T2 | Ahirani | Ahirani Matthew and Mark | 38 | 14537 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/ahr/ | https://ekovoz.github.io/packs/ahr.ekpack |
 | `quc` | `quc` | T2 | K'iche' | K’iche’ of Totonicapan NT | 27 | 7955 | `CC-BY-4.0` | https://ekovoz.github.io/pdf/quc/ | https://ekovoz.github.io/packs/quc.ekpack |
+| `toi` | `toi` | T2 | Chitonga | Shanjo / Chitonga NT | 27 | 7957 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/toi/ | https://ekovoz.github.io/packs/toi.ekpack |
 | `yao` | `yao` | T2 | Yao | Yao NT | 27 | 7957 | `CC-BY-4.0` | https://ekovoz.github.io/pdf/yao/ | https://ekovoz.github.io/packs/yao.ekpack |
+| `efi` | `efi` | T2 | Efịk | Open Efik Living New Testament | 27 | 7957 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/efi/ | https://ekovoz.github.io/packs/efi.ekpack |
 | `isl` | `isl` | T2 | Icelandic | Biblica Opna Lifandi Orð | 28 | 9893 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/isl/ | https://ekovoz.github.io/packs/isl.ekpack |
 | `sbk` | `sbk` | T2 | Safwa |  | 27 | 7949 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/sbk/ | https://ekovoz.github.io/packs/sbk.ekpack |
 | `alw` | `alw` | T2 | Alaba-K’abeena | Alaba-K’abeena NT | 27 | 7915 | `CC-BY-SA-4.0` | https://ekovoz.github.io/pdf/alw/ | https://ekovoz.github.io/packs/alw.ekpack |
