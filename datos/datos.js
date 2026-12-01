@@ -338,11 +338,32 @@ async function bootDatosPortal() {
       if (countriesDoc && Number(countriesDoc.total_countries) > 0) {
         const isEn = activeDatosUiLocale === "en";
         const cTitle = isEn
-          ? `Noah's Ark · ${Number(countriesDoc.total_countries)} Countries (ISO 3166-1 · HRV v1.2.0)`
-          : `Arca de Noé · ${Number(countriesDoc.total_countries)} Países (ISO 3166-1 · HRV v1.2.0)`;
+          ? `Noah's Ark · ${Number(countriesDoc.total_countries)} Countries (ISO 3166-1 · HRV v1.3.0)`
+          : `Arca de Noé · ${Number(countriesDoc.total_countries)} Países (ISO 3166-1 · HRV v1.3.0)`;
         const cSummary = isEn
           ? `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nat: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Vehicular Only: ${Number(countriesDoc.vehicular_only_countries)} · No open pack or official bridge: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`
           : `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nac: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Solo Puente: ${Number(countriesDoc.vehicular_only_countries)} · Sin pack abierto ni puente oficial: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`;
+        const t1TierRow = Array.isArray(censusJson?.tier_completeness?.tiers)
+          ? censusJson.tier_completeness.tiers.find((t) => String(t.tier || "") === "T1" || Number(t.tier_num) === 1)
+          : null;
+        const t1L1M = Number(t1TierRow?.l1_speakers || 0) / 1e6;
+        const t1CountryM = Number(countriesDoc.t1_majority_population || 0) / 1e6;
+        const intraGapM = Math.max(0, t1CountryM - t1L1M);
+        const bridgeBadgeHtml = t1TierRow
+          ? `<div class="ek-row-wrap ek-mt-xs"><span class="workshop-info-badge"><strong>${isEn ? "Country vs. L1 Bridge" : "Puente País vs. L1"}:</strong> ${t1CountryM.toFixed(1)}M − ${t1L1M.toFixed(1)}M = ${intraGapM.toFixed(1)}M (${isEn ? "intra-country minority L1 gap" : "brecha L1 intra-país"})</span></div>`
+          : "";
+        const regRows = (Array.isArray(countriesDoc.macro_regions) ? countriesDoc.macro_regions : [])
+          .map((r) => {
+            const rName = isEn ? r.region_name_en : r.region_name_es;
+            const popM = (Number(r.population || 0) / 1e6).toFixed(1);
+            const pctMaj = Number(r.pct_region_t1_majority_population || 0).toFixed(1);
+            const openGapM = (Number(r.structural_open_gap_population || 0) / 1e6).toFixed(1);
+            return `<tr><td><code>R${String(r.macro_region_id).padStart(2, "0")}</code></td><td>${esc(rName)}</td><td>${Number(r.country_count)}</td><td>${popM}M</td><td>${Number(r.t1_majority_countries)} (${pctMaj}%)</td><td>${Number(r.structural_open_gap_countries)} (${openGapM}M)</td></tr>`;
+          })
+          .join("");
+        const regTableHtml = regRows
+          ? `<table class="ek-table ek-mt-xs"><thead><tr><th>ID</th><th>${isEn ? "Macro-Region (12)" : "Macrorregión (12)"}</th><th>${isEn ? "Countries" : "Países"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>T1Majority</th><th>${isEn ? "Open Gap (H1)" : "Brecha Abierta (H1)"}</th></tr></thead><tbody>${regRows}</tbody></table>`
+          : "";
         const causeLabel = (gc) => {
           if (gc === "covered_t1_majority") return isEn ? "Closed T1 L1 #1" : "Cerrado T1 L1 #1";
           if (gc === "diglossia_literary_bridge") return isEn ? "Diglossia literary bridge" : "Puente literario diglósico";
@@ -373,7 +394,7 @@ async function bootDatosPortal() {
             return `<tr><td><code>${esc(c.iso2)}</code></td><td>${esc(cName)}</td><td>${popM}M</td><td>${esc(stLabel + bridgeNote)}</td><td>${causeCell}</td><td><code>${esc((c.primary_l1_iso3 || []).join(", "))}</code></td></tr>`;
           })
           .join("");
-        countryBlockHtml = `<section class="ek-mt-md"><h3 class="ek-h3">${esc(cTitle)}</h3><p class="ek-meta ek-m-0">${esc(cSummary)} · <a href="../data/country_noahs_ark.json" download>country_noahs_ark.json</a></p>${gcBar ? `<div class="ek-row-wrap ek-mt-xs">${gcBar}</div>` : ""}<table class="ek-table"><thead><tr><th>ISO2</th><th>${isEn ? "Country" : "País"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Status" : "Estado"}</th><th>${isEn ? "HRV Root Cause" : "Causa Raíz (HRV)"}</th><th>L1</th></tr></thead><tbody>${gapRows}</tbody></table></section>`;
+        countryBlockHtml = `<section class="ek-mt-md"><h3 class="ek-h3">${esc(cTitle)}</h3><p class="ek-meta ek-m-0">${esc(cSummary)} · <a href="../data/country_noahs_ark.json" download>country_noahs_ark.json</a></p>${bridgeBadgeHtml}${gcBar ? `<div class="ek-row-wrap ek-mt-xs">${gcBar}</div>` : ""}${regTableHtml}<table class="ek-table"><thead><tr><th>ISO2</th><th>${isEn ? "Country" : "País"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Status" : "Estado"}</th><th>${isEn ? "HRV Root Cause" : "Causa Raíz (HRV)"}</th><th>L1</th></tr></thead><tbody>${gapRows}</tbody></table></section>`;
       }
       ndRadarSlot.innerHTML = `<p class="ek-meta ek-m-0">${esc(headLabel)}</p><table class="ek-table"><thead><tr><th>#</th><th>ISO</th><th>L1</th><th>Puente T1</th></tr></thead><tbody>${rows}</tbody></table>${countryBlockHtml}`;
     } catch {
