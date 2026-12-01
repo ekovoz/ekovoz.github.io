@@ -69,18 +69,35 @@ export function renderCensusCard(censusData, uiLocale = activeDatosUiLocale) {
     : Array.isArray(census.regions)
       ? census.regions
       : [];
-  const tiers = isEn
-    ? [
-      { label: "Tier 0 · Hebrew / Greek", count: 2 },
-      { label: "Tier 1 · Complete Bible (66)", count: 1020 },
-      { label: "Tier 2 · NT + OT in review", count: 1550 },
-      { label: "Tiers 3–4 · Portions & oral guides", count: 4594 },
-    ]
+  const rawTiers = Array.isArray(census.tier_completeness?.tiers)
+    ? census.tier_completeness.tiers
+    : Array.isArray(census.tiers)
+      ? census.tiers
+      : [];
+  const tierMap = new Map(rawTiers.map((t) => [String(t.tier || `T${t.tier_num}`), Number(t.active_count || 0)]));
+  const tiers = rawTiers.length > 0
+    ? (isEn
+      ? [
+        { label: "Tier 0 · Original Sources (HE/GRC)", count: tierMap.get("T0") ?? 2 },
+        { label: "Tier 1 · Complete Human Bible (66/66)", count: tierMap.get("T1") ?? 0 },
+        { label: "Tier 2 · Complete NT (27 books)", count: tierMap.get("T2") ?? 0 },
+        { label: "Tier 3 · Verified Portions", count: tierMap.get("T3") ?? 0 },
+        { label: "Tier 4 · Oral Workshop Ready", count: tierMap.get("T4") ?? 0 },
+      ]
+      : [
+        { label: "Tier 0 · Fuentes Originales (HE/GRC)", count: tierMap.get("T0") ?? 2 },
+        { label: "Tier 1 · Biblia Humana Completa (66/66)", count: tierMap.get("T1") ?? 0 },
+        { label: "Tier 2 · Nuevo Testamento Completo (27)", count: tierMap.get("T2") ?? 0 },
+        { label: "Tier 3 · Porciones Verificadas", count: tierMap.get("T3") ?? 0 },
+        { label: "Tier 4 · Taller Oral Listo", count: tierMap.get("T4") ?? 0 },
+      ])
     : [
-      { label: "Tier 0 · Hebreo / Griego", count: 2 },
-      { label: "Tier 1 · Biblia completa (66)", count: 1020 },
-      { label: "Tier 2 · NT + AT en revisión", count: 1550 },
-      { label: "Tiers 3–4 · Porciones y guía oral", count: 4594 },
+      {
+        label: isEn
+          ? "Catalog status · Syncing live Tier counts from master_census_summary.json"
+          : "Estado del catálogo · Sincroniza conteos vivos desde master_census_summary.json",
+        count: totalLangs,
+      },
     ];
 
   const tiersHtml = tiers
@@ -321,28 +338,42 @@ async function bootDatosPortal() {
       if (countriesDoc && Number(countriesDoc.total_countries) > 0) {
         const isEn = activeDatosUiLocale === "en";
         const cTitle = isEn
-          ? `Noah's Ark · ${Number(countriesDoc.total_countries)} Countries (ISO 3166-1)`
-          : `Arca de Noé · ${Number(countriesDoc.total_countries)} Países (ISO 3166-1)`;
+          ? `Noah's Ark · ${Number(countriesDoc.total_countries)} Countries (ISO 3166-1 · HRV v1.2.0)`
+          : `Arca de Noé · ${Number(countriesDoc.total_countries)} Países (ISO 3166-1 · HRV v1.2.0)`;
         const cSummary = isEn
-          ? `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nat: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Vehicular Only: ${Number(countriesDoc.vehicular_only_countries)} · 0 Coverage: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`
-          : `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nac: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Solo Puente: ${Number(countriesDoc.vehicular_only_countries)} · 0 Cobertura: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`;
+          ? `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nat: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Vehicular Only: ${Number(countriesDoc.vehicular_only_countries)} · No open pack or official bridge: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`
+          : `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nac: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Solo Puente: ${Number(countriesDoc.vehicular_only_countries)} · Sin pack abierto ni puente oficial: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`;
+        const causeLabel = (gc) => {
+          if (gc === "covered_t1_majority") return isEn ? "Closed T1 L1 #1" : "Cerrado T1 L1 #1";
+          if (gc === "diglossia_literary_bridge") return isEn ? "Diglossia literary bridge" : "Puente literario diglósico";
+          if (gc === "legal_nd_wall") return isEn ? "Legal -ND / © wall" : "Muro legal -ND / ©";
+          if (gc === "reserved_synthetic_pipeline") return isEn ? "Reserved synthetic pipeline" : "Ruta sintética reservada";
+          return isEn ? "Structural open gap (H1/pull)" : "Brecha estructural abierta";
+        };
+        const gcBar = (Array.isArray(countriesDoc.gap_cause_buckets) ? countriesDoc.gap_cause_buckets : [])
+          .map((gb) => `<span class="workshop-info-badge"><strong>${esc(causeLabel(gb.gap_cause))}:</strong> ${Number(gb.country_count)} (${Number(gb.pct_population || 0).toFixed(1)}%)</span>`)
+          .join(" ");
         const gapRows = (Array.isArray(countriesDoc.top_priority_gaps) ? countriesDoc.top_priority_gaps : [])
           .slice(0, 15)
           .map((c) => {
             const cName = isEn ? c.name_en : c.name_es;
             const popM = (Number(c.population || 0) / 1e6).toFixed(2);
             const stLabel = c.status === "uncovered_zero"
-              ? (isEn ? "0 Coverage" : "0 Cobertura")
+              ? (isEn ? "No open pack or bridge" : "Sin pack abierto ni puente")
               : c.status === "vehicular_only"
                 ? (isEn ? "Vehicular Only" : "Solo Puente")
                 : c.status === "t1_co_national"
                   ? (isEn ? "Co-National T1 (L1 #1 missing)" : "T1 Co-Nac (falta L1 #1)")
                   : "T2/T3";
             const bridgeNote = c.matched_bridge_iso3 ? ` (${c.matched_bridge_iso3})` : "";
-            return `<tr><td><code>${esc(c.iso2)}</code></td><td>${esc(cName)}</td><td>${popM}M</td><td>${esc(stLabel + bridgeNote)}</td><td><code>${esc((c.primary_l1_iso3 || []).join(", "))}</code></td></tr>`;
+            const isActionable = c.gap_cause === "structural_open_gap" || c.gap_cause === "reserved_synthetic_pipeline";
+            const causeCell = isActionable
+              ? `${esc(causeLabel(c.gap_cause))} · <a href="#datosDraftFileInput">${isEn ? "Open Workshop" : "Abrir Taller"}</a>`
+              : esc(causeLabel(c.gap_cause));
+            return `<tr><td><code>${esc(c.iso2)}</code></td><td>${esc(cName)}</td><td>${popM}M</td><td>${esc(stLabel + bridgeNote)}</td><td>${causeCell}</td><td><code>${esc((c.primary_l1_iso3 || []).join(", "))}</code></td></tr>`;
           })
           .join("");
-        countryBlockHtml = `<section class="ek-mt-md"><h3 class="ek-h3">${esc(cTitle)}</h3><p class="ek-meta ek-m-0">${esc(cSummary)} · <a href="../data/country_noahs_ark.json" download>country_noahs_ark.json</a></p><table class="ek-table"><thead><tr><th>ISO2</th><th>${isEn ? "Country" : "País"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Status" : "Estado"}</th><th>L1</th></tr></thead><tbody>${gapRows}</tbody></table></section>`;
+        countryBlockHtml = `<section class="ek-mt-md"><h3 class="ek-h3">${esc(cTitle)}</h3><p class="ek-meta ek-m-0">${esc(cSummary)} · <a href="../data/country_noahs_ark.json" download>country_noahs_ark.json</a></p>${gcBar ? `<div class="ek-row-wrap ek-mt-xs">${gcBar}</div>` : ""}<table class="ek-table"><thead><tr><th>ISO2</th><th>${isEn ? "Country" : "País"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Status" : "Estado"}</th><th>${isEn ? "HRV Root Cause" : "Causa Raíz (HRV)"}</th><th>L1</th></tr></thead><tbody>${gapRows}</tbody></table></section>`;
       }
       ndRadarSlot.innerHTML = `<p class="ek-meta ek-m-0">${esc(headLabel)}</p><table class="ek-table"><thead><tr><th>#</th><th>ISO</th><th>L1</th><th>Puente T1</th></tr></thead><tbody>${rows}</tbody></table>${countryBlockHtml}`;
     } catch {
