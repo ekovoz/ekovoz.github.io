@@ -61,7 +61,7 @@ R: 128,
 export function renderPrintActiveWorkBannerHtml(state = {}) {
 const workCtx = resolveActiveWorkDrawerContext(state);
 if (!workCtx.isSisterWork) return "";
-const isEn = String(state?.uiLocale || "es").trim().toLowerCase().startsWith("en");
+const isEn = !String(state?.uiLocale || "es").trim().toLowerCase().startsWith("es");
 const scopeCopy =
 workCtx.activeWork === "felices"
 ? isEn
@@ -184,7 +184,7 @@ resolvedCardPaper,
 }
 
 export function renderFieldRefugeAndChecklistHtml(profilesArtifact = null, uiLocale = "es", { surfacePlane = "editorial" } = {}) {
-const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
 const isStudio = surfacePlane === "technical";
 const fieldPdfs = profilesArtifact?.field_pdfs || {};
 const refugePath = String(fieldPdfs?.refugio_4_hojas?.path || "obras/biblia/campo/refugio_4_hojas.pdf");
@@ -230,7 +230,7 @@ activeBranchId = "",
 activeTypologyId = "",
 uiLocale = "es",
 } = {}) {
-const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
 const branchOptions = (Array.isArray(branches) ? branches : []).map((b) => {
 const id = String(b?.id || "");
 const name = String(b?.label || b?.parsed?.family_name || id).replace(/^G_\d+_/i, "").replace(/_/g, " ");
@@ -356,7 +356,7 @@ a.click?.();
  * las especificaciones TOML crudas (`print_profiles_14[].raw_preview`) y telemetría de motores Rust (`SLICE-EKO-HIG6-12`).
  */
 export function renderCompactPdfPortalsSelectHtml(portalsRawHtml = "", uiLocale = "es") {
-const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
 const primaryLinkMatch = String(portalsRawHtml).match(/<a class="btn-modal-action" href="([^"]+)">([^<]+)<\/a>/);
 if (!primaryLinkMatch) return String(portalsRawHtml || "");
 const opts = Array.from(String(portalsRawHtml).matchAll(/href="(pdf\/([^"]+)\/index\.html)"[^>]*>([^<]+)<\/a>/g))
@@ -370,7 +370,7 @@ export function renderEditorialPreviewsAndEngineTelemetryHtml({
 editorialProfiles = null,
 uiLocale = "es",
 } = {}) {
-const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
 const previewFiles = ["0001.png", "0006.png", "0007.png", "0008.png", "0016.png", "0018.png"];
 const thumbsHtml = previewFiles
 .map(

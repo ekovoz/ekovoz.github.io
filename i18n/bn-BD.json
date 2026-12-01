@@ -284,6 +284,8 @@
     "about.guides.summary": "CC0 1.0 Public Edition (Berne Conv. 15.3) · Local SHA-256 integrity verification.",
     "about.guides.index": "34 technical guides (llms.txt)",
     "about.guides.full": "Full documentation",
-    "about.guides.manifest": "SHA-256 Manifest"
+    "about.guides.manifest": "SHA-256 Manifest",
+    "mostrador.status.unavailable": "এই ভাষা বা অংশটি এখনও উপলব্ধ নয়।",
+    "mostrador.action.retry": "আবার চেষ্টা করুন"
   }
 }

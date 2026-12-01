@@ -284,6 +284,8 @@
     "about.guides.summary": "CC0 1.0 Public Edition (Berne Conv. 15.3) · Local SHA-256 integrity verification.",
     "about.guides.index": "Index de 34 guides (llms.txt)",
     "about.guides.full": "Documentation complète",
-    "about.guides.manifest": "Manifeste SHA-256"
+    "about.guides.manifest": "Manifeste SHA-256",
+    "mostrador.status.unavailable": "Cette langue ou ce passage n'est pas encore disponible.",
+    "mostrador.action.retry": "Réessayer"
   }
 }
