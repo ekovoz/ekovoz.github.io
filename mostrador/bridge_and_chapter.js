@@ -679,7 +679,7 @@ export function renderChapterPreviewHtml(
         )}</bdi></span></div>`
       );
     }
-    const diglossicHtml = options.diglossicBridge ? renderDiglossicParallelBridge({ lang, book, chapter, ...(typeof options.diglossicBridge === "object" ? options.diglossicBridge : {}) }) : "";
+    const diglossicHtml = options.diglossicBridge ? renderDiglossicParallelBridge({ lang, book, chapter, uiLocale: options.uiLocale || i18n?.locale || "es", ...(typeof options.diglossicBridge === "object" ? options.diglossicBridge : {}) }) : "";
     return `<article class="bible-trimodal-chapter mostrador-bilingue-diptych" data-book="${escapeHtml(
       book
     )}" data-chapter="${Number(chapter)}" data-lang="${escapeHtml(
@@ -797,6 +797,7 @@ export function renderChapterPreviewHtml(
       lang,
       book,
       chapter,
+      uiLocale: options.uiLocale || i18n?.locale || "es",
       ...(typeof options.diglossicBridge === "object" ? options.diglossicBridge : {}),
     })
     : "";
