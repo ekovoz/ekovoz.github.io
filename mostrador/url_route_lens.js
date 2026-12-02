@@ -53,6 +53,18 @@ const DEFAULT_CORPUS_LANG_BY_UI_MAP = Object.freeze({
   ar: "ar",
   ur: "ur",
   fa: "fa",
+  vie: "vie",
+  vi: "vie",
+  mya: "mya",
+  my: "mya",
+  npi: "npi",
+  ne: "npi",
+  lao: "lao",
+  lo: "lao",
+  sw: "sw",
+  swh: "sw",
+  hau: "hau",
+  ha: "hau",
 });
 
 export function normalizeRouteIntent(rawIntent = "", rawMode = "") {
