@@ -19,6 +19,7 @@ import {
   renderDecoupledLanguageSelectorHtml,
 } from "./language_selector_view.js";
 import { hydratePackLanguagesFromManifest } from "./reference.js";
+import { lookupSeBridgeForIso } from "./se_bridge_core.js";
 
 export const POLYGLOT_RECYCLED_WINDOW_CAP = 36;
 
@@ -235,6 +236,20 @@ export function renderVerifiedCorpusPillsHtml(
  * Conecta el navegador políglota de corpus (7,164 lenguas SIL + catálogo SSOT), el selector de lengua
  * puente libre (`62/38`) y el selector de idioma de interfaz (`uiLocale`) dentro de Preferencias `Aa`.
  */
+export function renderScriptureEarthBridgeBannerHtml(seMatch, { uiLocale = "es", langLabel = "" } = {}) {
+  if (!seMatch || !seMatch.url) return "";
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const title = langLabel ? `${escapeHtml(langLabel)} · ` : "";
+  const badges = Array.isArray(seMatch.badges) && seMatch.badges.length > 0
+    ? ` (${escapeHtml(seMatch.badges.join(" · "))})`
+    : "";
+  const lead = isEn
+    ? "Partner catalog link (copyrighted by local partners):"
+    : "Catálogo aliado con derechos de socios locales:";
+  const cta = isEn ? "Open on ScriptureEarth.org" : "Abrir en ScriptureEarth.org";
+  return `<div class="ek-se-bridge-card" data-se-iso="${escapeHtml(seMatch.iso)}">${title}${lead} <a href="${escapeHtml(seMatch.url)}" target="_blank" rel="noopener noreferrer">${cta}</a>${badges}</div>`;
+}
+
 export function bindCorpusPolyglotAndUiPreferences({
   state,
   dataLayer,
@@ -302,6 +317,47 @@ export function bindCorpusPolyglotAndUiPreferences({
     return state.regionIndex;
   };
 
+  const ensureSeBridgeIndexLoaded = async () => {
+    if (state.seBridgeIndex?.items) return state.seBridgeIndex;
+    try {
+      if (typeof globalThis.fetch === "function") {
+        const res = await globalThis.fetch("data/se_bridge_index.json");
+        if (res && res.ok) {
+          state.seBridgeIndex = await res.json();
+          return state.seBridgeIndex;
+        }
+      }
+    } catch { /* Graceful offline/test fallback */ }
+    state.seBridgeIndex = { schema: "se-bridge-v1", items: {} };
+    return state.seBridgeIndex;
+  };
+  const projectSeBridgeHint = async (candidateEntry) => {
+    if (!windowHost || !candidateEntry) return;
+    const rawCode = String(candidateEntry.iso639_3 || candidateEntry.code || "").trim().toLowerCase();
+    if (!rawCode || VERIFIED_CORPUS_ISO_SET.has(rawCode)) return;
+    const seIdx = await ensureSeBridgeIndexLoaded();
+    const match = lookupSeBridgeForIso(seIdx, rawCode, {
+      uiLocale: state.uiLocale || "es",
+      regime: state.empiricalRegime || "R1",
+      ooniSeStatus: state.ooniSeStatus || "ok",
+    });
+    let slot = targetDoc?.querySelector?.('[data-se-bridge-slot="true"]') || windowHost._seBridgeSlot || null;
+    if (!slot && typeof targetDoc?.createElement === "function" && windowHost.parentNode?.insertBefore) {
+      slot = targetDoc.createElement("div");
+      slot.className = "ek-muted";
+      slot.setAttribute?.("data-se-bridge-slot", "true");
+      windowHost.parentNode.insertBefore(slot, windowHost.nextSibling || null);
+    }
+    if (!slot) return;
+    windowHost._seBridgeSlot = slot;
+    const html = renderScriptureEarthBridgeBannerHtml(match, {
+      uiLocale: state.uiLocale || "es",
+      langLabel: candidateEntry.displayLabel || rawCode,
+    });
+    slot.innerHTML = html;
+    slot.hidden = !html;
+  };
+
   const VERIFIED_CORPUS_ISO_SET = new Set([
     "es", "spa", "es-1909", "en", "eng", "pt", "por", "fr", "fra", "de", "deu",
     "it", "ita", "he", "heb", "grc", "ell", "ar", "arb", "fa", "fas", "ur", "urd",
@@ -353,6 +409,13 @@ export function bindCorpusPolyglotAndUiPreferences({
       windowCountBadge.textContent = capped.length > 0
         ? (isEnUi ? `Showing 1–${capped.length} of 7,164 languages` : `Mostrando 1–${capped.length} de 7,164 lenguas`)
         : (isEnUi ? "0 matches in 7,164 languages" : "0 coincidencias en 7,164 lenguas");
+    }
+    const firstExternal = capped.find((x) => !VERIFIED_CORPUS_ISO_SET.has(String(x?.iso639_3 || x?.code || "").toLowerCase()));
+    if (cleanQ && firstExternal) {
+      projectSeBridgeHint(firstExternal).catch(() => {});
+    } else if (windowHost?._seBridgeSlot) {
+      windowHost._seBridgeSlot.hidden = true;
+      windowHost._seBridgeSlot.innerHTML = "";
     }
   };
 
