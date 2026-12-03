@@ -286,6 +286,23 @@
     "about.guides.full": "Documentation complète",
     "about.guides.manifest": "Manifeste SHA-256",
     "mostrador.status.unavailable": "Cette langue ou ce passage n'est pas encore disponible.",
-    "mostrador.action.retry": "Réessayer"
+    "mostrador.action.retry": "Réessayer",
+    "support.intro": "Discreet support & contact channel. Anonymous by default, zero trackers or cookies.",
+    "support.topic_label": "Category",
+    "support.topic_bug": "Bug / Visual issue",
+    "support.topic_translation": "Translation fix",
+    "support.topic_language": "Request language / partnership",
+    "support.topic_offline": "Offline packs / Printing",
+    "support.topic_general": "General message",
+    "support.message_label": "Message",
+    "support.message_placeholder": "Describe passage, language, device, or issue...",
+    "support.reply_label": "Contact for reply (optional — leave blank for full anonymity)",
+    "support.reply_placeholder": "Optional email, WhatsApp, or handle...",
+    "support.submit_btn": "Send message",
+    "support.sending_btn": "Sending...",
+    "support.copy_btn": "Copy structured report",
+    "support.copied_ok": "Structured report copied to clipboard.",
+    "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
   }
 }

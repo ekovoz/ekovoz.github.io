@@ -286,6 +286,23 @@
     "about.guides.full": "Documentación completa",
     "about.guides.manifest": "Manifiesto SHA-256",
     "mostrador.status.unavailable": "Este idioma o pasaje aún no está disponible.",
-    "mostrador.action.retry": "Reintentar"
+    "mostrador.action.retry": "Reintentar",
+    "support.intro": "Canal discreto de soporte y contacto. Anónimo por defecto, sin rastreadores ni cookies.",
+    "support.topic_label": "Categoría",
+    "support.topic_bug": "Fallo visual o técnico",
+    "support.topic_translation": "Corrección de traducción",
+    "support.topic_language": "Solicitar idioma o alianza",
+    "support.topic_offline": "Paquetes offline o impresión",
+    "support.topic_general": "Mensaje general",
+    "support.message_label": "Mensaje",
+    "support.message_placeholder": "Describe el pasaje, idioma, dispositivo o incidencia...",
+    "support.reply_label": "Contacto para responderte (opcional — déjalo vacío si prefieres anonimato)",
+    "support.reply_placeholder": "Correo, WhatsApp o usuario opcional...",
+    "support.submit_btn": "Enviar mensaje",
+    "support.sending_btn": "Enviando...",
+    "support.copy_btn": "Copiar reporte estructurado",
+    "support.copied_ok": "Reporte estructurado copiado al portapapeles.",
+    "support.sent_ok": "Mensaje enviado con éxito al equipo editorial de Ekovoz.",
+    "support.fallback_notice": "No hubo conexión directa (o el relay no está disponible). Tu texto sigue intacto: pulsa «Copiar reporte estructurado»."
   }
 }

@@ -379,90 +379,12 @@ export function bindProvenanceVerifierEvents(containerEl, provenance = null, uiL
   });
 }
 
-export function bindSupportContactDialog({ state = {}, store = null, doc = null, getEl } = {}) {
-  const resolve = typeof getEl === "function" ? (id) => getEl(id, doc) : (id) => doc?.getElementById?.(id) || null;
-  const isEn = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const aboutHost = resolve("aboutGuidesVerifyDynamicHost");
-  if (aboutHost) {
-    aboutHost.innerHTML =
-      `<div class="ek-stack-xs">` +
-      `<p class="ek-meta ek-m-0">${isEn ? "Open verification: local Ed25519 signature + Merkle SHA-256 receipt + Berne 15.3 open-authorship metadata and 34 llms/*.md technical guides." : "Verificación abierta: firma local Ed25519 + recibo Merkle SHA-256 + aviso Convenio de Berna 15.3 y las 34 guías llms/*.md."}</p>` +
-      `<a class="uls-chip" href="packs/packs_manifest.json" target="_blank" rel="noopener">${isEn ? "Ed25519 + Merkle packs manifest" : "Manifiesto Ed25519 + Merkle de .ekpack"}</a>` +
-      `</div>`;
-  }
-  const btn = resolve("footerContactBtn");
-  const dialog = resolve("supportContactDialog");
-  const body = resolve("supportContactDialogBody");
-  const closeBtn = resolve("btnCloseSupportDialog");
-  if (!btn || !dialog || !body) return false;
-  const renderForm = () => {
-    body.innerHTML =
-      `<form id="supportContactForm" class="support-contact-form">` +
-      `<p class="support-intro">${isEn ? "Offline-first incident & collaboration channel. No trackers; direct fallback via encrypted email." : "Canal discreto de soporte e incidencias. Sin rastreadores y con respaldo directo por correo cifrado."}</p>` +
-      `<label class="support-field-label">${isEn ? "Category" : "Categoría"}<select id="supportTopicSelect" name="topic"><option value="bug">${isEn ? "Bug / Layout issue" : "Fallo visual o técnico"}</option><option value="translation">${isEn ? "Translation fix" : "Corrección de traducción"}</option><option value="offline">${isEn ? "Offline packs / Print" : "Paquetes offline / Impresión"}</option></select></label>` +
-      `<label class="support-field-label">${isEn ? "Message" : "Mensaje"}<textarea id="supportMessageInput" name="message" rows="3" placeholder="${isEn ? "Describe passage, device or screenshot..." : "Describe el pasaje, dispositivo o incidencia..."}"></textarea></label>` +
-      `<label class="support-honeypot-field" hidden aria-hidden="true">Website<input type="text" id="supportHoneypotInput" name="website_hp" tabindex="-1" autocomplete="off" /></label>` +
-      `<div class="support-form-actions">` +
-      `<button type="submit" id="btnSubmitSupportReport" class="btn-modal-action">${isEn ? "Prepare Report" : "Preparar reporte"}</button>` +
-      `<a id="supportProtonFallbackLink" class="uls-chip" href="mailto:ekovoz-support@proton.me?subject=Ekovoz%20Report">${isEn ? "✉️ Encrypted contact (requires internet)" : "✉️ Contacto cifrado · requiere internet"}</a>` +
-      `</div>` +
-      `<div id="supportReportStatus" role="status" aria-live="polite"></div>` +
-      `</form>`;
-  };
-  renderForm();
-
-  if (!btn._supportOpenBound && typeof btn.addEventListener === "function") {
-    btn._supportOpenBound = true;
-    btn.addEventListener("click", () => {
-      renderForm();
-      state.activeModal = "support";
-      store?.setState?.({ activeModal: "support" }, "modal");
-      if (typeof dialog.showModal === "function") {
-        try {
-          if (!dialog.open) dialog.showModal();
-        } catch {
-          dialog.open = true;
-        }
-      } else {
-        dialog.open = true;
-        dialog.removeAttribute?.("hidden");
-      }
-    });
-  }
-
-  if (!body._supportSubmitBound && typeof body.addEventListener === "function") {
-    body._supportSubmitBound = true;
-    body.addEventListener("submit", (e) => {
-      e?.preventDefault?.();
-      const hp = resolve("supportHoneypotInput");
-      const status = resolve("supportReportStatus");
-      if (hp && String(hp.value || "").trim().length > 0) {
-        if (status) {
-          status.textContent = isEn ? "Blocked by anti-bot honeypot." : "Bloqueado por filtro antispam.";
-          status.setAttribute?.("data-honeypot-blocked", "true");
-        }
-        return;
-      }
-      const msg = String(resolve("supportMessageInput")?.value || "").trim();
-      const topic = String(resolve("supportTopicSelect")?.value || "bug");
-      const mailto = `mailto:ekovoz-support@proton.me?subject=${encodeURIComponent(`[Ekovoz ${topic}]`)}&body=${encodeURIComponent(msg || "Ekovoz report")}`;
-      const link = resolve("supportProtonFallbackLink");
-      if (link) link.href = mailto;
-      if (status) {
-        status.textContent = isEn ? "Ready to send via encrypted email (requires internet)." : "Listo para enviar por correo cifrado (requiere conexión).";
-        status.setAttribute?.("data-honeypot-blocked", "false");
-      }
-    });
-  }
-
-  if (closeBtn && !closeBtn._supportCloseBound && typeof closeBtn.addEventListener === "function") {
-    closeBtn._supportCloseBound = true;
-    closeBtn.addEventListener("click", () => {
-      if (typeof dialog.close === "function") dialog.close();
-      else dialog.open = false;
-      state.activeModal = null;
-      store?.setState?.({ activeModal: null }, "modal");
-    });
-  }
-  return true;
-}
+export {
+  CONTACT_VERSION,
+  SUPPORT_TOPICS,
+  bindSupportContactDialog,
+  buildNonPiiSupportContext,
+  buildStructuredSupportReport,
+  resolveSupportCopy,
+  submitSupportContact,
+} from "./support_contact_modal.js";

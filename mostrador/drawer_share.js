@@ -11,15 +11,12 @@ import { formatFontsSummaryLabel } from "./catalog_counts_ssot.js";
 import { lookupPericopeConstructiveReceipt } from "./diachronic_register.js";
 import { bindSurfaceActions, patchStoreState } from "./dom_patch.js";
 import { isRtlLocale } from "./i18n.js";
-import { renderStationeryPostcardHtml } from "./print_work_and_photocopy.js";
-import { INTENT_LAYER_CONTRACT, resolveActiveWorkDrawerContext, resolveSurfacePlane, resolveWorkDrawerAdapter, validateTwoLayerContract } from "./projection_contract.js";
 import {
     CANONICAL_ECO_PACKS_MANIFEST,
     SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
     STORED_ECO_PACKS,
     buildEkpackSigningMessageV2,
     buildFullCorpusDeflateQuineHtml,
-    buildQuineHtml,
     commitVerifiedPackToIndexedDb,
     decodeRfc8878RawZstdFrameJs,
     exportBundleAsFile,
@@ -37,6 +34,8 @@ import {
     verifyEd25519ManifestSignature,
     verifyEd25519ManifestSignatureWebCrypto
 } from "./offline_mesh.js";
+import { renderStationeryPostcardHtml } from "./print_work_and_photocopy.js";
+import { INTENT_LAYER_CONTRACT, resolveActiveWorkDrawerContext, resolveSurfacePlane, resolveWorkDrawerAdapter, validateTwoLayerContract } from "./projection_contract.js";
 
 import { bindAuthenticitySheetIsolation, renderAuthenticityAndLicenseSheetHtml } from "./authenticity_sheet.js";
 import { resolveCanonicalBlockCode } from "./dosis.js";

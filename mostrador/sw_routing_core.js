@@ -1,10 +1,10 @@
 // ============================================================================
 // web/mostrador/sw_routing_core.js — Núcleo Puro Compartido del Service Worker
 // (SSOT ESM sin efectos secundarios; sincronizado hacia `web/sw.js` clásico).
-// Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 + HIG16 + D14-SEO (v65).
+// Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 + HIG16 + D14-SEO + OLA-INB1 (v66).
 // ============================================================================
 
-export const CACHE_NAME = "ekovoz-mostrador-v65";
+export const CACHE_NAME = "ekovoz-mostrador-v66";
 export const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 export const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -53,7 +53,9 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/docx_client_reader.js",
   "/mostrador/print_funnel_view.js",
   "/mostrador/workshop_elicit_and_cldf.js",
+  "/mostrador/inbox_relay_transport.js",
   "/mostrador/workshop_inbox_client.js",
+  "/mostrador/support_contact_modal.js",
   "/mostrador/authenticity_sheet.js",
   "/mostrador/drawer_share.js",
   "/mostrador/i18n.js",
@@ -73,6 +75,8 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/diachronic_register.js",
   "/mostrador/reference.js",
   "/mostrador/lang_funnel.js",
+  "/mostrador/language_capability_core.js",
+  "/mostrador/se_bridge_core.js",
   "/mostrador/language_selector_view.js",
   "/mostrador/mejorar.js",
   "/mostrador/mejorar_locks_pda.js",

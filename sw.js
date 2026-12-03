@@ -1,8 +1,8 @@
-// Ekovoz Service Worker clásico (v65.0.0 — Bóveda Soberana ekovoz-mostrador-v65, supersede ekovoz-mostrador-v20..v64, D14-SEO)
+// Ekovoz Service Worker clásico (v66.0.0 — Bóveda Soberana ekovoz-mostrador-v66, supersede ekovoz-mostrador-v20..v65, D14-SEO + OLA-INB1)
 // Cero sentencias ESM `export`/`import` para registro clásico universal; lógica pura espejo de `web/mostrador/sw_routing_core.js`.
 // Opt-in persistido en CacheStorage para sobrevivir la suspensión efímera de 30s; fallback HTML restringido a `mode === "navigate"`.
 
-const CACHE_NAME = "ekovoz-mostrador-v65";
+const CACHE_NAME = "ekovoz-mostrador-v66";
 const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -51,7 +51,9 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/docx_client_reader.js",
   "/mostrador/print_funnel_view.js",
   "/mostrador/workshop_elicit_and_cldf.js",
+  "/mostrador/inbox_relay_transport.js",
   "/mostrador/workshop_inbox_client.js",
+  "/mostrador/support_contact_modal.js",
   "/mostrador/authenticity_sheet.js",
   "/mostrador/drawer_share.js",
   "/mostrador/i18n.js",
@@ -71,6 +73,8 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/diachronic_register.js",
   "/mostrador/reference.js",
   "/mostrador/lang_funnel.js",
+  "/mostrador/language_capability_core.js",
+  "/mostrador/se_bridge_core.js",
   "/mostrador/language_selector_view.js",
   "/mostrador/mejorar.js",
   "/mostrador/mejorar_locks_pda.js",

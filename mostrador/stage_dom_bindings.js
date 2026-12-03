@@ -821,6 +821,7 @@ export function bindStageDomEvents(ctx = {}) {
       if (listEl) attachRovingTabindex(listEl, '[role="tab"]:not([hidden]), [data-context-sheet]:not([hidden])');
     }
   }
-  bindSupportContactDialog({ state, store: ctx.store, doc: targetDoc, getEl });
+  const rawSearch = typeof globalThis?.location?.search === "string" ? globalThis.location.search : "";
+  bindSupportContactDialog({ state, store: ctx.store, doc: targetDoc, getEl, search: rawSearch });
   return switchWork;
 }

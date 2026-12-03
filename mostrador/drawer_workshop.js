@@ -10,8 +10,11 @@ import { isClosedClassFunctionTag } from "./estudio.js";
 import {
   WORKSHOP_INBOX_DEFAULT_ENDPOINT, buildCommunityReviewBatch, buildWorkshopReviewContextCardForState,
   clearWorkshopTray, enqueueWorkshopApproval, enqueueWorkshopSuggestion, formatWorkshopBatchHumanText,
-  hydrateFieldWorkshopData, loadWorkshopTray, renderCascadeAndLadderHtml, renderImproveDrawerHtml,
-  renderWorkshopSubmitTrayHtml, removeWorkshopTrayItem, serializeWorkshopBatchJson,
+  hydrateFieldWorkshopData, loadWorkshopTray,
+  removeWorkshopTrayItem,
+  renderCascadeAndLadderHtml, renderImproveDrawerHtml,
+  renderWorkshopSubmitTrayHtml,
+  serializeWorkshopBatchJson,
   submitWorkshopBatch, syncWorkshopBeforeAfterPreview, validateWorkshopProposalInput,
 } from "./mejorar.js";
 import { resolveActiveWorkDrawerContext } from "./projection_contract.js";
@@ -20,7 +23,7 @@ import { projectSurfaceLayoutFromState } from "./surface_compositor.js";
 import { projectLiveChapterWithOverlays, resolveLiveOverlayEntryForOsis, resolveLiveVerseWithOverlay } from "./workshop_live_overlay.js";
 
 const workshopSlotRunner = createLatestSlotRunner();
-const TALLER_32_ZST_LANGS = new Set(["adn","ahr","alw","amo","asj","bdv","bfz","bgc","bwo","cug","dhn","dso","ekk","ena","fin","hau","hrv","hun","jid","kan","mni","ndg","nob","pol","pon","quc","reg","sbk","slk","stp","wbi","yao"]);
+const TALLER_32_ZST_LANGS = new Set(["adn", "ahr", "alw", "amo", "asj", "bdv", "bfz", "bgc", "bwo", "cug", "dhn", "dso", "ekk", "ena", "fin", "hau", "hrv", "hun", "jid", "kan", "mni", "ndg", "nob", "pol", "pon", "quc", "reg", "sbk", "slk", "stp", "wbi", "yao"]);
 export const HAREL_WORKSHOP_SUBTABS = ["patch", "ladder", "audit"];
 export function resolveOverlayEntryForOsis(state, lang = "es", osis = "") { return resolveLiveOverlayEntryForOsis(state, lang, osis); }
 export function resolveVerseWithOverlay(state, lang = "es", osis = "", base = "") { return resolveLiveVerseWithOverlay(state, lang, osis, base); }
@@ -346,7 +349,7 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
       if (btn.id === "btnCopyWorkshopBatch") {
         const summary = formatWorkshopBatchHumanText(batch, state.uiLocale || "es");
         if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(summary).catch(() => {});
+          await navigator.clipboard.writeText(summary).catch(() => { });
         }
         state.refreshWorkshopSubmitTray?.(isEn ? "Summary copied. Paste it in your preferred channel." : "Resumen copiado. Pégalo en tu canal seguro preferido.");
         return;

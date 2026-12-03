@@ -3,13 +3,15 @@
 // Decisiones D1-WSH1, D2-WSH1, D3-WSH1, D8-WSH1 · SLICE-EKO-WSH1-01
 // ============================================================================
 
+import {
+  postToInboxRelay,
+  resolveInboxEndpoint,
+  validateClientUrlPolicy,
+} from "./inbox_relay_transport.js";
+
 export const COMMUNITY_REVIEW_BATCH_VERSION = "ekovoz-batch-v1";
 export const WORKSHOP_TRAY_STORAGE_KEY = "ekovoz_workshop_tray_v1";
-export const WORKSHOP_INBOX_DEFAULT_ENDPOINT =
-  typeof globalThis !== "undefined" &&
-  typeof globalThis.__EKOVOZ_INBOX_ENDPOINT__ === "string"
-    ? globalThis.__EKOVOZ_INBOX_ENDPOINT__.trim()
-    : "";
+export const WORKSHOP_INBOX_DEFAULT_ENDPOINT = resolveInboxEndpoint();
 
 export const WORKSHOP_REASON_TAGS = [
   { id: "naturalness", es: "Suena más natural", en: "Sounds more natural" },
@@ -20,7 +22,6 @@ export const WORKSHOP_REASON_TAGS = [
 ];
 
 const memoryTrayFallback = new Map();
-const URL_SPAM_REGEX = /(?:https?:\/\/|www\.)\S+/i;
 const OSIS_REF_REGEX = /^[1-3]?[A-Z]{2,3}\.\d+\.\d+$/;
 const ISO_LANG_REGEX = /^[a-z]{2,3}(?:-[a-z0-9]+)?$/;
 
@@ -123,13 +124,15 @@ export function validateWorkshopProposalInput({
         : "Reduce el comentario opcional a menos de 400 caracteres.",
     };
   }
-  if (URL_SPAM_REGEX.test(cleanNew) || URL_SPAM_REGEX.test(cleanNote)) {
+  const urlCheckNew = validateClientUrlPolicy(cleanNew);
+  const urlCheckNote = validateClientUrlPolicy(cleanNote);
+  if (!urlCheckNew.ok || !urlCheckNote.ok) {
     return {
       ok: false,
       code: "LINKS_NOT_ALLOWED",
       message: isEn
-        ? "Links (http/www) are not allowed in verse suggestions."
-        : "No incluyas enlaces web (http/www) en las sugerencias.",
+        ? "External links are not allowed (only ekovoz.github.io, scriptureearth.org, ebible.org, archive.org, door43.org)."
+        : "Solo se permiten enlaces de Ekovoz, ScriptureEarth, eBible, Archive o Door43.",
     };
   }
   if (!hasBalancedDelimiters(cleanNew)) {
@@ -365,56 +368,28 @@ export function buildDirectGithubBatchIssueUrl(batch, repo = "ekovoz/ekovoz") {
  * Limpia `sessionStorage` al recibir 200/201; preserva la bandeja intacta ante fallo/offline.
  */
 export async function submitWorkshopBatch({
-  endpoint = WORKSHOP_INBOX_DEFAULT_ENDPOINT,
+  endpoint = "",
   batch = null,
   fetchImpl = typeof fetch === "function" ? fetch : null,
   storage = null,
   website = "",
+  nowMs = Date.now(),
+  timeoutMs = 10000,
 } = {}) {
   const items = Array.isArray(batch?.items) ? batch.items : [];
   if (items.length === 0) {
     return { ok: false, mode: "empty", error: "EMPTY_BATCH" };
   }
-  const cleanEndpoint = String(endpoint || "").trim();
-  if (!cleanEndpoint || typeof fetchImpl !== "function") {
-    return {
-      ok: false,
-      mode: "offline_backup_required",
-      error: "INBOX_ENDPOINT_UNCONFIGURED",
-    };
-  }
-  try {
-    const resp = await fetchImpl(cleanEndpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...batch, website: String(website || "") }),
-    });
-    if (!resp || (resp.status !== 200 && resp.status !== 201 && resp.status !== 202)) {
-      return {
-        ok: false,
-        mode: "http_error",
-        status: Number(resp?.status || 0),
-        error: `HTTP_${Number(resp?.status || 0)}`,
-      };
-    }
-    let data = null;
-    try {
-      data = typeof resp.json === "function" ? await resp.json() : null;
-    } catch {
-      data = null;
-    }
+  const cleanEndpoint = resolveInboxEndpoint(endpoint);
+  const res = await postToInboxRelay({
+    endpoint: cleanEndpoint,
+    payload: { ...batch, website: String(website || "") },
+    fetchImpl,
+    timeoutMs,
+    nowMs,
+  });
+  if (res.ok) {
     clearWorkshopTray(storage);
-    return {
-      ok: true,
-      mode: "relay_submitted",
-      status: resp.status,
-      issueNumber: data?.issue_number ?? null,
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      mode: "network_error",
-      error: String(err?.message || "NETWORK_UNREACHABLE"),
-    };
   }
+  return res;
 }
