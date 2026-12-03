@@ -20,6 +20,12 @@ import {
 } from "./language_selector_view.js";
 import { hydratePackLanguagesFromManifest } from "./reference.js";
 import { lookupSeBridgeForIso } from "./se_bridge_core.js";
+import {
+  getHostedCorpusCount,
+  isHostedCorpusLanguage,
+  loadSeBridgeIndexSingleFlight,
+  resolveLanguageCapabilities,
+} from "./language_capability_core.js";
 
 export const POLYGLOT_RECYCLED_WINDOW_CAP = 36;
 
@@ -317,25 +323,19 @@ export function bindCorpusPolyglotAndUiPreferences({
     return state.regionIndex;
   };
 
-  const ensureSeBridgeIndexLoaded = async () => {
-    if (state.seBridgeIndex?.items) return state.seBridgeIndex;
-    try {
-      if (typeof globalThis.fetch === "function") {
-        const res = await globalThis.fetch("data/se_bridge_index.json");
-        if (res && res.ok) {
-          state.seBridgeIndex = await res.json();
-          return state.seBridgeIndex;
-        }
-      }
-    } catch { /* Graceful offline/test fallback */ }
-    state.seBridgeIndex = { schema: "se-bridge-v1", items: {} };
-    return state.seBridgeIndex;
-  };
+  const getCapSources = () => ({
+    hydratedPacks: state.hydratedPacks24,
+    availablePackLangs: state.availablePackLangs24,
+    catalog: state.catalog,
+    offlinePacksCatalog: state.offlinePacksCatalog,
+  });
+
   const projectSeBridgeHint = async (candidateEntry) => {
     if (!windowHost || !candidateEntry) return;
     const rawCode = String(candidateEntry.iso639_3 || candidateEntry.code || "").trim().toLowerCase();
-    if (!rawCode || VERIFIED_CORPUS_ISO_SET.has(rawCode)) return;
-    const seIdx = await ensureSeBridgeIndexLoaded();
+    if (!rawCode || isHostedCorpusLanguage(rawCode, getCapSources())) return;
+    const seIdx = await loadSeBridgeIndexSingleFlight();
+    state.seBridgeIndex = seIdx;
     const match = lookupSeBridgeForIso(seIdx, rawCode, {
       uiLocale: state.uiLocale || "es",
       regime: state.empiricalRegime || "R1",
@@ -358,24 +358,21 @@ export function bindCorpusPolyglotAndUiPreferences({
     slot.hidden = !html;
   };
 
-  const VERIFIED_CORPUS_ISO_SET = new Set([
-    "es", "spa", "es-1909", "en", "eng", "pt", "por", "fr", "fra", "de", "deu",
-    "it", "ita", "he", "heb", "grc", "ell", "ar", "arb", "fa", "fas", "ur", "urd",
-    "hi", "hin", "bn", "ben", "id", "ind", "sw", "swh", "tr", "tur", "ru", "rus",
-    "zh-hans", "cmn", "zho", "ja", "jpn", "ko", "kor", "stp", "arp", "bre", "cha",
-  ]);
   const windowCountBadge = getEl("polyglotWindowCountBadge", targetDoc);
 
   const projectLangChoices = (items = [], { filterQuery = "" } = {}) => {
     const cleanQ = String(filterQuery || "").trim();
     const seenIso = new Set();
     const dedupedItems = [];
+    const capSources = getCapSources();
     for (const m of Array.isArray(items) ? items : []) {
       const c1 = String(m?.code || "").trim().toLowerCase();
       const c2 = String(m?.iso639_3 || "").trim().toLowerCase();
       const isoKey = c2 || c1;
       if (!isoKey || seenIso.has(isoKey)) continue;
-      const isVerified = VERIFIED_CORPUS_ISO_SET.has(c1) || VERIFIED_CORPUS_ISO_SET.has(c2);
+      const isVerified =
+        resolveLanguageCapabilities(c1, capSources).isHosted ||
+        resolveLanguageCapabilities(c2, capSources).isHosted;
       if (!cleanQ && isVerified) continue;
       seenIso.add(isoKey);
       dedupedItems.push(
@@ -410,7 +407,7 @@ export function bindCorpusPolyglotAndUiPreferences({
         ? (isEnUi ? `Showing 1–${capped.length} of 7,164 languages` : `Mostrando 1–${capped.length} de 7,164 lenguas`)
         : (isEnUi ? "0 matches in 7,164 languages" : "0 coincidencias en 7,164 lenguas");
     }
-    const firstExternal = capped.find((x) => !VERIFIED_CORPUS_ISO_SET.has(String(x?.iso639_3 || x?.code || "").toLowerCase()));
+    const firstExternal = capped.find((x) => !isHostedCorpusLanguage(x?.iso639_3 || x?.code || "", capSources));
     if (cleanQ && firstExternal) {
       projectSeBridgeHint(firstExternal).catch(() => {});
     } else if (windowHost?._seBridgeSlot) {
@@ -667,6 +664,35 @@ export function bindCorpusPolyglotAndUiPreferences({
     });
   }
 
+  const syncCorpusCountLabels = (totalPacksCount) => {
+    const count = Number(totalPacksCount) > 0 ? Number(totalPacksCount) : getHostedCorpusCount(getCapSources());
+    const isEnUi = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
+    if (verifiedFilterInput) {
+      verifiedFilterInput.placeholder = isEnUi
+        ? `Filter ${count} Bibles (language, ISO, year…)`
+        : `Filtrar ${count} Biblias (idioma, código ISO, año…)`;
+    }
+    if (tabBiblesBtn) {
+      tabBiblesBtn.textContent = isEnUi ? `Ready Bibles (${count})` : `Biblias listas (${count})`;
+    }
+    if (verifiedHeading) {
+      verifiedHeading.textContent = isEnUi ? `Verified Bibles (${count})` : `Biblias verificadas (${count})`;
+    }
+    getEl("corpusTabPanelBibles", targetDoc)?.setAttribute?.(
+      "aria-label",
+      `${count} Verified Bibles and 7,164 Languages`,
+    );
+    pillsHost?.setAttribute?.("aria-label", `${count} Verified Bibles and Portions`);
+    getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.(
+      "aria-label",
+      isEnUi
+        ? `Bible text language (${count} Bibles and 7,164 languages)`
+        : `Idioma del texto bíblico (${count} Biblias y 7,164 lenguas)`,
+    );
+  };
+
+  syncCorpusCountLabels(getHostedCorpusCount(getCapSources()));
+
   if (dataLayer && !state._packs24HydratedFromManifest) {
     state._packs24HydratedFromManifest = true;
     const loadPacksMeta =
@@ -679,29 +705,12 @@ export function bindCorpusPolyglotAndUiPreferences({
       Promise.resolve(loadPacksMeta)
         .then((manifestData) => {
           if (!manifestData) return;
+          state.offlinePacksCatalog = manifestData;
           const hydrated = hydratePackLanguagesFromManifest(manifestData);
           hydratedPacksCache = hydrated.packs;
           state.hydratedPacks24 = hydrated.packs;
           state.availablePackLangs24 = hydrated.langs;
-          for (const code of hydrated.langs) {
-            if (code) VERIFIED_CORPUS_ISO_SET.add(String(code).toLowerCase());
-          }
-          const isEnUi = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
-          if (verifiedFilterInput) {
-            verifiedFilterInput.placeholder = isEnUi
-              ? `Filter ${hydrated.totalPacks} Bibles (language, ISO, year…)`
-              : `Filtrar ${hydrated.totalPacks} Biblias (idioma, código ISO, año…)`;
-          }
-          if (tabBiblesBtn) {
-            tabBiblesBtn.textContent = isEnUi
-              ? `Ready Bibles (${hydrated.totalPacks})`
-              : `Biblias listas (${hydrated.totalPacks})`;
-          }
-          if (verifiedHeading) {
-            verifiedHeading.textContent = isEnUi
-              ? `Verified Bibles (${hydrated.totalPacks})`
-              : `Biblias verificadas (${hydrated.totalPacks})`;
-          }
+          syncCorpusCountLabels(hydrated.totalPacks);
           renderVerifiedPills();
           state._syncActiveCorpusLabelDom?.(targetDoc);
           langSelect?.setAttribute?.("data-hydrated-packs-count", String(hydrated.totalPacks));

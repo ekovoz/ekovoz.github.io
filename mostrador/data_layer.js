@@ -53,6 +53,10 @@ import {
   resolveCandidateBookNamesUrls,
   resolveCandidatePackUrls,
 } from "./pack_route_resolver.js";
+import {
+  SUPPORTED_I18N_LOCALES,
+  pickSupportedAssetLocale,
+} from "./language_capability_core.js";
 
 export {
   MATRIX_ROW_COLUMNS,
@@ -228,13 +232,19 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
   let bookNamesPackCatalogPromise = null;
   async function loadBookNames(lang) {
     if (!LANG_RE.test(lang)) return null;
-    if (CORE_WEB_BOOK_NAMES_LANGS.has(lang)) {
-      return getJson(`data/book_names/${lang}.json`);
+    const coreBnLoc = pickSupportedAssetLocale(lang, CORE_WEB_BOOK_NAMES_LANGS);
+    if (coreBnLoc) {
+      return getJson(`data/book_names/${coreBnLoc}.json`);
     }
     if (!bookNamesPackCatalogPromise) {
       bookNamesPackCatalogPromise = getJson("data/offline_packs_catalog.json").catch(() => null);
     }
     const packCatalog = await bookNamesPackCatalogPromise;
+    const cleanLc = String(lang || "").trim().toLowerCase();
+    const isHostedPack = Array.isArray(packCatalog?.packs) && packCatalog.packs.some(
+      (p) => [p?.lang, p?.code, p?.iso639_3, p?.slug].some((v) => v && String(v).trim().toLowerCase() === cleanLc),
+    );
+    if (!isHostedPack) return null;
     const candidates = resolveCandidateBookNamesUrls(lang, { packCatalog });
     for (const rel of candidates) {
       const doc = await getJson(rel).catch(() => null);
@@ -1120,7 +1130,9 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
 
   async function loadUiCatalog(loc) {
     if (!LANG_RE.test(String(loc))) return null;
-    return getJson(`i18n/${loc}.json`);
+    const supportedLoc = pickSupportedAssetLocale(loc, SUPPORTED_I18N_LOCALES);
+    if (!supportedLoc) return null;
+    return getJson(`i18n/${supportedLoc}.json`);
   }
 
   async function loadNsmRealiaLexiconInLayer() {

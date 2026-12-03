@@ -159,6 +159,9 @@ export function renderMostradorViewportFromState({
     if (overlayProj.bannerHtml) {
       baseHtml = `${overlayProj.bannerHtml}${baseHtml}`;
     }
+    if (res.status !== STATUS.READY && state.lastSeBridgeBannerHtml) {
+      baseHtml = `<section class="ek-se-reader-bridge" data-se-bridge-reader-banner="true">${state.lastSeBridgeBannerHtml}</section>${baseHtml}`;
+    }
     if (res.status !== STATUS.READY && state.lastDiglossicBridgeHtml) {
       baseHtml += state.lastDiglossicBridgeHtml;
     }

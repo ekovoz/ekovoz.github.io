@@ -16,6 +16,7 @@ import { detectContextualCulturalGlossesForVerse } from "./estudio.js";
 import { resolveMasoreticPericopeBreaks } from "./evangelios.js";
 import { formatLocalizedNumeralWeb, isRtlLocale } from "./i18n.js";
 import { lookupIso639MacroRegionO1 } from "./lang_funnel.js";
+import { createSingleFlightLoader, resolveHornOfAfricaOrRegionalBridge } from "./language_capability_core.js";
 import {
   ReverseOrthographyMap,
   resolveCanonicalOrthoProfileId,
@@ -517,7 +518,6 @@ export const REGIONAL_BRIDGE_LANGUAGES_10 = {
 };
 
 let cachedVehicularBridgesSsot = null;
-let pendingVehicularBridgesSsot = null;
 
 function applyVehicularBridgesSsot(doc) {
   if (doc && typeof doc === "object" && doc.bridges && typeof doc.bridges === "object") {
@@ -526,23 +526,30 @@ function applyVehicularBridgesSsot(doc) {
   return cachedVehicularBridgesSsot;
 }
 
-async function loadVehicularBridgesSsot(fetchImpl = globalThis.fetch, url = "./data/vehicular_bridges.json") {
-  if (cachedVehicularBridgesSsot) return cachedVehicularBridgesSsot;
-  if (pendingVehicularBridgesSsot) return pendingVehicularBridgesSsot;
+const loadVehicularBridgesSingleFlight = createSingleFlightLoader(async (url, fetchImpl) => {
   if (typeof fetchImpl !== "function") return null;
-  pendingVehicularBridgesSsot = Promise.resolve(fetchImpl(url, { cache: "no-store" }))
-    .then((r) => (r && r.ok ? r.json() : null))
-    .then((doc) => applyVehicularBridgesSsot(doc))
-    .catch(() => null)
-    .finally(() => {
-      pendingVehicularBridgesSsot = null;
-    });
-  return pendingVehicularBridgesSsot;
+  try {
+    const res = await fetchImpl(url, { cache: "no-store" });
+    if (!res || !res.ok) return null;
+    const doc = await res.json();
+    return applyVehicularBridgesSsot(doc);
+  } catch {
+    return null;
+  }
+});
+
+export async function ensureVehicularBridgesLoaded(
+  fetchImpl = globalThis.fetch,
+  url = "./data/vehicular_bridges.json",
+) {
+  if (cachedVehicularBridgesSsot) return cachedVehicularBridgesSsot;
+  const scope = typeof fetchImpl === "function" ? fetchImpl : null;
+  return loadVehicularBridgesSingleFlight(url, scope);
 }
 
 export function resolveRegionalBridgeLanguage21({ macroRegion = 0, bridgeLang = "", lang = "" } = {}) {
-  if (!cachedVehicularBridgesSsot && !pendingVehicularBridgesSsot && typeof globalThis.fetch === "function" && typeof globalThis.window !== "undefined") {
-    void loadVehicularBridgesSsot();
+  if (!cachedVehicularBridgesSsot && typeof globalThis.fetch === "function" && typeof globalThis.window !== "undefined") {
+    void ensureVehicularBridgesLoaded();
   }
   const rawOverride = String(bridgeLang || "").trim();
   const lowerOverride = rawOverride.toLowerCase();
@@ -562,13 +569,17 @@ export function resolveRegionalBridgeLanguage21({ macroRegion = 0, bridgeLang = 
   if (ssotEntry && ssotEntry.bridge_web_code) {
     return { code: ssotEntry.bridge_web_code, label: ssotEntry.bridge_label || ssotEntry.bridge_web_code };
   }
-  let resolvedRegion = Number(macroRegion) || 0;
-  if (lang) {
+  const regionalFallback = resolveHornOfAfricaOrRegionalBridge(isoKey, ssotEntry);
+  if (regionalFallback?.code) {
+    return regionalFallback;
+  }
+  let resolvedRegion = Number(macroRegion) || Number(regionalFallback?.macroRegionId) || 0;
+  if (lang && (resolvedRegion < 1 || resolvedRegion > 15)) {
     const o1 = lookupIso639MacroRegionO1(lang);
     if (o1.isLusophone) {
       return REGIONAL_BRIDGE_LANGUAGES_10[o1.nibble] || REGIONAL_BRIDGE_LANGUAGES_10[13];
     }
-    if (o1.found && (resolvedRegion < 1 || resolvedRegion > 12)) {
+    if (o1.found) {
       resolvedRegion = o1.macroRegionId;
     }
   }

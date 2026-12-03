@@ -2,6 +2,7 @@ import { resolveOverlayEntryForOsis, resolveVerseWithOverlay } from "./mostrador
 import { FELICES_PLATE_TO_BIBLE_COORDINATE, parseInitialRouteAndLocale, renderFelicesSocraticWonderCardHtml, resolveFelicesPlateCoord, serializeMostradorRouteQuery as serializeRouteCore } from "./mostrador/evangelios.js";
 import { renderLocalizedFelicesPlateCardHtml } from "./mostrador/felices_stage_controller.js";
 import { syncCanonicalPaperFormat } from "./mostrador/state_store.js";
+import { ensureSupportedLocaleAssetsLoaded } from "./mostrador/language_capability_core.js";
 export { FELICES_PLATE_TO_BIBLE_COORDINATE, parseInitialRouteAndLocale };
 export const LANGUAGE_PACKS = Object.freeze("en|English,es|Español,bn-BD|Bengali BD|বাংলা|Beng,bn-IN|Bengali IN|বাংলা|Beng,fr|Français,pt|Português,it|Italiano,id|Indonesia,tr|Türkçe,ru|Русский||Cyrl,zh-Hans|中文||Hans,ja|日本語||Jpan,ko|한국어||Kore,hi|हिन्दी||Deva,bn|বাংলা||Beng,ar|العربية||Arab|rtl,ur|اردو||Aran|rtl,fa|فارسی||Arab|rtl".split(",").map(s=>{const[code,name,a,script="Latn",dir="ltr"]=s.split("|");return{code,name,autonym:a||name,dir,script};}));
 const N=27,D=()=>typeof document!=="undefined"?document:null,$=(d,id)=>d?.getElementById?.(id),L=x=>S(x).toLowerCase(),clp=(v,h,d=1)=>Math.max(1,Math.min(h,Number(v)||d)),S=(v,d="")=>String(v||d).trim(),gL=(d,o)=>o||stRef?.lang||$(d,"langSelect")?.value||"es",gUi=(d,uO,st)=>S(uO||st?.uiLocale||$(d,"langSelect")?.value||d?.documentElement?.lang||"es","es"),dirOf=l=>LANGUAGE_PACKS.find(p=>p.code===l||p.code===pLc(l))?.dir||"ltr",sA=(e,k,v)=>e?.setAttribute?.(k,v);
@@ -24,9 +25,7 @@ export function resolveFelicesPlateVerse(i,loc,byL={},st=stRef){
   const fb=`${S(loc).startsWith("es")?"«Bienaventurados»":"“Blessed”"} (${c.book} ${c.chapter}:${c.verse})`,r=gV(loc)[k]||gV(pLc(loc))[k]||gV("en")[k]||fb;
   return resolveVerseWithOverlay(st,loc,os,r);
 }
-async function ensureLocaleLoaded(loc,fn=typeof fetch==="function"?fetch:null){
-  if(!fn)return;for(const l of new Set(["en",loc,pLc(loc)]))if(l)for(const[m,p]of[[uC,`i18n/${l}.json`],[fC,`data/felices/${l}.json`]])if(!m.has(l))try{const r=await fn(p);if(r?.ok)m.set(l,await r.json());}catch{}
-}
+const ensureLocaleLoaded=(loc,fn=typeof fetch==="function"?fetch:null)=>ensureSupportedLocaleAssetsLoaded({loc,uiCache:uC,felicesCache:fC,fetchImpl:fn});
 const D16=["es","en","fr","pt","it","id","tr","ru","zh-Hans","ja","ko","hi","bn","ar","ur","fa"];
 export function updateDownloadLinks(doc=D(),lO=""){
   if(!doc)return null;const r=S(gL(doc,lO),"en"),d=r==="zh"||r==="zh-Hans"?"zh-Hans":r.startsWith("bn")?"bn":D16.includes(r)?r:resolveDistLangSlug(r),pL=D16.includes(d)?d:"en",f=pFmt==="letter"?"letter":"a4",sH=`dist/${pL}/v1/mostrador/felices-${pL}-v1-sheets.pdf`,bH=`dist/${pL}/v1/mostrador/felices-${pL}-v1-booklet.pdf`;

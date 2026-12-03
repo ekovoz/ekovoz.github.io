@@ -5,7 +5,7 @@
 // ============================================================================
 
 import { FELICES_PLATE_TO_BIBLE_COORDINATE, applyAriaLabelsToDom, resolvePlateForBibleCoordinate, serializeMostradorRouteQuery, setActivePlateIndex, setPaperFormat, syncFelicesWithCorpusLang, syncI18nUiFromState, updateUI } from "./i18n_ui.js";
-import { CROSS_WORK_BRIDGE_TABLE, HAREL_SHEET_MAP, LIFE_TRAILS_ANCHORS, MOSTRADOR_DOM_BINDINGS, MULTI_ORTHO_LANGS, POETIC_BOOKS, REGIONAL_BRIDGE_LANGUAGES_10, applyOrthographyProfile, deriveEpistemicSeal, escapeHtml, formatActiveCorpusBadgeText, lookupWordTokenStrongEntry, projectCrossWorkCoordinate, renderChapterPreviewHtml, renderDiglossicParallelBridge, renderInteractiveVerseTokensHtml, resolveRegionalBridgeLanguage21, syncOrthographyPillsVisibilityInDom, toUnicodeSuperscript } from "./mostrador/bridge_and_chapter.js";
+import { CROSS_WORK_BRIDGE_TABLE, HAREL_SHEET_MAP, LIFE_TRAILS_ANCHORS, MOSTRADOR_DOM_BINDINGS, MULTI_ORTHO_LANGS, POETIC_BOOKS, REGIONAL_BRIDGE_LANGUAGES_10, applyOrthographyProfile, deriveEpistemicSeal, ensureVehicularBridgesLoaded, escapeHtml, formatActiveCorpusBadgeText, lookupWordTokenStrongEntry, projectCrossWorkCoordinate, renderChapterPreviewHtml, renderDiglossicParallelBridge, renderInteractiveVerseTokensHtml, resolveRegionalBridgeLanguage21, syncOrthographyPillsVisibilityInDom, toUnicodeSuperscript } from "./mostrador/bridge_and_chapter.js";
 import { SEED_PACKS_FALLBACK_COUNT, summarizeCensusPackTiers } from "./mostrador/catalog_counts_ssot.js";
 import { ARTIFACT_PROJECTION_SCHEMA, MOSTRADOR_DOM_SCOPE_CONTRACTS, STATUS, computeProsodyAndSyllableAlignmentInWasm, createDataLayer, createFetchSource, loadNsmRealiaLexicon, projectNsmRealiaLexicon3NF, resolveLocalizedBookMeta, verifyArtifactProjectionClosure, verifyVplDomScopeContainment } from "./mostrador/data_layer.js";
 import { applySpanish21DiachronicRegister, computeAnalyticalRegisterMetrics, hasDiachronicVariants, hydrateDiachronicRegister, renderAnalyticalThermometerHtml, renderChapterDiachronicAuditCardHtml, renderUnifiedDiachronicContextHtml, resolveEffectiveCorpusTarget, summarizeChapterDiachronicTransformations, syncDiachronicRegisterOrthogonality } from "./mostrador/diachronic_register.js";
@@ -27,7 +27,9 @@ import { dispenseMostradorDose1, renderMostradorViewportFromState, updateMostrad
 import { CANONICAL_ECO_PACKS_MANIFEST, STORED_ECO_PACKS, computeEcoPackCrc32Hex, ensureVaultHydrated, exportSneakernetBundleJson, hydrateEcoPacksManifest, importSneakernetBundleJson, probeEcoPackRandomAccessBounds, renderOfflineMeshEcoCardHtml, triggerOptInOfflinePackDownload, verifyAndStoreEcoPack } from "./mostrador/offline_mesh.js";
 import { ReverseOrthographyMap, listOrthographyProfilesForLang, resolveCanonicalOrthoProfileId, resolveOrthoFamilyKey, resolveScriptioContinuaCodeForLang, segmentScriptioContinuaSyllables, transduceOrthographyWeb, transduceVerseWithReverseMap } from "./mostrador/orthography_wfst.js";
 import { countPdfPages, extractPdfPages } from "./mostrador/pdf_pages.js";
-import { syncDraftCorpusOptionsDom } from "./mostrador/polyglot_picker_view.js";
+import { renderScriptureEarthBridgeBannerHtml, syncDraftCorpusOptionsDom } from "./mostrador/polyglot_picker_view.js";
+import { isHostedCorpusLanguage, loadSeBridgeIndexSingleFlight } from "./mostrador/language_capability_core.js";
+import { lookupSeBridgeForIso } from "./mostrador/se_bridge_core.js";
 import { SINGLE_OWNER_CAPABILITY_MAP, projectStoreAttributesToDom, syncStickyDrawerContextHeader } from "./mostrador/projection_contract.js";
 import { ROSETTA_66_BOOKS, createReferenceResolver, normalizeBookAliasToken, parseBiblicalCoordinateReference, resolveBookCodeByAliasOrName } from "./mostrador/reference.js";
 import { bindSisterWorksStageEvents, buildEvangeliosWeekOptionsHtml, renderEvangeliosStageCardHtml, resolveEvangeliosActiveSelection, syncSisterWorksTabsDom } from "./mostrador/sister_works_controller.js";
@@ -542,10 +544,34 @@ export function createMostradorController(options = {}) {
 
         const sealKey = deriveEpistemicSeal(res, catalogEntry);
         state.activeCatalogEntry = catalogEntry;
+        state.lastSeBridgeBannerHtml = "";
         updateSealDom(sealKey, targetDoc);
 
         const isStpNtVerified = (normCorpusLang === "stp" || normCorpusLang === "st") && sealKey === "seal.verified";
         if ((!isTier0Or1 && !isStpNtVerified) || sealKey !== "seal.verified") {
+            const seTargetIso = normCorpusLang || String(state.lang || "").trim().toLowerCase();
+            if (res.status !== STATUS.READY && seTargetIso && !isHostedCorpusLanguage(seTargetIso, {
+                hydratedPacks: state.hydratedPacks24,
+                availablePackLangs: state.availablePackLangs24,
+                catalog: state.catalog,
+                offlinePacksCatalog: state.offlinePacksCatalog,
+            })) {
+                const seIdx = state.seBridgeIndex?.items ? state.seBridgeIndex : await loadSeBridgeIndexSingleFlight().catch(() => null);
+                if (seIdx?.items) {
+                    state.seBridgeIndex = seIdx;
+                    const seMatch = lookupSeBridgeForIso(seIdx, seTargetIso, {
+                        uiLocale: state.uiLocale || "es",
+                        regime: state.empiricalRegime || "R1",
+                        ooniSeStatus: state.ooniSeStatus || "ok",
+                    });
+                    const shardHit = state.regionIndex?.byIso?.get?.(seTargetIso) || null;
+                    const langLabel = shardHit?.displayLabel || shardHit?.autonym || catalogEntry?.autonym || catalogEntry?.name || seTargetIso.toUpperCase();
+                    state.lastSeBridgeBannerHtml = renderScriptureEarthBridgeBannerHtml(seMatch, {
+                        uiLocale: state.uiLocale || "es",
+                        langLabel,
+                    });
+                }
+            }
             const sovereignTier = resolveHonestSovereignTier({
                 lang: normCorpusLang,
                 navStatus: res.status,
@@ -568,21 +594,16 @@ export function createMostradorController(options = {}) {
                     `El contenedor canónico <code>${escapeHtml(state.lang)}.ekpack</code> no está accesible sin red aún; impórtelo vía Sneakernet o conéctese una vez (0% Falsa Biblia GMIS).` +
                     `</section>`;
             } else {
+                await ensureVehicularBridgesLoaded().catch(() => null);
                 const o1Route = lookupIso639MacroRegionO1(normCorpusLang || state.lang || "");
-                const macroRegion = Number(
-                    catalogEntry?.macro_region ||
-                    catalogEntry?.macroRegion ||
-                    (o1Route?.found ? o1Route.macroRegionId : 0) ||
-                    1,
-                );
-                const regionalSlot = REGIONAL_BRIDGE_LANGUAGES_10[macroRegion] || REGIONAL_BRIDGE_LANGUAGES_10[1];
+                const explicitMacro = Number(catalogEntry?.macro_region || catalogEntry?.macroRegion || 0);
                 const explicitBridge = String(state.bridgeLang || catalogEntry?.bridge_lang || "").trim();
-                const resolvedBridgeCode = explicitBridge || (o1Route?.isLusophone ? "pt" : regionalSlot?.code || "");
                 const bridgeSpec = resolveRegionalBridgeLanguage21({
                     lang: normCorpusLang || state.lang || "",
-                    macroRegion,
-                    bridgeLang: resolvedBridgeCode,
+                    macroRegion: explicitMacro || (o1Route?.found ? o1Route.macroRegionId : 0),
+                    bridgeLang: explicitBridge || (o1Route?.isLusophone ? "pt" : ""),
                 });
+                const macroRegion = Number(explicitMacro || (o1Route?.found ? o1Route.macroRegionId : 1) || 1);
                 let bridgeVerses = {};
                 try {
                     let brRes = await dataLayer.loadChapter({
