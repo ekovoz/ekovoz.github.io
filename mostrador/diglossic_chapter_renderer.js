@@ -178,15 +178,18 @@ function formatHumanFovealGloss(rawNsm, uiLocale = "es") {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const stripped = raw
     .replace(/\[[HG]\d{3,5}(?:\+[HG]\d{3,5})*\]/gi, " ")
-    .replace(/\|\s*CLICS3:[^|;]+/gi, " ")
-    .replace(/\b(?:NSM_65|SDBH|LN|CONCEPTICON|MACULA|EVID|VOICE|PRIM):/gi, " ")
-    .replace(/\b\d+(?:\.\d+|\.\.\d+|,\d+)*_([A-Za-z][A-Za-z0-9_-]*)/g, "$1")
+    .replace(/(?:^|[|;]\s*)(?:CLICS3|CONCEPTICON|FUNC|SDBH|LN|MACULA|EVID|VOICE|UNIVERSAL_TRANSPARENT):[^|;]*/gi, " ")
+    .replace(/\b(?:EVENT|OBJECT|STATE|RELATION|ENTITY|PROPERTY)[\s_]+[A-Z_]+\(\s*\)/gi, " ")
+    .replace(/\b(?:NSM_65|PRIM):/gi, " ")
     .replace(/\b\d+(?:\.\d+|\.\.\d+|,\d+)*\b/g, " ");
   const seen = new Set();
   const cleanParts = [];
-  for (const seg of stripped.split(/[|;]+/)) {
-    const piece = seg.replace(/_/g, " ").replace(/\s+/g, " ").trim();
+  for (const seg of stripped.split(/[|;+]+/)) {
+    let piece = seg.replace(/_/g, " ").replace(/\s+/g, " ").trim();
     if (!piece || piece === "∅" || /^NONE$/i.test(piece)) continue;
+    if (piece.length >= 4 && piece === piece.toUpperCase() && /[A-ZÁÉÍÓÚÜÑ]/.test(piece)) {
+      piece = piece.charAt(0).toUpperCase() + piece.slice(1).toLowerCase();
+    }
     const humanized = humanizeUiCopy(piece, isEn ? "en" : "es").trim();
     const key = humanized.toLowerCase();
     if (humanized && !seen.has(key)) {

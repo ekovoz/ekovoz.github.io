@@ -420,6 +420,11 @@ export function bindCorpusPolyglotAndUiPreferences({
     const targetLang = String(nextLang || "es").trim() || "es";
     const reg = regOverride || (targetLang === "es-1909" ? "clasica" : state.register);
     await navigate({ lang: targetLang, register: reg }, targetDoc);
+    if (corpusDrawer) {
+      corpusDrawer.open = false;
+      corpusDrawer.removeAttribute?.("open");
+    }
+    getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("aria-expanded", "false");
     if (state.activeWork === "evangelios" && typeof hydrateEvangeliosSection === "function") {
       await hydrateEvangeliosSection(state.evangeliosQuarter || "T1", state.evangeliosWeekId || "s01");
     } else if (state.activeWork === "felices") {
