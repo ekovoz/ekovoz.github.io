@@ -973,7 +973,7 @@ export async function bootBrowserMostrador(
     let savedUi = null;
     try { savedUi = win.localStorage?.getItem?.("ekovoz_ui_locale") || null; } catch { savedUi = null; }
     const navLangs = Array.isArray(win.navigator?.languages) && win.navigator.languages.length ? win.navigator.languages : (win.navigator?.language ? [win.navigator.language] : []);
-    const INITIAL_UI_LOCALES = ["en", "es", "fr", "pt", "it", "id", "tr", "ru", "zh-Hans", "ja", "ko", "hi", "bn", "bn-BD", "bn-IN", "ar", "ur", "fa"];
+    const INITIAL_UI_LOCALES = ["en", "es", "fr", "pt", "it", "id", "tr", "ru", "zh-Hans", "ja", "ko", "hi", "bn", "bn-BD", "bn-IN", "ar", "ur", "fa", "vie", "mya", "npi", "lao", "sw", "hau"];
     const negotiatedUi = negotiate(requestedUiLocales({ search: win.location?.search || "", savedPreference: savedUi, navigatorLanguages: navLangs }), INITIAL_UI_LOCALES, doc.documentElement.getAttribute("lang") || "en");
     const route = parseInitialRouteAndLocale({
         search: win.location?.search || "",
@@ -1026,7 +1026,16 @@ export async function bootBrowserMostrador(
     if (route.reg) controller.state.register = route.reg;
     if (route.ortho) controller.state.orthographyProfile = route.ortho;
     if (route.format) controller.state.paperFormat = route.format;
-    if (route.dose) controller.state.activeDose = route.dose;
+    if (route.dose) {
+        controller.state.activeDose = route.dose;
+        controller.state.activeDoseScope = String(route.dose);
+    }
+    if (route.subtab && route.sheet === "share") {
+        controller.state.activeSubtabBySheet = {
+            ...(controller.state.activeSubtabBySheet || {}),
+            share: route.subtab,
+        };
+    }
     if (route.bridge) controller.state.bridgeLang = route.bridge;
     controller.state.explicitPlateRequested = route.plate !== null;
     if (route.plate !== null) {

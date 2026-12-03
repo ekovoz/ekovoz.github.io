@@ -12,6 +12,7 @@ import {
   computeCatalogMetrics,
   formatCanonLabel,
 } from "./catalog_counts_ssot.js";
+import { listRegionalDiasporaZips, loadDistributionMirrors } from "./distribution_and_ooni_client.js";
 import { formatCopyForSurfacePlane, formatEditorialTraditionLabel, formatVaultEditionMetadata } from "./human_labels.js";
 import { DEEP_PROJECTION_SUBKEYS } from "./projection_contract.js";
 import {
@@ -117,6 +118,7 @@ export function renderVaultStorageManagerHtml({
   matrixTier0Bytes = 7562231,
   filterQuery = "",
   fontsManifest = null,
+  distributionMirrors = null,
   errorByLang = {},
   uiLocale = "es",
   surfacePlane = "editorial",
@@ -270,26 +272,39 @@ export function renderVaultStorageManagerHtml({
   const standaloneReadersHtml = [
     ["es", "Español"],
     ["en", "English"],
-    ["grc", "Ἑλληνική (grc)"],
-    ["he", "עברית (he)"],
-    ["stp", "O'dam (stp)"],
+    ["grc", 'Ἑλληνική (<bdi dir="ltr">grc</bdi>)'],
+    ["he", 'עברית (<bdi dir="ltr">he</bdi>)'],
+    ["stp", "O'dam (<bdi dir=\"ltr\">stp</bdi>)"],
   ]
-    .map(([lc, label]) => `<a class="uls-chip ek-badge-compact" href="obras/biblia/packs/${lc}/lector_offline_${lc}.html">${escapeHtml(label)}</a>`)
+    .map(([lc, label]) => `<a class="uls-chip ek-badge-compact" href="obras/biblia/packs/${lc}/lector_offline_${lc}.html">${label}</a>`)
     .join(" ");
+  const regionalZips = listRegionalDiasporaZips(distributionMirrors);
+  const regionalZipsHtml = regionalZips.length > 0
+    ? `<section id="vaultDiasporaZipsCard" class="ek-card ek-stack-xs ek-mt-xs" data-regional-zips="${regionalZips.length}">` +
+      `<strong>🧳 ${isEn ? `Regional diaspora bundles (<bdi dir="ltr">${regionalZips.length} ZIPs · GitHub + Archive.org</bdi>)` : `Paquetes regionales para diáspora (<bdi dir="ltr">${regionalZips.length} ZIPs · GitHub + Archive.org</bdi>)`}</strong>` +
+      `<div class="ek-row-wrap">${regionalZips.map((z) => {
+        const kb = Math.max(1, Math.round(Number(z.bytes || 0) / 1024));
+        const href = String(z.release_url || z.archive_url || "pdf/").trim();
+        const archiveLink = z.archive_url ? ` <a class="ek-meta" href="${escapeHtml(z.archive_url)}" target="_blank" rel="noopener"><bdi dir="ltr">Archive.org</bdi></a>` : "";
+        return `<span class="ek-row-wrap"><a class="uls-chip ek-badge-compact" href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(z.title || z.filename || z.id)} (<bdi dir="ltr">${kb} KB</bdi>)</a>${archiveLink}</span>`;
+      }).join(" ")}</div>` +
+      `</section>`
+    : `<section id="vaultDiasporaZipsCard" class="ek-card ek-stack-xs ek-mt-xs" data-regional-zips="link"><a class="ek-meta" href="pdf/">${isEn ? "View 7 regional ZIP bundles & Archive.org mirrors →" : "Ver los 7 ZIPs regionales y espejos en Archive.org →"}</a></section>`;
 
   return (
     `<section id="vaultStorageManagerPanel" class="vault-manager-card" data-vault-langs-count="${mergedLangs.length}" data-installed-packs="${packMap.size}" data-installed-fonts="${(storedFonts || []).length}" data-tier0-offline-bundle-bytes="${tier0BundleBytes}" data-total-fonts="${totalFontsCount}" data-deep-projection-keys="${Array.isArray(DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"]) ? DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"].length : 5}" data-tech-key="ekovoz_vault_v2">` +
     `<header class="vault-manager-header">` +
     `<strong>${isEn ? "🗄️ Offline Device Vault" : "🗄️ Bóveda sin conexión del dispositivo"}</strong>` +
-    `<span class="uls-badge" data-vault-quota-badge="true">${escapeHtml(summaryLabel)} · ${totalFontsCount} ${isEn ? "fonts" : "fuentes"} (${formatMegabytes(tier0BundleBytes)})</span>` +
+    `<span class="uls-badge" data-vault-quota-badge="true">${escapeHtml(summaryLabel)} · ${totalFontsCount} ${isEn ? "fonts" : "fuentes"} (<bdi dir="ltr">${formatMegabytes(tier0BundleBytes)}</bdi>)</span>` +
     `</header>` +
     `<progress class="vault-quota-bar" max="100" value="${pct}"${pct === 0 ? " hidden" : ""}>${pct}%</progress>` +
     `<ul class="vault-pack-list vault-pack-priority-list">${priorityRowsHtml}</ul>` +
-    `<section id="vaultStandaloneOfflineReadersCard" class="ek-card ek-stack-xs ek-mt-xs" data-standalone-readers="5">` +
+    `<section id="vaultStandaloneOfflineReadersCard" class="ek-card ek-stack-xs ek-mt-xs" data-standalone-readers="5" data-quine-scope-packs="${mergedLangs.length}">` +
     `<strong>📖 ${isEn ? "Single-file HTML readers (open offline without installing)" : "Lectores HTML de un archivo (abren sin internet ni app)"}</strong>` +
-    `<p class="ek-meta ek-m-0">${isEn ? "Self-contained backup HTML editions ready to save or share:" : "Copias portables en HTML listas para guardar o compartir:"}</p>` +
+    `<p class="ek-meta ek-m-0">${isEn ? `5 readers ready · Export packages <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} editions):` : `5 lectores listos · Exportar empaqueta <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} ediciones):`}</p>` +
     `<div class="ek-row-wrap">${standaloneReadersHtml}</div>` +
     `</section>` +
+    regionalZipsHtml +
     (remainingCodes.length > 0
       ? `<section id="vaultMorePacksDetails" class="ek-mt-xs">` +
       `<strong class="ek-title-sm">📚 ${isEn ? `All offline languages (${remainingCodes.length})` : `Todos los idiomas sin conexión (${remainingCodes.length})`}</strong>` +
@@ -370,12 +385,23 @@ export async function hydrateVaultStorageManagerPanel(ctx = {}) {
       matrixTier0Bytes: Number(state.matrixTier0Bytes) || 7562231,
       filterQuery: state.vaultFilterQuery || "",
       fontsManifest: state.fontsZstManifest || null,
+      distributionMirrors: state.distributionMirrors || null,
       uiLocale: state.uiLocale || "es",
       surfacePlane: state.surfacePlane || "editorial",
       workspaceMode: state.workspaceMode || "reader",
     });
   };
   await renderNow();
+  if (!state.distributionMirrors && typeof loadDistributionMirrors === "function") {
+    loadDistributionMirrors({ fetchImpl })
+      .then((m) => {
+        if (m) {
+          state.distributionMirrors = m;
+          void renderNow();
+        }
+      })
+      .catch(() => { });
+  }
 
   if (typeof host.addEventListener === "function" && !host._vaultManagerBound) {
     host._vaultManagerBound = true;

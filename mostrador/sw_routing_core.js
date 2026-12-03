@@ -4,7 +4,7 @@
 // Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 + HIG16 + D14-SEO + OLA-INB1 (v66).
 // ============================================================================
 
-export const CACHE_NAME = "ekovoz-mostrador-v66";
+export const CACHE_NAME = "ekovoz-mostrador-v68";
 export const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 export const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -64,6 +64,7 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/data_layer_wasm_codecs.js",
   "/mostrador/dom_patch.js",
   "/mostrador/dom_projection_contracts.js",
+  "/mostrador/distribution_and_ooni_client.js",
   "/mostrador/ed25519_field_math.js",
   "/mostrador/pdf_pages.js",
   "/mostrador/dosis.js",
@@ -113,6 +114,7 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/stealth_filename.js",
   "/mostrador/study_onomasticon_and_ubs.js",
   "/mostrador/study_verse_viewmodel.js",
+  "/mostrador/study_word_pager.js",
   "/mostrador/surface_compositor.js",
   "/mostrador/sw_routing_core.js",
   "/mostrador/url_route_lens.js",
@@ -140,7 +142,6 @@ export const SHELL_CORE_ASSETS = [
   "/data/diachronic_register_es.json",
   "/data/editorial_profiles.json",
   "/data/elicitation_ladder_250.json",
-  "/data/field_workshop_stp.json",
   "/data/fonts_zst_manifest.json",
   "/data/formulaic_index.json",
   "/data/master_census_summary.json",

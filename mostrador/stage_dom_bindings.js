@@ -375,7 +375,8 @@ export function bindStageDomEvents(ctx = {}) {
   getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("data-lang-role", "corpus");
   getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("aria-label", isEnRole ? `Bible text language (${activePacksCount} Bibles and 7,164 languages)` : `Idioma del texto bíblico (${activePacksCount} Biblias y 7,164 lenguas)`);
   getEl("ulsTriggerBtn", targetDoc)?.setAttribute?.("data-lang-role", "app-ui");
-  if (getEl("ulsUiCountBadge", targetDoc)) getEl("ulsUiCountBadge", targetDoc).textContent = isEnRole ? "App language · 18" : "Idioma de la app · 18";
+  const uiLocaleCount = getEl("langSelect", targetDoc)?.options?.length || 24;
+  if (getEl("ulsUiCountBadge", targetDoc)) getEl("ulsUiCountBadge", targetDoc).textContent = isEnRole ? `App language · ${uiLocaleCount}` : `Idioma de la app · ${uiLocaleCount}`;
   bindCorpusPolyglotAndUiPreferences({
     state,
     dataLayer,

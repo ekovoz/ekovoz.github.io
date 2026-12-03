@@ -221,7 +221,7 @@ export function renderEditorialGraphicsAndPrintSpecsCard({
     `<strong>🖼️ ${isEn ? "Print Legibility & Photocopy Resilience" : "Legibilidad en Impresión y Fotocopia Rural"}</strong>` +
     `${headerStatusHtml || verdictHtml}` +
     `</div>` +
-    `<div class="photocopy-controls-row">` +
+    `<div class="photocopy-controls-row ek-stack-xs">` +
     `<label for="inputPhotocopyGenSlider" class="photocopy-slider-label">🖨️ ${escHtml(genSliderLabel)}</label>` +
     `<input id="inputPhotocopyGenSlider" class="photocopy-slider-input" type="range" min="0" max="5" step="1" value="${activeSim.genIndex}" aria-label="${escHtml(genSliderLabel)}" />` +
     `<label for="inputSauvolaK" class="photocopy-slider-label">🎛️ ${isEn ? `Copy contrast level (${activeSim.sauvolaK.toFixed(2)}):` : `Nivel de contraste de copia (${activeSim.sauvolaK.toFixed(2)}):`}</label>` +

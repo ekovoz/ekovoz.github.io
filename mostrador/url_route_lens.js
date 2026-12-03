@@ -98,6 +98,14 @@ export function intentToSheetId(intent = "") {
   return null;
 }
 
+function buildCoordinateFromQueryParts(rawBook = "", rawChapter = "", rawVerse = "") {
+  const bk = trimStr(rawBook).toUpperCase();
+  if (!/^[1-3]?[A-Z]{2,3}$/.test(bk)) return "";
+  const ch = clampNum(rawChapter, 999, 1);
+  const vs = rawVerse ? clampNum(rawVerse, 999, 1) : 1;
+  return `${bk}.${ch}.${vs}`;
+}
+
 export function resolveDefaultCorpusLangForUi(uiLocale = "en") {
   const clean = trimStr(uiLocale, "en").replace(/_/g, "-").toLowerCase();
   if (!clean) return "en";
@@ -150,13 +158,18 @@ export function parseInitialRouteAndLocale({
     ? macroThreads[degradedWeek].anchorOsis
     : null;
   const rR = g("ref");
+  const bookParamRef = rR ? "" : buildCoordinateFromQueryParts(g("book"), g("chapter"), g("verse"));
+  const resolvedRef = rR || bookParamRef;
   const ui = g("ui") || defaultUi || "en";
   const lang = g("lang") || defaultLang || resolveDefaultCorpusLangForUi(ui);
-  const rawIntent = normalizeRouteIntent(g("intent"), g("mode"));
+  const rawIntentParam = g("intent").toLowerCase();
+  const rawIntent = normalizeRouteIntent(rawIntentParam, g("mode"));
   const explicitSheet = g("sheet").toLowerCase();
   const sheet = explicitSheet
     ? (explicitSheet === "improve" || explicitSheet === "workshop" ? "field" : explicitSheet === "dosis" ? "share" : explicitSheet)
     : intentToSheetId(rawIntent);
+  const explicitSubtab = g("subtab").toLowerCase();
+  const subtab = explicitSubtab || (["vault", "boveda", "bóveda", "dosis"].includes(rawIntentParam) ? "mesh" : null);
   const intent = rawIntent || (sheet === "field" ? "workshop" : sheet || "read");
   const dose = normalizeRouteDose(g("dose"));
   const bridge = g("bridge") || g("bridgeLang") || null;
@@ -174,14 +187,15 @@ export function parseInitialRouteAndLocale({
     previewParam,
     ui,
     lang,
-    ref: rR || (pC ? `${pC.book}.${pC.chapter}.${pC.verse}` : evFallbackRef || "JHN.1.1"),
-    refExplicit: !!rR,
+    ref: resolvedRef || (pC ? `${pC.book}.${pC.chapter}.${pC.verse}` : evFallbackRef || "JHN.1.1"),
+    refExplicit: !!resolvedRef,
     plate,
     dicha,
     week: effectiveWeek,
     reg: g("reg").toLowerCase() || g("register").toLowerCase() || null,
     ortho: g("ortho") || (!isPrintEditionId(rawProfile) && rawProfile ? rawProfile : null),
     sheet,
+    subtab,
     intent,
     dose,
     bridge,
@@ -222,7 +236,8 @@ export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
   if (st && typeof st === "object" && "primaryIntentGroup" in st) {
     st.primaryIntentGroup = resolvePrimaryUiIntent(intentVal);
   }
-  const doseVal = normalizeRouteDose(st.dose ?? st.activeDose);
+  const doseVal = normalizeRouteDose(st.dose ?? st.activeDose ?? st.activeDoseScope);
+  const subtabVal = trimStr(st.subtab || (sheetVal === "share" ? st.activeSubtabBySheet?.share : ""));
   const bridgeVal = trimStr(st.bridge || st.bridgeLang);
   const editionVal = trimStr(st.edition);
   const profileVal = editionVal ? "" : trimStr(st.profile);
@@ -230,6 +245,7 @@ export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
     ["reg", trimStr(st.reg || st.register).toLowerCase()],
     ["ortho", trimStr(st.ortho || st.orthographyProfile)],
     ["sheet", sheetVal],
+    ["subtab", sheetVal === "share" && subtabVal === "mesh" ? "mesh" : ""],
     ["intent", intentVal && intentVal !== "read" ? intentVal : ""],
     ["dose", doseVal ? String(doseVal) : ""],
     ["bridge", bridgeVal],

@@ -1487,6 +1487,7 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     getHydratedOnomasticonCatalog: () => hydratedOnomasticonCatalog,
     getHydratedWasmModule: (name) => hydratedWasmModules.get(name) || null,
     computeProsodyAndSyllableAlignmentInWasm,
+    resolvePackHeaderInfo,
     resolveLocalizedBookMeta,
     navigate,
     get generation() {

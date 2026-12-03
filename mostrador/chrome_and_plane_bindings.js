@@ -256,5 +256,39 @@ export function bindChromeAndPlaneEvents({
     aboutCloseBtn?.addEventListener?.("click", () => aboutCtrl.close());
   }
 
+  const authAuditBtn = getEl("btnOpenAuthenticityAudit", targetDoc);
+  const statusSealBtn = getEl("epistemicStatusSeal", targetDoc);
+  const authAuditDialog = getEl("authenticityAuditDialog", targetDoc);
+  const authAuditCloseBtn = getEl("btnCloseAuthenticityAuditDialog", targetDoc);
+  if (authAuditDialog) {
+    const authAuditCtrl = createNativeDialogController(authAuditDialog, {
+      modalId: "authenticity",
+      openerFallback: authAuditBtn || statusSealBtn,
+      targetDoc,
+      store,
+    });
+    const openAuditModal = (opener) => {
+      closeAppearancePopover();
+      const bodyEl = getEl("authenticityAuditDialogBody", targetDoc);
+      const srcStatus = getEl("editorialAuditStatusPanel", targetDoc);
+      const srcProv = getEl("editorialProvenanceCardHost", targetDoc);
+      if (bodyEl) {
+        const chunks = [srcStatus?.innerHTML || "", srcProv?.innerHTML || ""].filter(Boolean);
+        if (chunks.length > 0) {
+          bodyEl.innerHTML = chunks.join("");
+        } else if (!bodyEl.innerHTML?.trim()) {
+          const isEn = String(state.uiLocale || "es").toLowerCase().startsWith("en");
+          bodyEl.innerHTML = `<p class="ek-meta">${isEn
+            ? "Local Ed25519 + SHA-256 + Merkle verification runs client-side with zero telemetry. Use Share -> Verify to inspect signed pack receipts."
+            : "La verificación local Ed25519 + SHA-256 + Merkle corre 100% en tu dispositivo sin rastreadores. Usa Compartir -> Verificar para inspeccionar el recibo firmado."}</p>`;
+        }
+      }
+      authAuditCtrl.open(opener);
+    };
+    authAuditBtn?.addEventListener?.("click", () => openAuditModal(authAuditBtn));
+    statusSealBtn?.addEventListener?.("click", () => openAuditModal(statusSealBtn));
+    authAuditCloseBtn?.addEventListener?.("click", () => authAuditCtrl.close());
+  }
+
   return closeAppearancePopover;
 }

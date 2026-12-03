@@ -4,6 +4,7 @@
 // ============================================================================
 
 import { auditExternalFileClient } from "../mostrador/concordance_search.js";
+import { formatEditionBreakdownLabel } from "../mostrador/catalog_counts_ssot.js";
 import { formatIsoLangPillBadge } from "../mostrador/human_labels.js";
 import {
   MASTER_CENSUS_SUMMARY,
@@ -114,9 +115,18 @@ export function renderCensusCard(censusData, uiLocale = activeDatosUiLocale) {
     })
     .join(" ");
 
+  const editionBreakdown = formatEditionBreakdownLabel(
+    {
+      completeBibles: tierMap.get("T1") || 82,
+      newTestaments: tierMap.get("T2") || 105,
+      portions: tierMap.get("T3") || 74,
+      totalPacks: (tierMap.get("T0") || 2) + (tierMap.get("T1") || 82) + (tierMap.get("T2") || 105) + (tierMap.get("T3") || 74),
+    },
+    uiLocale,
+  );
   const title = isEn
-    ? `🌍 Universal Master Census (${totalLangs.toLocaleString("en-US")} Languages · 12 Regions)`
-    : `🌍 Relación Maestra Universal (${totalLangs.toLocaleString("en-US")} Lenguas · 12 Regiones)`;
+    ? `🌍 Universal Master Census (${totalLangs.toLocaleString("en-US")} Languages · 12 Regions · ${editionBreakdown})`
+    : `🌍 Relación Maestra Universal (${totalLangs.toLocaleString("en-US")} Lenguas · 12 Regiones · ${editionBreakdown})`;
   const cladesLabel = isEn ? `${totalSubclades} Glottolog subclades` : `${totalSubclades} subclados Glottolog`;
 
   return (
@@ -163,14 +173,16 @@ function applyDatosPortalLocaleChrome(uiLocale) {
     datosSubtitle: isEn ? "Public-domain field resources for linguists, translators, and researchers." : "Recursos de campo libres para lingüistas, traductores e investigadores.",
     datosUiToggleBtn: isEn ? "Español" : "English",
     datosBackLink: isEn ? "← Back to reader" : "← Volver al lector",
-    datosCc0Title: isEn ? "📦 Open translation artifacts (CC0-1.0) · 32 community packages" : "📦 Artefactos abiertos de traducción (CC0-1.0) · 32 paquetes comunitarios",
+    datosCc0Title: isEn
+      ? "📦 Open translation artifacts (CC0-1.0) · 32 field typographic workshop packages (105 Tier 2 verified)"
+      : "📦 Artefactos abiertos de traducción (CC0-1.0) · 32 paquetes con perfil tipográfico de campo (105 Tier 2)",
     datosLangInputLabel: isEn ? "ISO 639 code:" : "Idioma ISO 639:",
-    datosTallerSelectLabel: isEn ? "Workshop packs (32):" : "Paquetes de taller (32):",
+    datosTallerSelectLabel: isEn ? "Field workshop packs (32 Zstd):" : "Perfiles tipográficos de campo (32 Zstd):",
     datosValidatorTitle: isEn ? "🛡️ Local draft validator (.usfm / .txt / .docx · 8 checks)" : "🛡️ Validador local de borradores (.usfm / .txt / .docx · 8 controles)",
     datosValidatorDesc: isEn ? "Run all 8 editorial integrity checks locally in your browser with zero uploads." : "Ejecuta los 8 controles editoriales localmente en tu navegador sin subir archivos a internet.",
     btnRunDatosAudit: isEn ? "🔍 Check 8 editorial gates" : "🔍 Verificar 8 controles",
     datosProBovedaTitle: isEn ? "🔬 Pro Vault · Linguistic Calibration & Annotation Matrix" : "🔬 Bóveda Pro · Calibración Lingüística y Matriz de Anotación",
-    datosProBovedaDesc: isEn ? "Reference metrics (chrF++, AoA, MDD, mass conservation) for researchers." : "Métrica de referencia (chrF++, AoA, MDD, conservación de masa) para investigadores.",
+    datosProBovedaDesc: isEn ? "Reference metrics (textual fidelity, readability & balance) for researchers." : "Métricas de referencia (fidelidad textual, legibilidad y equilibrio) para investigadores.",
     datosBerneTitle: isEn ? "🔐 Authenticity & Authorship Commitment (Berne Art. 15.3)" : "🔐 Verificación de Autenticidad y Autoría (Berna Art. 15.3)",
   };
   for (const [id, text] of Object.entries(mapText)) {
@@ -205,7 +217,7 @@ async function bootDatosPortal() {
   if (tallerSel && tallerSel.options.length === 0) {
     tallerSel.innerHTML =
       `<option value="">— ${activeDatosUiLocale === "en" ? "Select workshop pack (32)" : "Elegir paquete de taller (32)"} —</option>` +
-      TALLER_PACK_ZST_32_LANGS.map((lc) => `<option value="${lc}">${lc.toUpperCase()} (packs/taller/${lc}.json.zst)</option>`).join("");
+      TALLER_PACK_ZST_32_LANGS.map((lc) => `<option value="${lc}">${lc.toUpperCase()} · ${isEn ? "Workshop pack" : "Paquete de taller"}</option>`).join("");
   }
 
   const renderAllLocalizedSections = () => {
@@ -394,7 +406,7 @@ async function bootDatosPortal() {
             return `<tr><td><code>${esc(c.iso2)}</code></td><td>${esc(cName)}</td><td>${popM}M</td><td>${esc(stLabel + bridgeNote)}</td><td>${causeCell}</td><td><code>${esc((c.primary_l1_iso3 || []).join(", "))}</code></td></tr>`;
           })
           .join("");
-        countryBlockHtml = `<section class="ek-mt-md"><h3 class="ek-h3">${esc(cTitle)}</h3><p class="ek-meta ek-m-0">${esc(cSummary)} · <a href="../data/country_noahs_ark.json" download>country_noahs_ark.json</a></p>${bridgeBadgeHtml}${gcBar ? `<div class="ek-row-wrap ek-mt-xs">${gcBar}</div>` : ""}${regTableHtml}<table class="ek-table"><thead><tr><th>ISO2</th><th>${isEn ? "Country" : "País"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Status" : "Estado"}</th><th>${isEn ? "HRV Root Cause" : "Causa Raíz (HRV)"}</th><th>L1</th></tr></thead><tbody>${gapRows}</tbody></table></section>`;
+        countryBlockHtml = `<section class="ek-mt-md"><h3 class="ek-h3">${esc(cTitle)}</h3><p class="ek-meta ek-m-0">${esc(cSummary)} · <a href="../data/country_noahs_ark.json" download>${isEn ? "Country coverage data (JSON)" : "Datos de cobertura por país (JSON)"}</a></p>${bridgeBadgeHtml}${gcBar ? `<div class="ek-row-wrap ek-mt-xs">${gcBar}</div>` : ""}${regTableHtml}<table class="ek-table"><thead><tr><th>ISO2</th><th>${isEn ? "Country" : "País"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Status" : "Estado"}</th><th>${isEn ? "HRV Root Cause" : "Causa Raíz (HRV)"}</th><th>L1</th></tr></thead><tbody>${gapRows}</tbody></table></section>`;
       }
       ndRadarSlot.innerHTML = `<p class="ek-meta ek-m-0">${esc(headLabel)}</p><table class="ek-table"><thead><tr><th>#</th><th>ISO</th><th>L1</th><th>Puente T1</th></tr></thead><tbody>${rows}</tbody></table>${countryBlockHtml}`;
     } catch {

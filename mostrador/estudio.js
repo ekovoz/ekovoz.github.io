@@ -32,6 +32,7 @@ import {
 import { humanizeUiCopy } from "./human_labels.js";
 import { renderStudyMasterStripHtml, selectStudyMasterWordIndex } from "./roving_and_master_detail.js";
 import { formatNonEmptyCoreMeaning, partitionContentAndFunctionRows, repairGreekTranslitIfCorrupt, resolveDefaultStrongForPassage, resolveTestamentRegime, selectPrimaryLexicalToken } from "./study_verse_viewmodel.js";
+import { renderStudyWordPagerHtml, sliceStudyWordsPage } from "./study_word_pager.js";
 export {
   aggregateBlindCalibration12Langs, CANONICAL_5_RESIDUAL_KINDS, detectContextualCulturalGlossesForVerse, hydrateCulturalGlossesLexicon, hydratePhilologyRosettaIndex, PHILOLOGY_ROSETTA_DEFAULT_INDEX, renderPhilologyRosettaExplorerHtml, renderPhilologyRosettaInspectorHtml, renderPhilologyRosettaResultsRowsHtml, resolveBicanonicalDivergence, resolveConsonantalRootFamily, resolveKetivQereResiduals, resolveLxxMtCognateBridge, resolveParatextEngOrgMapping, searchPhilologyRosettaIndex
 };
@@ -386,18 +387,10 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
     options.rosettaIndex || shard?.rosettaIndex || null,
   );
   const bicanon = resolveTestamentRegime(book, chapter, activeVerseNum, rawBicanon, uiLocale);
-  const wordSummaryText = isEn
-    ? `${normalizedRows.length} of ${rawRows.length} words`
-    : `${normalizedRows.length} de ${rawRows.length} palabras`;
-  const scopeVerseLabel = isEn
-    ? `Current verse (v. ${activeVerseNum})`
-    : `Versículo actual (v. ${activeVerseNum})`;
-  const scopeChapterLabel = isEn
-    ? `Full chapter (${rawRows.length})`
-    : `Capítulo completo (${rawRows.length})`;
-  const scopeGmisLabel = isEn
-    ? `4-Line Scaffolding`
-    : `Andamiaje en 4 Líneas`;
+  const wordSummaryText = `${normalizedRows.length} ${isEn ? "of" : "de"} ${rawRows.length} ${isEn ? "words" : "palabras"}`;
+  const scopeVerseLabel = `${isEn ? "Current verse" : "Versículo actual"} (v. ${activeVerseNum})`;
+  const scopeChapterLabel = `${isEn ? "Full chapter" : "Capítulo completo"} (${rawRows.length})`;
+  const scopeGmisLabel = isEn ? "4-Line Scaffolding" : "Andamiaje en 4 Líneas";
   const scopeBarHtml =
     `<div class="study-scope-bar" role="group" aria-label="${isEn ? "Interlinear Matrix Scope" : "Alcance de Matriz Interlineal"}">` +
     `<span class="study-scope-summary">${escapeHtml(book)} ${chapter}${isVerseScope || isGmisScope ? `:${activeVerseNum}` : ""} · ${wordSummaryText}</span>` +
@@ -414,8 +407,14 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   const masterStrip = useMasterDetail ? renderStudyMasterStripHtml(normalizedRows, options, activeStrongTarget, isEn) : { activeCardIdx: 0, html: "" };
   const activeCardIdx = masterStrip.activeCardIdx;
   const masterStripHtml = masterStrip.html;
-  const wordCardsHtml = normalizedRows
-    .map((r, idx) => {
+  const shouldPaginateList = !useMasterDetail && normalizedRows.length > 20;
+  const wordPager = shouldPaginateList ? sliceStudyWordsPage(normalizedRows, options.studyWordPage || 1, 20) : null;
+  const wordPagerHtml = wordPager ? renderStudyWordPagerHtml({ ...wordPager, uiLocale }) : "";
+  const cardsToRender = wordPager && options.studyWordPage != null ? wordPager.items : normalizedRows;
+  const cardIdxOffset = wordPager && options.studyWordPage != null ? wordPager.startIndex : 0;
+  const wordCardsHtml = cardsToRender
+    .map((r, relIdx) => {
+      const idx = cardIdxOffset + relIdx;
       const maculaFrame = classifyMaculaArgumentRole(r.c09_macula_role, r.c08_morph_code);
       const human = formatHumanReadable15ColFields(r, uiLocale);
       const nsmDisplay = formatNsmSentenceCase(human.nsmHuman);
@@ -428,7 +427,9 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
       const isStrongSelected =
         Boolean(activeStrongTarget) &&
         String(r.c07_strong_id || "").trim().toUpperCase() === activeStrongTarget;
-      const isHiddenCard = useMasterDetail && idx !== activeCardIdx;
+      const isHiddenCard = useMasterDetail
+        ? idx !== activeCardIdx
+        : Boolean(wordPager && options.studyWordPage == null && (idx < wordPager.startIndex || idx >= wordPager.endIndex));
       return (
         `<article class="leipzig-14col-card${isStrongSelected ? " is-active-strong" : ""}" data-word-idx="${idx}" tabindex="0" aria-selected="${isStrongSelected ? "true" : "false"}" data-ref="${escapeHtml(r.c02_ref)}" data-osis="${escapeHtml(r.c02_ref)}" data-word-pos="${escapeHtml(r.c04_word_pos)}" data-lemma="${escapeHtml(r.c04_lemma)}" data-strong-id="${escapeHtml(r.c07_strong_id)}" data-macula-frame="${escapeHtml(maculaFrame)}" data-pragmatic-focus="${escapeHtml(r.c12_pragmatic_focus)}" data-realia-flag="${escapeHtml(String(r.c14_realia_flag || "").replace(/\bSDBH:\d+;?/gi, "").replace(/\+sdbh:[^|;\s]+/gi, ""))}"${isHiddenCard ? " hidden" : ""}>` +
         `<header class="leipzig-card-header">` +
@@ -554,9 +555,11 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
     focusedActionBarHtml +
     gmisSectionHtml +
     masterStripHtml +
+    wordPagerHtml +
     `<div class="leipzig-14col-grid">` +
     wordCardsHtml +
     `</div>` +
+    wordPagerHtml +
     rosettaSummaryHtml +
     (includeInlineStrata ? nsmHtml + realiaHtml : "") +
     `<details class="study-attribution-footer">` +

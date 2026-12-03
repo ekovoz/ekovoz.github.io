@@ -355,15 +355,22 @@ a.click?.();
  * Renderiza bajo demanda las 6 láminas tipográficas reales (`web/preview/*.png`),
  * las especificaciones TOML crudas (`print_profiles_14[].raw_preview`) y telemetría de motores Rust (`SLICE-EKO-HIG6-12`).
  */
-export function renderCompactPdfPortalsSelectHtml(portalsRawHtml = "", uiLocale = "es") {
+export function renderCompactPdfPortalsSelectHtml(portalsRawHtml = "", uiLocale = "es", { directSimplex = null } = {}) {
 const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
 const primaryLinkMatch = String(portalsRawHtml).match(/<a class="btn-modal-action" href="([^"]+)">([^<]+)<\/a>/);
 if (!primaryLinkMatch) return String(portalsRawHtml || "");
 const opts = Array.from(String(portalsRawHtml).matchAll(/href="(pdf\/([^"]+)\/index\.html)"[^>]*>([^<]+)<\/a>/g))
 .slice(1)
 .map((m) => `<option value="${m[1]}">${m[2]} · PDF</option>`).join("");
-return `<div class="ek-subcard ek-row-wrap"><strong class="ek-title-sm">🌐 ${isEn ? "PDF Portals (24 languages)" : "Portadas PDF (24 idiomas)"}</strong><a class="btn-modal-secondary" href="${primaryLinkMatch[1]}">${primaryLinkMatch[2]}</a>` +
-`<select id="printPdfPortalSelect" class="ek-select-compact" aria-label="${isEn ? "Open PDF portal in another language" : "Abrir portada PDF en otro idioma"}"><option value="">${isEn ? "Other 24 languages…" : "Otros 24 idiomas…"}</option>${opts}</select></div>`;
+const simplexBtnHtml = directSimplex?.release_url
+  ? `<a class="btn-modal-action" href="${escapeHtml(directSimplex.release_url)}" target="_blank" rel="noopener">⬇ ${isEn ? "Direct Simplex PDF (1-sided)" : "PDF Simplex directo (1 cara)"}</a>`
+  : "";
+const archiveBtnHtml = directSimplex?.archive_url
+  ? `<a class="uls-chip ek-btn-link" href="${escapeHtml(directSimplex.archive_url)}" target="_blank" rel="noopener">🏛️ Archive.org</a>`
+  : "";
+return `<div class="ek-subcard ek-row-wrap"><strong class="ek-title-sm">🌐 ${isEn ? "Direct PDFs & 263-Language Library" : "PDFs Directos y Biblioteca (263 idiomas)"}</strong><a class="btn-modal-secondary" href="${primaryLinkMatch[1]}">${primaryLinkMatch[2]}</a>${simplexBtnHtml}${archiveBtnHtml}` +
+`<a class="uls-chip ek-btn-link" href="pdf/">📚 ${isEn ? "All 263 languages" : "Ver 263 idiomas"}</a>` +
+`<select id="printPdfPortalSelect" class="ek-select-compact" aria-label="${isEn ? "Open PDF portal in another language" : "Abrir portada PDF en otro idioma"}"><option value="">${isEn ? "Switch quick portal…" : "Cambiar portada rápida…"}</option>${opts}</select></div>`;
 }
 
 export function renderEditorialPreviewsAndEngineTelemetryHtml({

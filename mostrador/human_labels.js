@@ -256,6 +256,9 @@ export function humanizeUiCopy(rawText, uiLocale = "es", { allowExpert = false }
     [/\bdelitzsch_index_db_js\b/gi, isEn ? "Hebrew↔Greek Cross Index (Delitzsch)" : "Índice Cruzado Hebreo↔Griego (Delitzsch)"],
     [/\blxx_swete_1930_[a-z0-9_]+\b/gi, isEn ? "Greek Septuagint (Swete 1930)" : "Septuaginta Griega (Swete 1930)"],
     [/\bapuntes_lectura_(\d+)(?:\.pdf)?\b/gi, (_, ch) => (isEn ? `Reading notes (ch. ${ch})` : `Apuntes de lectura (cap. ${ch})`)],
+    [/\bcountry_noahs_ark(?:\.json)?\b/gi, isEn ? "Country coverage data" : "Datos de cobertura por país"],
+    [/\.json\.zst\b/gi, isEn ? " (compressed pack)" : " (paquete comprimido)"],
+    [/\bchrF\+\+/gi, isEn ? "textual fidelity" : "fidelidad textual"],
   ];
   let out = src;
   for (const [rx, sub] of replacements) {

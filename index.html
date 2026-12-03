@@ -95,7 +95,7 @@
             <div class="language-region-pill-group" role="group" aria-label="Language and Appearance">
                 <button type="button" class="uls-chip" id="sovereignCorpusLangBtn" data-i18n-autonym="true"
                     aria-expanded="false" aria-controls="bibleLanguageAndRegisterDrawer">
-                    🌍 <span id="sovereignActiveCorpusLabel">Español · 100 Biblias</span>
+                    🌍 <span id="sovereignActiveCorpusLabel">Español · 263 ediciones</span>
                 </button>
                 <button type="button" class="uls-chip" id="btnAppearanceMenu" data-i18n-autonym="true"
                     aria-expanded="false" aria-controls="appearancePopover"
@@ -132,7 +132,7 @@
                 <button type="button" class="uls-chip uls-trigger-btn" id="ulsTriggerBtn" data-i18n-autonym="true"
                     aria-haspopup="listbox" aria-expanded="false" aria-controls="langSelect">
                     <span id="ulsCurrentLang">Español</span>
-                    <span class="uls-badge" id="ulsUiCountBadge">Idioma de la app · 18</span>
+                    <span class="uls-badge" id="ulsUiCountBadge">Idioma de la app · 24</span>
                 </button>
                 <select id="langSelect" hidden aria-label="Menu language / Idioma de menús">
                     <option value="en">English</option>
@@ -153,14 +153,20 @@
                     <option value="ar">العربية</option>
                     <option value="ur">اردو</option>
                     <option value="fa">فارسی</option>
+                    <option value="vie">Tiếng Việt</option>
+                    <option value="mya">မြန်မာ</option>
+                    <option value="npi">नेपाली</option>
+                    <option value="lao">ລາວ</option>
+                    <option value="sw">Kiswahili</option>
+                    <option value="hau">Hausa</option>
                 </select>
             </div>
         </div>
-        <!-- Global Orthogonal Corpus Language Funnel (Single-Purpose Language Picker: 38 Bibles + SIL 7,164) -->
+        <!-- Global Orthogonal Corpus Language Funnel (Single-Purpose Language Picker: 263 Packs + SIL 7,164) -->
         <details class="advanced-editorial-drawer advanced-editorial-drawer corpus-drawer"
             id="bibleLanguageAndRegisterDrawer">
             <summary hidden aria-hidden="true" data-i18n="mostrador.step1.title">
-                1. Choose language: 100 Bibles &amp; Portions or SIL Census (7,164)</summary>
+                1. Choose language: 263 Bibles &amp; Portions (82 Full · 105 NT · 74 Portions) or SIL Census (7,164)</summary>
             <div>
                 <div id="bibleRegisterSelector" class="register-selector-group ek-row-wrap ek-mb-sm" role="group"
                     aria-label="Reading Register">
@@ -1037,14 +1043,24 @@
         <span class="site-footer-note" data-i18n="footer.open_license">CC0 1.0 Public Domain · Zero trackers ·
             Offline-capable</span>
         <div class="ek-row-wrap">
+            <button type="button" id="btnOpenAuthenticityAudit" class="uls-chip footer-about-btn"
+                data-i18n="share.auth.unifiedTitle">🔐 Certificado Editorial Verificable</button>
             <button type="button" id="btnOpenAboutGuidesVerify" class="uls-chip footer-about-btn"
                 data-i18n="footer.aboutGuidesVerify">Acerca de, Guías y Verificación</button>
             <button type="button" id="footerContactBtn" class="uls-chip footer-contact-btn"
                 data-i18n="felices.contactBtn">Contact, Collaboration &amp; Support</button>
             <a id="linkOpenDataPortal" class="uls-chip footer-about-btn" href="datos/" data-i18n="footer.open_data">🌍
                 Datos abiertos (CC0)</a>
+            <a id="linkOpenPdfPortalFooter" class="uls-chip footer-about-btn" href="pdf/">📄 PDFs (263)</a>
         </div>
     </footer>
+    <dialog id="authenticityAuditDialog" aria-label="Verifiable Editorial Certificate">
+        <div class="modal-header">
+            <h3 class="modal-title" id="authenticityAuditDialogTitle" data-i18n="share.auth.unifiedTitle">Verifiable Editorial Certificate</h3>
+            <button type="button" class="modal-close" id="btnCloseAuthenticityAuditDialog" data-i18n-autonym="true" aria-label="Cerrar">✕</button>
+        </div>
+        <div id="authenticityAuditDialogBody" class="support-dialog-body"></div>
+    </dialog>
     <dialog id="aboutGuidesVerifyDialog" aria-label="Acerca de, Guías y Verificación">
         <div class="modal-header">
             <h3 class="modal-title" id="aboutGuidesDialogTitle" data-i18n="footer.aboutGuidesVerify">Acerca de, Guías y

@@ -22,7 +22,9 @@ import { parseBiblicalCoordinateReference } from "./reference.js";
 import { attachRovingTabindex, selectStudyMasterWordIndex } from "./roving_and_master_detail.js";
 import { renderStudyBicanonicalAndDiachronicPanelHtml } from "./study_bicanonical_and_diachronic.js";
 import { hydrateOnomasticonAndUbsPanels, renderFormulaicParallelsCardHtml } from "./study_onomasticon_and_ubs.js";
+import { formatNonEmptyCoreMeaning } from "./study_verse_viewmodel.js";
 import { buildRosettaMultiPivotCompareHtml, summarizeAnnotationIndexTotals, summarizeDiachronicAndBlindCalibration } from "./study_verse_viewmodel.js";
+import { bindStudyWordPagerEvents } from "./study_word_pager.js";
 import { renderModernizeRegisterDiffHtml } from "./workshop_elicit_and_cldf.js";
 
 export const HAREL_STUDY_SUBTABS = ["words", "rosetta", "calibrate"];
@@ -45,50 +47,29 @@ function renderProBovedaStudyAccordionHtml(uiLocale = "es") {
   );
 }
 
-const TRAIL_BTN_TO_TRAIL_ID = Object.freeze({
-  btnTrailConsuelo: "TRAIL_CONSUELO",
-  btnTrailPaz: "TRAIL_PAZ_ANSIEDAD",
-  btnTrailPerdon: "TRAIL_PERDON",
-  btnTrailSabiduria: "TRAIL_SABIDURIA",
-  btnTrailFamilia: "TRAIL_FAMILIA",
-  btnTrailEsperanza: "TRAIL_ESPERANZA",
-  btnTrailOracion: "TRAIL_JUSTICIA",
-  btnTrailCreacion: "TRAIL_CAMINO_JESUS",
-});
+const TRAIL_BTN_TO_TRAIL_ID = Object.freeze({ btnTrailConsuelo: "TRAIL_CONSUELO", btnTrailPaz: "TRAIL_PAZ_ANSIEDAD", btnTrailPerdon: "TRAIL_PERDON", btnTrailSabiduria: "TRAIL_SABIDURIA", btnTrailFamilia: "TRAIL_FAMILIA", btnTrailEsperanza: "TRAIL_ESPERANZA", btnTrailOracion: "TRAIL_JUSTICIA", btnTrailCreacion: "TRAIL_CAMINO_JESUS" });
 
 function parseLifeTrailRefString(osisRef = "") {
   const m = String(osisRef || "").trim().match(/^([1-3]?[A-Z]{2,3})\.(\d+)\.(\d+)$/i);
   if (!m) return null;
-  return { book: m[1].toUpperCase(), chapter: Number(m[2]) || 1, verse: Number(m[3]) || 1, osis: `${m[1].toUpperCase()}.${Number(m[2]) || 1}.${Number(m[3]) || 1}` };
+  const book = m[1].toUpperCase(), chapter = Number(m[2]) || 1, verse = Number(m[3]) || 1;
+  return { book, chapter, verse, osis: `${book}.${chapter}.${verse}` };
 }
 
-/**
-* Hidrata los Senderos de Vida (`life_trails`) y Perícopas de Capítulo (`chapter_pericopes`)
-* desde `web/data/pericopes_and_glosses.json` (`D3-B++` · `GOLD-647` · `SLICE-EKO-HIG6-07`).
-*/
+/** Hidrata los Senderos de Vida y Perícopas desde `web/data/pericopes_and_glosses.json` (`D3-B++`). */
 export function hydrateLifeTrailsFromPericopesArtifact(artifact = null) {
   const rawTrails = Array.isArray(artifact?.life_trails) ? artifact.life_trails : [];
-  const lifeTrails = rawTrails.map((t) => ({
-    ...t,
-    parsedAnchors: (Array.isArray(t?.anchor_refs) ? t.anchor_refs : []).map(parseLifeTrailRefString).filter(Boolean),
-  }));
+  const lifeTrails = rawTrails.map((t) => ({ ...t, parsedAnchors: (Array.isArray(t?.anchor_refs) ? t.anchor_refs : []).map(parseLifeTrailRefString).filter(Boolean) }));
   const trailByButtonId = {};
   for (const [btnId, trailId] of Object.entries(TRAIL_BTN_TO_TRAIL_ID)) {
     const found = lifeTrails.find((t) => t.trail_id === trailId);
     if (found) trailByButtonId[btnId] = found;
   }
-  const chapterPericopes =
-    artifact?.chapter_pericopes && typeof artifact.chapter_pericopes === "object"
-      ? artifact.chapter_pericopes
-      : {};
-  const masoreticAndGospel = Array.isArray(artifact?.masoretic_and_gospel_pericopes)
-    ? artifact.masoretic_and_gospel_pericopes
-    : [];
   return {
     lifeTrails,
     trailByButtonId,
-    chapterPericopes,
-    masoreticAndGospel,
+    chapterPericopes: artifact?.chapter_pericopes && typeof artifact.chapter_pericopes === "object" ? artifact.chapter_pericopes : {},
+    masoreticAndGospel: Array.isArray(artifact?.masoretic_and_gospel_pericopes) ? artifact.masoretic_and_gospel_pericopes : [],
     evangeliosMacroThreads: artifact?.evangelios_macro_threads || {},
     felices12Dichas: Array.isArray(artifact?.felices_12_dichas) ? artifact.felices_12_dichas : [],
     felices28Plates: Array.isArray(artifact?.felices_28_plates) ? artifact.felices_28_plates : [],
@@ -176,37 +157,16 @@ export function bindLifeTrailsNavigation({
   }
 }
 
-/**
-* Hidrata los metadatos de fuente de nombres de libros (`lang`, `name_source`, `books`, `nsm_subtitle`)
-* desde `web/data/book_names/<lang>.json` (`D3-B++` · `GOLD-647`).
-*/
+/** Hidrata metadatos de nombres de libros (`web/data/book_names/<lang>.json`). */
 export function hydrateBookNamesSourceBadge(bookNamesDoc = null) {
-  const lang = String(bookNamesDoc?.lang || "es");
-  const nameSource = String(bookNamesDoc?.name_source || lang);
   const books = Array.isArray(bookNamesDoc?.books) ? bookNamesDoc.books : [];
-  const sampleNsmSubtitle = String(books[0]?.nsm_subtitle || "");
-  return {
-    lang,
-    nameSource,
-    booksCount: books.length,
-    sampleNsmSubtitle,
-  };
+  return { lang: String(bookNamesDoc?.lang || "es"), nameSource: String(bookNamesDoc?.name_source || bookNamesDoc?.lang || "es"), booksCount: books.length, sampleNsmSubtitle: String(books[0]?.nsm_subtitle || "") };
 }
 
-/**
-* Hidrata el estado de integridad de módulos WASM (`modules`) desde `web/wasm/wasm_manifest.json` (`D3-B++` · `GOLD-647`).
-*/
+/** Hidrata integridad de módulos WASM (`web/wasm/wasm_manifest.json`). */
 export function hydrateWasmManifestStatus(wasmManifest = null) {
-  const modules =
-    wasmManifest?.modules && typeof wasmManifest.modules === "object"
-      ? wasmManifest.modules
-      : {
-        ekovoz_player_wasm: { path: "wasm/ekovoz_player_wasm.wasm" },
-      };
-  return {
-    modules,
-    hasPlayerWasm: Boolean(modules.ekovoz_player_wasm),
-  };
+  const modules = wasmManifest?.modules && typeof wasmManifest.modules === "object" ? wasmManifest.modules : { ekovoz_player_wasm: { path: "wasm/ekovoz_player_wasm.wasm" } };
+  return { modules, hasPlayerWasm: Boolean(modules.ekovoz_player_wasm) };
 }
 
 /**
@@ -398,6 +358,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
     lang: state.lang,
     uiLocale: state.uiLocale || "es",
     scope: state.studyScope || "verse",
+    studyWordPage: state.studyWordPage || 1,
     activeStrongId: state.activeStrongId || "",
     nsmLexicon,
     rosettaIndex,
@@ -583,83 +544,40 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
         { scope: "rosetta-search", events: ["input", "change"] },
       );
     }
+    const handleRosettaNavClick = async (e) => {
+      const rosettaBtn = e?.target?.closest ? e.target.closest("[data-rosetta-ref]") : e?.target?.getAttribute?.("data-rosetta-ref") ? e.target : null;
+      const rosettaRef = rosettaBtn?.getAttribute?.("data-rosetta-ref");
+      if (!rosettaRef) return false;
+      const rosettaStrong = rosettaBtn?.getAttribute?.("data-rosetta-strong");
+      if (rosettaStrong) state.activeStrongId = String(rosettaStrong).toUpperCase();
+      const parsedRosetta = parseBiblicalCoordinateReference(rosettaRef);
+      if (parsedRosetta && parsedRosetta.bookCode) {
+        await navigate({ book: parsedRosetta.bookCode, chapter: parsedRosetta.chapter || 1, verse: parsedRosetta.verse || 1 }, targetDoc);
+        hydrateBookAndChapterSelectors(targetDoc);
+      }
+      return true;
+    };
     if (staticRosettaHostEl && typeof staticRosettaHostEl.addEventListener === "function" && !staticRosettaHostEl._rosettaClickBound) {
       staticRosettaHostEl._rosettaClickBound = true;
-      staticRosettaHostEl.addEventListener("click", async (e) => {
-        const rosettaBtn = e?.target?.closest
-          ? e.target.closest("[data-rosetta-ref]")
-          : e?.target?.getAttribute?.("data-rosetta-ref")
-            ? e.target
-            : null;
-        const rosettaRef = rosettaBtn?.getAttribute?.("data-rosetta-ref");
-        if (rosettaRef) {
-          const rosettaStrong = rosettaBtn?.getAttribute?.("data-rosetta-strong");
-          if (rosettaStrong) state.activeStrongId = String(rosettaStrong).toUpperCase();
-          const parsedRosetta = parseBiblicalCoordinateReference(rosettaRef);
-          if (parsedRosetta && parsedRosetta.bookCode) {
-            await navigate(
-              {
-                book: parsedRosetta.bookCode,
-                chapter: parsedRosetta.chapter || 1,
-                verse: parsedRosetta.verse || 1,
-              },
-              targetDoc,
-            );
-            hydrateBookAndChapterSelectors(targetDoc);
-          }
-        }
-      });
+      staticRosettaHostEl.addEventListener("click", handleRosettaNavClick);
     }
+    bindStudyWordPagerEvents({ containerEl: container, state, onPageChange: () => hydrateStudyDrawerPanel(ctx) });
     if (typeof container.addEventListener === "function" && !container._scopeListenerBound) {
       container._scopeListenerBound = true;
       container.addEventListener("click", async (e) => {
-        const rosettaBtn = e?.target?.closest
-          ? e.target.closest("[data-rosetta-ref]")
-          : e?.target?.getAttribute?.("data-rosetta-ref")
-            ? e.target
-            : null;
-        const rosettaRef = rosettaBtn?.getAttribute?.("data-rosetta-ref");
-        if (rosettaRef) {
-          const rosettaStrong = rosettaBtn?.getAttribute?.("data-rosetta-strong");
-          if (rosettaStrong) state.activeStrongId = String(rosettaStrong).toUpperCase();
-          const parsedRosetta = parseBiblicalCoordinateReference(rosettaRef);
-          if (parsedRosetta && parsedRosetta.bookCode) {
-            await navigate(
-              {
-                book: parsedRosetta.bookCode,
-                chapter: parsedRosetta.chapter || 1,
-                verse: parsedRosetta.verse || 1,
-              },
-              targetDoc,
-            );
-            hydrateBookAndChapterSelectors(targetDoc);
-          }
-          return;
-        }
-        const proposeBtn = e?.target?.closest
-          ? e.target.closest("[data-propose-strong-id]")
-          : e?.target?.getAttribute?.("data-propose-strong-id")
-            ? e.target
-            : null;
+        if (await handleRosettaNavClick(e)) return;
+        const proposeBtn = e?.target?.closest ? e.target.closest("[data-propose-strong-id]") : e?.target?.getAttribute?.("data-propose-strong-id") ? e.target : null;
         if (proposeBtn) {
           const propStrong = proposeBtn.getAttribute?.("data-propose-strong-id");
-          if (propStrong && propStrong !== "∅") {
-            state.activeStrongId = String(propStrong).toUpperCase();
-          }
+          if (propStrong && propStrong !== "∅") state.activeStrongId = String(propStrong).toUpperCase();
           await transitionSheet("field", targetDoc);
           return;
         }
-        const slotBtn = e?.target?.closest
-          ? e.target.closest("[data-elicitation-slot]")
-          : e?.target?.getAttribute?.("data-elicitation-slot")
-            ? e.target
-            : null;
+        const slotBtn = e?.target?.closest ? e.target.closest("[data-elicitation-slot]") : e?.target?.getAttribute?.("data-elicitation-slot") ? e.target : null;
         if (slotBtn) {
           const slotStrong = slotBtn.getAttribute?.("data-strong") || slotBtn.getAttribute?.("data-strong-id");
           const slotVerse = Number(slotBtn.getAttribute?.("data-verse")) || state.verse;
-          if (slotStrong && slotStrong !== "∅") {
-            state.activeStrongId = String(slotStrong).toUpperCase();
-          }
+          if (slotStrong && slotStrong !== "∅") state.activeStrongId = String(slotStrong).toUpperCase();
           state.verse = slotVerse;
           await transitionSheet("field", targetDoc);
           return;
@@ -669,8 +587,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
           const nextIdx = Number(mdChip.getAttribute?.("data-study-word-idx"));
           if (Number.isInteger(nextIdx)) {
             state.activeWordIdx = nextIdx;
-            const hitCard = selectStudyMasterWordIndex(container, nextIdx);
-            const hitStrong = hitCard?.getAttribute?.("data-strong-id");
+            const hitStrong = selectStudyMasterWordIndex(container, nextIdx)?.getAttribute?.("data-strong-id");
             if (hitStrong && hitStrong !== "∅") syncActiveStrongInStudyDrawer(hitStrong, { state, targetDoc, getEl, mod, rosettaIndex });
           }
           return;
@@ -682,37 +599,21 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
           const delta = mdNav.getAttribute?.("data-md-nav") === "prev" ? -1 : 1;
           const nextIdx = Math.max(0, Math.min(cards.length - 1, curIdx + delta));
           state.activeWordIdx = nextIdx;
-          const hitCard = selectStudyMasterWordIndex(container, nextIdx);
-          const hitStrong = hitCard?.getAttribute?.("data-strong-id");
+          const hitStrong = selectStudyMasterWordIndex(container, nextIdx)?.getAttribute?.("data-strong-id");
           if (hitStrong && hitStrong !== "∅") syncActiveStrongInStudyDrawer(hitStrong, { state, targetDoc, getEl, mod, rosettaIndex });
           return;
         }
-        const cardEl = e?.target?.closest
-          ? e.target.closest(".leipzig-14col-card[data-strong-id]")
-          : e?.target?.getAttribute?.("data-strong-id")
-            ? e.target
-            : null;
+        const cardEl = e?.target?.closest ? e.target.closest(".leipzig-14col-card[data-strong-id]") : e?.target?.getAttribute?.("data-strong-id") ? e.target : null;
         if (cardEl) {
           const cardStrong = cardEl.getAttribute?.("data-strong-id");
-          if (cardStrong && cardStrong !== "∅") {
-            syncActiveStrongInStudyDrawer(cardStrong, {
-              state,
-              targetDoc,
-              getEl,
-              mod,
-              rosettaIndex,
-            });
-          }
+          if (cardStrong && cardStrong !== "∅") syncActiveStrongInStudyDrawer(cardStrong, { state, targetDoc, getEl, mod, rosettaIndex });
           return;
         }
-        const btn = e?.target?.closest
-          ? e.target.closest("[data-study-scope]")
-          : e?.target?.getAttribute?.("data-study-scope")
-            ? e.target
-            : null;
+        const btn = e?.target?.closest ? e.target.closest("[data-study-scope]") : e?.target?.getAttribute?.("data-study-scope") ? e.target : null;
         const nextScope = btn?.getAttribute?.("data-study-scope");
         if (nextScope === "verse" || nextScope === "chapter" || nextScope === "gmis") {
           state.studyScope = nextScope;
+          state.studyWordPage = 1;
           await hydrateStudyDrawerPanel(ctx);
         }
       });
@@ -914,6 +815,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
         blindReport: state.blindCalibrationReport || null,
         uiLocale: state.uiLocale || "es",
       }) +
+      `<p class="ek-mt-xs"><a id="linkStudyCalibrationPortal" class="ek-meta" href="datos/#calibracion">${isEnStudySync ? "Full benchmark & calibration tables →" : "Tablas completas de calibración →"}</a></p>` +
       `</div></details>`;
     const bicanonDiaHtml = renderStudyBicanonicalAndDiachronicPanelHtml({
       book: state.book || "GEN",

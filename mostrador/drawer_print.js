@@ -6,6 +6,7 @@
 // ============================================================================
 
 import { buildCssPagedMediaPrintHtml } from "./bimodal_tanda_print.js";
+import { findDirectSimplexForLang, loadDistributionMirrors } from "./distribution_and_ooni_client.js";
 import {
   buildRelativePdfAssetUrl,
   CANONICAL_12_BRANCH_PROFILES,
@@ -261,7 +262,19 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
   bindUnifiedDoseScopeSelector({ state, targetDoc, getEl, hydratePrintDrawerPanels });
   const fieldPdfsHost = getEl("printFieldPdfsHost", targetDoc);
   if (fieldPdfsHost) {
-    const portalsCleanHtml = renderCompactPdfPortalsSelectHtml(renderStaticPdfPortalsHtml(state.effectiveCorpusLang || state.lang || "es", state.uiLocale || "es"), state.uiLocale || "es");
+    const activeCorpusCode = state.effectiveCorpusLang || state.lang || "es";
+    if (!state.distributionMirrors && typeof loadDistributionMirrors === "function") {
+      void loadDistributionMirrors()
+        .then((m) => {
+          if (m) {
+            state.distributionMirrors = m;
+            renderPrintDrawerPanelsSyncInDrawer(ctx);
+          }
+        })
+        .catch(() => { });
+    }
+    const directSimplex = findDirectSimplexForLang(state.distributionMirrors || null, activeCorpusCode);
+    const portalsCleanHtml = renderCompactPdfPortalsSelectHtml(renderStaticPdfPortalsHtml(activeCorpusCode, state.uiLocale || "es"), state.uiLocale || "es", { directSimplex });
     const kitsAndSamplesSummary = isEn
       ? "🏕️ Emergency field kits & 6 print specimens"
       : "🏕️ Kits de campo (Refugio / 80 bloques) y 6 muestras";
@@ -673,7 +686,7 @@ export function revokePrintObjectUrls(targetState) {
   }
   targetState._dose3Streamed16Of16 = false;
   targetState.dose3LastCompletedTandas = 0;
-  for (const mapKey of ["editionObjectUrls", "brfObjectUrls"]) {
+  for (const mapKey of ["editionObjectUrls"]) {
     const urlMap = targetState[mapKey];
     if (urlMap && typeof urlMap === "object") {
       Object.values(urlMap).forEach(revokeIfBlob);

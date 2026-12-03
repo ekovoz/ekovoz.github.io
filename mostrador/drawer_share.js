@@ -665,6 +665,13 @@ export function hydrateShareAndAuditDrawerPanel(ctx = {}) {
         const hasHydratedSig =
             String(signedPack?.ed25519SignatureHex || "").trim().length > 0 &&
             String(signedPack?.signingMessage || "").trim().length > 0;
+        const cachedHdr =
+            state.packHeaderInfoByLang?.[activeLang] ||
+            state.packHeaderInfoByLang?.[String(activeLang).split("-")[0]] ||
+            null;
+        const hasVerifiedFrame0 =
+            !hasHydratedSig &&
+            Boolean(cachedHdr?.hdr && cachedHdr?.ev3?.signatureHex && !cachedHdr?.ed25519Invalid);
         const ed25519GateValue = hasHydratedSig
             ? verifyEd25519ManifestSignature(
                 signedPack.signingMessage,
@@ -672,7 +679,26 @@ export function hydrateShareAndAuditDrawerPanel(ctx = {}) {
                 signedPack.ed25519PublicKeyHex || SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
                 dataLayer?.getHydratedWasmModule?.("ekovoz_player_wasm") || null,
             ) === true
-            : false;
+            : hasVerifiedFrame0;
+        if (
+            !hasHydratedSig &&
+            !cachedHdr &&
+            dataLayer &&
+            typeof dataLayer.resolvePackHeaderInfo === "function"
+        ) {
+            state._ed25519HeaderProbedLangs = state._ed25519HeaderProbedLangs || {};
+            if (!state._ed25519HeaderProbedLangs[activeLang]) {
+                state._ed25519HeaderProbedLangs[activeLang] = true;
+                Promise.resolve(dataLayer.resolvePackHeaderInfo(activeLang))
+                    .then((hdrInfo) => {
+                        if (!hdrInfo) return;
+                        state.packHeaderInfoByLang = state.packHeaderInfoByLang || {};
+                        state.packHeaderInfoByLang[activeLang] = hdrInfo;
+                        renderAuditStatusIntoPanel();
+                    })
+                    .catch(() => { });
+            }
+        }
         const diachronicAudit =
             state.diachronicAuditPayload || dataLayer?.getHydratedDiachronicAudit?.() || null;
         const pericopeReceipt = lookupPericopeConstructiveReceipt(
@@ -840,12 +866,25 @@ export function bindShareDrawerActionEvents(ctx = {}) {
             });
             const signedPack = resolveSignedPackReceipt(state.lang, state, dataLayer);
             const wasmMod = dataLayer?.getHydratedWasmModule?.("ekovoz_player_wasm") || null;
-            const ed25519Ok = await verifyEd25519ManifestSignatureWebCrypto(
-                signedPack.signingMessage,
-                signedPack.ed25519SignatureHex,
-                signedPack.ed25519PublicKeyHex || SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
-                wasmMod,
-            );
+            const hasExplicitManifestSig =
+                String(signedPack?.ed25519SignatureHex || "").trim().length > 0 &&
+                String(signedPack?.signingMessage || "").trim().length > 0;
+            let ed25519Ok = false;
+            if (hasExplicitManifestSig) {
+                ed25519Ok = await verifyEd25519ManifestSignatureWebCrypto(
+                    signedPack.signingMessage,
+                    signedPack.ed25519SignatureHex,
+                    signedPack.ed25519PublicKeyHex || SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
+                    wasmMod,
+                );
+            } else if (typeof dataLayer?.resolvePackHeaderInfo === "function") {
+                const hdrInfo = await dataLayer.resolvePackHeaderInfo(packLang).catch(() => null);
+                if (hdrInfo) {
+                    state.packHeaderInfoByLang = state.packHeaderInfoByLang || {};
+                    state.packHeaderInfoByLang[packLang] = hdrInfo;
+                }
+                ed25519Ok = Boolean(hdrInfo?.hdr && hdrInfo?.ev3?.signatureHex && !hdrInfo?.ed25519Invalid);
+            }
             if (ed25519Ok) {
                 const binaryPack = await resolvePackBytesForVault(packLang, dataLayer);
                 if (binaryPack instanceof Uint8Array && parseEkpackPreamble32Js(binaryPack)) {
@@ -879,6 +918,11 @@ export function bindShareDrawerActionEvents(ctx = {}) {
                     `Estado=${receipt.verified && ed25519Ok ? "VERIFICADO" : "PENDIENTE"} · Artefactos=${receipt.artifactsChecked} · ` +
                     `Merkle Root=<code>${escapeHtml(receipt.merkleRootHex.slice(0, 16))}…</code> · SHA-256=<code>${escapeHtml(receipt.sampleSha256.slice(0, 16))}…</code></div>` +
                     baseAttestation;
+                const dialogBody = getEl("authenticityAuditDialogBody", targetDoc);
+                if (dialogBody) {
+                    const provHtml = getEl("editorialProvenanceCardHost", targetDoc)?.innerHTML || "";
+                    dialogBody.innerHTML = (statusPanel.innerHTML + provHtml).replace(/\sid="([^"]+)"/g, ' data-audit-ref-id="$1"');
+                }
             }
         }
     };

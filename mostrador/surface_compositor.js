@@ -251,6 +251,10 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
     vp.setAttribute?.("data-inspector-open", hasOpenSheet ? "true" : "false");
   }
 
+  const viewWin = rootDoc?.defaultView;
+  const isMobileEnv = viewWin ? isMobileSheetViewport(viewWin) : true;
+  const isMobileModalOpen = Boolean(hasOpenSheet && state.mobileSheetOpen === true && isMobileEnv);
+
   const drawersHost = resolveEl("sovereignGlobalDrawersHost");
   if (drawersHost) {
     const showDrawersHost = activeWork !== "felices" || hasOpenSheet;
@@ -258,6 +262,41 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
     drawersHost.setAttribute?.("data-inspector-open", hasOpenSheet ? "true" : "false");
     drawersHost.setAttribute?.("data-intent-group", resolvePrimaryIntentGroup(state.activeIntent));
     drawersHost.setAttribute?.("data-chrome-audience", "orthogonal");
+    if (isMobileModalOpen) {
+      drawersHost.setAttribute?.("role", "dialog");
+      drawersHost.setAttribute?.("aria-modal", "true");
+    } else {
+      drawersHost.removeAttribute?.("role");
+      drawersHost.removeAttribute?.("aria-modal");
+    }
+  }
+
+  for (const bgId of [
+    "sovereignTopBar",
+    "bibleProgressiveSheetDoors",
+    "bibleSovereignSection",
+    "felicesSovereignSection",
+    "evangeliosSovereignSection",
+    "siteGlobalFooter",
+  ]) {
+    const bgEl = resolveEl(bgId);
+    if (!bgEl) continue;
+    if (isMobileModalOpen) {
+      bgEl.inert = true;
+      bgEl.setAttribute?.("aria-hidden", "true");
+      bgEl.setAttribute?.("data-inert-by-sheet", "true");
+    } else if (bgEl.getAttribute?.("data-inert-by-sheet") === "true" || bgEl.inert === true) {
+      bgEl.inert = false;
+      bgEl.removeAttribute?.("aria-hidden");
+      bgEl.removeAttribute?.("data-inert-by-sheet");
+    }
+  }
+  if (rootDoc?.body?.setAttribute) {
+    if (isMobileModalOpen) {
+      rootDoc.body.setAttribute("data-overlay-open", "true");
+    } else if (!state.activeModal) {
+      rootDoc.body.setAttribute("data-overlay-open", "false");
+    }
   }
 
   const doorsBar = resolveEl("bibleProgressiveSheetDoors");
@@ -308,9 +347,7 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
 
   const backdrop = resolveEl("mobileSheetBackdrop");
   if (backdrop) {
-    const viewWin = rootDoc?.defaultView;
-    const isMobileEnv = viewWin ? isMobileSheetViewport(viewWin) : true;
-    backdrop.hidden = !(hasOpenSheet && state.mobileSheetOpen === true && isMobileEnv);
+    backdrop.hidden = !isMobileModalOpen;
   }
 
   const closeSheetBtn = resolveEl("btnCloseMobileSheet");

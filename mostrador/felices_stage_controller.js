@@ -94,6 +94,9 @@ export function bindFelicesStageEvents(ctx = {}) {
     const isCoverPlate = plateIdx === 1 && baseLang === "es";
     const frame = getEl("focalPlateFrame", targetDoc);
     const img = getEl("focalPlateImg", targetDoc);
+    if (img) {
+      img.hidden = false;
+    }
     for (const el of [frame, img]) {
       if (!el?.setAttribute || !el?.removeAttribute) continue;
       if (isCoverPlate) el.setAttribute("data-plate-cover", "true");
@@ -103,7 +106,7 @@ export function bindFelicesStageEvents(ctx = {}) {
       getEl(dlId, targetDoc)?.setAttribute?.("data-cta-balanced", "true");
     }
     const locCard = getEl("focalLocalizedPlateCard", targetDoc);
-    if (locCard && baseLang !== "es" && !String(locCard.innerHTML || "").trim()) {
+    if (locCard && baseLang !== "es") {
       locCard.innerHTML = renderLocalizedFelicesPlateCardHtml({
         plateIndex: plateIdx,
         totalPlates: Number(BIBLE_CONSTANTS?.FELICES_PLATES_COUNT) || 27,

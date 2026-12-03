@@ -20,6 +20,7 @@ import {
 } from "./language_selector_view.js";
 import { hydratePackLanguagesFromManifest } from "./reference.js";
 import { lookupSeBridgeForIso } from "./se_bridge_core.js";
+import { hydrateOoniStateFromSnapshot, loadOoniReachabilitySnapshot } from "./distribution_and_ooni_client.js";
 import {
   getHostedCorpusCount,
   isHostedCorpusLanguage,
@@ -334,8 +335,14 @@ export function bindCorpusPolyglotAndUiPreferences({
     if (!windowHost || !candidateEntry) return;
     const rawCode = String(candidateEntry.iso639_3 || candidateEntry.code || "").trim().toLowerCase();
     if (!rawCode || isHostedCorpusLanguage(rawCode, getCapSources())) return;
-    const seIdx = await loadSeBridgeIndexSingleFlight();
+    const [seIdx, ooniSnap] = await Promise.all([
+      loadSeBridgeIndexSingleFlight(),
+      state.ooniReachabilitySnapshot ? Promise.resolve(state.ooniReachabilitySnapshot) : loadOoniReachabilitySnapshot().catch(() => null),
+    ]);
     state.seBridgeIndex = seIdx;
+    if (ooniSnap) {
+      hydrateOoniStateFromSnapshot(state, ooniSnap, state.countryIso2 || "");
+    }
     const match = lookupSeBridgeForIso(seIdx, rawCode, {
       uiLocale: state.uiLocale || "es",
       regime: state.empiricalRegime || "R1",
@@ -350,12 +357,16 @@ export function bindCorpusPolyglotAndUiPreferences({
     }
     if (!slot) return;
     windowHost._seBridgeSlot = slot;
-    const html = renderScriptureEarthBridgeBannerHtml(match, {
+    const isEnUi = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
+    const bridgeHtml = renderScriptureEarthBridgeBannerHtml(match, {
       uiLocale: state.uiLocale || "es",
       langLabel: candidateEntry.displayLabel || rawCode,
     });
+    const covStatus = candidateEntry.openStatusReason || candidateEntry.coverageStatus || (match ? (isEnUi ? "External open bridge available" : "Puente abierto externo disponible") : (isEnUi ? "No open 0-ND pack yet (structural gap)" : "Sin pack abierto 0-ND aún (brecha estructural)"));
+    const covLink = `<div class="ek-mt-xs ek-meta"><span>${escapeHtml(covStatus)}</span> · <a href="datos/#cobertura">${isEnUi ? "Coverage & open-licensing status →" : "Estado de cobertura y licenciamiento →"}</a></div>`;
+    const html = `${bridgeHtml}${covLink}`;
     slot.innerHTML = html;
-    slot.hidden = !html;
+    slot.hidden = false;
   };
 
   const windowCountBadge = getEl("polyglotWindowCountBadge", targetDoc);

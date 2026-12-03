@@ -85,15 +85,30 @@ export function formatSeCapabilityBadges(mask = 0, uiLocale = "es") {
   return badges;
 }
 
-export function lookupSeBridgeForIso(seIndex, isoOrCode, { uiLocale = "es", regime = "R1", ooniSeStatus = "ok" } = {}) {
+export function resolveCountryOoniBridgePolicy(ooniSnapshot = null, countryCode = "") {
+  const iso2 = String(countryCode || "").trim().toUpperCase().slice(0, 2);
+  const entry = iso2 && ooniSnapshot?.countries ? ooniSnapshot.countries[iso2] || null : null;
+  const blocked = Array.isArray(ooniSnapshot?.blocked_countries)
+    ? ooniSnapshot.blocked_countries.some((c) => String(c || "").toUpperCase() === iso2)
+    : false;
+  return {
+    regime: String(entry?.regime || ooniSnapshot?.default_regime || "R1"),
+    ooniSeStatus: String(entry?.se_status || (blocked ? "blocked" : ooniSnapshot?.default_se_status || "ok")),
+  };
+}
+
+export function lookupSeBridgeForIso(seIndex, isoOrCode, { uiLocale = "es", regime = "R1", ooniSeStatus = "ok", ooniSnapshot = null, countryCode = "" } = {}) {
   const items = seIndex?.items || seIndex || {};
   if (!items || typeof items !== "object") return null;
+  const derived = ooniSnapshot ? resolveCountryOoniBridgePolicy(ooniSnapshot, countryCode) : null;
+  const effectiveRegime = regime !== "R1" ? regime : derived?.regime || regime;
+  const effectiveStatus = ooniSeStatus !== "ok" ? ooniSeStatus : derived?.ooniSeStatus || ooniSeStatus;
   for (const cand of resolveCanonicalIso3Candidates(isoOrCode)) {
     const raw = items[cand];
     if (!Array.isArray(raw) || raw.length < 2) continue;
     const idx = Number(raw[0] || 0);
     const mask = Number(raw[1] || 0);
-    if (!shouldSurfaceSeBridge({ mask, regime, ooniSeStatus })) return null;
+    if (!shouldSurfaceSeBridge({ mask, regime: effectiveRegime, ooniSeStatus: effectiveStatus })) return null;
     const url = buildScriptureEarthUrl(idx, uiLocale);
     if (!url) return null;
     return {

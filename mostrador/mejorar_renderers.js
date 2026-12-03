@@ -433,8 +433,12 @@ export function renderWorkshopSubmitTrayHtml({
     `<button type="button" id="btnClearWorkshopTray" class="uls-chip workshop-chip-btn"${langItems.length === 0 ? " disabled" : ""}>${isEn ? "🗑️ Clear drafts" : "🗑️ Borrar mis borradores"}</button>` +
     `</div>` +
     `<div class="ek-row-wrap ek-divider-top">` +
-    `<a id="linkWorkshopOpenDataPortal" class="ek-meta" href="datos/">${isEn ? "Open research data & validator (CC0) →" : "Datos abiertos y validador (CC0) →"}</a>` +
+    `<a id="linkWorkshopOpenDataPortal" class="ek-meta" href="datos/#validador">${isEn ? "Open local 8-check file validator (.usfm / .txt / .docx) →" : "Validador local 8 controles (.usfm / .txt / .docx) →"}</a>` +
+    ` · <a class="ek-meta" href="datos/#cobertura">${isEn ? "Open coverage & data (CC0)" : "Cobertura y datos abiertos (CC0)"}</a>` +
     `</div>` +
+    `<details class="tech-details ek-mt-xs"><summary>${isEn ? "Technical workflow: ekovoz-batch-v1 ↔ triage-inbox" : "Flujo técnico: ekovoz-batch-v1 ↔ triage-inbox"}</summary>` +
+    `<p class="ek-meta ek-m-0">${isEn ? "Submissions are serialized as zero-PII JSON (ekovoz-batch-v1) validated by 8 structural checks and routed to the anonymous triage-inbox worker for human L1–L5 cascade review." : "Cada envío se serializa como JSON sin datos personales (ekovoz-batch-v1), pasa 8 controles estructurales y entra al buzón anónimo triage-inbox para revisión humana en cascada L1–L5."}</p>` +
+    `</details>` +
     `</section>`
   );
 }
