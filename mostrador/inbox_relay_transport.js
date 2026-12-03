@@ -3,7 +3,7 @@
 // Decisiones D6-INB..D11-INB · 0 deps · Micro-PoW FIPS 180-4 · Timeout 10 s
 // ============================================================================
 
-export const EKOVOZ_INBOX_DEFAULT_ENDPOINT = "";
+export const EKOVOZ_INBOX_DEFAULT_ENDPOINT = "https://ekovoz-inbox-relay.ekovoz-relay.workers.dev";
 export const DEFAULT_POW_DIFFICULTY_BITS = 12;
 export const DEFAULT_RELAY_TIMEOUT_MS = 10000;
 export const MAX_URLS_PER_SUBMISSION = 3;
