@@ -3,218 +3,217 @@ work_id: evangelios
 title: "Evangelios para Colorear (Programa del Año - 52 Hojas)"
 language: stp
 direction: ltr
-total_plates: 52
+total_encounters: 104
 license: CC-BY-SA-4.0
-canonical_url: https://ekovoz.github.io/stp/
 ---
 
 # Evangelios para Colorear (Programa del Año - 52 Hojas) (Tepehuano del Sur (O'dam))
 
-## Lámina 1: Mc 1:16-20 (lamina)
+## Encuentro 1: mrk-01 (MRK.1.1–MRK.1.20)
 
-Mc 1:16-20 — Baꞌ ma jii gu Jesuus mummu jaꞌp juꞌñdharan na paiꞌ gɇꞌ suuꞌnkaꞌ gu suudaiꞌ guiꞌ na Galilea dɨbɨɨr bhaan bipioꞌ. Baꞌ miꞌ ba ja tɨɨ gook gu boptop bhibhiadam daim sɨspidhim nam mi jaꞌp buppaim suudaiꞌ chɨr maaꞌn gu gɇꞌ asaak. Maaꞌn Simoon tɨɨgim, jumai baꞌ Anrees.
+## Encuentro 2: mrk-02 (MRK.1.21–MRK.2.12)
 
-## Lámina 2: Mc 2:1-12 (lamina)
+## Encuentro 3: mrk-03 (MRK.2.13–MRK.3.19)
 
-Mc 2:1-12 — Baꞌ gatuuk jɨꞌkchi jurniꞌñ kɨꞌn gio miꞌp ba ai gu Jesuus Kapernaum. Miꞌ paiꞌ maaꞌn kiicham pɨx ba kaidhaꞌ na tɨbiap.
+## Encuentro 4: mrk-04 (MRK.3.20–MRK.4.20)
 
-## Lámina 3: Mc 4:35-41 (lamina)
+## Encuentro 5: mrk-05 (MRK.4.21–MRK.5.20)
 
-Mc 4:35-41 — Baꞌ moo janoꞌ jurnɨk nat paiꞌ ba ji dhɨdɨmpu, jup ja tɨtda gu Jesuus gu noonbiꞌñ:―Maik gor jach jimiaꞌ bhammɨ baasɨꞌn dɨr jaꞌk dhi gɇꞌ suudaiꞌ.
+## Encuentro 6: mrk-06 (MRK.5.21–MRK.6.6)
 
-## Lámina 4: Mc 5:1-20 (lamina)
+## Encuentro 7: mrk-07 (MRK.6.7–MRK.6.56)
 
-Mc 5:1-20 — Baꞌ bhammɨ dɨr ba ai mɨt na paiꞌ giop bar juꞌñdharan, Gadaara tɨ tɨɨgim.
+## Encuentro 8: mrk-08 (MRK.7.1–MRK.7.37)
 
-## Lámina 5: Mc 5:21-43 (lamina)
+## Encuentro 9: mrk-09 (MRK.8.1–MRK.8.38)
 
-Mc 5:21-43 — Baꞌ nat gio bhammɨ dɨr jup ba tɨs gu Jesuus baasɨꞌn dɨr jaꞌk miꞌ na paiꞌ gɇꞌ suuꞌnkaꞌ gu suudaiꞌ, giilhim muiꞌ miꞌ mam jumaap jamɨt ɨp gio gu jaꞌtkam, baꞌ miꞌ pup oirɨ juꞌñdharan.
+## Encuentro 10: mrk-10 (MRK.9.1–MRK.9.50)
 
-## Lámina 6: Mc 6:30-44 (lamina)
+## Encuentro 11: mrk-11 (MRK.10.1–MRK.10.31)
 
-Mc 6:30-44 — Baꞌ gio maap jup bam jumaap jamɨt gu noonbiꞌñ gu Jesuus na mɨt jaꞌk suulhgɨk mu jaꞌp paiꞌ nam jax oipimɨk, baꞌ ba aagiꞌñ am na mɨt jɨꞌk tuꞌx bhaiꞌ tu duu, gio nam jax jaꞌk ja tɨtdaim gu jaꞌtkam nam tu ja aꞌgidhim.
+## Encuentro 12: mrk-12 (MRK.10.32–MRK.11.11)
 
-## Lámina 7: Mc 6:45-52 (lamina)
+## Encuentro 13: mrk-13 (MRK.11.12–MRK.12.17)
 
-Mc 6:45-52 — Miꞌ dhɨr baꞌ nat jax ja chia gu Jesuus nam bha tɨsdiaꞌ kanuub taꞌm gu noonbiꞌñ, mɨjɨ xi ja joot bɨɨpɨꞌ kat nam ba jimiaꞌ Betsaida jaꞌk. Baꞌ guiꞌ miꞌ ji bii, na guꞌ mi jaꞌp ka ja tabuimgiꞌñ gu muiꞌ jaꞌtkam.
+## Encuentro 14: mrk-14 (MRK.12.18–MRK.12.44)
 
-## Lámina 8: Mc 9:2-8 (lamina)
+## Encuentro 15: mrk-15 (MRK.13.1–MRK.13.37)
 
-Mc 9:2-8 — Baꞌ gatuuk xijum maaꞌn jurniꞌñ kɨꞌn ma jii gu Jesuus ja bɨɨm baik gu noonbiꞌñ, moo gu Peegro, gio gu Jakoobo, gio baꞌ gu Juan, bhammɨ mɨt ba tɨɨtɨs maaꞌn gu gɇꞌ oidhaꞌ taꞌm. Baꞌ bhaiꞌ jotmodaꞌ maakam tuꞌm bhaiꞌp jim duu,
+## Encuentro 16: mrk-16 (MRK.14.1–MRK.14.52)
 
-## Lámina 9: Mc 10:13-16 (lamina)
+## Encuentro 17: mrk-17 (MRK.14.53–MRK.15.20)
 
-Mc 10:13-16 — Miꞌ dhɨr baꞌ mɨkkat miꞌ ba ai mɨt gu jaꞌtkam na paiꞌp tuꞌiiꞌ gu Jesuus, ji ja uaꞌdat am gu ja aꞌaalh chuk na sap baꞌ bɨɨx jɨꞌmaꞌn xi ja daagɨi tu aꞌgaꞌ ja aꞌmkam jix dhaam jaꞌk buiñor guch Gɨꞌkoraꞌ. Guꞌ ji nam guꞌ gu noonbiꞌñ cham aaꞌ, ba ja ñiok jamɨt, jup ja tɨtda am na cham bhaiꞌ nam mu jaꞌk ja uaꞌdaꞌ.
+## Encuentro 18: mrk-18 (MRK.15.21–MRK.16.20)
 
-## Lámina 10: Mc 10:46-52 (lamina)
+## Encuentro 19: mat-01 (MAT.1.1–MAT.2.23)
 
-Mc 10:46-52 — Baꞌ bhammɨ ba ai mɨt na paiꞌr kikcham Jerikoo tɨ tɨɨgim, alhiom bhaiꞌ xi oipimɨk. Baꞌ jaꞌxpɨx nat gamaiꞌ ji jii gu Jesuus ja bɨɨm gu noonbiꞌñ gio jaiꞌ muiꞌ gu jaꞌtkam, baasɨꞌn juꞌñdharan nam ba bubuakim, bha jaꞌp daakat tu taan gu tuumiñ maaꞌn gu cham ñia kam Bartimeo tɨɨgim.
+## Encuentro 20: mat-02 (MAT.3.1–MAT.4.25)
 
-## Lámina 11: Mc 14:32-42 (lamina)
+## Encuentro 21: mat-03 (MAT.5.1–MAT.5.48)
 
-Mc 14:32-42 — Baꞌ miꞌ pɨx ji ai mɨt na paiꞌ Getsamanii tɨ tɨɨꞌ, baꞌp ja tɨtda ɨp gio gu Jesuus:―Yaꞌni pim ka darkaꞌ. Aañ bhaꞌñi ka tu aꞌgaraꞌ jix dhaam jaꞌk buiñor guñ Gɨꞌkoraꞌ.
+## Encuentro 22: mat-04 (MAT.6.1–MAT.6.34)
 
-## Lámina 12: Mc 15:21-32 (lamina)
+## Encuentro 23: mat-05 (MAT.7.1–MAT.7.29)
 
-Mc 15:21-32 — Baꞌ nam baasɨꞌn ba uaꞌ gu Jesuus na mɨt ba sissapam, maaꞌn bhaiꞌ ka jimchuꞌ gu maaꞌnkam Sireene kam Simoon tɨɨgim, nar taataꞌn gu Alijaanru gio baꞌ gu Ruupu, sap mu paiꞌ dhɨr jaꞌk jimchuꞌ gampɨx. Baꞌ gu sandaaruiꞌx bhaiꞌ dhɨr jaꞌk buak gamaiꞌ chia mɨt na mootikaꞌ gu kuruus, nat guꞌ ba magoo gu Jesuus.
+## Encuentro 24: mat-06 (MAT.8.1–MAT.8.34)
 
-## Lámina 13: Mc 16:1-8 (lamina)
+## Encuentro 25: mat-07 (MAT.9.1–MAT.9.38)
 
-Mc 16:1-8 — Baꞌ mɨkkat nat ba buus gu tanoolh na cham tum juanat, gu Mariiya Magdalena, gio gu jumai Mariiya guiꞌ nar dɨꞌɨɨꞌn gu Jakoobo, gio baꞌ gu jumai gu ubii guiꞌ na Salomee tɨɨꞌ, ba tu sabaꞌlh jamɨt guiꞌ na joidham uub nam sap mu juulhdhapuꞌ gu tukgaꞌn gu Jesuus mu na paiꞌ kaat, na sap baꞌ cham giilhim uub kaꞌ na bhaiꞌ ji dhɨbaaꞌ.
+## Encuentro 26: mat-08 (MAT.10.1–MAT.10.42)
 
-## Lámina 14: Mt 2:1-12 (lamina)
+## Encuentro 27: mat-09 (MAT.11.1–MAT.11.30)
 
-Mt 2:1-12 — Baꞌ gu Jesuus bhammɨ maaxir na paiꞌ puiꞌ tɨ tɨɨꞌ Beleen guiꞌ na bhaan bipioꞌ gu Judea dɨbɨɨr, baꞌ janoꞌ maaxir na paiꞌ dhuuk jir gɇꞌkam kaꞌ gu Eroodis na jɨꞌx jir Judea. Baꞌ janoꞌ jɨꞌkchi bhammɨp ba ji bubua mɨt Jerusaleen guiꞌ nam mu jaꞌk oiꞌñkaꞌ xiaꞌlhbui, guiꞌ nam jix maatɨt ja nɨiꞌñdhaꞌ gu chiichiaꞌ, na mɨt muiꞌ ba tɨɨgim guch Xoiꞌkam nat ba maaxir.
+## Encuentro 28: mat-10 (MAT.12.1–MAT.12.50)
 
-## Lámina 15: Mt 3:13-17 (lamina)
+## Encuentro 29: mat-11 (MAT.13.1–MAT.13.30)
 
-Mt 3:13-17 — Baꞌ janoꞌ jɨꞌ na mummɨ gampɨx jix chu gak kɨr oirɨt ja bopkon gu Juan gu jaꞌtkam, miꞌ dhɨr muiꞌ ma jii Galilea gu Jesuus nat ba chiañim ɨp na puiꞌp bakuanaꞌ.
+## Encuentro 30: mat-12 (MAT.13.31–MAT.13.52)
 
-## Lámina 16: Mt 4:1-11 (lamina)
+## Encuentro 31: mat-13 (MAT.13.53–MAT.14.36)
 
-Mt 4:1-11 — Baꞌ gux Dhuuduꞌ kam jix Uañ Iiꞌmdaꞌ puiꞌ jaꞌk xi jurtuda gu Jesuus na mu jimiaꞌ mummɨ gampɨx jix chu gak kɨr na sap baꞌ miꞌ maiꞌchiaꞌ gɨt gu jaꞌook.
+## Encuentro 32: mat-14 (MAT.15.1–MAT.15.39)
 
-## Lámina 17: Mt 7:24-27 (lamina)
+## Encuentro 33: mat-15 (MAT.16.1–MAT.16.28)
 
-Mt 7:24-27 — 'Baꞌ gu jaroiꞌ noꞌt jiñ kɇɇk miꞌ puiꞌ ba jii gu dhiꞌ puiꞌ nañ jax kaiꞌch, jaꞌp ji buusniaꞌ na jax gu jaroiꞌ noꞌx chu matdaꞌ na miꞌ kɨɨsaꞌ gu baꞌkiꞌñ na paiꞌr aiꞌ chaꞌm.
+## Encuentro 34: mat-16 (MAT.17.1–MAT.17.27)
 
-## Lámina 18: Mt 9:9-13 (lamina)
+## Encuentro 35: mat-17 (MAT.18.1–MAT.18.35)
 
-Mt 9:9-13 — Baꞌ jaꞌxpɨx nat miꞌ dhɨr buusnɨk ba jii gu Jesuus, na mu jaꞌp ka jim, miꞌ ba tɨɨ maaꞌn gu maaꞌnkam, Mateo tɨɨgim, guiꞌ nar tuumiñ tutaandam tugiꞌñ kaꞌ gux ioꞌm gɇꞌkam Rooma kam, na miꞌ daakat pɨx ji dhaagim gu tuumiñ guiꞌ nam jɨꞌk mi chu namkidhim. Baꞌ gu Jesuus miaꞌn xi ɇɇk jup tɨtda:―Aañ puiꞌ ɨlhiiꞌñ jiñ jaduuñ nap xib dɨr gammɨjɨ bañ kaichgɨdaꞌ.Baꞌ gu Mateo nat jax jup kɨkbo pɨx miꞌp daibu cham jax ji chɨꞌɨɨk, gammɨjɨ pɨx jiim am.
+## Encuentro 36: mat-18 (MAT.19.1–MAT.19.30)
 
-## Lámina 19: Mt 13:31-32 (lamina)
+## Encuentro 37: mat-19 (MAT.20.1–MAT.20.34)
 
-Mt 13:31-32 — Baꞌ jumai bhaan ji uaꞌrgidhak gio bhaiꞌp ji chu ja aꞌgi gu Jesuus gu jaꞌtkam, jup ja tɨtda:―Jaꞌpni jaꞌk jup ji buusan gu jaroiꞌ noꞌ bhaan ba tɨ nɨidhim gu Dios, na jax gu jaroiꞌ noꞌt mu paiꞌ ɨi gu mostaasa kai.
+## Encuentro 38: mat-20 (MAT.21.1–MAT.21.46)
 
-## Lámina 20: Mt 14:22-33 (lamina)
+## Encuentro 39: mat-21 (MAT.22.1–MAT.22.46)
 
-Mt 14:22-33 — Miꞌ dhɨr baꞌ dai nat ba ja chia gu Jesuus gu noonbiꞌñ nam bha tɨɨsdiaꞌ bhaan gu gɇꞌ kanuub, bɨɨpɨꞌ baꞌ gamaiꞌ xi ja joot nam bhammɨ dɨr ba aayaꞌ baasɨꞌn dɨr jaꞌk jumai juꞌñdharan gu gɇꞌ suudaiꞌ. Dɨɨlh baꞌ miꞌ pup oirɨ, na guꞌ mi jaꞌp ka tabuimgiꞌñ gu muiꞌ jaꞌtkam nam miꞌp tuꞌiiꞌ.
+## Encuentro 40: mat-22 (MAT.23.1–MAT.23.39)
 
-## Lámina 21: Mt 18:12-14 (lamina)
+## Encuentro 41: mat-23 (MAT.24.1–MAT.24.35)
 
-Mt 18:12-14 — '¿Jax japim ɨlhdhat jiñ kɇɇ? Puiꞌ na jax maaꞌn gu maaꞌnkam noꞌ ja biaꞌ gu kakasnir jɨꞌk maaꞌn jix chamaam ooꞌm aix kam. Guꞌ baꞌ noꞌt guꞌ jax dhuukat maaꞌn maiꞌ ma bua mu paiꞌ gampɨx noꞌ ka tu bipiaꞌ, ¿cham japim ɨlhiiꞌñ na miꞌ ka xi ja doꞌñchoi gu jaiꞌ xi dhaiꞌññiaꞌ na tu gaaꞌmɨraꞌ?
+## Encuentro 42: mat-24 (MAT.24.36–MAT.25.13)
 
-## Lámina 22: Mt 21:1-11 (lamina)
+## Encuentro 43: mat-25 (MAT.25.14–MAT.25.46)
 
-Mt 21:1-11 — Baꞌ bhammɨ amuub ba ai gu Jesuus na paiꞌr Jerusaleen, maaꞌn kap na paiꞌ puiꞌ tɨ tɨɨꞌ Betpajee, sonpan gu oidhaꞌ guiꞌ nam Oliibus kɨꞌn jup jix mat kaꞌ gu jaꞌtkam. Baꞌ ba ja jootos gook gu noonbiꞌñ nam tɨɨmɨlhdhapuꞌ maaꞌn gu bhuruꞌx,
+## Encuentro 44: mat-26 (MAT.26.1–MAT.26.35)
 
-## Lámina 23: Mt 22:15-22 (lamina)
+## Encuentro 45: mat-27 (MAT.26.36–MAT.26.75)
 
-Mt 22:15-22 — Baꞌ bhaakuk miꞌ dhɨr pu jii mɨt guiꞌ nam pariseos jum tɨɨtɨꞌndaꞌ. Baꞌ tɨi bɨɨx maap xim jumpadak ma tu aꞌga mɨt nam jax dhui maiꞌchiaꞌ gɨt gu Jesuus na pu tɨꞌyaꞌ gɨt na jax cham puiꞌ jaꞌk tu aagix kaꞌ nam baꞌ puiꞌ ji chɨꞌji iattulhdhai tu chiñiaꞌ nam muꞌaaꞌ.
+## Encuentro 46: mat-28 (MAT.27.1–MAT.27.31)
 
-## Lámina 24: Mt 25:1-13 (lamina)
+## Encuentro 47: mat-29 (MAT.27.32–MAT.27.66)
 
-Mt 25:1-13 — 'Baꞌ noꞌ ja aꞌm ba tɨ nɨidhim gu Dios gu jaꞌtkam, jaꞌp ji buusan na jax jɨꞌk mambhɨɨx gu tɨtɨɨya noꞌ mɨt xi chɨ bɨꞌñdhak miꞌ paiꞌ dhɨr gamaiꞌ ji jii, noꞌ mɨt ba namkim maaꞌn gu biapmaꞌ na miꞌ aayaꞌ na miꞌm tɨɨmoꞌ.
+## Encuentro 48: mat-30 (MAT.28.1–MAT.28.20)
 
-## Lámina 25: Mt 26:26-29 (lamina)
+## Encuentro 49: luk-01 (LUK.1.1–LUK.1.38)
 
-Mt 26:26-29 — Baꞌ nam pui miꞌ daraat ka tu kuaꞌ, jotmodaꞌ nat jax dhaa gu Jesuus maaꞌn gu paan, xi chu taxchaabgidhak buiñor gu Dios muiꞌ xi ja maa gu noonbiꞌñ taꞌtak jaisak, jup ja tɨtda:―Dhiꞌñi pim muiꞌp xi jugiaꞌ, na guꞌ dhiꞌr jiñ chuukuꞌ.
+## Encuentro 50: luk-02 (LUK.1.39–LUK.1.80)
 
-## Lámina 26: Mt 28:1-10 (lamina)
+## Encuentro 51: luk-03 (LUK.2.1–LUK.2.52)
 
-Mt 28:1-10 — Baꞌ na bar jumai buimgidhak nat kiaꞌpɨx ba ji chu maaxir, nat paiꞌ dhuuk ba buus janoꞌ na paiꞌ dhuuk aagix kaꞌ na cham tum juandaꞌ, nat kiaꞌpɨx muiꞌ ba jim bhɨi gu maaꞌn simaan, muiꞌ ma jii gu Mariiya Magdaleena gio gu jumai Mariiya na mɨt ba tɨ tɨɨgim mu na mɨt paiꞌ yaas gu Jesuus.
+## Encuentro 52: luk-04 (LUK.3.1–LUK.3.38)
 
-## Lámina 27: Lc 1:26-38 (lamina)
+## Encuentro 53: luk-05 (LUK.4.1–LUK.4.44)
 
-Lc 1:26-38 — Baꞌ na paiꞌ xijum maaꞌn masaaꞌn ba uaꞌ nar alhiꞌch kɨɨkam gu Isabeel, gu Dios gio mu jaꞌk jup joot gu nobiiꞌñ Gabrial na paiꞌ Nasareet tɨ tɨɨꞌ, na Galilea bhaan bipioꞌ guiꞌ gu dɨbɨɨr.
+## Encuentro 54: luk-06 (LUK.5.1–LUK.5.39)
 
-## Lámina 28: Lc 2:1-20 (lamina)
+## Encuentro 55: luk-07 (LUK.6.1–LUK.6.49)
 
-Lc 2:1-20 — Janoꞌ gu Auguusto Seesar bɨɨx kap jir gɇꞌkam kaꞌ na jɨꞌk Rooma bhaan bipioꞌ gu dɨppɨr, baꞌ dhiꞌ ja chia nam jum daasaꞌ bɨɨx gu jaꞌtkam nam jɨꞌk dhiꞌ bhaan tu oiꞌdhaꞌ.
+## Encuentro 56: luk-08 (LUK.7.1–LUK.7.35)
 
-## Lámina 29: Lc 2:41-52 (lamina)
+## Encuentro 57: luk-09 (LUK.7.36–LUK.8.21)
 
-Lc 2:41-52 — Baꞌ gu gɨꞌkorgaꞌn gu Jesuus muiꞌ pu jimmɨdaꞌ am bhammɨ Jerusaleen nabap oidhaꞌ na paiꞌ dhuuk jum aajidhaꞌ bhaan Paaskua taꞌm.
+## Encuentro 58: luk-10 (LUK.8.22–LUK.8.56)
 
-## Lámina 30: Lc 5:1-11 (lamina)
+## Encuentro 59: luk-11 (LUK.9.1–LUK.9.50)
 
-Lc 5:1-11 — Baꞌ mummɨ jaꞌk Genesareet jup ba tu ja aꞌgiꞌñ gu Jesuus gu jaꞌtkam, juꞌñdharam gu gɇꞌ suudaiꞌ Galilea kam. Giilhim muiꞌ mim jumaap jamɨt gu jaꞌtkam nam jix kaim na jax tu aꞌga gu ñioꞌkiꞌñ gu Dios, ba kiꞌsap pɨx baꞌ.
+## Encuentro 60: luk-12 (LUK.9.51–LUK.10.24)
 
-## Lámina 31: Lc 7:11-17 (lamina)
+## Encuentro 61: luk-13 (LUK.10.25–LUK.11.13)
 
-Lc 7:11-17 — Baꞌ miꞌ dhɨr mu jaꞌk pu bhɨi gu Jesuus maaꞌn kap na paiꞌ Naiin tɨ tɨɨꞌ, bɨɨx jiim am sia guiꞌ nam kaichuꞌ gio jaiꞌ muiꞌ gu jaꞌtkam.
+## Encuentro 62: luk-14 (LUK.11.14–LUK.11.54)
 
-## Lámina 32: Lc 10:25-37 (lamina)
+## Encuentro 63: luk-15 (LUK.12.1–LUK.12.34)
 
-Lc 10:25-37 — Baꞌ maadɨt guiꞌ nam sap jix mat kaꞌ gu ñioꞌkiꞌñ gu Dios mu jimɨɨk bhaiꞌ ba tɨkka gu Jesuus, na miꞌ pɨx jix maachim noꞌ sap moo puiꞌ pɨx jup ji bua na jax ɨlhiiꞌñ dɨɨlh. Jup tɨtda:―Jiñ jaduuñ, aañ jaꞌp tuꞌm bham tɨkkam nap iam jiñ aagiꞌñdhaꞌ gɨt nañ jaꞌp tɇ kɇɇ nap bɨxchuꞌ pɨx jix maat. ¿Tuꞌñ jax dhuñiaꞌ nañ baꞌ gammɨjɨ buiñor bap tuiꞌkaꞌ gu Dios?
+## Encuentro 64: luk-16 (LUK.12.35–LUK.12.59)
 
-## Lámina 33: Lc 10:38-42 (lamina)
+## Encuentro 65: luk-17 (LUK.13.1–LUK.13.35)
 
-Lc 10:38-42 — Baꞌ puiꞌ xi chu aꞌgidhat jimchuꞌ gu Jesuus. Nammɨ gama jaꞌk maaꞌn kap ba ai na paiꞌ jumai jɨꞌdɨlh jup jir kikcham. Baꞌ maaꞌn miꞌ kiokaꞌ gu ubii Maarta tɨɨgim, joidham cham jax ji chɨꞌɨɨk aich na sap miꞌ xi chɨbiapui.
+## Encuentro 66: luk-18 (LUK.14.1–LUK.14.35)
 
-## Lámina 34: Lc 15:11-32 (lamina)
+## Encuentro 67: luk-19 (LUK.15.1–LUK.15.32)
 
-Lc 15:11-32 — Baꞌ jumai bhaan jup ji chu uaꞌrgidhak muiꞌ ji chu ja aꞌgi gu Jesuus gu jaꞌtkam, jup ja tɨtda:―Maaꞌnnim maaꞌn gu maaꞌnkam gook tu maamar kaꞌ biipibop.
+## Encuentro 68: luk-20 (LUK.16.1–LUK.16.31)
 
-## Lámina 35: Lc 17:11-19 (lamina)
+## Encuentro 69: luk-21 (LUK.17.1–LUK.17.37)
 
-Lc 17:11-19 — Baꞌ gu Jesuus na Jerusaleen jaꞌk jim, mi jaꞌp aꞌjim na paiꞌ jax Galilea bhaan bipioꞌ gu dɨbɨɨr gio na paiꞌ jax Samaaria bhaan jup bipioꞌ.
+## Encuentro 70: luk-22 (LUK.18.1–LUK.18.43)
 
-## Lámina 36: Lc 19:1-10 (lamina)
+## Encuentro 71: luk-23 (LUK.19.1–LUK.19.27)
 
-Lc 19:1-10 — Baꞌ miꞌ ba ai gu Jesuus na paiꞌ Jerikoo tɨ tɨɨꞌ, muiꞌ ji bhɨi ɨrban na paiꞌr kikcham.
+## Encuentro 72: luk-24 (LUK.19.28–LUK.20.19)
 
-## Lámina 37: Lc 21:1-4 (lamina)
+## Encuentro 73: luk-25 (LUK.20.20–LUK.21.4)
 
-Lc 21:1-4 — Baꞌ jaꞌxpɨx miꞌ jaꞌk jup ba ja nɨiꞌñ gu Jesuus gu jaꞌtkam guiꞌ nam jir jix chutumñigam, nam pɨx miꞌ ji chuꞌaim gu tuumiñ miꞌ na paiꞌm tuaꞌba nam maakim gu Dios na jɨꞌk bhaan jup bipioꞌ. Muiꞌ miꞌ xi chuꞌaim am.
+## Encuentro 74: luk-26 (LUK.21.5–LUK.21.38)
 
-## Lámina 38: Lc 23:32-43 (lamina)
+## Encuentro 75: luk-27 (LUK.22.1–LUK.22.38)
 
-Lc 23:32-43 — Baꞌ gook pup muiꞌp ja uaꞌ am gu jaꞌtkam nam puiꞌp ja sissapaꞌ maap gu Jesuus kukrus taꞌm. Dhi gook jaꞌtkam ɨɨxdharaꞌ kɨꞌn ja koodaꞌ am.
+## Encuentro 76: luk-28 (LUK.22.39–LUK.22.71)
 
-## Lámina 39: Lc 24:13-35 (lamina)
+## Encuentro 77: luk-29 (LUK.23.1–LUK.23.25)
 
-Lc 24:13-35 — Baꞌ pu guiꞌ gu tanoolh chaꞌm mu jaꞌk jup ka jiim am Emauus gook guiꞌ nam kaichuꞌ gu Jesuus, tɨi pup chix dhaam ji dhuñiidhak jum aꞌjɨ bhaiꞌ dhɨr Jerusaleen.
+## Encuentro 78: luk-30 (LUK.23.26–LUK.23.56)
 
-## Lámina 40: Jn 1:29-42 (lamina)
+## Encuentro 79: luk-31 (LUK.24.1–LUK.24.35)
 
-Jn 1:29-42 — Baꞌ buimgidhak miꞌ ba ai gu Jesuus na paiꞌ ja bopkon suudaiꞌ kɨꞌn gu jaꞌtkam gu Juan. Baꞌ nat ba tɨɨ gu Juan na muiꞌ ba jim gu Jesuus, jup ja tɨtda gu jaꞌtkam:―Dhiꞌñir diꞌ na muni dhɨr bhaiꞌ ba jim guiꞌ nat Dios bha joot nach aꞌmkam mukiaꞌ bɨɨx na jɨꞌk jaꞌtkam yaꞌ dhi oiꞌñgaꞌn, na baꞌ puꞌñi dhuuji tu namkix kaꞌ guch uaꞌtulhdharaꞌ. Dhiꞌ puiꞌ ji buusan na jax maaꞌn gux kɨɨꞌ kasnir, na guꞌm makgartaꞌ gatuuk.
+## Encuentro 80: luk-32 (LUK.24.36–LUK.24.53)
 
-## Lámina 41: Jn 2:1-11 (lamina)
+## Encuentro 81: jhn-01 (JHN.1.1–JHN.1.51)
 
-Jn 2:1-11 — Baꞌ miꞌ dhɨr baik jurniꞌñ kɨꞌn dhiꞌ puiꞌ, mam tɨɨmo maaꞌn gu maaꞌnkam bɨɨmaꞌn gu tɨyaa mu Kanaa, na paiꞌ Galilea bhaan bipioꞌ guiꞌ gu dɨbɨɨr. Baꞌ bɨɨx mup oirɨ gu dɨꞌɨɨꞌn gu Jesuus
+## Encuentro 82: jhn-02 (JHN.2.1–JHN.2.25)
 
-## Lámina 42: Jn 4:1-26 (lamina)
+## Encuentro 83: jhn-03 (JHN.3.1–JHN.3.36)
 
-Jn 4:1-26 — Baꞌ ba maat gu Jesuus nam puiꞌ ba tɇ kɇɇ guiꞌ nam pariseos jum tɨɨtɨꞌndaꞌ na amuub oirɨ, sap jup kaiꞌchdhaꞌ am gu jaꞌtkam: “Puiꞌp ba ja bopkon gu Jesuus gu jaꞌtkam, dai guiꞌ pɨx jam baꞌ mu jaꞌk ba kaichuꞌ bɨɨx, gu Juan miꞌ pɨx jaꞌp ji biꞌiim.”
+## Encuentro 84: jhn-04 (JHN.4.1–JHN.4.26)
 
-## Lámina 43: Jn 5:1-9 (lamina)
+## Encuentro 85: jhn-05 (JHN.4.27–JHN.4.54)
 
-Jn 5:1-9 — Baꞌ mɨkkat giop ma jii gu Jesuus bhammɨ jaꞌk Jerusaleen, nat guꞌ bam ai nam paiꞌ dhuuk tu piastat gu Israel kam jaꞌtkam.
+## Encuentro 86: jhn-06 (JHN.5.1–JHN.5.47)
 
-## Lámina 44: Jn 6:1-14 (lamina)
+## Encuentro 87: jhn-07 (JHN.6.1–JHN.6.34)
 
-Jn 6:1-14 — Baꞌ gatuuk na puiꞌ jɨꞌ xi chu aꞌgimɨk gu Jesuus, ma jii baasɨꞌn dɨr jaꞌk nam paiꞌ gook kɨꞌn jix chu mat kaꞌ, suudaiꞌ gɇꞌ suuꞌn na Galilea bhaan bipioꞌ, gio baꞌ suudaiꞌ gɇꞌ suuꞌn na Tibeeriyas bhaan bipioꞌ.
+## Encuentro 88: jhn-08 (JHN.6.35–JHN.6.71)
 
-## Lámina 45: Jn 9:1-12 (lamina)
+## Encuentro 89: jhn-09 (JHN.7.1–JHN.7.52)
 
-Jn 9:1-12 — Baꞌ nammɨ gama jaꞌk na ba jimchuꞌ gu Jesuus, ba tɨɨ maaꞌn gu maaꞌnkam cham ñia kam na mi jaꞌp daa, na dɨɨlh pur pu chuꞌm nat dɨr maaxir.
+## Encuentro 90: jhn-10 (JHN.7.53–JHN.8.30)
 
-## Lámina 46: Jn 10:1-16 (lamina)
+## Encuentro 91: jhn-11 (JHN.8.31–JHN.8.59)
 
-Jn 10:1-16 — Baꞌp ja tɨtda gu Jesuus:―Tuꞌ sɨlhkam jañ yaꞌ pu jam tɨɨdaꞌñ jaaduñ, gu jaroiꞌ noꞌt cham miꞌ dhɨr mu baa na paiꞌ kiidhaꞌ gu ja chikiir gu kakasnir, noꞌt guꞌ jaꞌp dɨr jaꞌk mu baa, dhiꞌr diꞌ kaꞌ gux ɨxkum na miꞌx chɨ ɨɨxdham kaꞌ gu kakasnir nam mi kuup.
+## Encuentro 92: jhn-12 (JHN.9.1–JHN.9.41)
 
-## Lámina 47: Jn 11:38-44 (lamina)
+## Encuentro 93: jhn-13 (JHN.10.1–JHN.10.42)
 
-Jn 11:38-44 — Baꞌr jix moik aiꞌ dɨꞌn kɨr bhɨjɨ na mɨt paiꞌ yaas gu Laasar, jodai komaarak baꞌ kɨꞌn bha kuup. Baꞌx ioꞌm miaꞌn muiꞌ xi ai gu Jesuus bhaiꞌ na paiꞌ yaasap gu mukdhaꞌ, sia puiꞌ ji ñakgat nax buam tu tatdaꞌ,
+## Encuentro 94: jhn-14 (JHN.11.1–JHN.11.44)
 
-## Lámina 48: Jn 12:1-8 (lamina)
+## Encuentro 95: jhn-15 (JHN.11.45–JHN.12.19)
 
-Jn 12:1-8 — Baꞌ na xijum maaꞌn tanoolh pɨx ba biꞌchuꞌ na baꞌ moo bam aayaꞌ gu bhaan Paaskua taꞌm, muiꞌ ma jii gu Jesuus bhammɨ Betaania na paiꞌ kio gu Laasar guiꞌ nat duaꞌñdhak giop bamiiꞌ na ba muukix kat.
+## Encuentro 96: jhn-16 (JHN.12.20–JHN.12.50)
 
-## Lámina 49: Jn 13:1-15 (lamina)
+## Encuentro 97: jhn-17 (JHN.13.1–JHN.13.38)
 
-Jn 13:1-15 — Baꞌ takaab dɨr na baꞌ moo bam aayaꞌ gu bhaan Paaskua taꞌm nam paiꞌ dhuuk tu piastatdaꞌ gu Israel kam jaꞌtkam, pux bhaiꞌ bax maat gu Jesuus nat bam ai na paiꞌ dhuuk giop ba jimiaꞌx dhaam buiñor guch Gɨꞌkoraꞌ nat paiꞌ dhɨr bha jii. Cham jax bua sia ku mɨt dɨɨlh yaꞌ ji bii guiꞌ nam jɨꞌk kaichuꞌ, na guꞌ puiꞌ na jax jix ja joiꞌndat bax ja daꞌdaꞌ sia kut ba jii nat jax jix ja joiꞌgɨlh yaꞌ dhi oiꞌñgaꞌn na ja bɨɨm oilhimɨk.
+## Encuentro 98: jhn-18 (JHN.14.1–JHN.14.31)
 
-## Lámina 50: Jn 19:1-5 (lamina)
+## Encuentro 99: jhn-19 (JHN.15.1–JHN.16.15)
 
-Jn 19:1-5 — Baꞌ gux kaiꞌ Pilaato puiꞌ ma tu chia nam gɨɨꞌbiaꞌ gu Jesuus.
+## Encuentro 100: jhn-20 (JHN.16.16–JHN.17.26)
 
-## Lámina 51: Jn 20:11-18 (lamina)
+## Encuentro 101: jhn-21 (JHN.18.1–JHN.18.40)
 
-Jn 20:11-18 — Guꞌ baꞌ gu Mariiya Magdaleena dɨɨlh miꞌ ji biꞌɨɨk suaak mi jaꞌp kɨɨkat nax buam jum aaꞌ na cham tu jaiꞌch gu tukgaꞌn gu Jesuus. Gu Peegro guꞌ ba jii gio gu jumai nam maap jiim. Baꞌ miꞌ puiꞌ na ji suakɨt gu Mariiya gio bhɨjɨp ka xi chɨ tɨɨ dɨꞌn kɨr dumaalh jum tɨkaak.
+## Encuentro 102: jhn-22 (JHN.19.1–JHN.19.42)
 
-## Lámina 52: Jn 21:1-14 (lamina)
+## Encuentro 103: jhn-23 (JHN.20.1–JHN.20.31)
 
-Jn 21:1-14 — Baꞌ gatuuk jɨꞌkchi tanoolh jurniꞌñ kɨꞌn gio mummɨp bam maax gu Jesuus ja bui xijum gook guiꞌ nam kaichuꞌ, mummu juꞌñdharan gu gɇꞌ suudaiꞌ na Tibeeriyas tɨ tɨɨꞌ. Jaꞌpnim duu.
+## Encuentro 104: jhn-24 (JHN.21.1–JHN.21.25)
 

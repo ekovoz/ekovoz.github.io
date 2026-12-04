@@ -3,218 +3,217 @@ work_id: evangelios
 title: "Evangelios para Colorear (Programa del Año - 52 Hojas)"
 language: es
 direction: ltr
-total_plates: 52
+total_encounters: 104
 license: CC-BY-SA-4.0
-canonical_url: https://ekovoz.github.io/
 ---
 
 # Evangelios para Colorear (Programa del Año - 52 Hojas) (Español)
 
-## Lámina 1: Mc 1:16-20 (lamina)
+## Encuentro 1: mrk-01 (MRK.1.1–MRK.1.20)
 
-Mc 1:16-20 — Vengan conmigo y síganme.
+## Encuentro 2: mrk-02 (MRK.1.21–MRK.2.12)
 
-## Lámina 2: Mc 2:1-12 (lamina)
+## Encuentro 3: mrk-03 (MRK.2.13–MRK.3.19)
 
-Mc 2:1-12 — A ti te digo: Levántate, toma tu camilla.
+## Encuentro 4: mrk-04 (MRK.3.20–MRK.4.20)
 
-## Lámina 3: Mc 4:35-41 (lamina)
+## Encuentro 5: mrk-05 (MRK.4.21–MRK.5.20)
 
-Mc 4:35-41 — ¡Calla, enmudece!
+## Encuentro 6: mrk-06 (MRK.5.21–MRK.6.6)
 
-## Lámina 4: Mc 5:1-20 (lamina)
+## Encuentro 7: mrk-07 (MRK.6.7–MRK.6.56)
 
-Mc 5:1-20 — Vete a tu casa, a los tuyos.
+## Encuentro 8: mrk-08 (MRK.7.1–MRK.7.37)
 
-## Lámina 5: Mc 5:21-43 (lamina)
+## Encuentro 9: mrk-09 (MRK.8.1–MRK.8.38)
 
-Mc 5:21-43 — Niña, a ti te digo, levántate.
+## Encuentro 10: mrk-10 (MRK.9.1–MRK.9.50)
 
-## Lámina 6: Mc 6:30-44 (lamina)
+## Encuentro 11: mrk-11 (MRK.10.1–MRK.10.31)
 
-Mc 6:30-44 — Denles ustedes mismos de comer.
+## Encuentro 12: mrk-12 (MRK.10.32–MRK.11.11)
 
-## Lámina 7: Mc 6:45-52 (lamina)
+## Encuentro 13: mrk-13 (MRK.11.12–MRK.12.17)
 
-Mc 6:45-52 — ¡Tened ánimo; yo soy, no temáis!
+## Encuentro 14: mrk-14 (MRK.12.18–MRK.12.44)
 
-## Lámina 8: Mc 9:2-8 (lamina)
+## Encuentro 15: mrk-15 (MRK.13.1–MRK.13.37)
 
-Mc 9:2-8 — Este es mi Hijo amado; escúchenlo a él.
+## Encuentro 16: mrk-16 (MRK.14.1–MRK.14.52)
 
-## Lámina 9: Mc 10:13-16 (lamina)
+## Encuentro 17: mrk-17 (MRK.14.53–MRK.15.20)
 
-Mc 10:13-16 — Dejad a los niños venir a mí.
+## Encuentro 18: mrk-18 (MRK.15.21–MRK.16.20)
 
-## Lámina 10: Mc 10:46-52 (lamina)
+## Encuentro 19: mat-01 (MAT.1.1–MAT.2.23)
 
-Mc 10:46-52 — Ten confianza; levántate, te llama.
+## Encuentro 20: mat-02 (MAT.3.1–MAT.4.25)
 
-## Lámina 11: Mc 14:32-42 (lamina)
+## Encuentro 21: mat-03 (MAT.5.1–MAT.5.48)
 
-Mc 14:32-42 — No lo que yo quiero, sino lo que tú.
+## Encuentro 22: mat-04 (MAT.6.1–MAT.6.34)
 
-## Lámina 12: Mc 15:21-32 (lamina)
+## Encuentro 23: mat-05 (MAT.7.1–MAT.7.29)
 
-Mc 15:21-32 — Verdaderamente este hombre era Hijo de Dios.
+## Encuentro 24: mat-06 (MAT.8.1–MAT.8.34)
 
-## Lámina 13: Mc 16:1-8 (lamina)
+## Encuentro 25: mat-07 (MAT.9.1–MAT.9.38)
 
-Mc 16:1-8 — No está aquí; miren el lugar donde lo habían puesto.
+## Encuentro 26: mat-08 (MAT.10.1–MAT.10.42)
 
-## Lámina 14: Mt 2:1-12 (lamina)
+## Encuentro 27: mat-09 (MAT.11.1–MAT.11.30)
 
-Mt 2:1-12 — Vimos su estrella en el oriente.
+## Encuentro 28: mat-10 (MAT.12.1–MAT.12.50)
 
-## Lámina 15: Mt 3:13-17 (lamina)
+## Encuentro 29: mat-11 (MAT.13.1–MAT.13.30)
 
-Mt 3:13-17 — Este es mi Hijo amado, en quien tengo complacencia.
+## Encuentro 30: mat-12 (MAT.13.31–MAT.13.52)
 
-## Lámina 16: Mt 4:1-11 (lamina)
+## Encuentro 31: mat-13 (MAT.13.53–MAT.14.36)
 
-Mt 4:1-11 — No solo de pan vivirá el hombre.
+## Encuentro 32: mat-14 (MAT.15.1–MAT.15.39)
 
-## Lámina 17: Mt 7:24-27 (lamina)
+## Encuentro 33: mat-15 (MAT.16.1–MAT.16.28)
 
-Mt 7:24-27 — Cualquiera que me oye estas palabras, y las hace.
+## Encuentro 34: mat-16 (MAT.17.1–MAT.17.27)
 
-## Lámina 18: Mt 9:9-13 (lamina)
+## Encuentro 35: mat-17 (MAT.18.1–MAT.18.35)
 
-Mt 9:9-13 — Sígueme. Y se levantó y le siguió.
+## Encuentro 36: mat-18 (MAT.19.1–MAT.19.30)
 
-## Lámina 19: Mt 13:31-32 (lamina)
+## Encuentro 37: mat-19 (MAT.20.1–MAT.20.34)
 
-Mt 13:31-32 — El grano de mostaza es la más pequeña de todas las semillas.
+## Encuentro 38: mat-20 (MAT.21.1–MAT.21.46)
 
-## Lámina 20: Mt 14:22-33 (lamina)
+## Encuentro 39: mat-21 (MAT.22.1–MAT.22.46)
 
-Mt 14:22-33 — ¡Señor, sálvame! Al momento Jesús extendió la mano.
+## Encuentro 40: mat-22 (MAT.23.1–MAT.23.39)
 
-## Lámina 21: Mt 18:12-14 (lamina)
+## Encuentro 41: mat-23 (MAT.24.1–MAT.24.35)
 
-Mt 18:12-14 — Va por los montes a buscar la que se había descarriado.
+## Encuentro 42: mat-24 (MAT.24.36–MAT.25.13)
 
-## Lámina 22: Mt 21:1-11 (lamina)
+## Encuentro 43: mat-25 (MAT.25.14–MAT.25.46)
 
-Mt 21:1-11 — ¡Hosanna al Hijo de David! ¡Bendito el que viene!
+## Encuentro 44: mat-26 (MAT.26.1–MAT.26.35)
 
-## Lámina 23: Mt 22:15-22 (lamina)
+## Encuentro 45: mat-27 (MAT.26.36–MAT.26.75)
 
-Mt 22:15-22 — Dad a César lo que es de César, y a Dios lo que es de Dios.
+## Encuentro 46: mat-28 (MAT.27.1–MAT.27.31)
 
-## Lámina 24: Mt 25:1-13 (lamina)
+## Encuentro 47: mat-29 (MAT.27.32–MAT.27.66)
 
-Mt 25:1-13 — ¡Aquí viene el esposo; salid a recibirle!
+## Encuentro 48: mat-30 (MAT.28.1–MAT.28.20)
 
-## Lámina 25: Mt 26:26-29 (lamina)
+## Encuentro 49: luk-01 (LUK.1.1–LUK.1.38)
 
-Mt 26:26-29 — Tomad, comed; esto es mi cuerpo.
+## Encuentro 50: luk-02 (LUK.1.39–LUK.1.80)
 
-## Lámina 26: Mt 28:1-10 (lamina)
+## Encuentro 51: luk-03 (LUK.2.1–LUK.2.52)
 
-Mt 28:1-10 — Ha resucitado de los muertos y va delante de ustedes a Galilea.
+## Encuentro 52: luk-04 (LUK.3.1–LUK.3.38)
 
-## Lámina 27: Lc 1:26-38 (lamina)
+## Encuentro 53: luk-05 (LUK.4.1–LUK.4.44)
 
-Lc 1:26-38 — Miren la sierva del Señor; hágase conmigo conforme a tu palabra.
+## Encuentro 54: luk-06 (LUK.5.1–LUK.5.39)
 
-## Lámina 28: Lc 2:1-20 (lamina)
+## Encuentro 55: luk-07 (LUK.6.1–LUK.6.49)
 
-Lc 2:1-20 — Hoy les ha nacido, en la ciudad de David, un Salvador.
+## Encuentro 56: luk-08 (LUK.7.1–LUK.7.35)
 
-## Lámina 29: Lc 2:41-52 (lamina)
+## Encuentro 57: luk-09 (LUK.7.36–LUK.8.21)
 
-Lc 2:41-52 — ¿No sabíais que en los negocios de mi Padre me es necesario estar?
+## Encuentro 58: luk-10 (LUK.8.22–LUK.8.56)
 
-## Lámina 30: Lc 5:1-11 (lamina)
+## Encuentro 59: luk-11 (LUK.9.1–LUK.9.50)
 
-Lc 5:1-11 — Boga mar adentro, y echad vuestras redes para pescar.
+## Encuentro 60: luk-12 (LUK.9.51–LUK.10.24)
 
-## Lámina 31: Lc 7:11-17 (lamina)
+## Encuentro 61: luk-13 (LUK.10.25–LUK.11.13)
 
-Lc 7:11-17 — Joven, a ti te digo, levántate.
+## Encuentro 62: luk-14 (LUK.11.14–LUK.11.54)
 
-## Lámina 32: Lc 10:25-37 (lamina)
+## Encuentro 63: luk-15 (LUK.12.1–LUK.12.34)
 
-Lc 10:25-37 — ¿Quién, pues, de estos tres te parece que fue el prójimo?
+## Encuentro 64: luk-16 (LUK.12.35–LUK.12.59)
 
-## Lámina 33: Lc 10:38-42 (lamina)
+## Encuentro 65: luk-17 (LUK.13.1–LUK.13.35)
 
-Lc 10:38-42 — María ha escogido la buena parte, la cual no le será quitada.
+## Encuentro 66: luk-18 (LUK.14.1–LUK.14.35)
 
-## Lámina 34: Lc 15:11-32 (lamina)
+## Encuentro 67: luk-19 (LUK.15.1–LUK.15.32)
 
-Lc 15:11-32 — Este mi hijo muerto era, y ha revivido; se había perdido, y es hallado.
+## Encuentro 68: luk-20 (LUK.16.1–LUK.16.31)
 
-## Lámina 35: Lc 17:11-19 (lamina)
+## Encuentro 69: luk-21 (LUK.17.1–LUK.17.37)
 
-Lc 17:11-19 — ¿No son diez los que fueron limpiados? Y los nueve, ¿dónde están?
+## Encuentro 70: luk-22 (LUK.18.1–LUK.18.43)
 
-## Lámina 36: Lc 19:1-10 (lamina)
+## Encuentro 71: luk-23 (LUK.19.1–LUK.19.27)
 
-Lc 19:1-10 — Zaqueo, date prisa, desciende, porque hoy es necesario que pose yo en tu casa.
+## Encuentro 72: luk-24 (LUK.19.28–LUK.20.19)
 
-## Lámina 37: Lc 21:1-4 (lamina)
+## Encuentro 73: luk-25 (LUK.20.20–LUK.21.4)
 
-Lc 21:1-4 — Esta viuda pobre echó más que todos.
+## Encuentro 74: luk-26 (LUK.21.5–LUK.21.38)
 
-## Lámina 38: Lc 23:32-43 (lamina)
+## Encuentro 75: luk-27 (LUK.22.1–LUK.22.38)
 
-Lc 23:32-43 — De cierto te digo que hoy estarás conmigo en el paraíso.
+## Encuentro 76: luk-28 (LUK.22.39–LUK.22.71)
 
-## Lámina 39: Lc 24:13-35 (lamina)
+## Encuentro 77: luk-29 (LUK.23.1–LUK.23.25)
 
-Lc 24:13-35 — Y tomó el pan y lo bendijo, lo partió, y les dio.
+## Encuentro 78: luk-30 (LUK.23.26–LUK.23.56)
 
-## Lámina 40: Jn 1:29-42 (lamina)
+## Encuentro 79: luk-31 (LUK.24.1–LUK.24.35)
 
-Jn 1:29-42 — Miren el Cordero de Dios, que quita el pecado del mundo.
+## Encuentro 80: luk-32 (LUK.24.36–LUK.24.53)
 
-## Lámina 41: Jn 2:1-11 (lamina)
+## Encuentro 81: jhn-01 (JHN.1.1–JHN.1.51)
 
-Jn 2:1-11 — Hagan todo lo que él les diga.
+## Encuentro 82: jhn-02 (JHN.2.1–JHN.2.25)
 
-## Lámina 42: Jn 4:1-26 (lamina)
+## Encuentro 83: jhn-03 (JHN.3.1–JHN.3.36)
 
-Jn 4:1-26 — El que bebiere del agua que yo le daré, no tendrá sed jamás.
+## Encuentro 84: jhn-04 (JHN.4.1–JHN.4.26)
 
-## Lámina 43: Jn 5:1-9 (lamina)
+## Encuentro 85: jhn-05 (JHN.4.27–JHN.4.54)
 
-Jn 5:1-9 — Levántate, toma tu camilla, y anda.
+## Encuentro 86: jhn-06 (JHN.5.1–JHN.5.47)
 
-## Lámina 44: Jn 6:1-14 (lamina)
+## Encuentro 87: jhn-07 (JHN.6.1–JHN.6.34)
 
-Jn 6:1-14 — Aquí está un muchacho, que tiene cinco panes de cebada y dos pececillos.
+## Encuentro 88: jhn-08 (JHN.6.35–JHN.6.71)
 
-## Lámina 45: Jn 9:1-12 (lamina)
+## Encuentro 89: jhn-09 (JHN.7.1–JHN.7.52)
 
-Jn 9:1-12 — Fue entonces, y se lavó, y regresó viendo.
+## Encuentro 90: jhn-10 (JHN.7.53–JHN.8.30)
 
-## Lámina 46: Jn 10:1-16 (lamina)
+## Encuentro 91: jhn-11 (JHN.8.31–JHN.8.59)
 
-Jn 10:1-16 — Yo soy el buen pastor; el buen pastor su vida da por las ovejas.
+## Encuentro 92: jhn-12 (JHN.9.1–JHN.9.41)
 
-## Lámina 47: Jn 11:38-44 (lamina)
+## Encuentro 93: jhn-13 (JHN.10.1–JHN.10.42)
 
-Jn 11:38-44 — ¡Lázaro, ven fuera!
+## Encuentro 94: jhn-14 (JHN.11.1–JHN.11.44)
 
-## Lámina 48: Jn 12:1-8 (lamina)
+## Encuentro 95: jhn-15 (JHN.11.45–JHN.12.19)
 
-Jn 12:1-8 — Y la casa se llenó del olor del perfume.
+## Encuentro 96: jhn-16 (JHN.12.20–JHN.12.50)
 
-## Lámina 49: Jn 13:1-15 (lamina)
+## Encuentro 97: jhn-17 (JHN.13.1–JHN.13.38)
 
-Jn 13:1-15 — Pues si yo, el Señor y el Maestro, he lavado los pies a ustedes, ustedes también deben lavarse los pies unos a otros.
+## Encuentro 98: jhn-18 (JHN.14.1–JHN.14.31)
 
-## Lámina 50: Jn 19:1-5 (lamina)
+## Encuentro 99: jhn-19 (JHN.15.1–JHN.16.15)
 
-Jn 19:1-5 — ¡Miren el hombre!
+## Encuentro 100: jhn-20 (JHN.16.16–JHN.17.26)
 
-## Lámina 51: Jn 20:11-18 (lamina)
+## Encuentro 101: jhn-21 (JHN.18.1–JHN.18.40)
 
-Jn 20:11-18 — ¡Raboni! (que quiere decir, Maestro).
+## Encuentro 102: jhn-22 (JHN.19.1–JHN.19.42)
 
-## Lámina 52: Jn 21:1-14 (lamina)
+## Encuentro 103: jhn-23 (JHN.20.1–JHN.20.31)
 
-Jn 21:1-14 — Echad la red a la derecha de la barca, y hallaréis.
+## Encuentro 104: jhn-24 (JHN.21.1–JHN.21.25)
 

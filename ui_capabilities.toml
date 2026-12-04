@@ -514,7 +514,7 @@ selector      = "#evangeliosV2Host"
 module        = "mostrador/evangelios_v2_stage.js"
 handler       = "mountEvangeliosV2Stage"
 test_file     = "web/evangelios_v2_stage.test.mjs"
-test_name     = "SLICE_EVA_V2_20_renders_two_screens_and_exactly_four_print_controls"
+test_name     = "SLICE_EV2E_12_renders_four_stations_aaa_receipt_and_mobile_first_grid"
 
 exposure_tier = "drawer-secondary"
 [capability.onomasticon_explorer]

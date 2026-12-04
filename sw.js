@@ -71,6 +71,7 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/ekovoz_typeset_worker.wasm",
   "/mostrador/evangelios.js",
   "/mostrador/evangelios_v2_core.js",
+  "/mostrador/evangelios_v2_render.js",
   "/mostrador/evangelios_v2_stage.js",
   "/mostrador/orthography_wfst.js",
   "/mostrador/diachronic_register.js",
@@ -230,7 +231,7 @@ function classifyRequestRoute(rawUrl, options) {
   const hasRangeHeader = Boolean(opts.hasRangeHeader);
   const path = String(rawUrl || "").split("?")[0];
 
-  if (path === OPT_IN_META_KEY || path === "/data/evangelios/corpus.json") {
+  if (path === OPT_IN_META_KEY) {
     return "network-only";
   }
   if (isFullBibleOrWorkPdfUrl(path)) {

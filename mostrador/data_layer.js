@@ -1211,6 +1211,12 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
   async function loadEvangeliosV2Guarda() {
     return getJson("data/evangelios/guarda_3_v2.json");
   }
+  async function loadEvangeliosV2ShelfProfiles() {
+    return getJson("data/evangelios/profiles_shelf_v2.json");
+  }
+  async function loadEvangeliosV2OtTitles() {
+    return getJson("data/evangelios/ot_titles_v2.json");
+  }
   async function loadEvangeliosV2ArchiveIndex() {
     return getJson("data/archive_evangelios_v2.json");
   }
@@ -1492,6 +1498,8 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     loadMerkleRoot,
     loadEvangeliosV2Plan,
     loadEvangeliosV2Guarda,
+    loadEvangeliosV2ShelfProfiles,
+    loadEvangeliosV2OtTitles,
     loadEvangeliosV2ArchiveIndex,
     loadEvangeliosV2SymbolDefs,
     loadEvangeliosManualBooksBatched,
