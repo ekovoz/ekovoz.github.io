@@ -18,7 +18,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:56:46Z"
+        "uploaded_at_utc": "2026-12-04T03:56:46Z",
+        "engine_rev": 1
       }
     },
     "ar": {
@@ -34,7 +35,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:57:20Z"
+        "uploaded_at_utc": "2026-12-04T03:57:20Z",
+        "engine_rev": 1
       },
       "LUK": {
         "book": "LUK",
@@ -48,7 +50,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:57:15Z"
+        "uploaded_at_utc": "2026-12-04T03:57:15Z",
+        "engine_rev": 1
       },
       "MAT": {
         "book": "MAT",
@@ -62,7 +65,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:57:11Z"
+        "uploaded_at_utc": "2026-12-04T03:57:11Z",
+        "engine_rev": 1
       },
       "MRK": {
         "book": "MRK",
@@ -76,7 +80,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:57:03Z"
+        "uploaded_at_utc": "2026-12-04T03:57:03Z",
+        "engine_rev": 1
       }
     },
     "bre": {
@@ -92,7 +97,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:57:45Z"
+        "uploaded_at_utc": "2026-12-04T03:57:45Z",
+        "engine_rev": 1
       },
       "LUK": {
         "book": "LUK",
@@ -106,7 +112,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:57:41Z"
+        "uploaded_at_utc": "2026-12-04T03:57:41Z",
+        "engine_rev": 1
       },
       "MAT": {
         "book": "MAT",
@@ -120,7 +127,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:57:32Z"
+        "uploaded_at_utc": "2026-12-04T03:57:32Z",
+        "engine_rev": 1
       },
       "MRK": {
         "book": "MRK",
@@ -134,7 +142,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:57:28Z"
+        "uploaded_at_utc": "2026-12-04T03:57:28Z",
+        "engine_rev": 1
       }
     },
     "es": {
@@ -150,7 +159,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:58:11Z"
+        "uploaded_at_utc": "2026-12-04T03:58:11Z",
+        "engine_rev": 1
       },
       "LUK": {
         "book": "LUK",
@@ -164,7 +174,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:58:02Z"
+        "uploaded_at_utc": "2026-12-04T03:58:02Z",
+        "engine_rev": 1
       },
       "MAT": {
         "book": "MAT",
@@ -178,7 +189,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:57:56Z"
+        "uploaded_at_utc": "2026-12-04T03:57:56Z",
+        "engine_rev": 1
       },
       "MRK": {
         "book": "MRK",
@@ -192,7 +204,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:57:52Z"
+        "uploaded_at_utc": "2026-12-04T03:57:52Z",
+        "engine_rev": 1
       }
     },
     "hi": {
@@ -208,7 +221,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:58:39Z"
+        "uploaded_at_utc": "2026-12-04T03:58:39Z",
+        "engine_rev": 1
       },
       "LUK": {
         "book": "LUK",
@@ -222,7 +236,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:58:33Z"
+        "uploaded_at_utc": "2026-12-04T03:58:33Z",
+        "engine_rev": 1
       },
       "MAT": {
         "book": "MAT",
@@ -236,7 +251,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:58:26Z"
+        "uploaded_at_utc": "2026-12-04T03:58:26Z",
+        "engine_rev": 1
       },
       "MRK": {
         "book": "MRK",
@@ -250,7 +266,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:58:21Z"
+        "uploaded_at_utc": "2026-12-04T03:58:21Z",
+        "engine_rev": 1
       }
     },
     "mya": {
@@ -266,7 +283,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:59:15Z"
+        "uploaded_at_utc": "2026-12-04T03:59:15Z",
+        "engine_rev": 1
       },
       "LUK": {
         "book": "LUK",
@@ -280,7 +298,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:59:08Z"
+        "uploaded_at_utc": "2026-12-04T03:59:08Z",
+        "engine_rev": 1
       },
       "MAT": {
         "book": "MAT",
@@ -294,7 +313,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:59:03Z"
+        "uploaded_at_utc": "2026-12-04T03:59:03Z",
+        "engine_rev": 1
       },
       "MRK": {
         "book": "MRK",
@@ -308,7 +328,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:58:58Z"
+        "uploaded_at_utc": "2026-12-04T03:58:58Z",
+        "engine_rev": 1
       }
     },
     "nay": {
@@ -324,7 +345,8 @@
         "is_portion": true,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:59:38Z"
+        "uploaded_at_utc": "2026-12-04T03:59:38Z",
+        "engine_rev": 1
       },
       "MAT": {
         "book": "MAT",
@@ -338,7 +360,8 @@
         "is_portion": true,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:59:20Z"
+        "uploaded_at_utc": "2026-12-04T03:59:20Z",
+        "engine_rev": 1
       }
     },
     "stp": {
@@ -354,7 +377,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T04:00:16Z"
+        "uploaded_at_utc": "2026-12-04T04:00:16Z",
+        "engine_rev": 1
       },
       "LUK": {
         "book": "LUK",
@@ -368,7 +392,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T04:00:00Z"
+        "uploaded_at_utc": "2026-12-04T04:00:00Z",
+        "engine_rev": 1
       },
       "MAT": {
         "book": "MAT",
@@ -382,7 +407,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:59:54Z"
+        "uploaded_at_utc": "2026-12-04T03:59:54Z",
+        "engine_rev": 1
       },
       "MRK": {
         "book": "MRK",
@@ -396,7 +422,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T03:59:47Z"
+        "uploaded_at_utc": "2026-12-04T03:59:47Z",
+        "engine_rev": 1
       }
     },
     "ydd": {
@@ -412,7 +439,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T04:00:40Z"
+        "uploaded_at_utc": "2026-12-04T04:00:40Z",
+        "engine_rev": 1
       },
       "LUK": {
         "book": "LUK",
@@ -426,7 +454,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T04:00:34Z"
+        "uploaded_at_utc": "2026-12-04T04:00:34Z",
+        "engine_rev": 1
       },
       "MAT": {
         "book": "MAT",
@@ -440,7 +469,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T04:00:29Z"
+        "uploaded_at_utc": "2026-12-04T04:00:29Z",
+        "engine_rev": 1
       },
       "MRK": {
         "book": "MRK",
@@ -454,7 +484,8 @@
         "is_portion": false,
         "paper": "a4",
         "font_pt": 11.5,
-        "uploaded_at_utc": "2026-12-04T04:00:24Z"
+        "uploaded_at_utc": "2026-12-04T04:00:24Z",
+        "engine_rev": 1
       }
     }
   }

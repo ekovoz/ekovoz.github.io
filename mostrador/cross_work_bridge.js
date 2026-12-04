@@ -12,7 +12,6 @@ import {
   FELICES_12_DICHAS_COORDINATE_MAP,
   FELICES_28_PLATES_MAP,
   parseCanonicalOtEchoRef,
-  resolveEvangeliosMacroThreadAndEcho,
 } from "./evangelios.js";
 
 const EVA_V2_WEEK_COORDS = {
@@ -208,13 +207,10 @@ export function projectCrossWorkCoordinate(
       verse = parsedW.verse;
       evangeliosQuarter = deriveQuarterForWeek(evangeliosWeek);
     } else {
-      const macro = resolveEvangeliosMacroThreadAndEcho(evangeliosWeek);
-      if (macro?.anchorOsis) {
-        const parsedM = parseCanonicalOtEchoRef(macro.anchorOsis);
-        book = parsedM.book;
-        chapter = parsedM.chapter;
-        verse = parsedM.verse;
-      }
+      const parsedM = parseCanonicalOtEchoRef("MRK.1.1");
+      book = parsedM.book;
+      chapter = parsedM.chapter;
+      verse = parsedM.verse;
       evangeliosQuarter = deriveQuarterForWeek(evangeliosWeek);
     }
     if (dst === "felices") {

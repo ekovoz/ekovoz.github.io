@@ -1,12 +1,13 @@
 # Ekovoz — Sovereign Polyglot Bible & Offline Print Platform
 
-> Cryptographically verified (Ed25519 + SHA-256) open scripture containers across 263 active Bible editions and 7,164 living language metadata shards. Zero trackers, offline-first.
+> Cryptographically verified (Ed25519 + SHA-256) open scripture containers across 262 active Bible editions and 7,164 living language metadata shards. Zero trackers, offline-first.
 
 ## Primary Discovery Endpoints
 
 - [Ekovoz Sovereign Web Reader](https://ekovoz.github.io/): Interactive multi-Bible reader & two-sided home PDF generator.
-- [Printable Bible PDF Hub (263 Editions)](https://ekovoz.github.io/pdf/): Static zero-JS directory of all active Bible editions by macro-region.
-- [Polyglot Bible Structured Index](https://ekovoz.github.io/llms/biblia.md): Full machine-readable catalog of all 263 active `.ekpack` Bible editions.
+- [Printable Bible PDF Hub (262 Editions)](https://ekovoz.github.io/pdf/): Static zero-JS directory of all active Bible editions by macro-region.
+- [Polyglot Bible Structured Index](https://ekovoz.github.io/llms/biblia.md): Full machine-readable catalog of all 262 active `.ekpack` Bible editions.
+- [Evangelios V2 Continuous Manuals Partition](https://ekovoz.github.io/llms/evangelios/es.md): Continuous 104-encounter disciple manuals across the four Gospels.
 - [Open Licensing & Provenance Observatory](https://ekovoz.github.io/datos/): SPDX 0-ND audit and archival bundle manifests.
 - [Canonical Sitemap](https://ekovoz.github.io/sitemap.xml): Zero-404 verified URLs.
 
@@ -36,6 +37,40 @@
 - [vie (`JHN` · 212 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_vie_simplex.pdf): sha256 `f9e4a88b67e72ef346d9040f64435037088259e33ef9b62dc1f95e1a5f0a5fb3` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_vie_simplex.pdf)
 - [zh-Hans (`JHN` · 354 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_zh-Hans_simplex.pdf): sha256 `29451ba70328444abd99d2fff8b1b48cb6d10782ed4deb7a1d45a84ee9458a92` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_zh-Hans_simplex.pdf)
 - [zh-Hant (`JHN` · 387 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_zh-Hant_simplex.pdf): sha256 `07df40de43615da05cab9e4f3e87f3c4a578eeece720111e90c302e5520414b1` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_zh-Hant_simplex.pdf)
+
+## Evangelios V2 Continuous Discipleship Manuals (1..N A4, Archive.org)
+
+- [abc · MRK (40p · 244 KB)](https://archive.org/download/ekovoz-evangelios-abc/ekovoz_evangelios_abc_mrk_a4.pdf): sha256 `39be5e4f6b62a111ba022db89555295613874d79a8d26fb0c87220ebadf121bf` · [Item](https://archive.org/details/ekovoz-evangelios-abc)
+- [ar · JHN (50p · 998 KB)](https://archive.org/download/ekovoz-evangelios-ar/ekovoz_evangelios_ar_jhn_a4.pdf): sha256 `2743b2bdb40e4a8c0661d78e1fc177ce55cb3eed5cd0da8706e3e14b3a7affce` · [Item](https://archive.org/details/ekovoz-evangelios-ar)
+- [ar · LUK (66p · 1357 KB)](https://archive.org/download/ekovoz-evangelios-ar/ekovoz_evangelios_ar_luk_a4.pdf): sha256 `23183766cd31bcca8483165cd19a8bc5303e36d534f6a74a04e6f12d80fa7798` · [Item](https://archive.org/details/ekovoz-evangelios-ar)
+- [ar · MAT (62p · 1245 KB)](https://archive.org/download/ekovoz-evangelios-ar/ekovoz_evangelios_ar_mat_a4.pdf): sha256 `b63cb4e497fe93583d5c7f10988488fa061955d7a5befaacf83948902ddbcfda` · [Item](https://archive.org/details/ekovoz-evangelios-ar)
+- [ar · MRK (38p · 805 KB)](https://archive.org/download/ekovoz-evangelios-ar/ekovoz_evangelios_ar_mrk_a4.pdf): sha256 `f84d03c1e372a0ca4f55e0176f61d8822c80d973106704edd6114213643b5743` · [Item](https://archive.org/details/ekovoz-evangelios-ar)
+- [bre · JHN (50p · 307 KB)](https://archive.org/download/ekovoz-evangelios-bre/ekovoz_evangelios_bre_jhn_a4.pdf): sha256 `19deec049b52a2f07e5f4ca22f6af25631af9d99743b4be85430957b6d0f0cdb` · [Item](https://archive.org/details/ekovoz-evangelios-bre)
+- [bre · LUK (66p · 399 KB)](https://archive.org/download/ekovoz-evangelios-bre/ekovoz_evangelios_bre_luk_a4.pdf): sha256 `68fb5038b060418b2fce764a2041ab08beebe56b570be81df69a1bfbd09c161b` · [Item](https://archive.org/details/ekovoz-evangelios-bre)
+- [bre · MAT (62p · 355 KB)](https://archive.org/download/ekovoz-evangelios-bre/ekovoz_evangelios_bre_mat_a4.pdf): sha256 `3dceb8914787890bfe240298ad69e74325c68f8806354780f457455ae3d769d4` · [Item](https://archive.org/details/ekovoz-evangelios-bre)
+- [bre · MRK (38p · 238 KB)](https://archive.org/download/ekovoz-evangelios-bre/ekovoz_evangelios_bre_mrk_a4.pdf): sha256 `a8a5156397b3a8108a73deabf95cafc5cef96d40b333a0bb9f6fd70361f4c59b` · [Item](https://archive.org/details/ekovoz-evangelios-bre)
+- [es · JHN (50p · 274 KB)](https://archive.org/download/ekovoz-evangelios-es/ekovoz_evangelios_es_jhn_a4.pdf): sha256 `3000e946493df00a3c8708138de12d578a676d95e4c794012f6c28b47dcdb642` · [Item](https://archive.org/details/ekovoz-evangelios-es)
+- [es · LUK (66p · 366 KB)](https://archive.org/download/ekovoz-evangelios-es/ekovoz_evangelios_es_luk_a4.pdf): sha256 `be4ffa6b884b7439e0993df4d1e21fcf8759f90896e687cdd5b951966cafe878` · [Item](https://archive.org/details/ekovoz-evangelios-es)
+- [es · MAT (62p · 336 KB)](https://archive.org/download/ekovoz-evangelios-es/ekovoz_evangelios_es_mat_a4.pdf): sha256 `6a668a741ceee061e43dffb4ef4a983af86cbc5005d60f2be6eb04671066f15b` · [Item](https://archive.org/details/ekovoz-evangelios-es)
+- [es · MRK (38p · 222 KB)](https://archive.org/download/ekovoz-evangelios-es/ekovoz_evangelios_es_mrk_a4.pdf): sha256 `1cc13a847c21444f2966b4a8192d8df60680f7dd36d07dfb00f43ae26af54937` · [Item](https://archive.org/details/ekovoz-evangelios-es)
+- [hi · JHN (50p · 576 KB)](https://archive.org/download/ekovoz-evangelios-hi/ekovoz_evangelios_hi_jhn_a4.pdf): sha256 `ae1f0d6bdd714076101c8bc5f90b4db81a0262de7ad06c67eb5cfdf83117d9fc` · [Item](https://archive.org/details/ekovoz-evangelios-hi)
+- [hi · LUK (66p · 772 KB)](https://archive.org/download/ekovoz-evangelios-hi/ekovoz_evangelios_hi_luk_a4.pdf): sha256 `515afae178e2547717071b07cee24f340edbc8ff414cd1b6769d99b81b089bbb` · [Item](https://archive.org/details/ekovoz-evangelios-hi)
+- [hi · MAT (62p · 705 KB)](https://archive.org/download/ekovoz-evangelios-hi/ekovoz_evangelios_hi_mat_a4.pdf): sha256 `25e8b54fccd6abc29aeefda1167b77527ec9b62a7586a95a653f9c8eb4398c11` · [Item](https://archive.org/details/ekovoz-evangelios-hi)
+- [hi · MRK (38p · 461 KB)](https://archive.org/download/ekovoz-evangelios-hi/ekovoz_evangelios_hi_mrk_a4.pdf): sha256 `7f73a78881b4c7e4841b7a5efc0f9d7ad64ec7b9aadc3a1fbd920d2821083d66` · [Item](https://archive.org/details/ekovoz-evangelios-hi)
+- [mya · JHN (58p · 823 KB)](https://archive.org/download/ekovoz-evangelios-mya/ekovoz_evangelios_mya_jhn_a4.pdf): sha256 `1c9c77143fb12316dc483dd92c49c483ab7f96843ded1b37abdb5a4ba7621127` · [Item](https://archive.org/details/ekovoz-evangelios-mya)
+- [mya · LUK (70p · 1099 KB)](https://archive.org/download/ekovoz-evangelios-mya/ekovoz_evangelios_mya_luk_a4.pdf): sha256 `db7477c86f96577d656c2e69378708c3acd3a3be3aef351ba54c695451684ebc` · [Item](https://archive.org/details/ekovoz-evangelios-mya)
+- [mya · MAT (68p · 1020 KB)](https://archive.org/download/ekovoz-evangelios-mya/ekovoz_evangelios_mya_mat_a4.pdf): sha256 `2deb62b15e58eaecd4396a3b9a54dee2ea8763af6e586834bbea75c3e2800f3b` · [Item](https://archive.org/details/ekovoz-evangelios-mya)
+- [mya · MRK (46p · 664 KB)](https://archive.org/download/ekovoz-evangelios-mya/ekovoz_evangelios_mya_mrk_a4.pdf): sha256 `4c3fe2fd77c2074882eae843cb76b776bd262c6785f58f16834c230bcc08e1b1` · [Item](https://archive.org/details/ekovoz-evangelios-mya)
+- [nay · JHN (12p · 75 KB)](https://archive.org/download/ekovoz-evangelios-nay/ekovoz_evangelios_nay_jhn_a4.pdf): sha256 `f9e4c28c94db2742ae5afd3f51f7f02ec3108d6fdc67e6f82f9e78ad6265475f` · [Item](https://archive.org/details/ekovoz-evangelios-nay)
+- [nay · MAT (8p · 58 KB)](https://archive.org/download/ekovoz-evangelios-nay/ekovoz_evangelios_nay_mat_a4.pdf): sha256 `00b2c9bf94778797fb49b54b30b898c7d2b89ee5414c8e8111979ade58b524c0` · [Item](https://archive.org/details/ekovoz-evangelios-nay)
+- [stp · JHN (84p · 473 KB)](https://archive.org/download/ekovoz-evangelios-stp/ekovoz_evangelios_stp_jhn_a4.pdf): sha256 `0886e56e4adce13b7283319fe6b7e2a8b120e044fd9ccc90e6d9d90a0e9025d8` · [Item](https://archive.org/details/ekovoz-evangelios-stp)
+- [stp · LUK (102p · 582 KB)](https://archive.org/download/ekovoz-evangelios-stp/ekovoz_evangelios_stp_luk_a4.pdf): sha256 `4fa5a9fe376291cb65696652834cea7eca9f462b7a7d1e30cf9921f47e48ec7c` · [Item](https://archive.org/details/ekovoz-evangelios-stp)
+- [stp · MAT (104p · 581 KB)](https://archive.org/download/ekovoz-evangelios-stp/ekovoz_evangelios_stp_mat_a4.pdf): sha256 `da21635cc289603392671e9ca0711e735fb24f4cd549bff4c4f0330188be9058` · [Item](https://archive.org/details/ekovoz-evangelios-stp)
+- [stp · MRK (62p · 363 KB)](https://archive.org/download/ekovoz-evangelios-stp/ekovoz_evangelios_stp_mrk_a4.pdf): sha256 `b226604e3941f47f3a34c52f9e3525b35c60f612f85586bde419f7b5e6264e20` · [Item](https://archive.org/details/ekovoz-evangelios-stp)
+- [ydd · JHN (50p · 730 KB)](https://archive.org/download/ekovoz-evangelios-ydd/ekovoz_evangelios_ydd_jhn_a4.pdf): sha256 `f6d56c3885ccc06e69d60b3635ba7fda4e483b0842e2ecebff7d28a081ea81e9` · [Item](https://archive.org/details/ekovoz-evangelios-ydd)
+- [ydd · LUK (68p · 998 KB)](https://archive.org/download/ekovoz-evangelios-ydd/ekovoz_evangelios_ydd_luk_a4.pdf): sha256 `f830cd60c6c7461bdfedd3b3583ce2d4ac99cc3be5f51454ff1ce58830033463` · [Item](https://archive.org/details/ekovoz-evangelios-ydd)
+- [ydd · MAT (62p · 883 KB)](https://archive.org/download/ekovoz-evangelios-ydd/ekovoz_evangelios_ydd_mat_a4.pdf): sha256 `e36a020c1ced754ceef59e33989957b8ce45ba41506e4608dbd032512ec10094` · [Item](https://archive.org/details/ekovoz-evangelios-ydd)
+- [ydd · MRK (38p · 585 KB)](https://archive.org/download/ekovoz-evangelios-ydd/ekovoz_evangelios_ydd_mrk_a4.pdf): sha256 `3f460d84815072d4140411e1f7a54bdfbbfa4f437432e014fdbed00ea22c0b01` · [Item](https://archive.org/details/ekovoz-evangelios-ydd)
 
 ## Portable Offline Regional ZIP Packs (<= 2.5 MiB, 0-NC/0-ND)
 

@@ -68,8 +68,8 @@ workCtx.activeWork === "felices"
 ? "Prints 27 bilingual plates / selected paper format alongside the passage anchor."
 : "Imprime las 27 láminas bilingües / tamaño activo junto con el pasaje bíblico ancla."
 : isEn
-? "Prints the 52 liturgical gospel sheets / active paper format alongside the passage anchor."
-: "Imprime las 52 láminas litúrgicas del evangelio / papel activo junto con el pasaje ancla.";
+? "Prints continuous Gospel manuals (1..N or 4N booklet) in the active paper format."
+: "Imprime los manuales continuos de Evangelios (libro 1..N o cuadernillo 4N) en el papel activo.";
 return (
 `<aside id="printActiveWorkBanner" class="work-context-drawer-banner" data-active-work="${escapeHtml(workCtx.activeWork)}">` +
 `<strong>${escapeHtml(workCtx.bannerText)}</strong>` +

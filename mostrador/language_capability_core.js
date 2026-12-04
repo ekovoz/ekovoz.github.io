@@ -240,6 +240,7 @@ export function resolveLanguageCapabilities(iso, sources = {}) {
     hasFelices: Boolean(felicesLocale),
     hasDataBookNames: Boolean(bookNamesLocale),
     hostedCorpusCount: getHostedCorpusCount(sources),
+    vehicularBridge: resolveVehicularBridge3Step(norm, packEntry, sources),
     evangelios,
   };
 }

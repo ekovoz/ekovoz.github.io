@@ -57,17 +57,21 @@ export function resolveEncounterVersesTolerant(enc, chs = null, _vt = "eng") {
   return { verses, coverageRatio: ratio, isPortion: ratio < 0.85 };
 }
 
-export function resolveEchoCascade4Level(enc, { lookupRangeText = null, guardaLocale = null, anchorText = "" } = {}) {
-  const look = (r) => (r && typeof lookupRangeText === "function" ? trim(lookupRangeText(r)) : "");
-  for (const [level, ref] of [[1, enc?.otRef], [2, enc?.synRef], [2, enc?.ntRef]]) { const text = look(ref); if (text) return { level, label: ref, text }; }
-  const loc = look(enc?.locRef) || trim(anchorText);
-  if (loc) return { level: 3, label: enc?.locRef || enc?.anchorRef || enc?.startRef || "", text: loc };
-  return { level: 4, label: String(enc?.otRef || enc?.synRef || enc?.anchorRef || "Guarda"), text: [guardaLocale?.sh, guardaLocale?.q].filter(Boolean).join(" · ") || "Recontar y caminar la Palabra." };
+export function resolveEchoCascade4Level(enc, { lookupRangeText = null, lookupVehicularRangeText = null, resolveEchoBookTitle = null, guardaLocale = null, anchorText = "" } = {}) {
+  const look = (fn, r) => (r && typeof fn === "function" ? trim(fn(r)) : "");
+  const fmt = (r, forVeh = false) => (typeof resolveEchoBookTitle === "function" ? resolveEchoBookTitle(r, forVeh) : r);
+  for (const [level, ref] of [[1, enc?.otRef], [2, enc?.synRef], [2, enc?.ntRef]]) { const text = look(lookupRangeText, ref); if (text) return { level, label: fmt(ref, false), text }; }
+  const vehOt = look(lookupVehicularRangeText, enc?.otRef);
+  if (vehOt) return { level: 3, label: fmt(enc?.otRef, true), text: vehOt };
+  const loc = look(lookupRangeText, enc?.locRef) || trim(anchorText);
+  if (loc) return { level: 4, label: fmt(enc?.locRef || enc?.anchorRef || enc?.startRef || "", false), text: loc };
+  return { level: 4, label: fmt(String(enc?.otRef || enc?.synRef || enc?.anchorRef || "Guarda"), false), text: [guardaLocale?.sh, guardaLocale?.q].filter(Boolean).join(" · ") || "Recontar y caminar la Palabra." };
 }
 
-export function filterEncountersByPace(encounters = [], pace = "1y") {
-  const list = (Array.isArray(encounters) ? encounters : []).map((e) => (e.start ? e : expandPlanEncounter(e)));
-  if (String(pace) !== "1y") return list;
+export function filterEncountersByPace(encounters = [], pace = "1y", { isPortion = false, presentIds = null } = {}) {
+  let list = (Array.isArray(encounters) ? encounters : []).map((e) => (e.start ? e : expandPlanEncounter(e)));
+  if (presentIds instanceof Set) list = list.filter((e) => presentIds.has(e.id));
+  if (isPortion || String(pace) !== "1y") return list;
   const byWk = new Map();
   for (const e of list) byWk.set(e.annualWeek, [...(byWk.get(e.annualWeek) || []), e]);
   return [...byWk.keys()].sort((a, b) => a - b).map((wk) => {
@@ -76,11 +80,23 @@ export function filterEncountersByPace(encounters = [], pace = "1y") {
   });
 }
 
-export function resolveBookLabel(bookCode, bn = null, gd = null, lang = "es") {
-  const bk = up(bookCode, "MRK"), hit = (bn?.books || []).find((b) => up(b?.code) === bk)?.name;
-  if (hit) return hit;
+export function resolveLangProfileV2(lang = "es", lp = null, sampleText = "") {
+  const clean = trim(lang), p = lp?.profiles?.[clean] || lp?.profiles?.[clean.toLowerCase()] || null;
+  if (p) return { sc: p.sc || "Latn", rtl: Boolean(p.rtl), marks: p.m || ["★", "?", "→"], br: p.br || (clean === "es" ? "en" : "es"), por: Boolean(p.por), av: p.av || [], bk: p.bk || {} };
+  const s = String(sampleText || "");
+  const sc = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(s) ? "Arab" : /[\u0590-\u05FF]/.test(s) ? "Hebr" : /[\u1000-\u109F]/.test(s) ? "Mymr" : /[\u0900-\u097F]/.test(s) ? "Deva" : /[\u0E00-\u0E7F]/.test(s) ? "Thai" : "Latn";
+  const cm = resolveClosureMarksForScript(sc);
+  return { sc, rtl: cm.rtl, marks: cm.icons, br: clean === "es" ? "en" : "es", por: false, av: [], bk: {} };
+}
+
+export function resolveBookLabel(bookCode, bn = null, gd = null, lang = "es", lp = null) {
+  const bk = up(bookCode, "MRK"), p = lp?.profiles?.[lang];
+  if (p?.bk?.[bk] && up(p.bk[bk]) !== bk) return p.bk[bk];
+  const hit = (bn?.books || []).find((b) => up(b?.code) === bk)?.name;
+  if (hit && up(hit) !== bk) return hit;
   const pos = (gd?.book_order || []).indexOf(bk), row = gd?.book_titles?.[gd?.book_title_aliases?.[lang] || lang] || gd?.book_titles?.[lang];
-  return pos >= 0 && row?.[pos] ? row[pos] : bk;
+  if (pos >= 0 && row?.[pos]) return row[pos];
+  return lp?.ot_titles?.[lang]?.[bk] || (p?.br && (lp?.profiles?.[p.br]?.bk?.[bk] || lp?.ot_titles?.[p.br]?.[bk])) || bk;
 }
 
 export function formatHumanRange(bookLabel, enc, lang = "es", fmt = (n) => String(n)) {
@@ -97,11 +113,13 @@ export function resolveClosureMarksForScript(script = "Latn") {
   return { icons: ["★", "?", "→"], rtl: false };
 }
 
-export function resolveGuardaForLocale(gd = null, langCode = "es", uiLocale = "es") {
+export function resolveGuardaForLocale(gd = null, langCode = "es", uiLocale = "es", lp = null, sampleText = "") {
+  const prof = resolveLangProfileV2(langCode, lp, sampleText);
   const locs = gd?.locales || {}, al = gd?.locale_aliases || {}, l = trim(langCode), u = trim(uiLocale) || "es";
-  const k = [l, al[l], u, al[u], "es", "en"].find((x) => x && locs[x]);
+  const k = [l, al[l], prof.br, u, al[u], "es", "en"].find((x) => x && locs[x]);
   const e = (k && locs[k]) || { sc: "Latn", rtl: false, r: "Recontar", sh: "Brilla", q: "Pregunta", st: "Paso" };
-  return { ...e, marks: resolveClosureMarksForScript(e.sc) };
+  const sc = prof.sc !== "Latn" || lp?.profiles?.[l] ? prof.sc : e.sc;
+  return { ...e, sc, rtl: resolveClosureMarksForScript(sc).rtl, marks: resolveClosureMarksForScript(sc) };
 }
 
 export function computeBookletPartsRecommendation({ totalVerses = 900, booklet4n = false, fontPt = 11.5, diglossic = false } = {}) {

@@ -1381,8 +1381,12 @@ function buildEvangeliosSpecBytes16({
   return buf;
 }
 
-function encodeEvangeliosV2TsvPayload(req = {}) {
+function encodeEvangeliosV2TsvPayload(req = {}, detectedScript = "Latn") {
   const clean = (s) => String(s ?? "").replace(/[\r\n\t]+/g, " ");
+  const sc = String(req.script || detectedScript || "Latn");
+  const isArab = sc === "Arab" || sc === "Aran";
+  const isRtl = isArab || sc === "Hebr" || sc === "Syrc" || sc === "Thaa" || Boolean(req.guarda?.isRtl);
+  const marksQ = req.guarda?.marks?.icons?.[1] || (isArab ? "؟" : "?");
   const lines = [
     [
       "META",
@@ -1393,15 +1397,17 @@ function encodeEvangeliosV2TsvPayload(req = {}) {
       clean(req.belongsLabel || ""),
       req.isPortion ? "1" : "0",
       clean(req.portionLabel || ""),
+      clean(sc),
+      isArab ? "arab" : isRtl ? "hebr" : "ltr",
     ].join("\t"),
     [
       "GUARDA",
-      clean(req.guarda?.stepLabel || "Paso"),
+      clean(marksQ),
       clean(req.guarda?.retell || "Contar"),
       clean(req.guarda?.shine || "Brilla"),
       clean(req.guarda?.question || "Preguntas"),
       clean(req.guarda?.step || "Obedecer"),
-      req.guarda?.isRtl ? "1" : "0",
+      isRtl ? "1" : "0",
     ].join("\t"),
   ];
   const pushEncs = (list, sideTag) => {
@@ -1477,7 +1483,7 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
     largePrint13pt: Boolean(payload.largePrint13pt),
     studyLayerV21: Boolean(payload.studyLayerV21),
   });
-  const tsvBytes = encodeEvangeliosV2TsvPayload(payload);
+  const tsvBytes = encodeEvangeliosV2TsvPayload(payload, detectedScript);
   const outCap = 6 * 1024 * 1024;
   const f1Ptr = wasmExports.wasm_alloc(f1Bytes.byteLength) >>> 0;
   const f2Ptr = f2Bytes ? wasmExports.wasm_alloc(f2Bytes.byteLength) >>> 0 : 0;

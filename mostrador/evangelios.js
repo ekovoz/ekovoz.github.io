@@ -1,5 +1,4 @@
-// web/mostrador/evangelios.js — Acciones de Impresión, Estudio, Perícopas Masoréticas (Petuhah פ / Setumah ס),
-// Hilos Macro-Narrativos (52 semanas), Ecos AT->NT y las 12 Dichas Soberanas (`D4-R+`, `D7-B+`, `D8-B+`).
+// web/mostrador/evangelios.js — Perícopas Masoréticas (Petuhah פ / Setumah ס) y las 12 Dichas Soberanas (`D4-R+`, `D7-B+`, `D8-B+`).
 
 import { formatCopyForSurfacePlane } from "./human_labels.js";
 import { ROSETTA_66_BOOKS } from "./reference.js";
@@ -55,51 +54,6 @@ export const MASORETIC_AND_GOSPEL_PERICOPE_MAP = {
   ],
 };
 
-function build52WeeksDefaultMap() {
-  const weeks = {};
-  for (let w = 1; w <= 52; w++) {
-    const key = `s${String(w).padStart(2, "0")}`;
-    if (w <= 13) {
-      weeks[key] = {
-        weekId: key,
-        weekNumber: w,
-        plateSlug: w === 1 ? "mc-01-redes" : "",
-        anchorOsis: w === 1 ? "MRK.1.16" : "MRK.1.1",
-        book: "MRK",
-        chapter: 1,
-        title: w === 1 ? "Vengan conmigo y síganme." : `Semana ${w}`,
-        macroThread: "Hilo 1 · Del Principio Creador al Verbo Encarnado y el Llamado junto al Mar",
-        otEchoes: ["GEN.1.1 (En el principio)", "EXO.33.18 (Muéstrame tu gloria)", "PRO.8.22 (Sabiduría creadora)"],
-        culturalRealia: "Redes de pesca en Galilea (ἀμφίβληστρον / amphiblēstron): atarraya circular lanzada desde la orilla antes del llamado apostólico.",
-      };
-    } else if (w <= 26) {
-      weeks[key] = {
-        weekId: key,
-        macroThread: "Hilo 2 · El Pastor que Busca, las Parábolas de Semilla y el Banquete de la Gracia",
-        otEchoes: ["EZK.34.11 (Yo mismo buscaré mis ovejas)", "PSA.23.1 (YHWH es mi pastor)", "ISA.55.1 (Venid a las aguas)"],
-        culturalRealia: "Dracma de plata: moneda griega equivalente al jornal completo de un día, parte de la dote nupcial familiar.",
-      };
-    } else if (w <= 39) {
-      weeks[key] = {
-        weekId: key,
-        macroThread: "Hilo 3 · Camino a Jerusalén, las Señales del Yo Soy y el Siervo Sufriente",
-        otEchoes: ["ISA.53.4 (Ciertamente llevó él nuestras enfermedades)", "ZEC.9.9 (Tu Rey viene a ti manso)", "EXO.12.5 (Cordero sin defecto)"],
-        culturalRealia: "Alabastro de nardo puro (μύρον νάρδου πιστικῆς): ofrenda real equivalente a 300 denarios (un año de salario).",
-      };
-    } else {
-      weeks[key] = {
-        weekId: key,
-        macroThread: "Hilo 4 · Cruz, Mañana de Resurrección y la Presencia Emanuel hasta el Fin",
-        otEchoes: ["PSA.22.1 (Dios mío, ¿por qué me has desamparado?)", "DAN.7.14 (Dominio eterno a todos los pueblos)", "GEN.12.3 (Benditas todas las familias)"],
-        culturalRealia: "Hacer discípulos (μαθητεύσατε): aprendizaje vivencial junto al Maestro, no mera instrucción teórica.",
-      };
-    }
-  }
-  return weeks;
-}
-
-export const EVANGELIOS_MACRO_THREADS_AND_ECHOES = build52WeeksDefaultMap();
-
 export const FELICES_12_DICHAS_COORDINATE_MAP = {
   1: { book: "MAT", chapter: 5, verse: 1, title: "Dicha 1 · Jesús sube al Monte con sus Discípulos (Mt 5:1)", title_en: "Saying 1 · Jesus Goes Up the Mountain with His Disciples (Matt 5:1)" },
   2: { book: "MAT", chapter: 5, verse: 3, title: "Dicha 2 · Los Pobres en Espíritu", title_en: "Saying 2 · The Poor in Spirit" },
@@ -143,62 +97,6 @@ export function hydratePericopesAndGlosses(artifact) {
           synopticParallel: item.synopticParallel || "",
         }));
       }
-    }
-  }
-  if (artifact.evangelios_52_weeks && typeof artifact.evangelios_52_weeks === "object" && !Array.isArray(artifact.evangelios_52_weeks)) {
-    for (const [wKey, wVal] of Object.entries(artifact.evangelios_52_weeks)) {
-      EVANGELIOS_MACRO_THREADS_AND_ECHOES[wKey] = wVal;
-    }
-  }
-  // D4-R44 / DEB-R44-06: `pericopes_and_glosses.json` publica `evangelios_macro_threads` como objeto
-  // indexado `s01..s52`; antes sólo se aceptaba un arreglo y las 52 semanas caían al hilo genérico.
-  const macroSource = artifact.evangelios_macro_threads ?? artifact.evangelios_52_weeks;
-  const rawMacroThreads = Array.isArray(macroSource)
-    ? macroSource
-    : macroSource && typeof macroSource === "object"
-      ? Object.entries(macroSource)
-        .filter(([, v]) => v && typeof v === "object" && (v.macroThread || v.weekNumber || v.cita))
-        .map(([k, v]) => ({ ...v, weekNumber: v.weekNumber ?? (Number(String(k).replace(/\D/g, "")) || 1) }))
-      : null;
-  if (rawMacroThreads && rawMacroThreads.length > 0) {
-    for (const entry of rawMacroThreads) {
-      const wNum = Number(entry.weekNumber ?? entry.week) || 1;
-      const wKey = `s${String(wNum).padStart(2, "0")}`;
-      const existing = EVANGELIOS_MACRO_THREADS_AND_ECHOES[wKey] || EVANGELIOS_MACRO_THREADS_AND_ECHOES.s01;
-      const quarterPrefix = existing?.macroThread ? existing.macroThread.split("·")[0].trim() : "";
-      const enrichedMacro = entry.macroThread
-        ? quarterPrefix && !String(entry.macroThread).includes(quarterPrefix) && !/^\s*Hilo\s+(?:Q?\d+)\b/i.test(String(entry.macroThread))
-          ? `${quarterPrefix} · ${entry.macroThread}`
-          : String(entry.macroThread)
-        : existing?.macroThread || "";
-      const citaMatch = /^([1-3]?[A-Z]{2,3})\s+(\d+):(\d+)/.exec(String(entry.cita || entry.ref || "").trim().toUpperCase());
-      const parsedEchoParts = entry.otEcho
-        ? String(entry.otEcho)
-          .split("↔")[0]
-          .split("·")
-          .map((s) => s.trim())
-          .filter(Boolean)
-        : [];
-      EVANGELIOS_MACRO_THREADS_AND_ECHOES[wKey] = {
-        weekId: wKey,
-        weekNumber: wNum,
-        plateSlug: String(entry.plateId || entry.plate_id || entry.plateSlug || existing?.plateSlug || ""),
-        title: entry.title || existing?.title || `Semana ${wNum}`,
-        cita: entry.cita || entry.ref || "",
-        gesture: entry.gesture || existing?.gesture || "",
-        anchorOsis: entry.anchorOsis || (citaMatch ? `${citaMatch[1]}.${citaMatch[2]}.${citaMatch[3]}` : "MRK.1.16"),
-        book: entry.book || (citaMatch ? citaMatch[1] : "MRK"),
-        chapter: Number(entry.chapter) || (citaMatch ? Number(citaMatch[2]) : 1),
-        macroThread: enrichedMacro,
-        otEchoes: Array.isArray(entry.otEchoes) && entry.otEchoes.length > 0
-          ? entry.otEchoes
-          : parsedEchoParts.length > 0
-            ? parsedEchoParts
-            : existing?.otEchoes || [],
-        culturalRealia: entry.culturalRealia || entry.liturgicalDawnNote || existing?.culturalRealia || "",
-        questions: Array.isArray(entry.questions) ? entry.questions : [],
-        pericopeBlocks: Array.isArray(entry.pericopeBlocks) ? entry.pericopeBlocks : [],
-      };
     }
   }
   if (Array.isArray(artifact.felices_12_dichas)) {
@@ -319,45 +217,6 @@ export function resolveFelicesPlate(plateNumber = 1, artifact = null) {
       `What concrete act of mercy or peacemaking does this plate invite your household to practice?`,
     ],
   };
-}
-
-export function resolveEvangeliosMacroThreadAndEcho(weekOrQuery = "s01", artifact = null) {
-  if (artifact) hydratePericopesAndGlosses(artifact);
-  const allEntries = Object.values(EVANGELIOS_MACRO_THREADS_AND_ECHOES);
-  if (weekOrQuery && typeof weekOrQuery === "object") {
-    const slug = String(weekOrQuery.plateSlug || weekOrQuery.plate_id || "").trim().toLowerCase();
-    const wRaw = String(weekOrQuery.weekId || "").trim().toLowerCase();
-    const osis = String(weekOrQuery.anchorOsis || "").trim().toUpperCase();
-    if (slug) {
-      const bySlug = allEntries.find((item) => String(item?.plateSlug || "").toLowerCase() === slug);
-      if (bySlug) return bySlug;
-    }
-    if (wRaw) {
-      const cleanW = /^\d+$/.test(wRaw) ? `s${wRaw.padStart(2, "0")}` : wRaw;
-      if (EVANGELIOS_MACRO_THREADS_AND_ECHOES[cleanW]) {
-        return EVANGELIOS_MACRO_THREADS_AND_ECHOES[cleanW];
-      }
-    }
-    if (osis) {
-      const parsed = parseCanonicalOtEchoRef(osis);
-      const normOsis = `${parsed.book}.${parsed.chapter}.${parsed.verse}`;
-      const byOsis = allEntries.find((item) => String(item?.anchorOsis || "").toUpperCase() === normOsis);
-      if (byOsis) return byOsis;
-    }
-    return EVANGELIOS_MACRO_THREADS_AND_ECHOES.s01;
-  }
-  const raw = String(weekOrQuery || "s01").trim();
-  const lower = raw.toLowerCase();
-  const cleanWeek = /^\d+$/.test(lower) ? `s${lower.padStart(2, "0")}` : lower;
-  if (EVANGELIOS_MACRO_THREADS_AND_ECHOES[cleanWeek]) {
-    return EVANGELIOS_MACRO_THREADS_AND_ECHOES[cleanWeek];
-  }
-  const bySlug = allEntries.find((item) => String(item?.plateSlug || "").toLowerCase() === lower);
-  if (bySlug) return bySlug;
-  const parsed = parseCanonicalOtEchoRef(raw);
-  const normOsis = `${parsed.book}.${parsed.chapter}.${parsed.verse}`;
-  const byOsis = allEntries.find((item) => String(item?.anchorOsis || "").toUpperCase() === normOsis);
-  return byOsis || EVANGELIOS_MACRO_THREADS_AND_ECHOES.s01;
 }
 
 export function resolveFelicesDichaCoordinate(dichaIndex = 1, artifact = null) {
@@ -610,7 +469,7 @@ export function resolveFelicesPlateCoord(b = "MAT", ch = 5, v = 3, cur = 24, opt
 export function parseInitialRouteAndLocale(opts = {}) {
   return parseRouteCore({
     ...opts,
-    macroThreads: opts?.macroThreads || EVANGELIOS_MACRO_THREADS_AND_ECHOES,
+    macroThreads: opts?.macroThreads || null,
   });
 }
 
