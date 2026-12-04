@@ -310,20 +310,7 @@ export function createMostradorController(options = {}) {
             easyDrawerBtn.setAttribute("aria-pressed", isStudyOpen ? "true" : "false");
             easyDrawerBtn.setAttribute("aria-expanded", isStudyOpen ? "true" : "false");
         }
-        const evLangSel = getEl("evangeliosLangSelect", targetDoc);
-        if (evLangSel && state.lang) {
-            if (typeof evLangSel.appendChild === "function" && targetDoc?.createElement) {
-                const hasOpt = Array.from(evLangSel.options || []).some((o) => o.value === state.lang);
-                if (!hasOpt) {
-                    const dynOpt = targetDoc.createElement("option");
-                    dynOpt.value = state.lang;
-                    dynOpt.textContent = `${state.lang.toUpperCase()} (${state.lang})`;
-                    evLangSel.appendChild(dynOpt);
-                }
-            }
-            evLangSel.value = state.lang;
-            state.evangeliosLang = state.lang;
-        }
+        if (state.lang) state.evangeliosLang = state.lang;
         syncI18nUiFromState(state, targetDoc);
         syncActiveChromeProjection(targetDoc);
         if (!state.macroRegionsCatalog) {
@@ -406,20 +393,7 @@ export function createMostradorController(options = {}) {
             langSelectEl.value = state.lang;
         }
         syncActiveCorpusLabelDom(targetDoc);
-        const evLangSel = getEl("evangeliosLangSelect", targetDoc);
-        if (evLangSel && state.lang) {
-            if (typeof evLangSel.appendChild === "function" && targetDoc?.createElement) {
-                const hasOpt = Array.from(evLangSel.options || []).some((o) => o.value === state.lang);
-                if (!hasOpt) {
-                    const dynOpt = targetDoc.createElement("option");
-                    dynOpt.value = state.lang;
-                    dynOpt.textContent = `${state.lang.toUpperCase()} (${state.lang})`;
-                    evLangSel.appendChild(dynOpt);
-                }
-            }
-            evLangSel.value = state.lang;
-            state.evangeliosLang = state.lang;
-        }
+        if (state.lang) state.evangeliosLang = state.lang;
         if (state.activeWork === "felices" && !state.explicitPlateRequested) {
             state.activePlateIndex = resolvePlateForBibleCoordinate(
                 state.book,
@@ -1137,7 +1111,8 @@ export async function bootBrowserMostrador(
             controller.state.explicitPlateRequested = popRoute.plate !== null;
             if (popRoute.plate !== null) controller.state.activePlateIndex = popRoute.plate;
             if (popRoute.dicha !== null) controller.state.activeDichaIndex = popRoute.dicha;
-            if (popRoute.week !== null) controller.state.evangeliosWeekId = popRoute.week;
+            controller.state.evangeliosEncounterId = popRoute.encounterId || "";
+            controller.state.evangeliosWeekId = popRoute.week || "";
             if (popRoute.format) controller.state.paperFormat = popRoute.format;
             await controller.navigate(
                 {

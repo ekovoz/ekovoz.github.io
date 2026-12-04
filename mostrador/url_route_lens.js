@@ -239,7 +239,8 @@ export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
     const d = Number(st.dicha ?? st.activeDichaIndex ?? st.felicesDicha);
     if (d >= 1 && d <= 12) q.set("dicha", String(Math.round(d)));
   } else if (work === "evangelios") {
-    q.set("week", parseWeekSlug27(st.week || st.evangeliosWeekId) || "s01");
+    const wkSlug = parseWeekSlug27(st.week || st.evangeliosWeekId);
+    if (wkSlug) q.set("week", wkSlug);
     const encSlug = parseEncounterSlugV2(st.encounterId || st.evangeliosEncounterId);
     if (encSlug) q.set("enc", encSlug);
   }

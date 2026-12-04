@@ -1385,7 +1385,8 @@ function encodeEvangeliosV2TsvPayload(req = {}, detectedScript = "Latn") {
   const clean = (s) => String(s ?? "").replace(/[\r\n\t]+/g, " ");
   const sc = String(req.script || detectedScript || "Latn");
   const isArab = sc === "Arab" || sc === "Aran";
-  const isRtl = isArab || sc === "Hebr" || sc === "Syrc" || sc === "Thaa" || Boolean(req.guarda?.isRtl);
+  const bookIsRtl = isArab || sc === "Hebr" || sc === "Syrc" || sc === "Thaa";
+  const guardaTextIsRtl = Boolean(req.guarda?.textIsRtl ?? req.guarda?.textRtl ?? req.guarda?.isRtl);
   const marksQ = req.guarda?.marks?.icons?.[1] || (isArab ? "؟" : "?");
   const lines = [
     [
@@ -1398,7 +1399,7 @@ function encodeEvangeliosV2TsvPayload(req = {}, detectedScript = "Latn") {
       req.isPortion ? "1" : "0",
       clean(req.portionLabel || ""),
       clean(sc),
-      isArab ? "arab" : isRtl ? "hebr" : "ltr",
+      isArab ? "arab" : bookIsRtl ? "hebr" : "ltr",
     ].join("\t"),
     [
       "GUARDA",
@@ -1407,7 +1408,7 @@ function encodeEvangeliosV2TsvPayload(req = {}, detectedScript = "Latn") {
       clean(req.guarda?.shine || "Brilla"),
       clean(req.guarda?.question || "Preguntas"),
       clean(req.guarda?.step || "Obedecer"),
-      isRtl ? "1" : "0",
+      guardaTextIsRtl ? "1" : "0",
     ].join("\t"),
   ];
   const pushEncs = (list, sideTag) => {

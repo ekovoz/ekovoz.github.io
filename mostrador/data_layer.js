@@ -96,7 +96,6 @@ export const MOSTRADOR_DOM_BINDINGS = {
   "#carouselPrevBtn": "prevSlide",
   "#carouselNextBtn": "nextSlide",
   "#evangeliosV2Host": "mountEvangeliosV2Stage",
-  "#evangeliosLangSelect": "hydrateEvangeliosSection:lang",
   "#rosettaSearchInput": "renderPhilologyRosettaResultsRowsHtml",
   "#stpLexiconSearchInput": "renderStpLexiconResultsRowsHtml",
   "#bibleEasyDrawer": "transitionSheet:study",

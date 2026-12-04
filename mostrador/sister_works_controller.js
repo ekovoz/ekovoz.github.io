@@ -30,7 +30,7 @@ export function syncSisterWorksTabsDom(cleanWork = "biblia", getElFn) {
   applySec(bibSec, cleanWork === "biblia");
   applySec(felSec, cleanWork === "felices");
   applySec(evaSec, cleanWork === "evangelios");
-  const hasDrawerAdapter = Boolean(WORK_DRAWER_ADAPTERS[cleanWork]) && cleanWork !== "felices";
+  const hasDrawerAdapter = Boolean(WORK_DRAWER_ADAPTERS[cleanWork]) && cleanWork !== "felices" && cleanWork !== "evangelios";
   const showGlobalDrawers = hasDrawerAdapter || Boolean(drawersHost?.getAttribute?.("data-inspector-open") === "true");
   applySec(drawersHost, showGlobalDrawers);
 
@@ -150,6 +150,13 @@ export function bindSisterWorksStageEvents(ctx = {}) {
     const activeEvLang = String(state.lang || state.evangeliosLang || "es").trim() || "es";
     state.evangeliosLang = activeEvLang;
 
+    const initialWeekExplicit = String(
+      weekOrEnc && weekOrEnc !== "work"
+        ? weekOrEnc
+        : state.evangeliosWeekId && state.evangeliosWeekId !== "work"
+          ? state.evangeliosWeekId
+          : "",
+    );
     const mounted = await mountEvangeliosV2Stage({
       rootEl: hostEl,
       doc: targetDoc,
@@ -157,17 +164,15 @@ export function bindSisterWorksStageEvents(ctx = {}) {
       dispatchWorker: dispatchEvangeliosWorker,
       lang: activeEvLang,
       uiLocale: state.uiLocale || "es",
-      initialEncounterId: state.evangeliosEncounterId || (/^(mrk|mat|luk|jhn)-/i.test(String(weekOrEnc)) ? String(weekOrEnc) : ""),
-      initialWeek: String(weekOrEnc || state.evangeliosWeekId || ""),
+      initialEncounterId: state.evangeliosEncounterId || (/^(mrk|mat|luk|jhn)-/i.test(initialWeekExplicit) ? initialWeekExplicit : ""),
+      initialWeek: initialWeekExplicit,
       catalog: state.catalog || state.offlinePacksCatalog || null,
       onChangeLang: async (newLang) => {
         const nextL = String(newLang || "").trim();
         if (!nextL || nextL === state.lang) return;
         state.lang = nextL;
         state.evangeliosLang = nextL;
-        const sel = getEl("evangeliosLangSelect", targetDoc);
-        if (sel) sel.value = nextL;
-        await hydrateEvangeliosSection();
+        await hydrateEvangeliosSection("", "");
       },
       onOpenBible: async (refStr) => {
         const parsed = parseBiblicalCoordinateReference(refStr);

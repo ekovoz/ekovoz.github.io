@@ -106,13 +106,7 @@ export function applyStaticChromeTranslations(targetDoc, uiLocale = "es", state 
       ? "View 1909 → 21st Century substitutions in this chapter"
       : "Ver sustituciones 1909 → Siglo XXI en este capítulo";
   }
-  const evHeadingEl = getEl("evangeliosMainHeading");
-  if (evHeadingEl) {
-    evHeadingEl.textContent = isEn
-      ? "🌅 The Gospels · 4 Manuals"
-      : "🌅 Evangelios · 4 Manuales Continuos";
-  }
   if (state && typeof state.hydrateEvangeliosSection === "function" && state.activeWork === "evangelios") {
-    state.hydrateEvangeliosSection(state.evangeliosQuarter || "T1", state.evangeliosEncounterId || state.evangeliosWeekId || "s01");
+    state.hydrateEvangeliosSection(state.evangeliosQuarter || "T1", state.evangeliosEncounterId || (state.evangeliosWeekId && state.evangeliosWeekId !== "work" ? state.evangeliosWeekId : ""));
   }
 }
