@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "စုံလင်သော အတွဲ (၄ အုပ်)",
+    "evangelios.manualsTitle": "ခရစ်ဝင်ကျမ်း လမ်းညွှန်များ",
+    "evangelios.cadenceFull": "၅၂ / ၁၀၄ တနင်္ဂနွေ",
+    "evangelios.cadenceBook": "၁၈ / ၉ တနင်္ဂနွေ",
+    "evangelios.portionTag": "အပိုင်း",
+    "evangelios.continueLabel": "ဆက်ဖတ်မည်",
+    "evangelios.langFilterPlaceholder": "ဘာသာစကား ရှာရန်...",
+    "evangelios.booksBack": "စာအုပ်များ",
+    "evangelios.printBtn": "ပုံနှိပ်မည်",
+    "evangelios.formatLabel": "ပုံစံ",
+    "evangelios.diglossicLabel": "နှစ်ဘာသာ",
+    "evangelios.bridgeLabel": "ကြားခံဘာသာ",
+    "evangelios.singleEncBtn": "ဤသင်ခန်းစာသာ",
+    "evangelios.viewPdfBtn": "PDF ကြည့်ရန်"
   }
 }

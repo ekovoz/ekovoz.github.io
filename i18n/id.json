@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "Seri Lengkap (4 Panduan)",
+    "evangelios.manualsTitle": "Panduan Injil",
+    "evangelios.cadenceFull": "52 / 104 Minggu",
+    "evangelios.cadenceBook": "18 / 9 Minggu",
+    "evangelios.portionTag": "Bagian",
+    "evangelios.continueLabel": "Lanjutkan",
+    "evangelios.langFilterPlaceholder": "Cari bahasa...",
+    "evangelios.booksBack": "Panduan",
+    "evangelios.printBtn": "Cetak",
+    "evangelios.formatLabel": "Format",
+    "evangelios.diglossicLabel": "Dwibahasa",
+    "evangelios.bridgeLabel": "Bahasa jembatan",
+    "evangelios.singleEncBtn": "Pertemuan ini saja",
+    "evangelios.viewPdfBtn": "Lihat PDF"
   }
 }

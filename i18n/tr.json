@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "Tam Seri (4 El Kitabı)",
+    "evangelios.manualsTitle": "İncil El Kitapları",
+    "evangelios.cadenceFull": "52 / 104 Pazar",
+    "evangelios.cadenceBook": "18 / 9 Pazar",
+    "evangelios.portionTag": "Bölüm",
+    "evangelios.continueLabel": "Devam et",
+    "evangelios.langFilterPlaceholder": "Dil filtrele...",
+    "evangelios.booksBack": "Kitaplar",
+    "evangelios.printBtn": "Yazdır",
+    "evangelios.formatLabel": "Biçim",
+    "evangelios.diglossicLabel": "Çift dilli",
+    "evangelios.bridgeLabel": "Köprü dil",
+    "evangelios.singleEncBtn": "Yalnızca bu buluşma",
+    "evangelios.viewPdfBtn": "PDF'yi Görüntüle"
   }
 }

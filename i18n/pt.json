@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "Série Completa (4 Manuais)",
+    "evangelios.manualsTitle": "Manuais dos Evangelhos",
+    "evangelios.cadenceFull": "52 / 104 domingos",
+    "evangelios.cadenceBook": "18 / 9 domingos",
+    "evangelios.portionTag": "Porção",
+    "evangelios.continueLabel": "Continuar",
+    "evangelios.langFilterPlaceholder": "Filtrar idioma...",
+    "evangelios.booksBack": "Manuais",
+    "evangelios.printBtn": "Imprimir",
+    "evangelios.formatLabel": "Formato",
+    "evangelios.diglossicLabel": "Diglote",
+    "evangelios.bridgeLabel": "Idioma ponte",
+    "evangelios.singleEncBtn": "Apenas este encontro",
+    "evangelios.viewPdfBtn": "Ver PDF"
   }
 }

@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "全套系列（4册手册）",
+    "evangelios.manualsTitle": "福音书手册",
+    "evangelios.cadenceFull": "52 / 104 个主日",
+    "evangelios.cadenceBook": "18 / 9 个主日",
+    "evangelios.portionTag": "节选",
+    "evangelios.continueLabel": "继续阅读",
+    "evangelios.langFilterPlaceholder": "筛选语言...",
+    "evangelios.booksBack": "手册",
+    "evangelios.printBtn": "打印",
+    "evangelios.formatLabel": "版式",
+    "evangelios.diglossicLabel": "双语对照",
+    "evangelios.bridgeLabel": "桥梁语言",
+    "evangelios.singleEncBtn": "仅本课",
+    "evangelios.viewPdfBtn": "查看 PDF"
   }
 }

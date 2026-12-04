@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "مکمل سلسلہ (4 کتابچے)",
+    "evangelios.manualsTitle": "انجیل کے کتابچے",
+    "evangelios.cadenceFull": "52 / 104 اتوار",
+    "evangelios.cadenceBook": "18 / 9 اتوار",
+    "evangelios.portionTag": "حصہ",
+    "evangelios.continueLabel": "جاری رکھیں",
+    "evangelios.langFilterPlaceholder": "زبان تلاش کریں...",
+    "evangelios.booksBack": "کتابچے",
+    "evangelios.printBtn": "پرنٹ",
+    "evangelios.formatLabel": "فارمیٹ",
+    "evangelios.diglossicLabel": "دو لسانی",
+    "evangelios.bridgeLabel": "رابطہ زبان",
+    "evangelios.singleEncBtn": "صرف یہ سبق",
+    "evangelios.viewPdfBtn": "PDF دیکھیں"
   }
 }

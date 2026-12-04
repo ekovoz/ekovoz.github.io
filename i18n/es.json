@@ -299,6 +299,20 @@
     "support.copy_btn": "Copiar reporte estructurado",
     "support.copied_ok": "Reporte estructurado copiado al portapapeles.",
     "support.sent_ok": "Mensaje enviado con éxito al equipo editorial de Ekovoz.",
-    "support.fallback_notice": "No hubo conexión directa (o el relay no está disponible). Tu texto sigue intacto: pulsa «Copiar reporte estructurado»."
+    "support.fallback_notice": "No hubo conexión directa (o el relay no está disponible). Tu texto sigue intacto: pulsa «Copiar reporte estructurado».",
+    "evangelios.seriesTitle": "Serie Completa (4 Manuales)",
+    "evangelios.manualsTitle": "Manuales de los Evangelios",
+    "evangelios.cadenceFull": "52 / 104 domingos",
+    "evangelios.cadenceBook": "18 / 9 domingos",
+    "evangelios.portionTag": "Porción",
+    "evangelios.continueLabel": "Continuar",
+    "evangelios.langFilterPlaceholder": "Buscar idioma...",
+    "evangelios.booksBack": "Manuales",
+    "evangelios.printBtn": "Imprimir",
+    "evangelios.formatLabel": "Formato",
+    "evangelios.diglossicLabel": "Diglósico",
+    "evangelios.bridgeLabel": "Puente",
+    "evangelios.singleEncBtn": "Solo este encuentro",
+    "evangelios.viewPdfBtn": "Ver PDF"
   }
 }

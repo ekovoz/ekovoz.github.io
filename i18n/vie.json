@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "Trọn bộ (4 Sách hướng dẫn)",
+    "evangelios.manualsTitle": "Sách hướng dẫn Phúc Âm",
+    "evangelios.cadenceFull": "52 / 104 Chúa nhật",
+    "evangelios.cadenceBook": "18 / 9 Chúa nhật",
+    "evangelios.portionTag": "Phần trích",
+    "evangelios.continueLabel": "Tiếp tục",
+    "evangelios.langFilterPlaceholder": "Lọc ngôn ngữ...",
+    "evangelios.booksBack": "Sách",
+    "evangelios.printBtn": "In",
+    "evangelios.formatLabel": "Khổ giấy",
+    "evangelios.diglossicLabel": "Song ngữ",
+    "evangelios.bridgeLabel": "Ngôn ngữ cầu nối",
+    "evangelios.singleEncBtn": "Chỉ bài này",
+    "evangelios.viewPdfBtn": "Xem PDF"
   }
 }

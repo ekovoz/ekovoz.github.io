@@ -75,6 +75,7 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/evangelios_v2_core.js",
   "/mostrador/evangelios_v2_render.js",
   "/mostrador/evangelios_v2_stage.js",
+  "/mostrador/uax24_script_core.js",
   "/mostrador/orthography_wfst.js",
   "/mostrador/diachronic_register.js",
   "/mostrador/reference.js",
@@ -248,6 +249,10 @@ export function classifyRequestRoute(rawUrl, options = {}) {
 
   if (hasRangeHeader) {
     return "network-only";
+  }
+
+  if (path.startsWith("/data/evangelios/") || path === "/data/archive_evangelios_v2.json") {
+    return "cache-first";
   }
 
   if (!optIn) {

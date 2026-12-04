@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "전체 시리즈(4권)",
+    "evangelios.manualsTitle": "복음서 안내서",
+    "evangelios.cadenceFull": "52 / 104주",
+    "evangelios.cadenceBook": "18 / 9주",
+    "evangelios.portionTag": "부분",
+    "evangelios.continueLabel": "이어 읽기",
+    "evangelios.langFilterPlaceholder": "언어 검색...",
+    "evangelios.booksBack": "목록",
+    "evangelios.printBtn": "인쇄",
+    "evangelios.formatLabel": "판형",
+    "evangelios.diglossicLabel": "이중언어",
+    "evangelios.bridgeLabel": "매개 언어",
+    "evangelios.singleEncBtn": "이 모임만",
+    "evangelios.viewPdfBtn": "PDF 보기"
   }
 }

@@ -12,6 +12,7 @@ import {
 } from "./dosis_editions_catalog.js";
 import { buildClassCStealthSpec } from "./stealth_filename.js";
 import { sha256HexBytes } from "./offline_font_bundle.js";
+import { detectScriptUax24Js } from "./uax24_script_core.js";
 import {
   decodeRfc8878RawZstdFrameJs,
   loadFontBytesFromVault,
@@ -88,62 +89,29 @@ const FONT_FILE_BY_SCRIPT = {
 let cachedWorkerWasmExports = null;
 let cachedPlayerWasmExports = null;
 const cachedFontBytes = new Map();
+let cachedFontManifestPromise = null;
 
-// Detector UAX #24 idéntico a Rust `script_and_sea.rs` (512 chars, 0 tabla ISO-639 estática, DEBRIS-EVA-04 eliminado).
-function detectScriptUax24Js(sampleText = "") {
-  const counts = {
-    Arab: 0, Hebr: 0, Syrc: 0, Thaa: 0, Deva: 0, Beng: 0, Guru: 0, Gujr: 0,
-    Orya: 0, Taml: 0, Telu: 0, Knda: 0, Mlym: 0, Sinh: 0, Tibt: 0,
-    Mymr: 0, Thai: 0, Laoo: 0, Khmr: 0, Hans: 0, Jpan: 0, Hang: 0,
-    Ethi: 0, Tfng: 0, Geor: 0, Armn: 0, Grek: 0, Cyrl: 0, Latn: 0,
-  };
-  let seen = 0;
-  for (const ch of String(sampleText || "")) {
-    const cp = ch.codePointAt(0) || 0;
-    if (cp <= 0x40 || (cp >= 0x5b && cp <= 0x60) || (cp >= 0x7b && cp <= 0xbf)) continue;
-    if ((cp >= 0x0600 && cp <= 0x06ff) || (cp >= 0x0750 && cp <= 0x077f) || (cp >= 0x08a0 && cp <= 0x08ff)) counts.Arab += 1;
-    else if (cp >= 0x0590 && cp <= 0x05ff) counts.Hebr += 1;
-    else if (cp >= 0x0700 && cp <= 0x074f) counts.Syrc += 1;
-    else if (cp >= 0x0780 && cp <= 0x07bf) counts.Thaa += 1;
-    else if (cp >= 0x0900 && cp <= 0x097f) counts.Deva += 1;
-    else if (cp >= 0x0980 && cp <= 0x09ff) counts.Beng += 1;
-    else if (cp >= 0x0a00 && cp <= 0x0a7f) counts.Guru += 1;
-    else if (cp >= 0x0a80 && cp <= 0x0aff) counts.Gujr += 1;
-    else if (cp >= 0x0b00 && cp <= 0x0b7f) counts.Orya += 1;
-    else if (cp >= 0x0b80 && cp <= 0x0bff) counts.Taml += 1;
-    else if (cp >= 0x0c00 && cp <= 0x0c7f) counts.Telu += 1;
-    else if (cp >= 0x0c80 && cp <= 0x0cff) counts.Knda += 1;
-    else if (cp >= 0x0d00 && cp <= 0x0d7f) counts.Mlym += 1;
-    else if (cp >= 0x0d80 && cp <= 0x0dff) counts.Sinh += 1;
-    else if (cp >= 0x0f00 && cp <= 0x0fff) counts.Tibt += 1;
-    else if (cp >= 0x1000 && cp <= 0x109f) counts.Mymr += 1;
-    else if (cp >= 0x0e00 && cp <= 0x0e7f) counts.Thai += 1;
-    else if (cp >= 0x0e80 && cp <= 0x0eff) counts.Laoo += 1;
-    else if (cp >= 0x1780 && cp <= 0x17ff) counts.Khmr += 1;
-    else if ((cp >= 0x3040 && cp <= 0x30ff) || (cp >= 0x31f0 && cp <= 0x31ff)) counts.Jpan += 1;
-    else if ((cp >= 0xac00 && cp <= 0xd7af) || (cp >= 0x1100 && cp <= 0x11ff)) counts.Hang += 1;
-    else if ((cp >= 0x4e00 && cp <= 0x9fff) || (cp >= 0x3400 && cp <= 0x4dbf)) counts.Hans += 1;
-    else if (cp >= 0x1200 && cp <= 0x137f) counts.Ethi += 1;
-    else if (cp >= 0x2d30 && cp <= 0x2d7f) counts.Tfng += 1;
-    else if (cp >= 0x10a0 && cp <= 0x10ff) counts.Geor += 1;
-    else if (cp >= 0x0530 && cp <= 0x058f) counts.Armn += 1;
-    else if ((cp >= 0x0370 && cp <= 0x03ff) || (cp >= 0x1f00 && cp <= 0x1fff)) counts.Grek += 1;
-    else if (cp >= 0x0400 && cp <= 0x052f) counts.Cyrl += 1;
-    else if ((cp >= 0x0041 && cp <= 0x024f) || (cp >= 0x1e00 && cp <= 0x1eff)) counts.Latn += 1;
-    seen += 1;
-    if (seen >= 512) break;
+async function resolveFontManifestEntry(fontFile, overrideMap = null) {
+  if (overrideMap && typeof overrideMap === "object" && overrideMap[fontFile]) return overrideMap[fontFile];
+  if (typeof fetch !== "function") return null;
+  if (!cachedFontManifestPromise) {
+    cachedFontManifestPromise = (async () => {
+      for (const rel of ["../data/fonts_zst_manifest.json", "../../data/fonts_zst_manifest.json"]) {
+        try {
+          const r = await fetch(new URL(rel, import.meta.url));
+          if (r && r.ok) {
+            const doc = await r.json();
+            const map = {};
+            for (const f of doc?.fonts || []) if (f?.file) map[f.file] = f;
+            return map;
+          }
+        } catch { }
+      }
+      return {};
+    })();
   }
-  if (counts.Jpan > 0) return "Jpan";
-  if (counts.Hang > 0) return "Hang";
-  let best = "Latn";
-  let bestVal = 0;
-  for (const [k, v] of Object.entries(counts)) {
-    if (v > bestVal) {
-      bestVal = v;
-      best = k;
-    }
-  }
-  return best;
+  const resolved = await cachedFontManifestPromise;
+  return resolved?.[fontFile] || null;
 }
 
 export function resolveScriptIso15924ForLang(lang = "es", explicitScript = "", sampleText = "") {
@@ -339,13 +307,22 @@ async function ensureFontBytesLoaded(
 ) {
   const expectedRawSha = String(manifestEntry?.rawSha256 || "").trim().toLowerCase();
   const expectedZstSha = String(manifestEntry?.zstSha256 || "").trim().toLowerCase();
-  if (fontBytesOverride instanceof Uint8Array && fontBytesOverride.byteLength > 64) {
-    fsm?.transition("READY_OPENTYPE");
-    return cacheLoadedFontInRam(fontFile, fontBytesOverride);
+  if (fontBytesOverride instanceof Uint8Array && fontBytesOverride.byteLength > 0) {
+    if (expectedRawSha && (await sha256HexBytes(fontBytesOverride)) !== expectedRawSha) {
+      throw new Error(`SHA-256 mismatch for font '${fontFile}'`);
+    }
+    if (fontBytesOverride.byteLength > 64) {
+      fsm?.transition("READY_OPENTYPE");
+      return cacheLoadedFontInRam(fontFile, fontBytesOverride);
+    }
   }
   if (cachedFontBytes.has(fontFile)) {
-    fsm?.transition("READY_OPENTYPE");
-    return cachedFontBytes.get(fontFile);
+    const cached = cachedFontBytes.get(fontFile);
+    if (!expectedRawSha || (await sha256HexBytes(cached)) === expectedRawSha) {
+      fsm?.transition("READY_OPENTYPE");
+      return cached;
+    }
+    cachedFontBytes.delete(fontFile);
   }
 
   fsm?.transition("PROBING_VAULT");
@@ -1457,14 +1434,20 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
     ? resolveScriptIso15924ForLang(payload.vehicularLangCode || "es", "", vehSample)
     : "Latn";
   const vehFontFile = payload.vehicularFontFile || FONT_FILE_BY_SCRIPT[vehScript] || "CharisSIL-Regular.ttf";
+  const mfMap = payload.fontManifestMap || null;
+  const [f1Meta, f2Meta, vehMeta] = await Promise.all([
+    resolveFontManifestEntry(primaryFontFile, mfMap),
+    primaryFontFile === "CharisSIL-Regular.ttf" ? null : resolveFontManifestEntry("CharisSIL-Regular.ttf", mfMap),
+    isDiglossic && vehFontFile !== primaryFontFile ? resolveFontManifestEntry(vehFontFile, mfMap) : null,
+  ]);
   const [wasmExports, f1Bytes, f2Bytes, vehBytes] = await Promise.all([
     ensureWorkerWasmExports(payload.wasmUrl, payload.wasmBytes),
-    ensureFontBytesLoaded(primaryFontFile, payload.fontUrl, payload.fontBytes, fontFsm),
+    ensureFontBytesLoaded(primaryFontFile, payload.fontUrl, payload.fontBytes, fontFsm, f1Meta),
     primaryFontFile === "CharisSIL-Regular.ttf"
       ? Promise.resolve(null)
-      : ensureFontBytesLoaded("CharisSIL-Regular.ttf", "", payload.fallbackLatinBytes),
+      : ensureFontBytesLoaded("CharisSIL-Regular.ttf", "", payload.fallbackLatinBytes, null, f2Meta),
     isDiglossic
-      ? (vehFontFile === primaryFontFile ? Promise.resolve(null) : ensureFontBytesLoaded(vehFontFile, "", payload.vehicularFontBytes))
+      ? (vehFontFile === primaryFontFile ? Promise.resolve(null) : ensureFontBytesLoaded(vehFontFile, "", payload.vehicularFontBytes, null, vehMeta))
       : Promise.resolve(null),
   ]);
   if (!wasmExports || !f1Bytes || typeof wasmExports.wasm_render_evangelios_v2_manual !== "function") {

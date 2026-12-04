@@ -839,6 +839,10 @@ export function createMostradorController(options = {}) {
             updateCompassTriggerDom,
             syncLifeTrailsActiveState,
             syncUrlFromState,
+            t: (key, fb = "") => {
+                const v = i18nInstance?.t?.(key);
+                return v && v !== key ? v : fb;
+            },
             buildDrawerHydratorContext,
             hydrateStudyDrawer,
             hydrateImproveDrawer,
@@ -1126,7 +1130,9 @@ export async function bootBrowserMostrador(
                 },
                 doc,
             );
-            if (popRoute.work && typeof controller.state.switchWork === "function") {
+            if (popRoute.work === "evangelios" && controller.state.activeWork === "evangelios" && typeof controller.state.hydrateEvangeliosSection === "function") {
+                await controller.state.hydrateEvangeliosSection("", popRoute.encounterId || popRoute.week || "");
+            } else if (popRoute.work && typeof controller.state.switchWork === "function") {
                 await controller.state.switchWork(popRoute.work, doc);
             }
         });

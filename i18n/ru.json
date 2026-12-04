@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "Полная серия (4 пособия)",
+    "evangelios.manualsTitle": "Пособия по Евангелиям",
+    "evangelios.cadenceFull": "52 / 104 воскресенья",
+    "evangelios.cadenceBook": "18 / 9 воскресений",
+    "evangelios.portionTag": "Фрагмент",
+    "evangelios.continueLabel": "Продолжить",
+    "evangelios.langFilterPlaceholder": "Фильтр языка...",
+    "evangelios.booksBack": "Пособия",
+    "evangelios.printBtn": "Печать",
+    "evangelios.formatLabel": "Формат",
+    "evangelios.diglossicLabel": "Двуязычный",
+    "evangelios.bridgeLabel": "Язык-мост",
+    "evangelios.singleEncBtn": "Только эта встреча",
+    "evangelios.viewPdfBtn": "Открыть PDF"
   }
 }

@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "সম্পূর্ণ সিরিজ (৪টি সহায়িকা)",
+    "evangelios.manualsTitle": "সুসমাচার সহায়িকা",
+    "evangelios.cadenceFull": "৫২ / ১০৪ রবিবার",
+    "evangelios.cadenceBook": "১৮ / ৯ রবিবার",
+    "evangelios.portionTag": "অংশ",
+    "evangelios.continueLabel": "চালিয়ে যান",
+    "evangelios.langFilterPlaceholder": "ভাষা খুঁজুন...",
+    "evangelios.booksBack": "সহায়িকা",
+    "evangelios.printBtn": "মুদ্রণ",
+    "evangelios.formatLabel": "বিন্যাস",
+    "evangelios.diglossicLabel": "দ্বিভাষিক",
+    "evangelios.bridgeLabel": "সেতু ভাষা",
+    "evangelios.singleEncBtn": "শুধু এই পাঠ",
+    "evangelios.viewPdfBtn": "PDF দেখুন"
   }
 }

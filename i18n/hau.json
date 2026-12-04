@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "Jerin Littattafai (4)",
+    "evangelios.manualsTitle": "Littattafan Bishara",
+    "evangelios.cadenceFull": "Lahadi 52 / 104",
+    "evangelios.cadenceBook": "Lahadi 18 / 9",
+    "evangelios.portionTag": "Sashe",
+    "evangelios.continueLabel": "Ci gaba",
+    "evangelios.langFilterPlaceholder": "Tace harshe...",
+    "evangelios.booksBack": "Littattafai",
+    "evangelios.printBtn": "Buga",
+    "evangelios.formatLabel": "Tsari",
+    "evangelios.diglossicLabel": "Harsuna biyu",
+    "evangelios.bridgeLabel": "Harshen gada",
+    "evangelios.singleEncBtn": "Wannan taro kaɗai",
+    "evangelios.viewPdfBtn": "Duba PDF"
   }
 }

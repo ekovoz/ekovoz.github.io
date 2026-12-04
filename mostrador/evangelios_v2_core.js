@@ -1,4 +1,5 @@
 import { canonicalOrdinalOf } from "./canonical_versification.js";
+import { detectScriptUax24Js } from "./uax24_script_core.js";
 
 const BKS = ["MRK", "MAT", "LUK", "JHN"];
 export const EVA_BOOK_EMBLEMS = { MRK: "sym-boat-net", MAT: "sym-mount-wheat", LUK: "sym-lamp-road", JHN: "sym-water-vine" };
@@ -140,15 +141,11 @@ export function decodeShelfProfileTuple(raw, ot = {}) {
   av: BKS.filter((_, i) => raw[4] & (1 << i)), bk, ot };
 }
 
-const SCR_RE = [
- ["Arab", /[\u0600-\u06FF]/], ["Hebr", /[\u0590-\u05FF]/], ["Mymr", /[\u1000-\u109F]/],
- ["Deva", /[\u0900-\u097F]/], ["Thai", /[\u0E00-\u0E7F]/],
-];
 const pMap = (lp) => lp?.p || {};
 export function resolveLangProfileV2(lang = "es", lp = null, sample = "", otDoc = null) {
  const c = trim(lang), pm = pMap(lp), raw = pm[c] || pm[c.toLowerCase()], ot = otDoc?.ot?.[c] || {};
  if (raw) { const d = decodeShelfProfileTuple(raw, ot); return { ...d, marks: d.m }; }
- const s = String(sample || ""), sc = SCR_RE.find(([, r]) => r.test(s))?.[0] || "Latn", cm = resolveClosureMarksForScript(sc);
+ const s = String(sample || ""), sc = s.trim() ? detectScriptUax24Js(s) : "Latn", cm = resolveClosureMarksForScript(sc);
  return { sc, rtl: cm.rtl, marks: cm.icons, br: c === "es" ? "en" : "es", por: false, porMask: 0, av: [], bk: {}, ot };
 }
 

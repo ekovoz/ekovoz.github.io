@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "Mfululizo Kamili (Vitabu 4)",
+    "evangelios.manualsTitle": "Miongozo ya Injili",
+    "evangelios.cadenceFull": "Jumapili 52 / 104",
+    "evangelios.cadenceBook": "Jumapili 18 / 9",
+    "evangelios.portionTag": "Sehemu",
+    "evangelios.continueLabel": "Endelea",
+    "evangelios.langFilterPlaceholder": "Chuja lugha...",
+    "evangelios.booksBack": "Vitabu",
+    "evangelios.printBtn": "Chapa",
+    "evangelios.formatLabel": "Muundo",
+    "evangelios.diglossicLabel": "Lugha mbili",
+    "evangelios.bridgeLabel": "Lugha ya daraja",
+    "evangelios.singleEncBtn": "Somo hili pekee",
+    "evangelios.viewPdfBtn": "Tazama PDF"
   }
 }

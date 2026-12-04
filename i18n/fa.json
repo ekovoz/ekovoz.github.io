@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "مجموعه کامل (۴ دفترچه)",
+    "evangelios.manualsTitle": "دفترچه‌های انجیل",
+    "evangelios.cadenceFull": "۵۲ / ۱۰۴ یکشنبه",
+    "evangelios.cadenceBook": "۱۸ / ۹ یکشنبه",
+    "evangelios.portionTag": "بخش",
+    "evangelios.continueLabel": "ادامه",
+    "evangelios.langFilterPlaceholder": "فیلتر زبان...",
+    "evangelios.booksBack": "دفترچه‌ها",
+    "evangelios.printBtn": "چاپ",
+    "evangelios.formatLabel": "قالب",
+    "evangelios.diglossicLabel": "دوزبانه",
+    "evangelios.bridgeLabel": "زبان واسط",
+    "evangelios.singleEncBtn": "فقط همین نشست",
+    "evangelios.viewPdfBtn": "نمایش PDF"
   }
 }

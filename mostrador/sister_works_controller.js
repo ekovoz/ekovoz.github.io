@@ -53,6 +53,8 @@ export function bindSisterWorksStageEvents(ctx = {}) {
     selectVerse,
     switchWork,
     hydrateBookAndChapterSelectors,
+    syncUrlFromState,
+    t,
   } = ctx;
 
   const pericopesRibbon = getEl("bibleChapterPericopesRibbon", targetDoc);
@@ -118,7 +120,7 @@ export function bindSisterWorksStageEvents(ctx = {}) {
     });
   }
 
-  const dispatchEvangeliosWorker = async (job = {}) => {
+  const dispatchEvangeliosWorker = async (job = {}, onProgress = null) => {
     if (typeof globalThis.Worker === "function" && typeof globalThis.window !== "undefined") {
       return new Promise((resolve, reject) => {
         const worker = new globalThis.Worker(new URL("./tanda_print_worker.js", import.meta.url), { type: "module" });
@@ -132,7 +134,8 @@ export function bindSisterWorksStageEvents(ctx = {}) {
         };
         worker.addEventListener("message", (ev) => {
           const d = ev?.data;
-          if (d?.type === "evangelios-v2-complete" || d?.type === "evangelios-v2-offline-notice") done(resolve, d);
+          if (d?.type === "evangelios-v2-progress") onProgress?.(d);
+          else if (d?.type === "evangelios-v2-complete" || d?.type === "evangelios-v2-offline-notice") done(resolve, d);
           else if (d?.type === "tanda-error") done(reject, new Error(d.error || "Worker error"));
         });
         worker.addEventListener("error", (err) => done(reject, err?.error || new Error(err?.message || "Worker error")));
@@ -140,7 +143,7 @@ export function bindSisterWorksStageEvents(ctx = {}) {
       });
     }
     const workerMod = await import("./tanda_print_worker.js");
-    return workerMod.runEvangeliosV2WorkerJob(job);
+    return workerMod.runEvangeliosV2WorkerJob(job, onProgress);
   };
 
   const hydrateEvangeliosSection = async (_quarterFilter = "", weekOrEnc = state.evangeliosEncounterId || state.evangeliosWeekId || "") => {
@@ -157,6 +160,9 @@ export function bindSisterWorksStageEvents(ctx = {}) {
           ? state.evangeliosWeekId
           : "",
     );
+    const resolvedCatalog = (state.offlinePacksCatalog?.packs ? state.offlinePacksCatalog : null)
+      || dataLayer.getHydratedOfflinePacksCatalog?.()
+      || (state.catalog?.packs ? state.catalog : null);
     const mounted = await mountEvangeliosV2Stage({
       rootEl: hostEl,
       doc: targetDoc,
@@ -166,12 +172,25 @@ export function bindSisterWorksStageEvents(ctx = {}) {
       uiLocale: state.uiLocale || "es",
       initialEncounterId: state.evangeliosEncounterId || (/^(mrk|mat|luk|jhn)-/i.test(initialWeekExplicit) ? initialWeekExplicit : ""),
       initialWeek: initialWeekExplicit,
-      catalog: state.catalog || state.offlinePacksCatalog || null,
+      catalog: resolvedCatalog,
+      t: typeof t === "function" ? t : null,
+      onRouteChange: ({ lang: rLang, encounterId = "", weekId = "", push = true } = {}) => {
+        if (rLang) {
+          state.lang = String(rLang);
+          state.evangeliosLang = String(rLang);
+        }
+        state.evangeliosEncounterId = String(encounterId || "");
+        state.evangeliosWeekId = String(weekId || "");
+        syncUrlFromState?.(targetDoc, { push: Boolean(push) });
+      },
       onChangeLang: async (newLang) => {
         const nextL = String(newLang || "").trim();
         if (!nextL || nextL === state.lang) return;
         state.lang = nextL;
         state.evangeliosLang = nextL;
+        state.evangeliosEncounterId = "";
+        state.evangeliosWeekId = "";
+        syncUrlFromState?.(targetDoc, { push: true });
         await hydrateEvangeliosSection("", "");
       },
       onOpenBible: async (refStr) => {

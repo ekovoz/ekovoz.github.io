@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "ຊຸດຄົບຖ້ວນ (4 ຫົວ)",
+    "evangelios.manualsTitle": "ຄູ່ມືຂ່າວດີ",
+    "evangelios.cadenceFull": "52 / 104 ວັນອາທິດ",
+    "evangelios.cadenceBook": "18 / 9 ວັນອາທິດ",
+    "evangelios.portionTag": "ບາງສ່ວນ",
+    "evangelios.continueLabel": "ອ່ານຕໍ່",
+    "evangelios.langFilterPlaceholder": "ຄົ້ນຫາພາສາ...",
+    "evangelios.booksBack": "ຄູ່ມື",
+    "evangelios.printBtn": "ພິມ",
+    "evangelios.formatLabel": "ຮູບແບບ",
+    "evangelios.diglossicLabel": "ສອງພາສາ",
+    "evangelios.bridgeLabel": "ພາສາກາງ",
+    "evangelios.singleEncBtn": "ສະເພາະບົດນີ້",
+    "evangelios.viewPdfBtn": "ເບິ່ງ PDF"
   }
 }

@@ -299,6 +299,20 @@
     "support.copy_btn": "Copy structured report",
     "support.copied_ok": "Structured report copied to clipboard.",
     "support.sent_ok": "Message delivered privately to Ekovoz maintainers.",
-    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'."
+    "support.fallback_notice": "Could not reach relay directly (offline or blocked network). Your message is preserved below: tap 'Copy structured report'.",
+    "evangelios.seriesTitle": "पूर्ण शृङ्खला (४ पुस्तिका)",
+    "evangelios.manualsTitle": "सुसमाचार पुस्तिकाहरू",
+    "evangelios.cadenceFull": "५२ / १०४ आइतबार",
+    "evangelios.cadenceBook": "१८ / ९ आइतबार",
+    "evangelios.portionTag": "अंश",
+    "evangelios.continueLabel": "जारी राख्नुहोस्",
+    "evangelios.langFilterPlaceholder": "भाषा खोज्नुहोस्...",
+    "evangelios.booksBack": "पुस्तिकाहरू",
+    "evangelios.printBtn": "प्रिन्ट",
+    "evangelios.formatLabel": "ढाँचा",
+    "evangelios.diglossicLabel": "द्विभाषी",
+    "evangelios.bridgeLabel": "सेतु भाषा",
+    "evangelios.singleEncBtn": "यो पाठ मात्र",
+    "evangelios.viewPdfBtn": "PDF हेर्नुहोस्"
   }
 }
