@@ -1,108 +1,93 @@
 // Pure L0 kernel for Evangelios V2 (0 DOM, 0 cultural_glosses, 0 se_bridge_core).
 import { canonicalOrdinalOf } from "./canonical_versification.js";
 
-export const EVA_V2_BOOKS = Object.freeze(["MRK", "MAT", "LUK", "JHN"]);
-export const EVA_V2_SVG_NS = "http://www.w3.org/2000/svg";
+const EVA_V2_BOOKS = Object.freeze(["MRK", "MAT", "LUK", "JHN"]);
+export const EVA_BOOK_EMBLEMS = Object.freeze({ MRK: "sym-boat-net", MAT: "sym-mount-wheat", LUK: "sym-lamp-road", JHN: "sym-water-vine" });
 
-export function parseOsisCoord(ref = "") {
-  const m = String(ref || "").trim().match(/^([1-3]?[A-Z]{2,3})\.(\d+)\.(\d+)$/i);
-  if (!m) return null;
-  return { book: m[1].toUpperCase(), chapter: Number(m[2]) || 1, verse: Number(m[3]) || 1 };
+const chRow = (chs, ch) => (Array.isArray(chs?.[ch - 1]) ? chs[ch - 1] : Array.isArray(chs?.[String(ch)]) ? chs[String(ch)] : null);
+const vTxt = (it) => String(typeof it === "string" ? it : it?.[2] ?? it?.text ?? "").trim();
+const up = (s, d = "") => String(s || d).toUpperCase(), trim = (s) => String(s || "").trim();
+
+function parseOsisCoord(ref = "") {
+  const m = trim(ref).match(/^([1-3]?[A-Z]{2,3})\.(\d+)\.(\d+)$/i);
+  return m ? { book: up(m[1]), chapter: +m[2] || 1, verse: +m[3] || 1 } : null;
 }
 
-export function expandPlanEncounter(raw = {}) {
-  const s = parseOsisCoord(raw.s) || { book: String(raw.b || "MRK").toUpperCase(), chapter: 1, verse: 1 };
-  const e = parseOsisCoord(raw.e) || s;
+export function parseOsisRange(raw = "") {
+  const [a, b] = trim(raw).split("-"), s = parseOsisCoord(a);
+  return s ? { book: s.book, start: s, end: (b && parseOsisCoord(b)) || s } : null;
+}
+
+export function extractRangeVerses(rangeStr, chs) {
+  const r = parseOsisRange(rangeStr);
+  if (!r || !chs) return "";
+  const out = [];
+  for (let ch = r.start.chapter; ch <= r.end.chapter; ch += 1) { const row = chRow(chs, ch); if (!row) continue; for (let v = ch === r.start.chapter ? Math.max(1, r.start.verse) : 1; v <= (ch === r.end.chapter ? Math.min(row.length, r.end.verse) : row.length); v += 1) { const t = vTxt(row[v - 1]); if (t) out.push(t); } }
+  return out.join(" ");
+}
+
+export function expandPlanEncounter(r = {}) {
+  const s = parseOsisCoord(r.s) || { book: up(r.b, "MRK"), chapter: 1, verse: 1 }, e = parseOsisCoord(r.e) || s;
   return {
-    id: String(raw.id || ""),
-    book: String(raw.b || s.book).toUpperCase(),
-    encounterInBook: Number(raw.n) || 1,
-    station: Number(raw.st) || 1,
-    annualWeek: Number(raw.w) || 1,
-    annualPrimary: raw.ap !== false,
-    startRef: String(raw.s || ""),
-    endRef: String(raw.e || ""),
-    start: s,
-    end: e,
-    verseCount: Number(raw.vc) || 1,
-    symbolId: String(raw.sym || "sym-lamp-road"),
-    anchorRef: String(raw.anc || raw.s || ""),
-    otRef: String(raw.ot || ""),
-    synRef: String(raw.syn || ""),
-    ntRef: String(raw.nt || ""),
-    locRef: String(raw.loc || ""),
+    id: String(r.id || ""), book: up(r.b, s.book), encounterInBook: +r.n || 1, station: +r.st || 1,
+    annualWeek: +r.w || 1, annualPrimary: r.ap !== false, startRef: String(r.s || ""), endRef: String(r.e || ""),
+    start: s, end: e, verseCount: +r.vc || 1, symbolId: String(r.sym || "sym-lamp-road"),
+    anchorRef: String(r.anc || r.s || ""), otRef: String(r.ot || ""), synRef: String(r.syn || ""),
+    ntRef: String(r.nt || ""), locRef: String(r.loc || ""),
   };
 }
 
-export function resolveEncounterVersesTolerant(enc, bookChapters = null, _versificationTradition = "eng") {
-  const start = enc?.start || parseOsisCoord(enc?.startRef);
-  const end = enc?.end || parseOsisCoord(enc?.endRef) || start;
-  if (!start || !bookChapters) return { verses: [], coverageRatio: 0, isPortion: true };
-  const chMap = bookChapters;
-  const minOrd = canonicalOrdinalOf(start.book, start.chapter, start.verse);
-  const maxOrd = canonicalOrdinalOf(end.book, end.chapter, end.verse);
-  const verses = [];
-  for (let ch = start.chapter; ch <= end.chapter; ch += 1) {
-    const row = Array.isArray(chMap?.[ch - 1]) ? chMap[ch - 1] : Array.isArray(chMap?.[String(ch)]) ? chMap[String(ch)] : null;
-    if (!row) continue;
-    const vStart = ch === start.chapter ? Math.max(1, start.verse) : 1;
-    const vMax = row.length;
-    const vEnd = ch === end.chapter ? Math.min(vMax, end.verse) : vMax;
-    for (let v = vStart; v <= vEnd; v += 1) {
-      const ord = canonicalOrdinalOf(start.book, ch, v);
-      if (minOrd && maxOrd && (ord < minOrd - 2 || ord > maxOrd + 2)) continue;
-      const item = row[v - 1];
-      const text = typeof item === "string" ? item : item?.[2] ?? item?.text ?? "";
-      if (String(text).trim()) {
-        verses.push({
-          chapter: ch,
-          verse: v,
-          text: String(text).trim(),
-          isAnchor: `${start.book}.${ch}.${v}` === enc.anchorRef,
-        });
-      }
+export function resolveEncounterVersesTolerant(enc, chs = null, _vt = "eng") {
+  if (Array.isArray(enc?.mergedSources) && enc.mergedSources.length > 1) {
+    const verses = enc.mergedSources.flatMap((sub) => resolveEncounterVersesTolerant(sub, chs, _vt).verses);
+    const ratio = Math.min(1, verses.length / Math.max(1, +enc?.verseCount || 1));
+    return { verses, coverageRatio: ratio, isPortion: ratio < 0.85 };
+  }
+  const s = enc?.start || parseOsisCoord(enc?.startRef), e = enc?.end || parseOsisCoord(enc?.endRef) || s;
+  if (!s || !chs) return { verses: [], coverageRatio: 0, isPortion: true };
+  const minO = canonicalOrdinalOf(s.book, s.chapter, s.verse), maxO = canonicalOrdinalOf(e.book, e.chapter, e.verse), verses = [];
+  for (let ch = s.chapter; ch <= e.chapter; ch += 1) {
+    const row = chRow(chs, ch); if (!row) continue;
+    for (let v = ch === s.chapter ? Math.max(1, s.verse) : 1; v <= (ch === e.chapter ? Math.min(row.length, e.verse) : row.length); v += 1) {
+      const ord = canonicalOrdinalOf(s.book, ch, v), text = (!minO || !maxO || (ord >= minO - 2 && ord <= maxO + 2)) ? vTxt(row[v - 1]) : "";
+      if (text) verses.push({ chapter: ch, verse: v, text, isAnchor: `${s.book}.${ch}.${v}` === enc.anchorRef });
     }
   }
-  const expected = Math.max(1, Number(enc?.verseCount) || 1);
-  const coverageRatio = Math.min(1, verses.length / expected);
-  return { verses, coverageRatio, isPortion: coverageRatio < 0.85 };
+  const ratio = Math.min(1, verses.length / Math.max(1, +enc?.verseCount || 1));
+  return { verses, coverageRatio: ratio, isPortion: ratio < 0.85 };
 }
 
 export function resolveEchoCascade4Level(enc, { lookupRangeText = null, guardaLocale = null, anchorText = "" } = {}) {
-  const tryLookup = (rangeStr) => {
-    if (!rangeStr || typeof lookupRangeText !== "function") return "";
-    return String(lookupRangeText(rangeStr) || "").trim();
-  };
-  const ot = tryLookup(enc?.otRef);
-  if (ot) return { level: 1, label: enc.otRef, text: ot };
-  const syn = tryLookup(enc?.synRef);
-  if (syn) return { level: 2, label: enc.synRef, text: syn };
-  const nt = tryLookup(enc?.ntRef);
-  if (nt) return { level: 2, label: enc.ntRef, text: nt };
-  const loc = tryLookup(enc?.locRef) || String(anchorText || "").trim();
+  const look = (r) => (r && typeof lookupRangeText === "function" ? trim(lookupRangeText(r)) : "");
+  for (const [level, ref] of [[1, enc?.otRef], [2, enc?.synRef], [2, enc?.ntRef]]) { const text = look(ref); if (text) return { level, label: ref, text }; }
+  const loc = look(enc?.locRef) || trim(anchorText);
   if (loc) return { level: 3, label: enc?.locRef || enc?.anchorRef || enc?.startRef || "", text: loc };
-  const fallbackLabel = enc?.otRef || enc?.synRef || enc?.anchorRef || "Guarda";
-  const reflection = [guardaLocale?.sh, guardaLocale?.q].filter(Boolean).join(" · ") || "Recontar y caminar la Palabra.";
-  return { level: 4, label: String(fallbackLabel), text: reflection };
+  return { level: 4, label: String(enc?.otRef || enc?.synRef || enc?.anchorRef || "Guarda"), text: [guardaLocale?.sh, guardaLocale?.q].filter(Boolean).join(" · ") || "Recontar y caminar la Palabra." };
 }
 
 export function filterEncountersByPace(encounters = [], pace = "1y") {
   const list = (Array.isArray(encounters) ? encounters : []).map((e) => (e.start ? e : expandPlanEncounter(e)));
   if (String(pace) !== "1y") return list;
-  const byWeek = new Map();
-  for (const enc of list) {
-    const cur = byWeek.get(enc.annualWeek) || [];
-    cur.push(enc);
-    byWeek.set(enc.annualWeek, cur);
-  }
-  const out = [];
-  for (const wk of [...byWeek.keys()].sort((a, b) => a - b)) {
-    const pair = byWeek.get(wk);
-    const primary = pair.find((x) => x.annualPrimary) || pair[0];
-    const mate = pair.find((x) => x !== primary);
-    out.push({ ...primary, companionId: mate?.id || "", companionRef: mate?.startRef || "" });
-  }
-  return out;
+  const byWk = new Map();
+  for (const e of list) byWk.set(e.annualWeek, [...(byWk.get(e.annualWeek) || []), e]);
+  return [...byWk.keys()].sort((a, b) => a - b).map((wk) => {
+    const p = byWk.get(wk).slice().sort((a, b) => a.encounterInBook - b.encounterInBook), pri = p.find((x) => x.annualPrimary) || p[0];
+    return { ...pri, start: p[0].start, end: p[p.length - 1].end, startRef: p[0].startRef, endRef: p[p.length - 1].endRef, verseCount: p.reduce((a, x) => a + x.verseCount, 0), mergedIds: p.map((x) => x.id), mergedSources: p };
+  });
+}
+
+export function resolveBookLabel(bookCode, bn = null, gd = null, lang = "es") {
+  const bk = up(bookCode, "MRK"), hit = (bn?.books || []).find((b) => up(b?.code) === bk)?.name;
+  if (hit) return hit;
+  const pos = (gd?.book_order || []).indexOf(bk), row = gd?.book_titles?.[gd?.book_title_aliases?.[lang] || lang] || gd?.book_titles?.[lang];
+  return pos >= 0 && row?.[pos] ? row[pos] : bk;
+}
+
+export function formatHumanRange(bookLabel, enc, lang = "es", fmt = (n) => String(n)) {
+  const s = enc?.start || parseOsisCoord(enc?.startRef), e = enc?.end || parseOsisCoord(enc?.endRef) || s;
+  if (!s) return bookLabel;
+  const c1 = fmt(s.chapter, lang), v1 = fmt(s.verse, lang), c2 = fmt(e.chapter, lang), v2 = fmt(e.verse, lang);
+  return `${bookLabel} ${c1}:${v1}–${s.chapter === e.chapter ? v2 : `${c2}:${v2}`}`;
 }
 
 export function resolveClosureMarksForScript(script = "Latn") {
@@ -112,68 +97,41 @@ export function resolveClosureMarksForScript(script = "Latn") {
   return { icons: ["★", "?", "→"], rtl: false };
 }
 
-export function resolveGuardaForLocale(guardaDoc = null, langCode = "es", uiLocale = "es") {
-  const locs = guardaDoc?.locales || {};
-  const aliases = guardaDoc?.locale_aliases || {};
-  const normLang = String(langCode || "").trim();
-  const normUi = String(uiLocale || "es").trim();
-  const pickKey = [normLang, aliases[normLang], normUi, aliases[normUi], "es", "en"].find((k) => k && locs[k]);
-  const entry = (pickKey && locs[pickKey]) || { sc: "Latn", rtl: false, r: "Recontar", sh: "Brilla", q: "Pregunta", st: "Paso" };
-  return { ...entry, marks: resolveClosureMarksForScript(entry.sc) };
+export function resolveGuardaForLocale(gd = null, langCode = "es", uiLocale = "es") {
+  const locs = gd?.locales || {}, al = gd?.locale_aliases || {}, l = trim(langCode), u = trim(uiLocale) || "es";
+  const k = [l, al[l], u, al[u], "es", "en"].find((x) => x && locs[x]);
+  const e = (k && locs[k]) || { sc: "Latn", rtl: false, r: "Recontar", sh: "Brilla", q: "Pregunta", st: "Paso" };
+  return { ...e, marks: resolveClosureMarksForScript(e.sc) };
 }
 
 export function computeBookletPartsRecommendation({ totalVerses = 900, booklet4n = false, fontPt = 11.5, diglossic = false } = {}) {
-  const versesPerPage = fontPt >= 13 ? (diglossic ? 6.5 : 13) : diglossic ? 8.5 : 17;
-  const estLogicalPages = Math.max(12, Math.ceil((Number(totalVerses) || 600) / versesPerPage) + 6);
-  const estimatedParts = booklet4n ? Math.max(1, Math.ceil(estLogicalPages / 60)) : 1;
-  return {
-    estimatedParts,
-    recommendLibro1N: Boolean(booklet4n && estimatedParts > 3),
-  };
+  const vpp = fontPt >= 13 ? (diglossic ? 6.5 : 13) : diglossic ? 8.5 : 17;
+  const estimatedParts = booklet4n ? Math.max(1, Math.ceil(Math.max(12, Math.ceil((+totalVerses || 600) / vpp) + 6) / 60)) : 1;
+  return { estimatedParts, recommendLibro1N: Boolean(booklet4n && estimatedParts > 3) };
 }
 
-export function resolveHybridPdfRoute({
-  lang = "es",
-  bookCode = "MRK",
-  archiveIndex = null,
-  online = true,
-  paper = "a4",
-  fontPt = 11.5,
-  diglossic = false,
-  booklet4n = false,
-} = {}) {
-  const bk = String(bookCode || "MRK").toUpperCase();
-  const lg = String(lang || "es").trim();
-  const entry = archiveIndex?.items?.[lg]?.manuals?.[bk] || null;
-  const isDefaultPrint = paper === "a4" && Number(fontPt) <= 11.5 && !diglossic && !booklet4n;
-  if (online && isDefaultPrint && entry?.archive_pdf_url) {
-    return { mode: "fast-path", url: entry.archive_pdf_url, entry };
-  }
-  return { mode: "wasm-custom", reason: !online ? "offline" : !isDefaultPrint ? "custom-layout" : "no-archive-entry" };
+export function resolveHybridPdfRoute({ lang = "es", bookCode = "MRK", archiveIndex = null, online = true, paper = "a4", fontPt = 11.5, diglossic = false, booklet4n = false } = {}) {
+  const entry = archiveIndex?.languages?.[trim(lang) || "es"]?.[up(bookCode, "MRK")] || null;
+  const def = paper === "a4" && +fontPt <= 11.5 && !diglossic && !booklet4n;
+  return online && def && entry?.archive_pdf_url ? { mode: "fast-path", url: entry.archive_pdf_url, entry } : { mode: "wasm-custom", reason: !online ? "offline" : !def ? "custom-layout" : "no-archive-entry" };
 }
 
 export function sanitizeInlineSymbolsSvg(rawSvg = "") {
-  const s = String(rawSvg || "").trim();
-  if (!s || /<script|foreignObject|on\w+=/i.test(s)) return "";
-  if (s.startsWith("<svg") && s.includes("<defs>") && s.includes("</svg>")) return s;
-  return "";
+  const s = trim(rawSvg);
+  return s && !/<script|foreignObject|on\w+=/i.test(s) && s.startsWith("<svg") && s.includes("<defs>") && s.includes("</svg>") ? s : "";
 }
 
 export function summarizeEvangeliosShelf(encounters = [], evaCaps = null, archiveIndex = null, lang = "es") {
   const list = (Array.isArray(encounters) ? encounters : []).map((e) => (e.start ? e : expandPlanEncounter(e)));
-  const avail = new Set(Array.isArray(evaCaps?.availableBooks) && evaCaps.availableBooks.length > 0 ? evaCaps.availableBooks : EVA_V2_BOOKS);
+  const avail = new Set(evaCaps?.availableBooks?.length ? evaCaps.availableBooks : EVA_V2_BOOKS);
   const books = EVA_V2_BOOKS.filter((b) => avail.has(b)).map((b) => {
-    const items = list.filter((e) => e.book === b);
-    const totalVerses = items.reduce((acc, e) => acc + e.verseCount, 0);
+    const items = list.filter((e) => e.book === b), arch = archiveIndex?.languages?.[lang]?.[b] || null;
     return {
-      book: b,
-      encounterCount: items.length,
-      firstEncounterId: items[0]?.id || `${b.toLowerCase()}-01`,
-      totalVerses,
-      isPortion: Boolean(evaCaps?.isPortionByBook?.[b]),
-      fastPathUrl: archiveIndex?.items?.[lang]?.manuals?.[b]?.archive_pdf_url || "",
+      book: b, encounterCount: items.length, firstEncounterId: items[0]?.id || `${b.toLowerCase()}-01`,
+      totalVerses: items.reduce((a, e) => a + e.verseCount, 0),
+      isPortion: typeof arch?.is_portion === "boolean" ? arch.is_portion : Boolean(evaCaps?.isPortionByBook?.[b]),
+      fastPathUrl: arch?.archive_pdf_url || "",
     };
   });
-  const productMode = evaCaps?.productMode || (books.length === 4 ? "full_series" : books.length > 0 ? "individual_manuals" : "excluded");
-  return { productMode, books, totalEncounters: books.reduce((a, b) => a + b.encounterCount, 0) };
+  return { productMode: evaCaps?.productMode || (books.length === 4 ? "full_series" : books.length ? "individual_manuals" : "excluded"), books, totalEncounters: books.reduce((a, b) => a + b.encounterCount, 0) };
 }

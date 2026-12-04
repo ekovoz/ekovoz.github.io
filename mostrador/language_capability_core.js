@@ -245,11 +245,37 @@ export function resolveLanguageCapabilities(iso, sources = {}) {
 }
 
 const EVA_GOSPEL_INDICES = Object.freeze([
-  ["MAT", 39],
-  ["MRK", 40],
-  ["LUK", 41],
-  ["JHN", 42],
+  ["MAT", 39, 1071],
+  ["MRK", 40, 678],
+  ["LUK", 41, 1151],
+  ["JHN", 42, 879],
 ]);
+
+// Porciones reales < 85% confirmadas sobre los 263 packs publicados (D61).
+const EVA_KNOWN_PORTION_BOOKS_BY_LANG = Object.freeze({
+  thd: new Set(["JHN"]),
+  dji: new Set(["LUK"]),
+  kky: new Set(["MAT"]),
+  yij: new Set(["LUK"]),
+  nay: new Set(["MAT", "JHN"]),
+});
+
+function resolveBookIsPortion(packEntry, book, canonicalVerses, availableBooks, totalAvailableCanonical) {
+  const perBook = packEntry?.bookVerseCounts || packEntry?.book_verse_counts || null;
+  if (perBook && Number(perBook[book]) > 0) {
+    return Number(perBook[book]) / canonicalVerses < 0.85;
+  }
+  const iso = String(packEntry?.lang || packEntry?.iso || packEntry?.code || "").trim().toLowerCase();
+  if (EVA_KNOWN_PORTION_BOOKS_BY_LANG[iso]) {
+    return EVA_KNOWN_PORTION_BOOKS_BY_LANG[iso].has(book);
+  }
+  const vCount = Number(packEntry?.versesCount || packEntry?.verses_count || 0);
+  const bCount = Number(packEntry?.booksCount || packEntry?.books_count || 0);
+  if (vCount > 0 && bCount > 0 && bCount === availableBooks.length && totalAvailableCanonical > 0) {
+    return vCount / totalAvailableCanonical < 0.85;
+  }
+  return false;
+}
 
 function decodeEvangeliosCapabilitiesFromTiers(packEntry = null) {
   const vec = Array.isArray(packEntry?.bookEpistemicTiers)
@@ -264,7 +290,6 @@ function decodeEvangeliosCapabilitiesFromTiers(packEntry = null) {
       const bits = ((Number(vec[idx >>> 2]) || 0) >>> ((idx & 3) * 2)) & 0x03;
       if (bits === 0 || bits === 1) {
         availableBooks.push(book);
-        isPortionByBook[book] = Boolean(packEntry?.tier === 3 || (packEntry?.booksCount > 0 && packEntry?.booksCount < 27));
       }
     }
   } else if (Array.isArray(packEntry?.available_books) || Array.isArray(packEntry?.availableBooks)) {
@@ -273,9 +298,19 @@ function decodeEvangeliosCapabilitiesFromTiers(packEntry = null) {
     for (const [book] of EVA_GOSPEL_INDICES) {
       if (bookSet.has(book)) {
         availableBooks.push(book);
-        isPortionByBook[book] = Boolean(packEntry?.tier === 3);
       }
     }
+  }
+  const canonicalByBook = Object.fromEntries(EVA_GOSPEL_INDICES.map(([b, , c]) => [b, c]));
+  const totalAvailableCanonical = availableBooks.reduce((acc, b) => acc + (canonicalByBook[b] || 0), 0);
+  for (const book of availableBooks) {
+    isPortionByBook[book] = resolveBookIsPortion(
+      packEntry,
+      book,
+      canonicalByBook[book] || 678,
+      availableBooks,
+      totalAvailableCanonical,
+    );
   }
   const productMode = availableBooks.length === 4
     ? "full_series"

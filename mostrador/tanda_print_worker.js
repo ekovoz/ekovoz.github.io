@@ -1354,7 +1354,7 @@ function buildEvangeliosSpecBytes16({
   booklet4n = false,
   letter = false,
   largePrint13pt = false,
-  twoYearPlan = false,
+  studyLayerV21 = false,
 } = {}) {
   const buf = new Uint8Array(16);
   const dv = new DataView(buf.buffer);
@@ -1371,12 +1371,12 @@ function buildEvangeliosSpecBytes16({
   buf[11] = letter ? 1 : 0;
   buf[12] = 60;
   buf[13] = 0;
-  buf[14] = 0x02; // OUTLINE_BOOKMARKS
+  buf[14] = 0x01; // ext_flags::OUTLINE_BOOKMARKS (D-C01)
   let evFlags = 0;
-  if (twoYearPlan) evFlags |= 0x01;
-  if (largePrint13pt) evFlags |= 0x02;
-  if (booklet4n) evFlags |= 0x04;
-  if (letter) evFlags |= 0x08;
+  if (booklet4n) evFlags |= 0x01;
+  if (letter) evFlags |= 0x02;
+  if (largePrint13pt) evFlags |= 0x04;
+  if (studyLayerV21) evFlags |= 0x08;
   buf[15] = evFlags;
   return buf;
 }
@@ -1390,7 +1390,7 @@ function encodeEvangeliosV2TsvPayload(req = {}) {
       clean(req.bookCode || "MRK"),
       clean(req.bookTitle || "Evangelio"),
       clean(req.rangeSubtitle || ""),
-      clean(req.belongsLabel || "Este manual pertenece a:"),
+      clean(req.belongsLabel || ""),
       req.isPortion ? "1" : "0",
       clean(req.portionLabel || ""),
     ].join("\t"),
@@ -1443,7 +1443,13 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
   const primaryFontFile = payload.fontFile || FONT_FILE_BY_SCRIPT[detectedScript] || "CharisSIL-Regular.ttf";
   const fontFsm = createFontLoadingHarelFsm();
   const isDiglossic = Number(payload.editionId) === 18 && Array.isArray(payload.vehicularEncounters) && payload.vehicularEncounters.length > 0;
-  const vehFontFile = payload.vehicularFontFile || "CharisSIL-Regular.ttf";
+  const vehSample = isDiglossic
+    ? payload.vehicularEncounters.slice(0, 3).flatMap((e) => (e.verses || []).slice(0, 6).map((v) => v.text || "")).join(" ")
+    : "";
+  const vehScript = isDiglossic
+    ? resolveScriptIso15924ForLang(payload.vehicularLangCode || "es", "", vehSample)
+    : "Latn";
+  const vehFontFile = payload.vehicularFontFile || FONT_FILE_BY_SCRIPT[vehScript] || "CharisSIL-Regular.ttf";
   const [wasmExports, f1Bytes, f2Bytes, vehBytes] = await Promise.all([
     ensureWorkerWasmExports(payload.wasmUrl, payload.wasmBytes),
     ensureFontBytesLoaded(primaryFontFile, payload.fontUrl, payload.fontBytes, fontFsm),
@@ -1469,7 +1475,7 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
     booklet4n: Boolean(payload.booklet4n),
     letter: Boolean(payload.letter),
     largePrint13pt: Boolean(payload.largePrint13pt),
-    twoYearPlan: Boolean(payload.twoYearPlan),
+    studyLayerV21: Boolean(payload.studyLayerV21),
   });
   const tsvBytes = encodeEvangeliosV2TsvPayload(payload);
   const outCap = 6 * 1024 * 1024;
@@ -1543,7 +1549,10 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function" &
       const result = data.type === "RENDER_EVANGELIOS_V2"
         ? await runEvangeliosV2WorkerJob(data, (prog) => self.postMessage(prog))
         : await runWorkerTandaJob(data, (prog) => self.postMessage(prog));
-      self.postMessage(result);
+      const transferables = result?.type === "evangelios-v2-complete"
+        ? (result.parts || []).map((p) => p?.pdfBytes?.buffer).filter(Boolean)
+        : [];
+      self.postMessage(result, transferables);
     } catch (err) {
       self.postMessage({
         type: "tanda-error",
