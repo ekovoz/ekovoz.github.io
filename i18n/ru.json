@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "стр.",
     "evangelios.sheetsUnit": "листов",
     "evangelios.impositionTableTitle": "Спуск полос 4N",
-    "evangelios.recommendLibro1N": "лучше Книга 1..N"
+    "evangelios.recommendLibro1N": "лучше Книга 1..N",
+    "evangelios.noWorker": "Офлайн-обработчик недоступен",
+    "evangelios.wasmError": "Ошибка локального PDF",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "ст.",
+    "evangelios.markDoneBtn": "Отметить прочтение",
+    "evangelios.markedDoneBtn": "Прочитано",
+    "evangelios.shareBtn": "Поделиться",
+    "evangelios.copiedLink": "Ссылка скопирована",
+    "evangelios.retellFallback": "Пересказать"
   }
 }

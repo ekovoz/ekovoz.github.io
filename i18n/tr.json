@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "s.",
     "evangelios.sheetsUnit": "yaprak",
     "evangelios.impositionTableTitle": "4N Forma Düzeni",
-    "evangelios.recommendLibro1N": "Kitap 1..N önerilir"
+    "evangelios.recommendLibro1N": "Kitap 1..N önerilir",
+    "evangelios.noWorker": "Çevrimdışı dönüştürücü yok",
+    "evangelios.wasmError": "Yerel PDF hatası",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "ayet",
+    "evangelios.markDoneBtn": "Okundu işaretle",
+    "evangelios.markedDoneBtn": "Okundu",
+    "evangelios.shareBtn": "Paylaş",
+    "evangelios.copiedLink": "Bağlantı kopyalandı",
+    "evangelios.retellFallback": "Yeniden anlat"
   }
 }

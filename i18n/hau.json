@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "sh.",
     "evangelios.sheetsUnit": "takardu",
     "evangelios.impositionTableTitle": "Tsarin takarda 4N",
-    "evangelios.recommendLibro1N": "Littafi 1..N ya fi kyau"
+    "evangelios.recommendLibro1N": "Littafi 1..N ya fi kyau",
+    "evangelios.noWorker": "Ba a sami mai sarrafa PDF ba",
+    "evangelios.wasmError": "Kuskuren PDF na gida",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "ay.",
+    "evangelios.markDoneBtn": "Alama an karanta",
+    "evangelios.markedDoneBtn": "An karanta",
+    "evangelios.shareBtn": "Raba",
+    "evangelios.copiedLink": "An kwafi hanyar",
+    "evangelios.retellFallback": "Sake ba da labari"
   }
 }

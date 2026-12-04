@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { escapeHtml } from "./bridge_and_chapter.js";
+import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_core.js";
 import { syncAppearanceTriggerBadge } from "./chrome_and_plane_bindings.js";
 import {
   indexRegionShards,
@@ -437,7 +438,7 @@ export function bindCorpusPolyglotAndUiPreferences({
     }
     getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("aria-expanded", "false");
     if (state.activeWork === "evangelios" && typeof hydrateEvangeliosSection === "function") {
-      await hydrateEvangeliosSection(state.evangeliosQuarter || "T1", state.evangeliosWeekId || "s01");
+      await hydrateEvangeliosSection(...resolveEvangeliosRehydrateTarget(state));
     } else if (state.activeWork === "felices") {
       await syncFelicesWithCorpusLang(targetLang, targetDoc);
     }

@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "ص.",
     "evangelios.sheetsUnit": "ورقة",
     "evangelios.impositionTableTitle": "ترتيب ملازم 4N",
-    "evangelios.recommendLibro1N": "يُفضّل كتاب 1..N"
+    "evangelios.recommendLibro1N": "يُفضّل كتاب 1..N",
+    "evangelios.noWorker": "عامل PDF غير متاح دون اتصال",
+    "evangelios.wasmError": "خطأ في إنشاء ملف PDF",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "آيات",
+    "evangelios.markDoneBtn": "تحديد كمقروء",
+    "evangelios.markedDoneBtn": "مقروء",
+    "evangelios.shareBtn": "مشاركة",
+    "evangelios.copiedLink": "تم نسخ الرابط",
+    "evangelios.retellFallback": "أعد السرد"
   }
 }

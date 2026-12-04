@@ -1358,13 +1358,14 @@ function buildEvangeliosSpecBytes16({
   return buf;
 }
 
-function encodeEvangeliosV2TsvPayload(req = {}, detectedScript = "Latn") {
+export function encodeEvangeliosV2TsvPayload(req = {}, detectedScript = "Latn") {
   const clean = (s) => String(s ?? "").replace(/[\r\n\t]+/g, " ");
   const sc = String(req.script || detectedScript || "Latn");
   const isArab = sc === "Arab" || sc === "Aran";
   const bookIsRtl = isArab || sc === "Hebr" || sc === "Syrc" || sc === "Thaa";
   const guardaTextIsRtl = Boolean(req.guarda?.textIsRtl ?? req.guarda?.textRtl ?? req.guarda?.isRtl);
-  const marksQ = req.guarda?.marks?.icons?.[1] || (isArab ? "؟" : "?");
+  const modeIcons = Array.isArray(req.marksMode) ? req.marksMode : req.marksMode?.icons;
+  const marksQ = req.guarda?.marks?.icons?.[1] || modeIcons?.[1] || (isArab ? "؟" : "?");
   const lines = [
     [
       "META",
@@ -1468,14 +1469,14 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
     studyLayerV21: Boolean(payload.studyLayerV21),
   });
   const tsvBytes = encodeEvangeliosV2TsvPayload(payload, detectedScript);
-  const outCap = 6 * 1024 * 1024;
+  let outCap = 6 * 1024 * 1024;
   const f1Ptr = wasmExports.wasm_alloc(f1Bytes.byteLength) >>> 0;
   const f2Ptr = f2Bytes ? wasmExports.wasm_alloc(f2Bytes.byteLength) >>> 0 : 0;
   const vehPtr = vehBytes ? wasmExports.wasm_alloc(vehBytes.byteLength) >>> 0 : 0;
   const specPtr = wasmExports.wasm_alloc(16) >>> 0;
   const payPtr = wasmExports.wasm_alloc(tsvBytes.byteLength) >>> 0;
   const descPtr = wasmExports.wasm_alloc(16) >>> 0;
-  const outPtr = wasmExports.wasm_alloc(outCap) >>> 0;
+  let outPtr = wasmExports.wasm_alloc(outCap) >>> 0;
   if (!f1Ptr || !specPtr || !payPtr || !descPtr || !outPtr) {
     throw new Error("WASM alloc failed in runEvangeliosV2WorkerJob");
   }
@@ -1488,7 +1489,7 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
     new Uint8Array(wasmExports.memory.buffer, payPtr, tsvBytes.byteLength).set(tsvBytes);
     let totalParts = 1;
     for (let pIdx = 0; pIdx < totalParts; pIdx += 1) {
-      const written = wasmExports.wasm_render_evangelios_v2_manual(
+      let written = wasmExports.wasm_render_evangelios_v2_manual(
         f1Ptr, f1Bytes.byteLength,
         f2Ptr, f2Bytes ? f2Bytes.byteLength : 0,
         vehPtr, vehBytes ? vehBytes.byteLength : 0,
@@ -1499,13 +1500,32 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
       if (typeof wasmExports.wasm_evangelios_v2_last_parts_count === "function") {
         totalParts = Math.max(1, wasmExports.wasm_evangelios_v2_last_parts_count() >>> 0);
       }
-      if (!written) break;
+      if (!written && outCap < 12 * 1024 * 1024) {
+        wasmExports.wasm_free(outPtr, outCap);
+        outCap = 12 * 1024 * 1024;
+        outPtr = wasmExports.wasm_alloc(outCap) >>> 0;
+        if (!outPtr) throw new Error("WASM retry alloc failed in runEvangeliosV2WorkerJob");
+        written = wasmExports.wasm_render_evangelios_v2_manual(
+          f1Ptr, f1Bytes.byteLength,
+          f2Ptr, f2Bytes ? f2Bytes.byteLength : 0,
+          vehPtr, vehBytes ? vehBytes.byteLength : 0,
+          specPtr, 16,
+          payPtr, tsvBytes.byteLength,
+          pIdx, descPtr, outPtr, outCap,
+        );
+      }
+      if (!written) {
+        throw new Error(`WASM PDF output overflow or empty at part ${pIdx + 1}/${totalParts}`);
+      }
       const pdf = new Uint8Array(written);
       pdf.set(new Uint8Array(wasmExports.memory.buffer, outPtr, written));
       const dv = new DataView(wasmExports.memory.buffer, descPtr, 16);
       const totalPages = dv.getUint32(4, true);
       parts.push({ partIndex: pIdx, totalParts, totalPages, pdfBytes: pdf });
       emitProgress({ type: "evangelios-v2-progress", partIndex: pIdx + 1, totalParts, bytes: written });
+    }
+    if (parts.length < totalParts) {
+      throw new Error(`WASM PDF truncated: ${parts.length}/${totalParts} parts`);
     }
   } finally {
     wasmExports.wasm_free(f1Ptr, f1Bytes.byteLength);

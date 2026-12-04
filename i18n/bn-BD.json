@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "পৃ.",
     "evangelios.sheetsUnit": "পাতা",
     "evangelios.impositionTableTitle": "4N শীট বিন্যাস",
-    "evangelios.recommendLibro1N": "বই 1..N ব্যবহার ভালো"
+    "evangelios.recommendLibro1N": "বই 1..N ব্যবহার ভালো",
+    "evangelios.noWorker": "অফলাইন PDF কর্মী অনুপলব্ধ",
+    "evangelios.wasmError": "স্থানীয় PDF ত্রুটি",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "পদ",
+    "evangelios.markDoneBtn": "পড়া হয়েছে",
+    "evangelios.markedDoneBtn": "পঠিত",
+    "evangelios.shareBtn": "শেয়ার",
+    "evangelios.copiedLink": "লিংক কপি হয়েছে",
+    "evangelios.retellFallback": "পুনরায় বলুন"
   }
 }

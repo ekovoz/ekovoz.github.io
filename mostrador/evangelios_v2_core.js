@@ -55,10 +55,8 @@ function scanRange(chs, s, e, chk = false) {
  return out;
 }
 
-export const extractRangeVerses = (r, chs) => {
- const p = parseOsisRange(r);
- return p && chs ? scanRange(chs, p.start, p.end).map((x) => x.text).join(" ") : "";
-};
+export const extractRangeVerseItems = (r, c) => { const p = parseOsisRange(r); return p && c ? scanRange(c, p.start, p.end) : []; };
+export const extractRangeVerses = (r, c) => extractRangeVerseItems(r, c).map((x) => x.text).join(" ");
 
 export function expandPlanEncounter(r = {}) {
  const s = coord(r.s) || { book: up(r.b, "MRK"), chapter: 1, verse: 1 }, e = coord(r.e) || s;
@@ -84,21 +82,22 @@ export function resolveEncounterVersesTolerant(enc, chs = null) {
 }
 
 export function resolveEchoCascade4Level(
- enc, { lookupRangeText: lr, lookupVehicularRangeText: lv, resolveEchoBookTitle: rt, guardaLocale: gd, anchorText = "" } = {},
+ enc,
+ { lookupRangeText: lr, lookupVehicularRangeText: lv, resolveEchoBookTitle: rt, guardaLocale: gd, anchorText = "" } = {},
 ) {
  const fmt = (r, v = false) => (rt ? rt(r, v) : r);
- const look = (fn, r) => {
-  const c = r && fn ? trim(r) : "";
-  return (c && trim(fn(c))) || (ST_D[c] ? trim(fn(ST_D[c])) : "");
- };
+ const hit = (w) => Array.isArray(w) && w.length ? { text: w.map((x) => x.text).join(" "), verses: w }
+  : (w = trim(typeof w === "string" ? w : "")) ? { text: w } : null;
+ const look = (fn, r) => { const c = r && fn ? trim(r) : ""; return (c && hit(fn(c))) || (ST_D[c] ? hit(fn(ST_D[c])) : null); };
  for (const [lvl, fn, r, v] of [[1, lr, enc?.otRef], [2, lr, enc?.ntRef], [2, lr, enc?.synRef], [3, lv, enc?.otRef, true]]) {
-  const t = look(fn, r);
-  if (t) return { level: lvl, label: fmt(r, v), text: t };
+  const h = look(fn, r);
+  if (h) return { level: lvl, label: fmt(r, v), ...h };
  }
- const loc = look(lr, enc?.locRef) || trim(anchorText);
- const fRef = loc ? enc?.locRef || enc?.anchorRef || enc?.startRef || "" : String(enc?.otRef || enc?.synRef || enc?.anchorRef || "Guarda");
+ const loc = look(lr, enc?.locRef), txt = loc?.text || trim(anchorText);
+ const fRef = txt ? enc?.locRef || enc?.anchorRef || enc?.startRef || "" : String(enc?.otRef || enc?.synRef || enc?.anchorRef || "Guarda");
  return {
-  level: 4, label: fmt(fRef), text: loc || [gd?.sh, gd?.q].filter(Boolean).join(" · ") || "Recontar y caminar la Palabra.",
+  level: 4, label: fmt(fRef), text: txt || [gd?.sh, gd?.q].filter(Boolean).join(" · ") || "Recontar y caminar la Palabra.",
+  ...(loc?.verses ? { verses: loc.verses } : {}),
  };
 }
 
@@ -189,6 +188,16 @@ export function resolveHybridPdfRoute({
 export const sanitizeInlineSymbolsSvg = (raw = "") => {
  const s = trim(raw);
  return s && !/<script|foreignObject|on\w+=/i.test(s) && s.startsWith("<svg") && s.includes("<defs>") && s.includes("</svg>") ? s : "";
+};
+
+export const trEva = (s, k, e, d) => {
+ const p = `evangelios.${k}`, v = s?.t?.(p, "");
+ return v && v !== p ? v : s?.uiLocale === "en" ? e : d;
+};
+
+export const resolveEvangeliosRehydrateTarget = (s = {}) => {
+ const w = trim(s.evangeliosWeekId);
+ return [trim(s.evangeliosQuarter) || "T1", trim(s.evangeliosEncounterId) || (w !== "work" ? w : "")];
 };
 
 export function summarizeEvangeliosShelf(encs = [], evaCaps = null, archiveIndex = null, lang = "es", lp = null) {

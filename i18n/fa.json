@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "ص.",
     "evangelios.sheetsUnit": "برگ",
     "evangelios.impositionTableTitle": "چیدمان فرم 4N",
-    "evangelios.recommendLibro1N": "کتاب 1..N بهتر است"
+    "evangelios.recommendLibro1N": "کتاب 1..N بهتر است",
+    "evangelios.noWorker": "پردازشگر آفلاین در دسترس نیست",
+    "evangelios.wasmError": "خطا در ساخت PDF محلی",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "آیه",
+    "evangelios.markDoneBtn": "ثبت خواندن",
+    "evangelios.markedDoneBtn": "خوانده شد",
+    "evangelios.shareBtn": "اشتراک",
+    "evangelios.copiedLink": "پیوند کپی شد",
+    "evangelios.retellFallback": "بازگو کن"
   }
 }

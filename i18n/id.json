@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "hlm.",
     "evangelios.sheetsUnit": "lembar",
     "evangelios.impositionTableTitle": "Imposisi Lembar 4N",
-    "evangelios.recommendLibro1N": "disarankan Buku 1..N"
+    "evangelios.recommendLibro1N": "disarankan Buku 1..N",
+    "evangelios.noWorker": "Pekerja offline tidak tersedia",
+    "evangelios.wasmError": "Kesalahan PDF lokal",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "ay.",
+    "evangelios.markDoneBtn": "Tandai dibaca",
+    "evangelios.markedDoneBtn": "Dibaca",
+    "evangelios.shareBtn": "Bagikan",
+    "evangelios.copiedLink": "Tautan disalin",
+    "evangelios.retellFallback": "Ceritakan ulang"
   }
 }

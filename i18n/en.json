@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "pp.",
     "evangelios.sheetsUnit": "sheets",
     "evangelios.impositionTableTitle": "4N Sheet Imposition",
-    "evangelios.recommendLibro1N": "use Book 1..N"
+    "evangelios.recommendLibro1N": "use Book 1..N",
+    "evangelios.noWorker": "Offline worker unavailable",
+    "evangelios.wasmError": "Local PDF error",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "vv.",
+    "evangelios.markDoneBtn": "Mark read",
+    "evangelios.markedDoneBtn": "Read",
+    "evangelios.shareBtn": "Share",
+    "evangelios.copiedLink": "Link copied",
+    "evangelios.retellFallback": "Retell"
   }
 }

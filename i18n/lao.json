@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "ໜ້າ",
     "evangelios.sheetsUnit": "ໃບ",
     "evangelios.impositionTableTitle": "ຕາຕະລາງພັບ 4N",
-    "evangelios.recommendLibro1N": "ແນະນຳ 1..N"
+    "evangelios.recommendLibro1N": "ແນະນຳ 1..N",
+    "evangelios.noWorker": "ບໍ່ມີຕົວປະມວນຜົນອອບໄລນ໌",
+    "evangelios.wasmError": "ຂໍ້ຜິດພາດ PDF ທ້ອງຖິ່ນ",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "ຂໍ້",
+    "evangelios.markDoneBtn": "ໝາຍວ່າອ່ານແລ້ວ",
+    "evangelios.markedDoneBtn": "ອ່ານແລ້ວ",
+    "evangelios.shareBtn": "ແບ່ງປັນ",
+    "evangelios.copiedLink": "ສຳເນົາລິ້ງແລ້ວ",
+    "evangelios.retellFallback": "ເລົ່າຄືນ"
   }
 }

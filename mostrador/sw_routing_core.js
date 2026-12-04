@@ -4,7 +4,7 @@
 // Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 + HIG16 + D14-SEO + OLA-INB1 (v66).
 // ============================================================================
 
-export const CACHE_NAME = "ekovoz-mostrador-v69";
+export const CACHE_NAME = "ekovoz-mostrador-v70";
 export const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 export const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -76,6 +76,7 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/evangelios_v2_print_sheet.js",
   "/mostrador/evangelios_v2_render.js",
   "/mostrador/evangelios_v2_stage.js",
+  "/mostrador/evangelios_v2_wasm_export.js",
   "/mostrador/uax24_script_core.js",
   "/mostrador/orthography_wfst.js",
   "/mostrador/diachronic_register.js",

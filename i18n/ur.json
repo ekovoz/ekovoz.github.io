@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "ص.",
     "evangelios.sheetsUnit": "شیٹ",
     "evangelios.impositionTableTitle": "4N شیٹ ترتیب",
-    "evangelios.recommendLibro1N": "کتاب 1..N بہتر ہے"
+    "evangelios.recommendLibro1N": "کتاب 1..N بہتر ہے",
+    "evangelios.noWorker": "آف لائن ورکر دستیاب نہیں",
+    "evangelios.wasmError": "مقامی PDF خرابی",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "آیات",
+    "evangelios.markDoneBtn": "پڑھا ہوا نشان لگائیں",
+    "evangelios.markedDoneBtn": "پڑھا گیا",
+    "evangelios.shareBtn": "شیئر کریں",
+    "evangelios.copiedLink": "لنک کاپی ہو گیا",
+    "evangelios.retellFallback": "دوبارہ بیان کریں"
   }
 }

@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "पृ.",
     "evangelios.sheetsUnit": "शीट",
     "evangelios.impositionTableTitle": "4N शीट क्रम",
-    "evangelios.recommendLibro1N": "पुस्तक 1..N बेहतर"
+    "evangelios.recommendLibro1N": "पुस्तक 1..N बेहतर",
+    "evangelios.noWorker": "ऑफ़लाइन वर्कर उपलब्ध नहीं",
+    "evangelios.wasmError": "स्थानीय PDF त्रुटि",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "पद",
+    "evangelios.markDoneBtn": "पढ़ा चिह्नित करें",
+    "evangelios.markedDoneBtn": "पढ़ा गया",
+    "evangelios.shareBtn": "साझा करें",
+    "evangelios.copiedLink": "लिंक कॉपी हुआ",
+    "evangelios.retellFallback": "फिर से सुनाएँ"
   }
 }

@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "页",
     "evangelios.sheetsUnit": "张",
     "evangelios.impositionTableTitle": "4N 拼版表",
-    "evangelios.recommendLibro1N": "建议用全册 1..N"
+    "evangelios.recommendLibro1N": "建议用全册 1..N",
+    "evangelios.noWorker": "离线生成组件不可用",
+    "evangelios.wasmError": "本地 PDF 生成错误",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "节",
+    "evangelios.markDoneBtn": "标记已读",
+    "evangelios.markedDoneBtn": "已读",
+    "evangelios.shareBtn": "分享",
+    "evangelios.copiedLink": "链接已复制",
+    "evangelios.retellFallback": "复述"
   }
 }

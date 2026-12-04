@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "p.",
     "evangelios.sheetsUnit": "feuilles",
     "evangelios.impositionTableTitle": "Imposition 4N",
-    "evangelios.recommendLibro1N": "préférer Livre 1..N"
+    "evangelios.recommendLibro1N": "préférer Livre 1..N",
+    "evangelios.noWorker": "Moteur hors ligne indisponible",
+    "evangelios.wasmError": "Erreur PDF local",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "vv.",
+    "evangelios.markDoneBtn": "Marquer lu",
+    "evangelios.markedDoneBtn": "Lu",
+    "evangelios.shareBtn": "Partager",
+    "evangelios.copiedLink": "Lien copié",
+    "evangelios.retellFallback": "Raconter"
   }
 }

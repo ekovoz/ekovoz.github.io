@@ -4,6 +4,7 @@
 // ============================================================================
 
 import { humanizeTechnicalCode, isExpertVocabularyEnabled } from "./human_labels.js";
+import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_core.js";
 
 /**
  * Traduce los rótulos estáticos del cromo bilingüe y obras hermanas cuando cambia `uiLocale` (`D6-R41` / `D8-R38`).
@@ -107,6 +108,6 @@ export function applyStaticChromeTranslations(targetDoc, uiLocale = "es", state 
       : "Ver sustituciones 1909 → Siglo XXI en este capítulo";
   }
   if (state && typeof state.hydrateEvangeliosSection === "function" && state.activeWork === "evangelios") {
-    state.hydrateEvangeliosSection(state.evangeliosQuarter || "T1", state.evangeliosEncounterId || (state.evangeliosWeekId && state.evangeliosWeekId !== "work" ? state.evangeliosWeekId : ""));
+    state.hydrateEvangeliosSection(...resolveEvangeliosRehydrateTarget(state));
   }
 }

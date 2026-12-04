@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "uk.",
     "evangelios.sheetsUnit": "karatasi",
     "evangelios.impositionTableTitle": "Mpangilio wa kurasa 4N",
-    "evangelios.recommendLibro1N": "tumia Kitabu 1..N"
+    "evangelios.recommendLibro1N": "tumia Kitabu 1..N",
+    "evangelios.noWorker": "Kichakataji cha nje ya mtandao hakipo",
+    "evangelios.wasmError": "Hitilafu ya PDF ya ndani",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "aya",
+    "evangelios.markDoneBtn": "Weka alama imesomwa",
+    "evangelios.markedDoneBtn": "Imesomwa",
+    "evangelios.shareBtn": "Shiriki",
+    "evangelios.copiedLink": "Kiungo kimenakiliwa",
+    "evangelios.retellFallback": "Simulia tena"
   }
 }

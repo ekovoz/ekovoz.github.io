@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "စာ.",
     "evangelios.sheetsUnit": "ရွက်",
     "evangelios.impositionTableTitle": "4N စာရွက်စီစဉ်ပုံ",
-    "evangelios.recommendLibro1N": "စာအုပ် 1..N ပိုကောင်း"
+    "evangelios.recommendLibro1N": "စာအုပ် 1..N ပိုကောင်း",
+    "evangelios.noWorker": "အော့ဖ်လိုင်း PDF စက် မရနိုင်ပါ",
+    "evangelios.wasmError": "PDF ဖန်တီးမှု အမှား",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "ငယ်",
+    "evangelios.markDoneBtn": "ဖတ်ပြီးမှတ်မည်",
+    "evangelios.markedDoneBtn": "ဖတ်ပြီး",
+    "evangelios.shareBtn": "မျှဝေမည်",
+    "evangelios.copiedLink": "လင့်ခ် ကူးပြီးပါပြီ",
+    "evangelios.retellFallback": "ပြန်ပြောပြပါ"
   }
 }

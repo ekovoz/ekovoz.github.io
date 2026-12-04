@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "쪽",
     "evangelios.sheetsUnit": "장",
     "evangelios.impositionTableTitle": "4N 용지 배열",
-    "evangelios.recommendLibro1N": "책자 1..N 권장"
+    "evangelios.recommendLibro1N": "책자 1..N 권장",
+    "evangelios.noWorker": "오프라인 작업기를 사용할 수 없음",
+    "evangelios.wasmError": "로컬 PDF 오류",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "절",
+    "evangelios.markDoneBtn": "읽음 표시",
+    "evangelios.markedDoneBtn": "읽음",
+    "evangelios.shareBtn": "공유",
+    "evangelios.copiedLink": "링크 복사됨",
+    "evangelios.retellFallback": "다시 말하기"
   }
 }

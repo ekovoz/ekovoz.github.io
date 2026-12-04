@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "頁",
     "evangelios.sheetsUnit": "枚",
     "evangelios.impositionTableTitle": "4N面付け表",
-    "evangelios.recommendLibro1N": "冊子 1..N 推奨"
+    "evangelios.recommendLibro1N": "冊子 1..N 推奨",
+    "evangelios.noWorker": "オフライン変換を利用できません",
+    "evangelios.wasmError": "PDF生成エラー",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "節",
+    "evangelios.markDoneBtn": "既読にする",
+    "evangelios.markedDoneBtn": "既読",
+    "evangelios.shareBtn": "共有",
+    "evangelios.copiedLink": "リンクをコピーしました",
+    "evangelios.retellFallback": "語り直す"
   }
 }

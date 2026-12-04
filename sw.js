@@ -2,7 +2,7 @@
 // Cero sentencias ESM `export`/`import` para registro clásico universal; lógica pura espejo de `web/mostrador/sw_routing_core.js`.
 // Opt-in persistido en CacheStorage para sobrevivir la suspensión efímera de 30s; fallback HTML restringido a `mode === "navigate"`.
 
-const CACHE_NAME = "ekovoz-mostrador-v69";
+const CACHE_NAME = "ekovoz-mostrador-v70";
 const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -74,6 +74,7 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/evangelios_v2_print_sheet.js",
   "/mostrador/evangelios_v2_render.js",
   "/mostrador/evangelios_v2_stage.js",
+  "/mostrador/evangelios_v2_wasm_export.js",
   "/mostrador/uax24_script_core.js",
   "/mostrador/orthography_wfst.js",
   "/mostrador/diachronic_register.js",

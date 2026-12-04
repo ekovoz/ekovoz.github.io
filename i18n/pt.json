@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "págs.",
     "evangelios.sheetsUnit": "folhas",
     "evangelios.impositionTableTitle": "Imposição 4N",
-    "evangelios.recommendLibro1N": "convém Livro 1..N"
+    "evangelios.recommendLibro1N": "convém Livro 1..N",
+    "evangelios.noWorker": "Motor offline indisponível",
+    "evangelios.wasmError": "Erro ao gerar PDF",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "vv.",
+    "evangelios.markDoneBtn": "Marcar lido",
+    "evangelios.markedDoneBtn": "Lido",
+    "evangelios.shareBtn": "Compartilhar",
+    "evangelios.copiedLink": "Link copiado",
+    "evangelios.retellFallback": "Recontar"
   }
 }

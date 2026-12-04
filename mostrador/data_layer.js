@@ -27,6 +27,7 @@ import {
   sha256HexFromBytes,
 } from "./data_layer_wasm_codecs.js";
 import { buildCanonical80BlocksPagesIndex } from "./dosis.js";
+import { readCachedBookFromVault, writeCachedBookToVaultWithLru } from "./vault_indexeddb.js";
 import {
   SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
   verifyEd25519ManifestSignature,
@@ -741,13 +742,25 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
       return { status: STATUS.UNAVAILABLE, data: null, reason: "invalid_key" };
     }
     const ekpackResult = await loadBookFromEkpackRange(lang, book);
-    if (ekpackResult.status === STATUS.READY || ekpackResult.reason !== "missing") {
+    if (ekpackResult.status === STATUS.READY) {
+      if (globalThis?.indexedDB) {
+        writeCachedBookToVaultWithLru(lang, book, ekpackResult.data, { provenance: ekpackResult.provenance }).catch(() => {});
+      }
+      return ekpackResult;
+    }
+    if (ekpackResult.reason !== "missing") {
       return ekpackResult;
     }
     if (!source?.isFetchNetworkSource) {
       const mockData = await getJson(`data/text/${lang}/${book}.json`);
       if (mockData && mockData.book === book && mockData.lang === lang) {
         return { status: STATUS.READY, data: mockData, provenance: mockData.provenance };
+      }
+    }
+    if (globalThis?.indexedDB) {
+      const cached = await readCachedBookFromVault(lang, book).catch(() => null);
+      if (cached?.data) {
+        return { status: STATUS.READY, data: cached.data, provenance: cached.provenance || { source: "idb-lru-v3" } };
       }
     }
     return ekpackResult;
@@ -1237,7 +1250,11 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
         const idx = cursor;
         cursor += 1;
         const bk = uniqueBooks[idx];
-        out[bk] = await loadBookText(lang, bk).catch(() => null);
+        const res = await loadBookText(lang, bk).catch(() => null);
+        if (res?.status === STATUS.READY && res.data && globalThis?.indexedDB) {
+          await writeCachedBookToVaultWithLru(lang, bk, res.data, { provenance: res.provenance }).catch(() => {});
+        }
+        out[bk] = res;
       }
     });
     await Promise.all(workers);

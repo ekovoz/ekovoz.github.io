@@ -334,6 +334,15 @@
     "evangelios.pagesUnit": "págs.",
     "evangelios.sheetsUnit": "hojas",
     "evangelios.impositionTableTitle": "Pliegos 4N",
-    "evangelios.recommendLibro1N": "conviene Libro 1..N"
+    "evangelios.recommendLibro1N": "conviene Libro 1..N",
+    "evangelios.noWorker": "Sin worker disponible",
+    "evangelios.wasmError": "Error al compilar PDF",
+    "evangelios.pdfCount": "{n} PDF",
+    "evangelios.versesAbbr": "vv.",
+    "evangelios.markDoneBtn": "Marcar leído",
+    "evangelios.markedDoneBtn": "Leído",
+    "evangelios.shareBtn": "Compartir",
+    "evangelios.copiedLink": "Enlace copiado",
+    "evangelios.retellFallback": "Recontar"
   }
 }
