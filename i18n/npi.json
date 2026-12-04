@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "द्विभाषी",
     "evangelios.bridgeLabel": "सेतु भाषा",
     "evangelios.singleEncBtn": "यो पाठ मात्र",
-    "evangelios.viewPdfBtn": "PDF हेर्नुहोस्"
+    "evangelios.viewPdfBtn": "PDF हेर्नुहोस्",
+    "evangelios.pace1y": "१ वर्ष",
+    "evangelios.pace2y": "२ वर्ष",
+    "evangelios.optsAria": "पढ्ने विकल्प",
+    "evangelios.bookLabel": "सुसमाचार",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "हो",
+    "evangelios.noLabel": "होइन",
+    "evangelios.readyPdfBtn": "तयार PDF",
+    "evangelios.compileLocalBtn": "स्थानीय बनाउनुहोस्",
+    "evangelios.bibleBtn": "बाइबल",
+    "evangelios.excludedNotice": "यस प्याकमा सुसमाचार खण्ड छैन; माथि अर्को भाषा रोज्नुहोस्।",
+    "evangelios.offlineNotice": "यो प्याक अफलाइनका लागि डाउनलोड भएको छैन।",
+    "evangelios.retryBtn": "फेरि प्रयास",
+    "evangelios.diglossicFallbackNotice": "पुल भाषा अफलाइन छ; मुख्य पाठ मात्र देखाइँदैछ।",
+    "evangelios.pagesUnit": "पृ.",
+    "evangelios.sheetsUnit": "पाना",
+    "evangelios.impositionTableTitle": "4N पाना क्रम",
+    "evangelios.recommendLibro1N": "पुस्तक 1..N उपयुक्त"
   }
 }

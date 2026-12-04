@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "دوزبانه",
     "evangelios.bridgeLabel": "زبان واسط",
     "evangelios.singleEncBtn": "فقط همین نشست",
-    "evangelios.viewPdfBtn": "نمایش PDF"
+    "evangelios.viewPdfBtn": "نمایش PDF",
+    "evangelios.pace1y": "۱ سال",
+    "evangelios.pace2y": "۲ سال",
+    "evangelios.optsAria": "تنظیمات خواندن",
+    "evangelios.bookLabel": "انجیل",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "بله",
+    "evangelios.noLabel": "خیر",
+    "evangelios.readyPdfBtn": "PDF آماده",
+    "evangelios.compileLocalBtn": "ساخت محلی",
+    "evangelios.bibleBtn": "کتاب مقدس",
+    "evangelios.excludedNotice": "هنوز بخشی از انجیل‌ها در این بسته نیست؛ زبان دیگری انتخاب کنید.",
+    "evangelios.offlineNotice": "این بسته هنوز برای استفاده آفلاین بارگیری نشده است.",
+    "evangelios.retryBtn": "تلاش دوباره",
+    "evangelios.diglossicFallbackNotice": "زبان واسط آفلاین است؛ فقط متن اصلی نمایش داده می‌شود.",
+    "evangelios.pagesUnit": "ص.",
+    "evangelios.sheetsUnit": "برگ",
+    "evangelios.impositionTableTitle": "چیدمان فرم 4N",
+    "evangelios.recommendLibro1N": "کتاب 1..N بهتر است"
   }
 }

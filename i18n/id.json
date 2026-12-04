@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "Dwibahasa",
     "evangelios.bridgeLabel": "Bahasa jembatan",
     "evangelios.singleEncBtn": "Pertemuan ini saja",
-    "evangelios.viewPdfBtn": "Lihat PDF"
+    "evangelios.viewPdfBtn": "Lihat PDF",
+    "evangelios.pace1y": "1 thn",
+    "evangelios.pace2y": "2 thn",
+    "evangelios.optsAria": "Opsi membaca",
+    "evangelios.bookLabel": "Injil",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "Ya",
+    "evangelios.noLabel": "Tidak",
+    "evangelios.readyPdfBtn": "PDF Siap",
+    "evangelios.compileLocalBtn": "Buat lokal",
+    "evangelios.bibleBtn": "Alkitab",
+    "evangelios.excludedNotice": "Belum ada bagian Injil di paket ini; pilih bahasa lain di atas.",
+    "evangelios.offlineNotice": "Paket Injil ini belum diunduh untuk luring.",
+    "evangelios.retryBtn": "Coba lagi",
+    "evangelios.diglossicFallbackNotice": "Bahasa jembatan luring; hanya menampilkan teks utama.",
+    "evangelios.pagesUnit": "hlm.",
+    "evangelios.sheetsUnit": "lembar",
+    "evangelios.impositionTableTitle": "Imposisi Lembar 4N",
+    "evangelios.recommendLibro1N": "disarankan Buku 1..N"
   }
 }

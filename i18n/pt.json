@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "Diglote",
     "evangelios.bridgeLabel": "Idioma ponte",
     "evangelios.singleEncBtn": "Apenas este encontro",
-    "evangelios.viewPdfBtn": "Ver PDF"
+    "evangelios.viewPdfBtn": "Ver PDF",
+    "evangelios.pace1y": "1 ano",
+    "evangelios.pace2y": "2 anos",
+    "evangelios.optsAria": "Opções de leitura",
+    "evangelios.bookLabel": "Evangelho",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Carta",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Carta",
+    "evangelios.yesLabel": "Sim",
+    "evangelios.noLabel": "Não",
+    "evangelios.readyPdfBtn": "PDF pronto",
+    "evangelios.compileLocalBtn": "Compilar local",
+    "evangelios.bibleBtn": "Bíblia",
+    "evangelios.excludedNotice": "Ainda não há porções dos Evangelhos neste pacote; escolha outro idioma acima.",
+    "evangelios.offlineNotice": "Este pacote ainda não foi baixado offline.",
+    "evangelios.retryBtn": "Tentar novamente",
+    "evangelios.diglossicFallbackNotice": "Idioma ponte offline; exibindo apenas o texto principal.",
+    "evangelios.pagesUnit": "págs.",
+    "evangelios.sheetsUnit": "folhas",
+    "evangelios.impositionTableTitle": "Imposição 4N",
+    "evangelios.recommendLibro1N": "convém Livro 1..N"
   }
 }

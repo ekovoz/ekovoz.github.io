@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "Diglossique",
     "evangelios.bridgeLabel": "Langue pont",
     "evangelios.singleEncBtn": "Cette rencontre",
-    "evangelios.viewPdfBtn": "Voir le PDF"
+    "evangelios.viewPdfBtn": "Voir le PDF",
+    "evangelios.pace1y": "1 an",
+    "evangelios.pace2y": "2 ans",
+    "evangelios.optsAria": "Options de lecture",
+    "evangelios.bookLabel": "Évangile",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Lettre",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Lettre",
+    "evangelios.yesLabel": "Oui",
+    "evangelios.noLabel": "Non",
+    "evangelios.readyPdfBtn": "PDF prêt",
+    "evangelios.compileLocalBtn": "Compiler localement",
+    "evangelios.bibleBtn": "Bible",
+    "evangelios.excludedNotice": "Pas encore de portions des Évangiles dans ce pack ; choisissez une autre langue.",
+    "evangelios.offlineNotice": "Ce pack n'est pas encore téléchargé hors ligne.",
+    "evangelios.retryBtn": "Réessayer",
+    "evangelios.diglossicFallbackNotice": "Langue pont hors ligne ; affichage du texte principal seul.",
+    "evangelios.pagesUnit": "p.",
+    "evangelios.sheetsUnit": "feuilles",
+    "evangelios.impositionTableTitle": "Imposition 4N",
+    "evangelios.recommendLibro1N": "préférer Livre 1..N"
   }
 }

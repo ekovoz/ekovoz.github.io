@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "二言語対照",
     "evangelios.bridgeLabel": "橋渡し言語",
     "evangelios.singleEncBtn": "この回のみ",
-    "evangelios.viewPdfBtn": "PDFを見る"
+    "evangelios.viewPdfBtn": "PDFを見る",
+    "evangelios.pace1y": "1年",
+    "evangelios.pace2y": "2年",
+    "evangelios.optsAria": "表示設定",
+    "evangelios.bookLabel": "福音書",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "はい",
+    "evangelios.noLabel": "いいえ",
+    "evangelios.readyPdfBtn": "PDFを開く",
+    "evangelios.compileLocalBtn": "端末で生成",
+    "evangelios.bibleBtn": "聖書",
+    "evangelios.excludedNotice": "このパックには福音書が含まれていません。上の言語を変更してください。",
+    "evangelios.offlineNotice": "このパックはオフライン用に保存されていません。",
+    "evangelios.retryBtn": "再試行",
+    "evangelios.diglossicFallbackNotice": "補助言語がオフラインのため本文のみ表示しています。",
+    "evangelios.pagesUnit": "頁",
+    "evangelios.sheetsUnit": "枚",
+    "evangelios.impositionTableTitle": "4N面付け表",
+    "evangelios.recommendLibro1N": "冊子 1..N 推奨"
   }
 }

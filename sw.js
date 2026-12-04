@@ -71,6 +71,7 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/ekovoz_typeset_worker.wasm",
   "/mostrador/evangelios.js",
   "/mostrador/evangelios_v2_core.js",
+  "/mostrador/evangelios_v2_print_sheet.js",
   "/mostrador/evangelios_v2_render.js",
   "/mostrador/evangelios_v2_stage.js",
   "/mostrador/uax24_script_core.js",

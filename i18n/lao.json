@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "ສອງພາສາ",
     "evangelios.bridgeLabel": "ພາສາກາງ",
     "evangelios.singleEncBtn": "ສະເພາະບົດນີ້",
-    "evangelios.viewPdfBtn": "ເບິ່ງ PDF"
+    "evangelios.viewPdfBtn": "ເບິ່ງ PDF",
+    "evangelios.pace1y": "1 ປີ",
+    "evangelios.pace2y": "2 ປີ",
+    "evangelios.optsAria": "ຕົວເລືອກການອ່ານ",
+    "evangelios.bookLabel": "ພຣະກິດຕິຄຸນ",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "ແມ່ນ",
+    "evangelios.noLabel": "ບໍ່",
+    "evangelios.readyPdfBtn": "PDF ພ້ອມ",
+    "evangelios.compileLocalBtn": "ສ້າງໃນເຄື່ອງ",
+    "evangelios.bibleBtn": "ພຣະຄຳພີ",
+    "evangelios.excludedNotice": "ຍັງບໍ່ມີພຣະກິດຕິຄຸນໃນຊຸດນີ້; ກະລຸນາເລືອກພາສາອື່ນ.",
+    "evangelios.offlineNotice": "ຊຸດນີ້ຍັງບໍ່ໄດ້ດາວໂຫຼດແບບອອບໄລນ໌.",
+    "evangelios.retryBtn": "ລອງໃໝ່",
+    "evangelios.diglossicFallbackNotice": "ພາສາຂົວຕໍ່ອອບໄລນ໌; ສະແດງພຽງພາສາຫຼັກ.",
+    "evangelios.pagesUnit": "ໜ້າ",
+    "evangelios.sheetsUnit": "ໃບ",
+    "evangelios.impositionTableTitle": "ຕາຕະລາງພັບ 4N",
+    "evangelios.recommendLibro1N": "ແນະນຳ 1..N"
   }
 }

@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "ثنائي اللغة",
     "evangelios.bridgeLabel": "اللغة الوسيطة",
     "evangelios.singleEncBtn": "هذا اللقاء فقط",
-    "evangelios.viewPdfBtn": "عرض PDF"
+    "evangelios.viewPdfBtn": "عرض PDF",
+    "evangelios.pace1y": "سنة 1",
+    "evangelios.pace2y": "سنتان",
+    "evangelios.optsAria": "خيارات القراءة",
+    "evangelios.bookLabel": "الإنجيل",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "نعم",
+    "evangelios.noLabel": "لا",
+    "evangelios.readyPdfBtn": "PDF جاهز",
+    "evangelios.compileLocalBtn": "إنشاء محلي",
+    "evangelios.bibleBtn": "الكتاب المقدس",
+    "evangelios.excludedNotice": "لا توجد أسفار أناجيل في هذه الحزمة بعد؛ اختر لغة أخرى أعلاه.",
+    "evangelios.offlineNotice": "هذه الحزمة غير متوفرة دون اتصال بعد.",
+    "evangelios.retryBtn": "إعادة المحاولة",
+    "evangelios.diglossicFallbackNotice": "اللغة الوسيطة غير متوفرة دون اتصال؛ يُعرض النص الرئيسي فقط.",
+    "evangelios.pagesUnit": "ص.",
+    "evangelios.sheetsUnit": "ورقة",
+    "evangelios.impositionTableTitle": "ترتيب ملازم 4N",
+    "evangelios.recommendLibro1N": "يُفضّل كتاب 1..N"
   }
 }

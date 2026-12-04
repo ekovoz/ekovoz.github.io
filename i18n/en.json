@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "Diglossic",
     "evangelios.bridgeLabel": "Bridge",
     "evangelios.singleEncBtn": "This encounter",
-    "evangelios.viewPdfBtn": "View PDF"
+    "evangelios.viewPdfBtn": "View PDF",
+    "evangelios.pace1y": "1 yr",
+    "evangelios.pace2y": "2 yrs",
+    "evangelios.optsAria": "Reading options",
+    "evangelios.bookLabel": "Gospel",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "Yes",
+    "evangelios.noLabel": "No",
+    "evangelios.readyPdfBtn": "Ready PDF",
+    "evangelios.compileLocalBtn": "Compile locally",
+    "evangelios.bibleBtn": "Bible",
+    "evangelios.excludedNotice": "No Gospel portions in this pack yet; switch language above.",
+    "evangelios.offlineNotice": "This Gospel pack is not downloaded offline yet.",
+    "evangelios.retryBtn": "Retry",
+    "evangelios.diglossicFallbackNotice": "Bridge pack offline; showing primary language only.",
+    "evangelios.pagesUnit": "pp.",
+    "evangelios.sheetsUnit": "sheets",
+    "evangelios.impositionTableTitle": "4N Sheet Imposition",
+    "evangelios.recommendLibro1N": "use Book 1..N"
   }
 }

@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "دو لسانی",
     "evangelios.bridgeLabel": "رابطہ زبان",
     "evangelios.singleEncBtn": "صرف یہ سبق",
-    "evangelios.viewPdfBtn": "PDF دیکھیں"
+    "evangelios.viewPdfBtn": "PDF دیکھیں",
+    "evangelios.pace1y": "1 سال",
+    "evangelios.pace2y": "2 سال",
+    "evangelios.optsAria": "مطالعہ کی ترتیبات",
+    "evangelios.bookLabel": "انجیل",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "ہاں",
+    "evangelios.noLabel": "نہیں",
+    "evangelios.readyPdfBtn": "تیار PDF",
+    "evangelios.compileLocalBtn": "مقامی طور پر بنائیں",
+    "evangelios.bibleBtn": "بائبل",
+    "evangelios.excludedNotice": "اس پیک میں ابھی اناجیل کے حصے موجود نہیں؛ اوپر دوسری زبان منتخب کریں۔",
+    "evangelios.offlineNotice": "یہ پیک ابھی آف لائن کے لیے ڈاؤن لوڈ نہیں ہوا۔",
+    "evangelios.retryBtn": "دوبارہ کوشش کریں",
+    "evangelios.diglossicFallbackNotice": "رابطہ زبان آف لائن ہے؛ صرف بنیادی متن دکھایا جا رہا ہے۔",
+    "evangelios.pagesUnit": "ص.",
+    "evangelios.sheetsUnit": "شیٹ",
+    "evangelios.impositionTableTitle": "4N شیٹ ترتیب",
+    "evangelios.recommendLibro1N": "کتاب 1..N بہتر ہے"
   }
 }

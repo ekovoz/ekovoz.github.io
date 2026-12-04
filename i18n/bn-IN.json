@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "দ্বিভাষিক",
     "evangelios.bridgeLabel": "সেতু ভাষা",
     "evangelios.singleEncBtn": "শুধু এই পাঠ",
-    "evangelios.viewPdfBtn": "PDF দেখুন"
+    "evangelios.viewPdfBtn": "PDF দেখুন",
+    "evangelios.pace1y": "১ বছর",
+    "evangelios.pace2y": "২ বছর",
+    "evangelios.optsAria": "পড়ার বিকল্প",
+    "evangelios.bookLabel": "সুসমাচার",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "হ্যাঁ",
+    "evangelios.noLabel": "না",
+    "evangelios.readyPdfBtn": "প্রস্তুত PDF",
+    "evangelios.compileLocalBtn": "স্থানীয়ভাবে তৈরি করুন",
+    "evangelios.bibleBtn": "বাইবেল",
+    "evangelios.excludedNotice": "এই প্যাকে এখনও সুসমাচারের অংশ নেই; উপরে অন্য ভাষা বেছে নিন।",
+    "evangelios.offlineNotice": "এই সুসমাচার প্যাকটি এখনও অফলাইনে ডাউনলোড করা হয়নি।",
+    "evangelios.retryBtn": "আবার চেষ্টা করুন",
+    "evangelios.diglossicFallbackNotice": "সেতু ভাষা অফলাইন; কেবল মূল পাঠ দেখানো হচ্ছে।",
+    "evangelios.pagesUnit": "পৃ.",
+    "evangelios.sheetsUnit": "পাতা",
+    "evangelios.impositionTableTitle": "4N শীট বিন্যাস",
+    "evangelios.recommendLibro1N": "বই 1..N ব্যবহার ভালো"
   }
 }

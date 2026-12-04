@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "နှစ်ဘာသာ",
     "evangelios.bridgeLabel": "ကြားခံဘာသာ",
     "evangelios.singleEncBtn": "ဤသင်ခန်းစာသာ",
-    "evangelios.viewPdfBtn": "PDF ကြည့်ရန်"
+    "evangelios.viewPdfBtn": "PDF ကြည့်ရန်",
+    "evangelios.pace1y": "၁ နှစ်",
+    "evangelios.pace2y": "၂ နှစ်",
+    "evangelios.optsAria": "ဖတ်ရှုမှု ရွေးချယ်စရာ",
+    "evangelios.bookLabel": "ခရစ်ဝင်ကျမ်း",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "ဟုတ်",
+    "evangelios.noLabel": "မဟုတ်",
+    "evangelios.readyPdfBtn": "အသင့် PDF",
+    "evangelios.compileLocalBtn": "စက်တွင်း ထုတ်မည်",
+    "evangelios.bibleBtn": "သမ္မာကျမ်းစာ",
+    "evangelios.excludedNotice": "ဤအထုပ်တွင် ခရစ်ဝင်ကျမ်းမပါသေးပါ; အပေါ်တွင် အခြားဘာသာရွေးပါ။",
+    "evangelios.offlineNotice": "ဤအထုပ်ကို အော့ဖ်လိုင်းအတွက် မဒေါင်းရသေးပါ။",
+    "evangelios.retryBtn": "ထပ်ကြိုးစား",
+    "evangelios.diglossicFallbackNotice": "ကြားခံဘာသာ အော့ဖ်လိုင်းဖြစ်နေ၍ မူလစာသားသာ ပြထားသည်။",
+    "evangelios.pagesUnit": "စာ.",
+    "evangelios.sheetsUnit": "ရွက်",
+    "evangelios.impositionTableTitle": "4N စာရွက်စီစဉ်ပုံ",
+    "evangelios.recommendLibro1N": "စာအုပ် 1..N ပိုကောင်း"
   }
 }

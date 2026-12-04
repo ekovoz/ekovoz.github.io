@@ -183,15 +183,15 @@ export function bindSisterWorksStageEvents(ctx = {}) {
         state.evangeliosWeekId = String(weekId || "");
         syncUrlFromState?.(targetDoc, { push: Boolean(push) });
       },
-      onChangeLang: async (newLang) => {
+      onChangeLang: async (newLang, targetEnc = "") => {
         const nextL = String(newLang || "").trim();
-        if (!nextL || nextL === state.lang) return;
+        if (!nextL || (nextL === state.lang && !targetEnc)) return;
         state.lang = nextL;
         state.evangeliosLang = nextL;
-        state.evangeliosEncounterId = "";
+        state.evangeliosEncounterId = String(targetEnc || "");
         state.evangeliosWeekId = "";
         syncUrlFromState?.(targetDoc, { push: true });
-        await hydrateEvangeliosSection("", "");
+        await hydrateEvangeliosSection("", state.evangeliosEncounterId);
       },
       onOpenBible: async (refStr) => {
         const parsed = parseBiblicalCoordinateReference(refStr);

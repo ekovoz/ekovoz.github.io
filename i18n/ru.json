@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "Двуязычный",
     "evangelios.bridgeLabel": "Язык-мост",
     "evangelios.singleEncBtn": "Только эта встреча",
-    "evangelios.viewPdfBtn": "Открыть PDF"
+    "evangelios.viewPdfBtn": "Открыть PDF",
+    "evangelios.pace1y": "1 год",
+    "evangelios.pace2y": "2 года",
+    "evangelios.optsAria": "Настройки чтения",
+    "evangelios.bookLabel": "Евангелие",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "Да",
+    "evangelios.noLabel": "Нет",
+    "evangelios.readyPdfBtn": "Готовый PDF",
+    "evangelios.compileLocalBtn": "Собрать локально",
+    "evangelios.bibleBtn": "Библия",
+    "evangelios.excludedNotice": "В этом пакете ещё нет отрывков Евангелий; выберите другой язык выше.",
+    "evangelios.offlineNotice": "Этот пакет ещё не загружен для работы офлайн.",
+    "evangelios.retryBtn": "Повторить",
+    "evangelios.diglossicFallbackNotice": "Второй язык недоступен офлайн; показан только основной текст.",
+    "evangelios.pagesUnit": "стр.",
+    "evangelios.sheetsUnit": "листов",
+    "evangelios.impositionTableTitle": "Спуск полос 4N",
+    "evangelios.recommendLibro1N": "лучше Книга 1..N"
   }
 }

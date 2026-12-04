@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "Çift dilli",
     "evangelios.bridgeLabel": "Köprü dil",
     "evangelios.singleEncBtn": "Yalnızca bu buluşma",
-    "evangelios.viewPdfBtn": "PDF'yi Görüntüle"
+    "evangelios.viewPdfBtn": "PDF'yi Görüntüle",
+    "evangelios.pace1y": "1 yıl",
+    "evangelios.pace2y": "2 yıl",
+    "evangelios.optsAria": "Okuma seçenekleri",
+    "evangelios.bookLabel": "İncil",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "Evet",
+    "evangelios.noLabel": "Hayır",
+    "evangelios.readyPdfBtn": "Hazır PDF",
+    "evangelios.compileLocalBtn": "Yerel oluştur",
+    "evangelios.bibleBtn": "Kutsal Kitap",
+    "evangelios.excludedNotice": "Bu pakette henüz İncil bölümleri yok; yukarıdan başka dil seçin.",
+    "evangelios.offlineNotice": "Bu paket henüz çevrimdışı kullanım için indirilmedi.",
+    "evangelios.retryBtn": "Yeniden dene",
+    "evangelios.diglossicFallbackNotice": "Köprü dili çevrimdışı; yalnızca ana metin gösteriliyor.",
+    "evangelios.pagesUnit": "s.",
+    "evangelios.sheetsUnit": "yaprak",
+    "evangelios.impositionTableTitle": "4N Forma Düzeni",
+    "evangelios.recommendLibro1N": "Kitap 1..N önerilir"
   }
 }

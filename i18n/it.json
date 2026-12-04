@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "Diglossico",
     "evangelios.bridgeLabel": "Lingua ponte",
     "evangelios.singleEncBtn": "Solo questo incontro",
-    "evangelios.viewPdfBtn": "Vedi PDF"
+    "evangelios.viewPdfBtn": "Vedi PDF",
+    "evangelios.pace1y": "1 anno",
+    "evangelios.pace2y": "2 anni",
+    "evangelios.optsAria": "Opzioni di lettura",
+    "evangelios.bookLabel": "Vangelo",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "Sì",
+    "evangelios.noLabel": "No",
+    "evangelios.readyPdfBtn": "PDF pronto",
+    "evangelios.compileLocalBtn": "Compila in locale",
+    "evangelios.bibleBtn": "Bibbia",
+    "evangelios.excludedNotice": "Nessuna porzione dei Vangeli in questo pacchetto; scegli un'altra lingua.",
+    "evangelios.offlineNotice": "Questo pacchetto non è ancora scaricato offline.",
+    "evangelios.retryBtn": "Riprova",
+    "evangelios.diglossicFallbackNotice": "Lingua ponte offline; mostro solo la lingua principale.",
+    "evangelios.pagesUnit": "pp.",
+    "evangelios.sheetsUnit": "fogli",
+    "evangelios.impositionTableTitle": "Imposizione fogli 4N",
+    "evangelios.recommendLibro1N": "consigliato Libro 1..N"
   }
 }

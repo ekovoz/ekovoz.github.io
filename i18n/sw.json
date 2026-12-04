@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "Lugha mbili",
     "evangelios.bridgeLabel": "Lugha ya daraja",
     "evangelios.singleEncBtn": "Somo hili pekee",
-    "evangelios.viewPdfBtn": "Tazama PDF"
+    "evangelios.viewPdfBtn": "Tazama PDF",
+    "evangelios.pace1y": "Mwaka 1",
+    "evangelios.pace2y": "Miaka 2",
+    "evangelios.optsAria": "Chaguo za kusoma",
+    "evangelios.bookLabel": "Injili",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "Ndiyo",
+    "evangelios.noLabel": "Hapana",
+    "evangelios.readyPdfBtn": "PDF Tayari",
+    "evangelios.compileLocalBtn": "Tengeneza hapa",
+    "evangelios.bibleBtn": "Biblia",
+    "evangelios.excludedNotice": "Hakuna sehemu za Injili katika kifurushi hiki bado; chagua lugha nyingine.",
+    "evangelios.offlineNotice": "Kifurushi hiki bado hakijapakuliwa nje ya mtandao.",
+    "evangelios.retryBtn": "Jaribu tena",
+    "evangelios.diglossicFallbackNotice": "Lugha ya daraja iko nje ya mtandao; inaonyesha maandishi makuu pekee.",
+    "evangelios.pagesUnit": "uk.",
+    "evangelios.sheetsUnit": "karatasi",
+    "evangelios.impositionTableTitle": "Mpangilio wa kurasa 4N",
+    "evangelios.recommendLibro1N": "tumia Kitabu 1..N"
   }
 }

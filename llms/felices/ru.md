@@ -5,7 +5,7 @@ language: ru
 direction: ltr
 total_plates: 27
 license: CC-BY-SA-4.0
-canonical_url: https://ekovoz.github.io/ru/
+canonical_url: https://ekovoz.org/ru//
 ---
 
 # Los Felices del Señor Jesús (Ruso)

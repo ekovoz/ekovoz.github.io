@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "双语对照",
     "evangelios.bridgeLabel": "桥梁语言",
     "evangelios.singleEncBtn": "仅本课",
-    "evangelios.viewPdfBtn": "查看 PDF"
+    "evangelios.viewPdfBtn": "查看 PDF",
+    "evangelios.pace1y": "1年",
+    "evangelios.pace2y": "2年",
+    "evangelios.optsAria": "阅读设置",
+    "evangelios.bookLabel": "福音书",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "是",
+    "evangelios.noLabel": "否",
+    "evangelios.readyPdfBtn": "就绪 PDF",
+    "evangelios.compileLocalBtn": "本地生成",
+    "evangelios.bibleBtn": "圣经",
+    "evangelios.excludedNotice": "此语言包暂无福音书节选；请在上方切换语言。",
+    "evangelios.offlineNotice": "此福音书语言包尚未离线下载。",
+    "evangelios.retryBtn": "重试",
+    "evangelios.diglossicFallbackNotice": "桥梁语言离线；仅显示主语言正文。",
+    "evangelios.pagesUnit": "页",
+    "evangelios.sheetsUnit": "张",
+    "evangelios.impositionTableTitle": "4N 拼版表",
+    "evangelios.recommendLibro1N": "建议用全册 1..N"
   }
 }

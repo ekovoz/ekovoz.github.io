@@ -168,7 +168,7 @@ export const WORK_SURFACE_CONTRACT = Object.freeze({
   }),
   evangelios: Object.freeze({
     workId: "evangelios",
-    releaseStage: "draft", // INTENCIONAL (R11): solo ?preview=1
+    releaseStage: "public",
     availableDoors: Object.freeze([]),
     showBibleCorpusTabs: false,
     showBibleRegisterSelector: false,

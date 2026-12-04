@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "Harsuna biyu",
     "evangelios.bridgeLabel": "Harshen gada",
     "evangelios.singleEncBtn": "Wannan taro kaɗai",
-    "evangelios.viewPdfBtn": "Duba PDF"
+    "evangelios.viewPdfBtn": "Duba PDF",
+    "evangelios.pace1y": "Shekara 1",
+    "evangelios.pace2y": "Shekara 2",
+    "evangelios.optsAria": "Zaɓuɓɓukan karatu",
+    "evangelios.bookLabel": "Linjila",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "I",
+    "evangelios.noLabel": "A'a",
+    "evangelios.readyPdfBtn": "PDF a shirye",
+    "evangelios.compileLocalBtn": "Haɗa a nan",
+    "evangelios.bibleBtn": "Littafi Mai Tsarki",
+    "evangelios.excludedNotice": "Babu sashen Linjila a wannan kunshin tukuna; zaɓi wani harshe a sama.",
+    "evangelios.offlineNotice": "Ba a sauke wannan kunshin ba don amfani ba tare da intanet ba.",
+    "evangelios.retryBtn": "Sake gwadawa",
+    "evangelios.diglossicFallbackNotice": "Harshen gada ba ya nan ba tare da intanet ba; ana nuna babban rubutu kawai.",
+    "evangelios.pagesUnit": "sh.",
+    "evangelios.sheetsUnit": "takardu",
+    "evangelios.impositionTableTitle": "Tsarin takarda 4N",
+    "evangelios.recommendLibro1N": "Littafi 1..N ya fi kyau"
   }
 }

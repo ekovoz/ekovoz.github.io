@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "Diglósico",
     "evangelios.bridgeLabel": "Puente",
     "evangelios.singleEncBtn": "Solo este encuentro",
-    "evangelios.viewPdfBtn": "Ver PDF"
+    "evangelios.viewPdfBtn": "Ver PDF",
+    "evangelios.pace1y": "1 año",
+    "evangelios.pace2y": "2 años",
+    "evangelios.optsAria": "Opciones de lectura",
+    "evangelios.bookLabel": "Evangelio",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Carta",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Carta",
+    "evangelios.yesLabel": "Sí",
+    "evangelios.noLabel": "No",
+    "evangelios.readyPdfBtn": "PDF · 1 clic",
+    "evangelios.compileLocalBtn": "Compilar local",
+    "evangelios.bibleBtn": "Biblia",
+    "evangelios.excludedNotice": "Aún no hay porciones de Evangelios en este paquete; elige otro idioma arriba.",
+    "evangelios.offlineNotice": "Este paquete aún no está descargado sin conexión.",
+    "evangelios.retryBtn": "Reintentar",
+    "evangelios.diglossicFallbackNotice": "Idioma puente sin conexión; mostrando solo el texto principal.",
+    "evangelios.pagesUnit": "págs.",
+    "evangelios.sheetsUnit": "hojas",
+    "evangelios.impositionTableTitle": "Pliegos 4N",
+    "evangelios.recommendLibro1N": "conviene Libro 1..N"
   }
 }

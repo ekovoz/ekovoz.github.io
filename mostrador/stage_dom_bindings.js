@@ -767,6 +767,10 @@ export function bindStageDomEvents(ctx = {}) {
     filterCorpusLanguageDrawerByWork(cleanWork, docRef, getEl);
     closeAppearancePopover();
 
+    const hadExplicitEvaCoord = Boolean(
+      (state.evangeliosEncounterId && String(state.evangeliosEncounterId).trim())
+      || (state.evangeliosWeekId && state.evangeliosWeekId !== "work"),
+    );
     const projected = projectCrossWorkCoordinate({
       fromWork: prevWork,
       toWork: cleanWork,
@@ -775,7 +779,7 @@ export function bindStageDomEvents(ctx = {}) {
       verse: state.verse,
       plateIndex: state.activePlateIndex ?? getActivePlateIndex(),
       dichaIndex: state.activeDichaIndex,
-      weekId: state.evangeliosWeekId || "s01",
+      weekId: hadExplicitEvaCoord ? state.evangeliosWeekId : "",
       evangeliosQuarter: state.evangeliosQuarter || "T1",
     });
     state.book = projected.book;
@@ -783,11 +787,14 @@ export function bindStageDomEvents(ctx = {}) {
     state.verse = projected.verse;
     state.activePlateIndex = projected.plateIndex;
     state.activeDichaIndex = projected.felicesDicha;
-    state.evangeliosWeekId = projected.evangeliosWeekId;
+    state.evangeliosWeekId = cleanWork === "evangelios" && !hadExplicitEvaCoord ? "" : projected.evangeliosWeekId;
     state.evangeliosQuarter = projected.evangeliosQuarter;
 
     if (cleanWork === "evangelios" && typeof hydrateEvangeliosSection === "function") {
-      await hydrateEvangeliosSection(state.evangeliosQuarter || "T1", state.evangeliosWeekId || "s01");
+      await hydrateEvangeliosSection(
+        state.evangeliosQuarter || "T1",
+        hadExplicitEvaCoord ? (state.evangeliosEncounterId || state.evangeliosWeekId || "") : "",
+      );
     } else if (cleanWork === "felices") {
       setActivePlateIndex(state.activePlateIndex ?? 24, docRef);
     } else if (cleanWork === "biblia") {

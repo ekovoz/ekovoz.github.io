@@ -313,6 +313,27 @@
     "evangelios.diglossicLabel": "Song ngữ",
     "evangelios.bridgeLabel": "Ngôn ngữ cầu nối",
     "evangelios.singleEncBtn": "Chỉ bài này",
-    "evangelios.viewPdfBtn": "Xem PDF"
+    "evangelios.viewPdfBtn": "Xem PDF",
+    "evangelios.pace1y": "1 năm",
+    "evangelios.pace2y": "2 năm",
+    "evangelios.optsAria": "Tùy chọn đọc",
+    "evangelios.bookLabel": "Phúc Âm",
+    "evangelios.formatBookA4": "1..N A4",
+    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.format4nA4": "4N A4",
+    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.yesLabel": "Có",
+    "evangelios.noLabel": "Không",
+    "evangelios.readyPdfBtn": "PDF sẵn sàng",
+    "evangelios.compileLocalBtn": "Tạo tại máy",
+    "evangelios.bibleBtn": "Kinh Thánh",
+    "evangelios.excludedNotice": "Gói này chưa có phần Phúc Âm; hãy chọn ngôn ngữ khác ở trên.",
+    "evangelios.offlineNotice": "Gói này chưa được tải xuống để dùng ngoại tuyến.",
+    "evangelios.retryBtn": "Thử lại",
+    "evangelios.diglossicFallbackNotice": "Ngôn ngữ cầu nối đang ngoại tuyến; chỉ hiển thị văn bản chính.",
+    "evangelios.pagesUnit": "tr.",
+    "evangelios.sheetsUnit": "tờ",
+    "evangelios.impositionTableTitle": "Sắp trang 4N",
+    "evangelios.recommendLibro1N": "nên dùng Sách 1..N"
   }
 }
