@@ -399,14 +399,14 @@ test_name = "D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_b
 exposure_tier = "drawer-secondary"
 [capability.evangelios_polyglot_7_lang_selector]
 surface       = "public-ui"
-release_stage = "draft"
-selector      = "#evangeliosLangSelect"
-module        = "mostrador.js"
-handler       = "hydrateEvangeliosSection"
+release_stage = "public"
+selector      = "#evangeliosV2Host"
+module        = "mostrador/evangelios_v2_stage.js"
+handler       = "mountEvangeliosV2Stage"
 test_file     = "mostrador/tribunal_packs_crypto.test.mjs"
 test_name     = "D1_to_D10_A_plus_ARB_EKOVOZ_61_triple_provenance_closure_and_full_backend_ui_parity"
 
-exposure_tier = "draft-maintainer-gated"
+exposure_tier = "drawer-secondary"
 [capability.bible_chapter_pericopes_ribbon]
 surface   = "public-ui"
 selector  = "#bibleChapterPericopesRibbon"
@@ -509,14 +509,14 @@ test_name = "SLICE_R3_03_04_bn_bd_localized_svg_plate_spanish_label_and_dicha_co
 exposure_tier = "drawer-secondary"
 [capability.evangelios_unified_header_and_print]
 surface       = "public-ui"
-release_stage = "draft"
-selector      = "#sovereignCorpusLangBtn"
-module        = "mostrador/sister_works_controller.js"
-handler       = "renderEvangeliosStageCardHtml"
-test_file     = "mostrador/evangelios.test.mjs"
-test_name     = "R45_SLICE_178_all_52_evangelios_plates_bijective_and_zero_raw_slugs"
+release_stage = "public"
+selector      = "#evangeliosV2Host"
+module        = "mostrador/evangelios_v2_stage.js"
+handler       = "mountEvangeliosV2Stage"
+test_file     = "web/evangelios_v2_stage.test.mjs"
+test_name     = "SLICE_EVA_V2_20_renders_two_screens_and_exactly_four_print_controls"
 
-exposure_tier = "draft-maintainer-gated"
+exposure_tier = "drawer-secondary"
 [capability.onomasticon_explorer]
 surface   = "public-ui"
 selector  = "#studyOnomasticonExplorerHost"
@@ -990,11 +990,11 @@ draft_work_gate = "evangelios"
 editorial_audit_unblocked = "#editorialAuditStatusPanel"
 felices_compiled_languages = 18
 workshop_scope_toggle = "#btnWorkshopSubtabLadder"
-sw_cache_version = "ekovoz-mostrador-v68"
+sw_cache_version = "ekovoz-mostrador-v69"
 pro_boveda_study_accordion_slot = "#proBovedaStudyAccordionSlot"
 master_census_board_helper = "renderCensusCard"
 declarative_visibility_slots = "EXCLUSIVE_VISIBILITY_SLOTS"
-r11_draft_works = ["evangelios"]
+r11_draft_works = []
 wave_b_root_remediation = [
   "SLICE-EKO-RC17_pdf_outlines_and_knuth_plass",
   "SLICE-EKO-RC18_print_page_contour_preview",

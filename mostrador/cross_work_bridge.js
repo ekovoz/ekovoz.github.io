@@ -9,11 +9,16 @@ import {
   resolvePlateForBibleCoordinate,
 } from "../i18n_ui.js";
 import {
-  EVANGELIOS_MACRO_THREADS_AND_ECHOES,
   FELICES_12_DICHAS_COORDINATE_MAP,
   FELICES_28_PLATES_MAP,
   parseCanonicalOtEchoRef,
+  resolveEvangeliosMacroThreadAndEcho,
 } from "./evangelios.js";
+
+const EVA_V2_WEEK_COORDS = {
+  s01: "MRK.1.1", s08: "MAT.5.1", s14: "MRK.4.35", s25: "LUK.1.39",
+  s27: "LUK.5.1", s40: "LUK.24.36", s41: "JHN.1.1", s52: "JHN.20.1",
+};
 
 /**
  * Tabla biyectiva entre las 3 Obras Soberanas (`biblia`, `felices`, `evangelios`, `D5-E+` · `ARB-EKOVOZ-61`).
@@ -180,11 +185,9 @@ export function projectCrossWorkCoordinate(
       evangeliosWeek = evAnchor.weekId;
       evangeliosQuarter = evAnchor.quarter;
     } else {
-      const weekEntry = Object.values(EVANGELIOS_MACRO_THREADS_AND_ECHOES).find(
-        (w) => w && w.book === book && Number(w.chapter) === chapter,
-      );
-      if (weekEntry && weekEntry.weekId) {
-        evangeliosWeek = weekEntry.weekId;
+      const wkMatch = Object.entries(EVA_V2_WEEK_COORDS).find(([, osis]) => osis.startsWith(`${book}.${chapter}.`));
+      if (wkMatch) {
+        evangeliosWeek = wkMatch[0];
         evangeliosQuarter = deriveQuarterForWeek(evangeliosWeek);
       }
     }
@@ -192,19 +195,26 @@ export function projectCrossWorkCoordinate(
     const matchAnchor = Object.values(CROSS_WORK_BRIDGE_TABLE.evangeliosAnchors).find(
       (a) => a.weekId === evangeliosWeek,
     );
-    const weekMeta = EVANGELIOS_MACRO_THREADS_AND_ECHOES[evangeliosWeek];
+    const weekOsis = EVA_V2_WEEK_COORDS[evangeliosWeek];
     if (matchAnchor) {
       book = matchAnchor.book;
       chapter = matchAnchor.chapter;
       verse = matchAnchor.verse;
       evangeliosQuarter = matchAnchor.quarter;
-    } else if (weekMeta && (weekMeta.anchorOsis || weekMeta.book)) {
-      const parsedW = parseCanonicalOtEchoRef(
-        weekMeta.anchorOsis || `${weekMeta.book}.${weekMeta.chapter || 1}.1`,
-      );
+    } else if (weekOsis) {
+      const parsedW = parseCanonicalOtEchoRef(weekOsis);
       book = parsedW.book;
       chapter = parsedW.chapter;
       verse = parsedW.verse;
+      evangeliosQuarter = deriveQuarterForWeek(evangeliosWeek);
+    } else {
+      const macro = resolveEvangeliosMacroThreadAndEcho(evangeliosWeek);
+      if (macro?.anchorOsis) {
+        const parsedM = parseCanonicalOtEchoRef(macro.anchorOsis);
+        book = parsedM.book;
+        chapter = parsedM.chapter;
+        verse = parsedM.verse;
+      }
       evangeliosQuarter = deriveQuarterForWeek(evangeliosWeek);
     }
     if (dst === "felices") {

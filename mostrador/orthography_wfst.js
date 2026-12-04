@@ -598,20 +598,78 @@ export function segmentScriptioContinuaSyllables(text, scriptIso15924 = "Hans") 
     return out.join("");
   }
 
-  // En Thai, Laoo, Khmr, Mymr: mantener agrupados los signos vocálicos dependientes y marcas de tono con su consonante base
+  // En Thai, Laoo, Khmr, Mymr: mantener vocales prepuestas con la consonante siguiente,
+  // cadenas de virama U+1039/U+17D2 y asat birmano U+103A cerrando la sílaba (DEBRIS-EVA-06).
   const COMBINING_REGEX = /[\p{Mn}\p{Mc}]/u;
+  const isThaiPreposed = (cp) => cp >= 0x0e40 && cp <= 0x0e44;
+  const isLaoPreposed = (cp) => cp >= 0x0ec0 && cp <= 0x0ec4;
+  const isMymrCons = (cp) => (cp >= 0x1000 && cp <= 0x1021) || cp === 0x103f;
+  const isMymrCont = (cp) =>
+    (cp >= 0x102b && cp <= 0x103e) || (cp >= 0x1056 && cp <= 0x109d);
+
   const chars = Array.from(raw);
   const clusters = [];
-  let current = "";
-  for (const ch of chars) {
-    if (COMBINING_REGEX.test(ch) && current.length > 0) {
-      current += ch;
-    } else {
-      if (current) clusters.push(current);
-      current = ch;
+  let i = 0;
+  while (i < chars.length) {
+    let syl = chars[i];
+    const cp0 = chars[i].codePointAt(0) || 0;
+    i += 1;
+
+    if ((script === "Thai" && isThaiPreposed(cp0)) || (script === "Laoo" && isLaoPreposed(cp0))) {
+      if (i < chars.length) {
+        syl += chars[i];
+        i += 1;
+      }
+      while (i < chars.length && COMBINING_REGEX.test(chars[i])) {
+        syl += chars[i];
+        i += 1;
+      }
+      clusters.push(syl);
+      continue;
     }
+
+    if (script === "Mymr" && isMymrCons(cp0)) {
+      while (i < chars.length) {
+        const cpi = chars[i].codePointAt(0) || 0;
+        if (cpi === 0x1039 && i + 1 < chars.length) {
+          syl += chars[i] + chars[i + 1];
+          i += 2;
+        } else if (cpi === 0x103a) {
+          // Asat (U+103A) cierra explícitamente la sílaba birmana (no arrastra siguiente consonante)
+          syl += chars[i];
+          i += 1;
+          while (i < chars.length && COMBINING_REGEX.test(chars[i]) && (chars[i].codePointAt(0) || 0) !== 0x1039) {
+            syl += chars[i];
+            i += 1;
+          }
+          break;
+        } else if (isMymrCont(cpi) || COMBINING_REGEX.test(chars[i])) {
+          syl += chars[i];
+          i += 1;
+        } else {
+          break;
+        }
+      }
+      clusters.push(syl);
+      continue;
+    }
+
+    while (i < chars.length) {
+      const cpi = chars[i].codePointAt(0) || 0;
+      if (COMBINING_REGEX.test(chars[i]) || (script === "Khmr" && cpi === 0x17d2 && i + 1 < chars.length)) {
+        if (script === "Khmr" && cpi === 0x17d2 && i + 1 < chars.length) {
+          syl += chars[i] + chars[i + 1];
+          i += 2;
+        } else {
+          syl += chars[i];
+          i += 1;
+        }
+      } else {
+        break;
+      }
+    }
+    clusters.push(syl);
   }
-  if (current) clusters.push(current);
   return clusters.join(ZWSP);
 }
 

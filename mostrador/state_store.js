@@ -497,7 +497,7 @@ export function toggleSheet(store, rawSheetName) {
 export const WORK_LIFECYCLE = Object.freeze({
   biblia: "public",
   felices: "public",
-  evangelios: "draft", // INTENCIONAL (R11): deshabilitado por defecto; requiere ?preview=1
+  evangelios: "public",
 });
 
 export function isRegisteredWorkId(workId, lifecycle = WORK_LIFECYCLE) {

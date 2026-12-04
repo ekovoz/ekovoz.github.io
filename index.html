@@ -87,10 +87,9 @@
                 <button type="button" id="tabWorkFelices" class="uls-chip" role="tab" aria-selected="false"
                     aria-controls="felicesSovereignSection" data-work-tab="felices" data-i18n="mostrador.tab.felices">🎨
                     Beatitudes</button>
-                <!-- INTENTIONAL DRAFT GATE (R11 — DO NOT AUTO-UNHIDE): Keep Evangelios/Gospels hidden in public chrome (?preview=1 only) even during backend->UI parity audits. -->
                 <button type="button" id="tabWorkEvangelios" class="uls-chip" role="tab" aria-selected="false"
                     aria-controls="evangeliosSovereignSection" data-work-tab="evangelios" data-work-i18n="evangelios"
-                    data-i18n="mostrador.tab.evangelios" hidden>🌅 The Gospels (52)</button>
+                    data-i18n="mostrador.tab.evangelios">🌅 The Gospels · 4 Manuals</button>
             </nav>
             <div class="language-region-pill-group" role="group" aria-label="Language and Appearance">
                 <button type="button" class="uls-chip" id="sovereignCorpusLangBtn" data-i18n-autonym="true"
@@ -667,10 +666,7 @@
     </section>
     <section id="evangeliosSovereignSection" class="container" data-active-work="false" hidden>
         <div>
-            <h2 id="evangeliosMainHeading">🌅 Los Evangelios · 52
-                Láminas</h2>
-            <span id="evangeliosDraftPreviewBadge" class="uls-badge" data-preview-badge="true" hidden>🧪 Borrador ·
-                Vista previa interna</span>
+            <h2 id="evangeliosMainHeading">🌅 Evangelios · 4 Manuales Continuos</h2>
             <select id="evangeliosLangSelect" aria-label="Idioma de Los Evangelios" hidden>
                 <option value="es" selected>Español (es)</option>
                 <option value="en">English (en)</option>
@@ -681,25 +677,7 @@
                 <option value="stp">O'dam Tepehuano (stp)</option>
             </select>
         </div>
-        <div id="evangeliosQuarterTabs" role="tablist" aria-label="Liturgical Quarters">
-            <button type="button" id="btnEvangeliosQuarterT1" class="uls-chip evangelios-quarter-btn"
-                data-evangelios-quarter="T1" data-i18n="evangelios.quarter.t1" aria-selected="true">T1 · W1–13</button>
-            <button type="button" id="btnEvangeliosQuarterT2" class="uls-chip evangelios-quarter-btn"
-                data-evangelios-quarter="T2" data-i18n="evangelios.quarter.t2" aria-selected="false">T2 ·
-                W14–26</button>
-            <button type="button" id="btnEvangeliosQuarterT3" class="uls-chip evangelios-quarter-btn"
-                data-evangelios-quarter="T3" data-i18n="evangelios.quarter.t3" aria-selected="false">T3 ·
-                W27–39</button>
-            <button type="button" id="btnEvangeliosQuarterT4" class="uls-chip evangelios-quarter-btn"
-                data-evangelios-quarter="T4" data-i18n="evangelios.quarter.t4" aria-selected="false">T4 ·
-                W40–52</button>
-        </div>
-        <div>
-            <label id="evangeliosWeekSelectLabel" for="evangeliosWeekSelect">Week:</label>
-            <select id="evangeliosWeekSelect" aria-label="Gospel Week"></select>
-        </div>
-        <div id="evangeliosActivePlateCard" data-evangelios-id="s01">
-        </div>
+        <div id="evangeliosV2Host"></div>
     </section>
     <!-- Global Harel Drawers Host (Shared across La Biblia, Los Felices, and Los Evangelios · D8-B+) -->
     <div id="mobileSheetBackdrop" class="mobile-sheet-backdrop" hidden></div>

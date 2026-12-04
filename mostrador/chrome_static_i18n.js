@@ -109,14 +109,10 @@ export function applyStaticChromeTranslations(targetDoc, uiLocale = "es", state 
   const evHeadingEl = getEl("evangeliosMainHeading");
   if (evHeadingEl) {
     evHeadingEl.textContent = isEn
-      ? "🌅 The Gospels · 52 Plates"
-      : "🌅 Los Evangelios · 52 Láminas";
-  }
-  const evWeekLblEl = getEl("evangeliosWeekSelectLabel");
-  if (evWeekLblEl) {
-    evWeekLblEl.textContent = isEn ? "Week:" : "Semana:";
+      ? "🌅 The Gospels · 4 Manuals"
+      : "🌅 Evangelios · 4 Manuales Continuos";
   }
   if (state && typeof state.hydrateEvangeliosSection === "function" && state.activeWork === "evangelios") {
-    state.hydrateEvangeliosSection(state.evangeliosQuarter || "T1", state.evangeliosWeekId || "s01");
+    state.hydrateEvangeliosSection(state.evangeliosQuarter || "T1", state.evangeliosEncounterId || state.evangeliosWeekId || "s01");
   }
 }

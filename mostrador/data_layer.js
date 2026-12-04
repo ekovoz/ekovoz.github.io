@@ -19,7 +19,6 @@ import {
   decodeRlzBookTsvBytesInPlayerWasm,
   decodeZstdFrameInPlayerWasm,
   freeWasmBuffer,
-  normalizeEvangeliosCorpusDoc,
   packFsstSymbolTableBytes,
   parseBookTsvIntoChapters,
   projectNsmRealiaLexicon3NF,
@@ -96,7 +95,7 @@ export const MOSTRADOR_DOM_BINDINGS = {
   "#btnPreviewClose": "closeModal:previewModal",
   "#carouselPrevBtn": "prevSlide",
   "#carouselNextBtn": "nextSlide",
-  "#evangeliosWeekSelect": "hydrateEvangeliosSection:week",
+  "#evangeliosV2Host": "mountEvangeliosV2Stage",
   "#evangeliosLangSelect": "hydrateEvangeliosSection:lang",
   "#rosettaSearchInput": "renderPhilologyRosettaResultsRowsHtml",
   "#stpLexiconSearchInput": "renderStpLexiconResultsRowsHtml",
@@ -1205,9 +1204,39 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     return null;
   }
 
-  async function loadEvangeliosCorpus() {
-    const raw = await getJson("data/evangelios/corpus.json");
-    return normalizeEvangeliosCorpusDoc(raw);
+  let cachedEvaSvgPromise = null;
+  async function loadEvangeliosV2Plan() {
+    return getJson("data/evangelios/plan_evangelios_v2.json");
+  }
+  async function loadEvangeliosV2Guarda() {
+    return getJson("data/evangelios/guarda_3_v2.json");
+  }
+  async function loadEvangeliosV2ArchiveIndex() {
+    return getJson("data/archive_evangelios_v2.json");
+  }
+  async function loadEvangeliosV2SymbolDefs() {
+    if (!cachedEvaSvgPromise) {
+      cachedEvaSvgPromise = loadBytes("data/evangelios/symbols_defs_v2.svg")
+        .then((u8) => (u8 && u8.byteLength ? new TextDecoder("utf-8").decode(u8) : ""))
+        .catch(() => "");
+    }
+    return cachedEvaSvgPromise;
+  }
+  async function loadEvangeliosManualBooksBatched(lang, bookCodes = ["MRK", "MAT", "LUK", "JHN"], concurrency = 3) {
+    const uniqueBooks = [...new Set((Array.isArray(bookCodes) ? bookCodes : []).map((b) => String(b || "").trim().toUpperCase()).filter(Boolean))];
+    const out = {};
+    const limit = Math.max(1, Math.min(4, Number(concurrency) || 3));
+    let cursor = 0;
+    const workers = Array.from({ length: Math.min(limit, uniqueBooks.length) }, async () => {
+      while (cursor < uniqueBooks.length) {
+        const idx = cursor;
+        cursor += 1;
+        const bk = uniqueBooks[idx];
+        out[bk] = await loadBookText(lang, bk).catch(() => null);
+      }
+    });
+    await Promise.all(workers);
+    return out;
   }
 
   let hydratedRosettaIndex = null;
@@ -1461,7 +1490,11 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     loadRegionShard,
     loadAllRegionShards,
     loadMerkleRoot,
-    loadEvangeliosCorpus,
+    loadEvangeliosV2Plan,
+    loadEvangeliosV2Guarda,
+    loadEvangeliosV2ArchiveIndex,
+    loadEvangeliosV2SymbolDefs,
+    loadEvangeliosManualBooksBatched,
     loadPhilologyRosettaIndex,
     loadPericopesAndGlosses,
     loadDiachronicRegisterAudit,

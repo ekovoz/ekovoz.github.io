@@ -321,15 +321,6 @@ export function resolveFelicesPlate(plateNumber = 1, artifact = null) {
   };
 }
 
-export function resolvePericopeHeaderForVerse(book, chapter, verse, artifact = null) {
-  if (artifact) hydratePericopesAndGlosses(artifact);
-  const key = `${String(book || "GEN").toUpperCase()}.${Number(chapter) || 1}`;
-  const list = MASORETIC_AND_GOSPEL_PERICOPE_MAP[key];
-  if (!Array.isArray(list)) return null;
-  const v = Number(verse) || 1;
-  return list.find((item) => Number(item.beforeVerse ?? item.startVerse) === v) || null;
-}
-
 export function resolveEvangeliosMacroThreadAndEcho(weekOrQuery = "s01", artifact = null) {
   if (artifact) hydratePericopesAndGlosses(artifact);
   const allEntries = Object.values(EVANGELIOS_MACRO_THREADS_AND_ECHOES);
@@ -367,36 +358,6 @@ export function resolveEvangeliosMacroThreadAndEcho(weekOrQuery = "s01", artifac
   const normOsis = `${parsed.book}.${parsed.chapter}.${parsed.verse}`;
   const byOsis = allEntries.find((item) => String(item?.anchorOsis || "").toUpperCase() === normOsis);
   return byOsis || EVANGELIOS_MACRO_THREADS_AND_ECHOES.s01;
-}
-
-export function formatHumanEvangeliosPlateTitle(
-  entry = {},
-  activeEvLang = "es",
-  uiLocale = activeEvLang,
-) {
-  if (!entry || typeof entry !== "object") return "";
-  const langKey = String(activeEvLang || "es").trim();
-  const uiKey = String(uiLocale || langKey || "es").trim().toLowerCase();
-  const tObj = entry.texts?.[langKey] || (uiKey.startsWith("en") ? entry.texts?.en : null) || entry.texts?.es || {};
-  if (tObj.title && !/^[a-z]{2}-\d{2}-[a-z0-9-]+$/i.test(String(tObj.title).trim())) {
-    return String(tObj.title).trim();
-  }
-  const rawText = String(tObj.text || "").trim();
-  if (rawText) {
-    const afterDash = rawText.includes("—") ? rawText.split("—").slice(1).join("—").trim() : rawText;
-    const firstClause = afterDash.split(/(?<=[.!?¡¿])\s+/)[0]?.trim() || afterDash;
-    if (firstClause.length <= 68) return firstClause;
-    const cut = firstClause.slice(0, 65).replace(/\s+\S*$/, "").trim();
-    return `${cut || firstClause.slice(0, 64)}…`;
-  }
-  const macroMeta = resolveEvangeliosMacroThreadAndEcho({
-    plateSlug: entry.plate_id || entry.plateSlug || "",
-    weekId: entry.id || "",
-    anchorOsis: entry.reference || "",
-  });
-  if (macroMeta?.title) return String(macroMeta.title).trim();
-  if (entry.gesture) return String(entry.gesture).trim();
-  return uiKey.startsWith("en") ? `Plate ${Number(entry.week) || 1}` : `Lámina ${Number(entry.week) || 1}`;
 }
 
 export function resolveFelicesDichaCoordinate(dichaIndex = 1, artifact = null) {
@@ -523,147 +484,6 @@ export function stripEditorialPericopePrefix(title = "") {
   );
 }
 
-export function renderEvangeliosPlateActionsHtml({
-  weekId = "s01",
-  plateSlug = "",
-  passageRef = "MRK.1.16",
-  lang = "es",
-  uiLocale = null,
-  gestureText = "",
-} = {}) {
-  const cleanWeek = String(weekId || "s01").trim().toLowerCase();
-  const cleanRef = String(passageRef || "MRK.1.16").trim().toUpperCase();
-  const cleanLang = String(lang || "es").trim().toLowerCase();
-  const effectiveUi = String(uiLocale || lang || "es").trim().toLowerCase();
-  const isEnUi = effectiveUi.startsWith("en");
-  const normCmp = (s) =>
-    String(s || "")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^\p{L}\p{N}]+/gu, " ")
-      .trim();
-  const normGesture = normCmp(gestureText);
-  const enrichment = resolveEvangeliosMacroThreadAndEcho({
-    plateSlug,
-    weekId: cleanWeek,
-    anchorOsis: cleanRef,
-  });
-
-  const parsedPassage = parseCanonicalOtEchoRef(enrichment.anchorOsis || cleanRef);
-  const bookKey = `${enrichment.book || parsedPassage.book}.${enrichment.chapter || parsedPassage.chapter}`;
-  const openingHeader = resolvePericopeHeaderForVerse(
-    enrichment.book || parsedPassage.book,
-    enrichment.chapter || parsedPassage.chapter,
-    parsedPassage.verse || 1,
-  );
-  const bridgeLine = shouldShowEvangeliosBridgeLine(cleanLang)
-    ? formatEvangeliosBridgeLine(enrichment.title || openingHeader?.title || "", cleanLang, effectiveUi)
-    : "";
-
-  const echoesHtml = (enrichment.otEchoes || [])
-    .map((ec) => {
-      const parsedEcho = parseCanonicalOtEchoRef(ec);
-      const humanEcho = formatReadableCitation(ec, effectiveUi);
-      return (
-        `<button type="button" class="uls-chip ot-echo-jump-chip" ` +
-        `data-ot-echo="${escapeHtml(ec)}" data-ot-echo-ref="${escapeHtml(parsedEcho.refCode)}">` +
-        `📜 ${isEnUi ? "OT Echo" : "Eco AT"}: ${escapeHtml(humanEcho)}</button>`
-      );
-    })
-    .join(" ");
-
-  const plateBookCode = enrichment.book || parsedPassage.book;
-  const rawPericopes =
-    Array.isArray(enrichment.pericopeBlocks) && enrichment.pericopeBlocks.length > 0
-      ? enrichment.pericopeBlocks
-      : Array.isArray(MASORETIC_AND_GOSPEL_PERICOPE_MAP[bookKey]) &&
-        MASORETIC_AND_GOSPEL_PERICOPE_MAP[bookKey].length > 0
-        ? MASORETIC_AND_GOSPEL_PERICOPE_MAP[bookKey]
-        : [
-          {
-            beforeVerse: parsedPassage.verse || 1,
-            kind: "petuhah",
-            marker: resolveCanonicalPericopeMarker(plateBookCode, "petuhah"),
-            title: isEnUi ? `Pericope Opening (${bookKey})` : `Apertura de Perícopa (${bookKey})`,
-          },
-        ];
-
-  const seenChipLabels = new Set();
-  const pericopesHtml = rawPericopes
-    .map((pb, idx) => {
-      if (typeof pb === "string") {
-        const cleanStr = stripEditorialPericopePrefix(pb.replace(/^\d+\.\s*/, "").trim());
-        const nStr = normCmp(cleanStr);
-        if (!cleanStr || (normGesture && (nStr === normGesture || normGesture.includes(nStr) || nStr.includes(normGesture))) || seenChipLabels.has(nStr)) {
-          return "";
-        }
-        seenChipLabels.add(nStr);
-        const vMatch = /:(\d+)/.exec(cleanStr);
-        const vStart = vMatch ? Number(vMatch[1]) || 1 : (parsedPassage.verse || 1);
-        const pRef = `${plateBookCode}.${enrichment.chapter || parsedPassage.chapter}.${vStart}`;
-        const marker = resolveCanonicalPericopeMarker(plateBookCode, "petuhah");
-        return (
-          `<button type="button" class="uls-chip evangelios-pericope-chip" ` +
-          `data-pericope-block="${idx + 1}" data-pericope-verse="${vStart}" data-pericope-ref="${escapeHtml(pRef)}">` +
-          `${escapeHtml(marker)} v.${vStart} · ${escapeHtml(cleanStr)}</button>`
-        );
-      }
-      const vStart = Number(pb.beforeVerse ?? pb.startVerse ?? pb.verse ?? 1) || 1;
-      const pRef = `${plateBookCode}.${enrichment.chapter || parsedPassage.chapter}.${vStart}`;
-      const rawLabel = pb.title || pb.heading || pb.label || (isEnUi ? `Block ${idx + 1} (v. ${vStart})` : `Bloque ${idx + 1} (v. ${vStart})`);
-      const label = stripEditorialPericopePrefix(rawLabel);
-      const nLbl = normCmp(label);
-      if ((normGesture && (nLbl === normGesture || normGesture.includes(nLbl) || nLbl.includes(normGesture))) || seenChipLabels.has(nLbl)) {
-        return "";
-      }
-      seenChipLabels.add(nLbl);
-      const marker = resolveCanonicalPericopeMarker(plateBookCode, pb.kind, pb.marker);
-      return (
-        `<button type="button" class="uls-chip evangelios-pericope-chip" ` +
-        `data-pericope-block="${idx + 1}" data-pericope-verse="${vStart}" data-pericope-ref="${escapeHtml(pRef)}">` +
-        `${escapeHtml(marker)} v.${vStart} · ${escapeHtml(label)}</button>`
-      );
-    })
-    .filter(Boolean)
-    .join(" ");
-
-  const rawQuestions =
-    Array.isArray(enrichment.questions) && enrichment.questions.length > 0
-      ? enrichment.questions
-      : [
-        `¿Qué revela este pasaje (${cleanRef}) sobre la promesa cumplida en el hilo «${enrichment.macroThread}»?`,
-        `¿Cómo transforma esta palabra nuestra vida comunitaria hoy al amanecer?`,
-      ];
-
-  const questionsHtml = rawQuestions
-    .map(
-      (q, qIdx) =>
-        `<li data-evangelios-question="${qIdx + 1}">${escapeHtml(q)}</li>`,
-    )
-    .join("");
-
-  return (
-    `<div class="evangelios-exegesis-enrichment" data-week="${escapeHtml(cleanWeek)}" data-lang="${escapeHtml(cleanLang)}" data-ui-locale="${escapeHtml(effectiveUi)}" data-macro-thread="${escapeHtml(enrichment.macroThread)}">` +
-    `<div class="evangelios-macro-title">🧵 ${escapeHtml(enrichment.macroThread)}</div>` +
-    (bridgeLine ? `<div class="evangelios-bridge-line">${escapeHtml(bridgeLine)}</div>` : "") +
-    `<div class="evangelios-ot-echoes-bar">${echoesHtml}</div>` +
-    `<div data-realia-gloss="true" class="evangelios-realia-gloss">🏺 <strong>${isEnUi ? "Cultural Context:" : "Contexto Cultural:"}</strong> ${escapeHtml(enrichment.culturalRealia)}</div>` +
-    `<div id="evangeliosPericopeBlocksList" data-evangelios-pericopes="true" class="evangelios-pericopes-bar">` +
-    `<strong>📑 ${isEnUi ? "Sections:" : "Secciones:"}</strong> ${pericopesHtml}` +
-    `</div>` +
-    `<div id="evangeliosQuestionsList" data-evangelios-questions="true" class="evangelios-questions-box">` +
-    `<strong>🌅 ${isEnUi ? "Dawn Reflection Questions:" : "Preguntas para el Amanecer:"}</strong>` +
-    `<ol class="evangelios-questions-list" data-aligned-list="true">${questionsHtml}</ol>` +
-    `</div>` +
-    `</div>`
-  );
-}
-
-/**
- * D5-A+: Renderiza la cinta horizontal de bloques de perícopa Masoréticas (`Petuhah פ` / `Setumah ס`)
- * y paralelos sinópticos (`#bibleChapterPericopesRibbon`) para navegación de capítulo en 1 toque.
- */
 export function renderChapterPericopesRibbonHtml(bookCode = "GEN", chapterNum = 1, uiLang = "es", state = null) {
   const cleanBook = String(bookCode || "GEN").toUpperCase();
   const cleanChap = Math.max(1, Number(chapterNum) || 1);
@@ -689,10 +509,13 @@ export function renderChapterPericopesRibbonHtml(bookCode = "GEN", chapterNum = 
       const marker = resolveCanonicalPericopeMarker(cleanBook, pb.kind, pb.marker);
       const coordinateLabel = `${cleanBook} ${cleanChap}:${vStart}`;
       const synoptic = String(pb.synopticParallel || `${cleanBook}.${cleanChap}.${vStart}`);
+      const cleanTitle = stripEditorialPericopePrefix(pb.title || "");
+      const titleAttr = cleanTitle ? `data-pericope-title="${escapeHtml(cleanTitle)}" ` : "";
       return (
         `<button type="button" class="uls-chip chapter-pericope-ribbon-chip" ` +
         `data-pericope-verse="${vStart}" ` +
         `data-synoptic-jump="${escapeHtml(synoptic)}" ` +
+        titleAttr +
         `data-pericope-kind="${escapeHtml(pb.kind || "petuhah")}" ` +
         `data-ui-lang="${escapeHtml(uiLang)}">` +
         `<strong>${escapeHtml(marker)} v.${vStart}</strong> · <span>${escapeHtml(coordinateLabel)}</span>` +
@@ -702,28 +525,6 @@ export function renderChapterPericopesRibbonHtml(bookCode = "GEN", chapterNum = 
     .join("");
 }
 
-/**
- * DEB-R40-10: Solo muestra la línea puente en Los Evangelios cuando la lengua seleccionada
- * es una lengua focal/indígena (`quc`, `gn`, `stp` o no en `["es", "en", "pt", "fr"]`),
- * evitando duplicar el texto inglés con un prefijo español redundante ("Puente:").
- */
-export function shouldShowEvangeliosBridgeLine(corpusLang = "es") {
-  const clean = String(corpusLang || "es").trim().toLowerCase();
-  return !["es", "en", "pt", "fr"].includes(clean);
-}
-
-export function formatEvangeliosBridgeLine(bridgeText = "", corpusLang = "es", uiLocale = "es") {
-  if (!bridgeText || !shouldShowEvangeliosBridgeLine(corpusLang)) {
-    return "";
-  }
-  const isEnUi = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  return `${isEnUi ? "Bridge:" : "Puente:"} ${bridgeText}`;
-}
-
-/**
- * D9-A+: Renderiza la Tarjeta de Maravilla Socrática (`#felicesSocraticWonderCard`) para las 28 láminas
- * de Los Felices (`felices_28_plates`), exponiendo `title_es`, `cita_es` y `preguntas_es`.
- */
 export function renderFelicesSocraticWonderCardHtml(plateIndex = 1, uiLang = "es") {
   const isEn = String(uiLang || "es").trim().toLowerCase().startsWith("en");
   const plate = resolveFelicesPlate(plateIndex);
@@ -772,11 +573,12 @@ export function renderFelicesSocraticWonderCardHtml(plateIndex = 1, uiLang = "es
     )
     .join("");
 
+  const readableCita = formatReadableCitation(citaStr, uiLang) || citaStr;
   return (
     `<div class="felices-socratic-wonder-inner" data-plate-number="${pNum}" data-plate-type="${escapeHtml(typeStr)}" data-ui-lang="${escapeHtml(uiLang)}">` +
     `<div class="felices-wonder-header">` +
     `<strong class="felices-wonder-title">✨ ${escapeHtml(titleStr)}</strong>` +
-    `<span class="uls-badge felices-wonder-cite-badge" data-wonder-cite="${escapeHtml(citaStr)}">📖 ${escapeHtml(citaStr)} (${escapeHtml(typeStr)})</span>` +
+    `<span class="uls-badge felices-wonder-cite-badge" data-wonder-cite="${escapeHtml(citaStr)}">📖 ${escapeHtml(readableCita)} (${escapeHtml(typeStr)})</span>` +
     `</div>` +
     `<ol class="felices-wonder-list">${questionsHtml}</ol>` +
     `</div>`

@@ -2,7 +2,7 @@
 // Cero sentencias ESM `export`/`import` para registro clásico universal; lógica pura espejo de `web/mostrador/sw_routing_core.js`.
 // Opt-in persistido en CacheStorage para sobrevivir la suspensión efímera de 30s; fallback HTML restringido a `mode === "navigate"`.
 
-const CACHE_NAME = "ekovoz-mostrador-v68";
+const CACHE_NAME = "ekovoz-mostrador-v69";
 const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -70,6 +70,8 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/dosis_profiles_schema.js",
   "/mostrador/ekovoz_typeset_worker.wasm",
   "/mostrador/evangelios.js",
+  "/mostrador/evangelios_v2_core.js",
+  "/mostrador/evangelios_v2_stage.js",
   "/mostrador/orthography_wfst.js",
   "/mostrador/diachronic_register.js",
   "/mostrador/reference.js",
@@ -228,7 +230,7 @@ function classifyRequestRoute(rawUrl, options) {
   const hasRangeHeader = Boolean(opts.hasRangeHeader);
   const path = String(rawUrl || "").split("?")[0];
 
-  if (path === OPT_IN_META_KEY) {
+  if (path === OPT_IN_META_KEY || path === "/data/evangelios/corpus.json") {
     return "network-only";
   }
   if (isFullBibleOrWorkPdfUrl(path)) {

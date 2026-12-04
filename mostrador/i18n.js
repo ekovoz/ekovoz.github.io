@@ -531,7 +531,7 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
     return {
       bibliaTab: "📖 Biblia (66)",
       felicesTab: "🎨 Dichas (8)",
-      evangeliosTab: "🌅 Los Evangelios (52)",
+      evangeliosTab: "🌅 Evangelios (4)",
       corpusPrefix: "Biblia",
       uiLabel: "Interfaz",
       compassBtn: "🧭 Brújula",
@@ -568,7 +568,7 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
     return {
       bibliaTab: "📖 Bíblia (66)",
       felicesTab: "🎨 Bem-aventuranças (8)",
-      evangeliosTab: "🌅 Os Evangelhos (52)",
+      evangeliosTab: "🌅 Evangelhos (4)",
       corpusPrefix: "Bíblia",
       uiLabel: "Interface",
       compassBtn: "🧭 Bússola",
@@ -605,7 +605,7 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
     return {
       bibliaTab: "📖 Bible (66)",
       felicesTab: "🎨 Béatitudes (8)",
-      evangeliosTab: "🌅 Les Évangiles (52)",
+      evangeliosTab: "🌅 Les Évangiles (4)",
       corpusPrefix: "Bible",
       uiLabel: "Interface",
       compassBtn: "🧭 Boussole",
@@ -641,7 +641,7 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
   return {
     bibliaTab: "📖 Bible (66)",
     felicesTab: "🎨 Beatitudes (8)",
-    evangeliosTab: "🌅 The Gospels (52)",
+    evangeliosTab: "🌅 The Gospels (4)",
     corpusPrefix: "Bible",
     uiLabel: "UI",
     compassBtn: "🧭 Compass",

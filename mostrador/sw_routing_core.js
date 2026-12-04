@@ -4,7 +4,7 @@
 // Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 + HIG16 + D14-SEO + OLA-INB1 (v66).
 // ============================================================================
 
-export const CACHE_NAME = "ekovoz-mostrador-v68";
+export const CACHE_NAME = "ekovoz-mostrador-v69";
 export const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 export const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -72,6 +72,8 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/dosis_profiles_schema.js",
   "/mostrador/ekovoz_typeset_worker.wasm",
   "/mostrador/evangelios.js",
+  "/mostrador/evangelios_v2_core.js",
+  "/mostrador/evangelios_v2_stage.js",
   "/mostrador/orthography_wfst.js",
   "/mostrador/diachronic_register.js",
   "/mostrador/reference.js",
@@ -235,7 +237,7 @@ export function classifyRequestRoute(rawUrl, options = {}) {
   const hasRangeHeader = Boolean(options.hasRangeHeader);
   const path = String(rawUrl || "").split("?")[0];
 
-  if (path === OPT_IN_META_KEY) {
+  if (path === OPT_IN_META_KEY || path === "/data/evangelios/corpus.json") {
     return "network-only";
   }
 

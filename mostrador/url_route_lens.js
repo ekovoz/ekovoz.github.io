@@ -17,6 +17,14 @@ const parseWeekSlug27 = (s) => {
   return m ? `s${String(clampNum(m[1], 52)).padStart(2, "0")}` : null;
 };
 
+const parseEncounterSlugV2 = (s) => {
+  const m = trimStr(s).toLowerCase().match(/^(mrk|mat|luk|jhn)-0*(\d{1,2})$/);
+  if (!m) return null;
+  const maxByBook = { mrk: 18, mat: 30, luk: 32, jhn: 24 };
+  const idx = Math.max(1, Math.min(maxByBook[m[1]] || 24, Number(m[2]) || 1));
+  return `${m[1]}-${String(idx).padStart(2, "0")}`;
+};
+
 export const FELICES_PLATE_TO_BIBLE_COORDINATE = Object.fromEntries(
   Array.from({ length: FELICES_N }, (_, i) => [
     i + 1,
@@ -139,12 +147,13 @@ export function parseInitialRouteAndLocale({
   const plate = b("plate", FELICES_N);
   const dicha = b("dicha", 12);
   const week = parseWeekSlug27(g("week"));
+  const encounterId = parseEncounterSlugV2(g("enc"));
   const rW = g("work").toLowerCase();
   const requestedWork = REGISTERED_WORK_IDS.includes(rW)
     ? rW
     : plate || dicha
       ? "felices"
-      : week
+      : week || encounterId
         ? "evangelios"
         : REGISTERED_WORK_IDS.find((w) => pL.includes(w)) || "biblia";
   const workAllowed = isWorkVisible(requestedWork, previewWorks);
@@ -192,6 +201,7 @@ export function parseInitialRouteAndLocale({
     plate,
     dicha,
     week: effectiveWeek,
+    encounterId: work === "evangelios" ? encounterId : null,
     reg: g("reg").toLowerCase() || g("register").toLowerCase() || null,
     ortho: g("ortho") || (!isPrintEditionId(rawProfile) && rawProfile ? rawProfile : null),
     sheet,
@@ -230,6 +240,8 @@ export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
     if (d >= 1 && d <= 12) q.set("dicha", String(Math.round(d)));
   } else if (work === "evangelios") {
     q.set("week", parseWeekSlug27(st.week || st.evangeliosWeekId) || "s01");
+    const encSlug = parseEncounterSlugV2(st.encounterId || st.evangeliosEncounterId);
+    if (encSlug) q.set("enc", encSlug);
   }
   const sheetVal = trimStr(st.sheet || st.activeSheet).toLowerCase();
   const intentVal = normalizeRouteIntent(st.intent || st.activeIntent);

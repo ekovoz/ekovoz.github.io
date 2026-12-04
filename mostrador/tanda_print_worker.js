@@ -85,50 +85,74 @@ const FONT_FILE_BY_SCRIPT = {
   Latn: "CharisSIL-Regular.ttf",
 };
 
-// Tabla 3NF completa ISO 639-1 + ISO 639-3 -> ISO 15924 (0 truncamiento a 2 letras, D7-V2G)
-const ISO639_TO_ISO15924 = {
-  ar: "Arab", ara: "Arab", arb: "Arab", arq: "Arab", arz: "Arab",
-  fa: "Arab", fas: "Arab", pes: "Arab", prs: "Arab", ps: "Arab", pus: "Arab", ug: "Arab", uig: "Arab",
-  ur: "Aran", urd: "Aran", pnb: "Aran", ks: "Aran", kas: "Aran",
-  syr: "Syrc", syc: "Syrc", aii: "Syrc",
-  he: "Hebr", heb: "Hebr", hbo: "Hebr", yi: "Hebr", ydd: "Hebr",
-  grc: "Grek", el: "Grek", ell: "Grek", pnt: "Grek",
-  ru: "Cyrl", rus: "Cyrl", uk: "Cyrl", ukr: "Cyrl", be: "Cyrl", bel: "Cyrl", bg: "Cyrl", bul: "Cyrl",
-  sr: "Cyrl", srp: "Cyrl", mk: "Cyrl", mkd: "Cyrl", kk: "Cyrl", kaz: "Cyrl", ky: "Cyrl", kir: "Cyrl",
-  tg: "Cyrl", tgk: "Cyrl", mn: "Cyrl", khk: "Cyrl", tt: "Cyrl", tat: "Cyrl",
-  hi: "Deva", hin: "Deva", mr: "Deva", mar: "Deva", ne: "Deva", nep: "Deva", npi: "Deva",
-  mai: "Deva", bho: "Deva", awa: "Deva", sa: "Deva", san: "Deva",
-  bn: "Beng", ben: "Beng", as: "Beng", asm: "Beng",
-  pa: "Guru", pan: "Guru",
-  gu: "Gujr", guj: "Gujr",
-  or: "Orya", ori: "Orya", ory: "Orya",
-  ta: "Taml", tam: "Taml",
-  te: "Telu", tel: "Telu",
-  kn: "Knda", kan: "Knda",
-  ml: "Mlym", mal: "Mlym",
-  si: "Sinh", sin: "Sinh",
-  dv: "Thaa", div: "Thaa",
-  bo: "Tibt", bod: "Tibt", dz: "Tibt", dzo: "Tibt",
-  zh: "Hans", zho: "Hans", cmn: "Hans", wuu: "Hans", yue: "Hant",
-  ja: "Jpan", jpn: "Jpan",
-  ko: "Hang", kor: "Hang",
-  th: "Thai", tha: "Thai", nod: "Thai", sou: "Thai",
-  lo: "Laoo", lao: "Laoo",
-  km: "Khmr", khm: "Khmr",
-  my: "Mymr", mya: "Mymr", shn: "Mymr", kar: "Mymr",
-  am: "Ethi", amh: "Ethi", ti: "Ethi", tir: "Ethi", gez: "Ethi", wal: "Ethi",
-  tzm: "Tfng", shi: "Tfng", kab: "Latn",
-  ka: "Geor", kat: "Geor",
-  hy: "Armn", hye: "Armn",
-};
-
 let cachedWorkerWasmExports = null;
 let cachedPlayerWasmExports = null;
 const cachedFontBytes = new Map();
 
-export function resolveScriptIso15924ForLang(lang = "es", explicitScript = "") {
+// Detector UAX #24 idéntico a Rust `script_and_sea.rs` (512 chars, 0 tabla ISO-639 estática, DEBRIS-EVA-04 eliminado).
+function detectScriptUax24Js(sampleText = "") {
+  const counts = {
+    Arab: 0, Hebr: 0, Syrc: 0, Thaa: 0, Deva: 0, Beng: 0, Guru: 0, Gujr: 0,
+    Orya: 0, Taml: 0, Telu: 0, Knda: 0, Mlym: 0, Sinh: 0, Tibt: 0,
+    Mymr: 0, Thai: 0, Laoo: 0, Khmr: 0, Hans: 0, Jpan: 0, Hang: 0,
+    Ethi: 0, Tfng: 0, Geor: 0, Armn: 0, Grek: 0, Cyrl: 0, Latn: 0,
+  };
+  let seen = 0;
+  for (const ch of String(sampleText || "")) {
+    const cp = ch.codePointAt(0) || 0;
+    if (cp <= 0x40 || (cp >= 0x5b && cp <= 0x60) || (cp >= 0x7b && cp <= 0xbf)) continue;
+    if ((cp >= 0x0600 && cp <= 0x06ff) || (cp >= 0x0750 && cp <= 0x077f) || (cp >= 0x08a0 && cp <= 0x08ff)) counts.Arab += 1;
+    else if (cp >= 0x0590 && cp <= 0x05ff) counts.Hebr += 1;
+    else if (cp >= 0x0700 && cp <= 0x074f) counts.Syrc += 1;
+    else if (cp >= 0x0780 && cp <= 0x07bf) counts.Thaa += 1;
+    else if (cp >= 0x0900 && cp <= 0x097f) counts.Deva += 1;
+    else if (cp >= 0x0980 && cp <= 0x09ff) counts.Beng += 1;
+    else if (cp >= 0x0a00 && cp <= 0x0a7f) counts.Guru += 1;
+    else if (cp >= 0x0a80 && cp <= 0x0aff) counts.Gujr += 1;
+    else if (cp >= 0x0b00 && cp <= 0x0b7f) counts.Orya += 1;
+    else if (cp >= 0x0b80 && cp <= 0x0bff) counts.Taml += 1;
+    else if (cp >= 0x0c00 && cp <= 0x0c7f) counts.Telu += 1;
+    else if (cp >= 0x0c80 && cp <= 0x0cff) counts.Knda += 1;
+    else if (cp >= 0x0d00 && cp <= 0x0d7f) counts.Mlym += 1;
+    else if (cp >= 0x0d80 && cp <= 0x0dff) counts.Sinh += 1;
+    else if (cp >= 0x0f00 && cp <= 0x0fff) counts.Tibt += 1;
+    else if (cp >= 0x1000 && cp <= 0x109f) counts.Mymr += 1;
+    else if (cp >= 0x0e00 && cp <= 0x0e7f) counts.Thai += 1;
+    else if (cp >= 0x0e80 && cp <= 0x0eff) counts.Laoo += 1;
+    else if (cp >= 0x1780 && cp <= 0x17ff) counts.Khmr += 1;
+    else if ((cp >= 0x3040 && cp <= 0x30ff) || (cp >= 0x31f0 && cp <= 0x31ff)) counts.Jpan += 1;
+    else if ((cp >= 0xac00 && cp <= 0xd7af) || (cp >= 0x1100 && cp <= 0x11ff)) counts.Hang += 1;
+    else if ((cp >= 0x4e00 && cp <= 0x9fff) || (cp >= 0x3400 && cp <= 0x4dbf)) counts.Hans += 1;
+    else if (cp >= 0x1200 && cp <= 0x137f) counts.Ethi += 1;
+    else if (cp >= 0x2d30 && cp <= 0x2d7f) counts.Tfng += 1;
+    else if (cp >= 0x10a0 && cp <= 0x10ff) counts.Geor += 1;
+    else if (cp >= 0x0530 && cp <= 0x058f) counts.Armn += 1;
+    else if ((cp >= 0x0370 && cp <= 0x03ff) || (cp >= 0x1f00 && cp <= 0x1fff)) counts.Grek += 1;
+    else if (cp >= 0x0400 && cp <= 0x052f) counts.Cyrl += 1;
+    else if ((cp >= 0x0041 && cp <= 0x024f) || (cp >= 0x1e00 && cp <= 0x1eff)) counts.Latn += 1;
+    seen += 1;
+    if (seen >= 512) break;
+  }
+  if (counts.Jpan > 0) return "Jpan";
+  if (counts.Hang > 0) return "Hang";
+  let best = "Latn";
+  let bestVal = 0;
+  for (const [k, v] of Object.entries(counts)) {
+    if (v > bestVal) {
+      bestVal = v;
+      best = k;
+    }
+  }
+  return best;
+}
+
+export function resolveScriptIso15924ForLang(lang = "es", explicitScript = "", sampleText = "") {
   const cleanScript = String(explicitScript || "").trim();
   if (cleanScript && FONT_FILE_BY_SCRIPT[cleanScript]) return cleanScript;
+  if (sampleText && String(sampleText).trim().length > 0) {
+    const detected = detectScriptUax24Js(sampleText);
+    if (detected !== "Latn") return detected;
+  }
   const raw = String(lang || "es").trim().toLowerCase();
   if (raw.includes("hant") || raw === "zh-tw" || raw === "zh-hk" || raw === "zh-mo") return "Hant";
   if (raw.includes("hans") || raw === "zh-cn" || raw === "zh-sg") return "Hans";
@@ -138,8 +162,14 @@ export function resolveScriptIso15924ForLang(lang = "es", explicitScript = "") {
       if (FONT_FILE_BY_SCRIPT[titleCase]) return titleCase;
     }
   }
-  const primary = raw.split("-")[0];
-  return ISO639_TO_ISO15924[raw] || ISO639_TO_ISO15924[primary] || "Latn";
+  if (raw === "grc" || raw.startsWith("grc-")) return "Grek";
+  if (raw && typeof Intl !== "undefined" && typeof Intl.Locale === "function") {
+    try {
+      const cldr = new Intl.Locale(raw).maximize().script;
+      if (cldr && FONT_FILE_BY_SCRIPT[cldr]) return cldr;
+    } catch { }
+  }
+  return sampleText && String(sampleText).trim().length > 0 ? detectScriptUax24Js(sampleText) : "Latn";
 }
 
 export function resolveFontFileForLangOrScript(lang = "es", script = "") {
@@ -1103,7 +1133,8 @@ export async function runWorkerTandaJob(payload = {}, emitProgress = () => { }) 
 
   const paperCode = encodePaperFormatCode(paper, orientation);
   const isLetter = (paperCode & 0x7f) === 1;
-  const resolvedScript = resolveScriptIso15924ForLang(lang, script);
+  const sampleText = Array.isArray(entries) ? entries.slice(0, 8).map((e) => e?.text || "").join(" ") : "";
+  const resolvedScript = resolveScriptIso15924ForLang(lang, script, sampleText);
   const isRtl =
     String(dir || "ltr").toLowerCase() === "rtl" ||
     ["Arab", "Aran", "Hebr", "Syrc", "Thaa"].includes(resolvedScript);
@@ -1318,6 +1349,188 @@ export async function runWorkerTandaJob(payload = {}, emitProgress = () => { }) 
   };
 }
 
+function buildEvangeliosSpecBytes16({
+  editionId = 17,
+  booklet4n = false,
+  letter = false,
+  largePrint13pt = false,
+  twoYearPlan = false,
+} = {}) {
+  const buf = new Uint8Array(16);
+  const dv = new DataView(buf.buffer);
+  const ed = Number(editionId) === 18 ? 18 : 17;
+  buf[0] = ed;
+  buf[1] = 0x07; // RAGGED_RIGHT | HIGH_CONTRAST_PURE_BLACK | MIRROR_MARGINS
+  dv.setUint16(2, 146, true);
+  buf[4] = 16;
+  buf[5] = 14;
+  buf[6] = 16;
+  buf[7] = 0;
+  dv.setUint16(8, largePrint13pt ? 130 : 115, true);
+  buf[10] = 1;
+  buf[11] = letter ? 1 : 0;
+  buf[12] = 60;
+  buf[13] = 0;
+  buf[14] = 0x02; // OUTLINE_BOOKMARKS
+  let evFlags = 0;
+  if (twoYearPlan) evFlags |= 0x01;
+  if (largePrint13pt) evFlags |= 0x02;
+  if (booklet4n) evFlags |= 0x04;
+  if (letter) evFlags |= 0x08;
+  buf[15] = evFlags;
+  return buf;
+}
+
+function encodeEvangeliosV2TsvPayload(req = {}) {
+  const clean = (s) => String(s ?? "").replace(/[\r\n\t]+/g, " ");
+  const lines = [
+    [
+      "META",
+      clean(req.langCode || "es"),
+      clean(req.bookCode || "MRK"),
+      clean(req.bookTitle || "Evangelio"),
+      clean(req.rangeSubtitle || ""),
+      clean(req.belongsLabel || "Este manual pertenece a:"),
+      req.isPortion ? "1" : "0",
+      clean(req.portionLabel || ""),
+    ].join("\t"),
+    [
+      "GUARDA",
+      clean(req.guarda?.stepLabel || "Paso"),
+      clean(req.guarda?.retell || "Contar"),
+      clean(req.guarda?.shine || "Brilla"),
+      clean(req.guarda?.question || "Preguntas"),
+      clean(req.guarda?.step || "Obedecer"),
+      req.guarda?.isRtl ? "1" : "0",
+    ].join("\t"),
+  ];
+  const pushEncs = (list, sideTag) => {
+    for (let idx = 0; idx < (Array.isArray(list) ? list : []).length; idx += 1) {
+      const enc = list[idx];
+      lines.push([
+        "ENC",
+        sideTag,
+        clean(enc.encounterId || enc.id || ""),
+        clean(enc.book || req.bookCode || "MRK"),
+        Number(enc.encounterInBook ?? enc.n ?? idx + 1) || 1,
+        Number(enc.station ?? enc.st ?? 1) || 1,
+        Number(enc.annualWeek ?? enc.w ?? idx + 1) || 1,
+        enc.annualPrimary === false || enc.ap === false ? "0" : "1",
+        clean(enc.symbolId || enc.sym || "sym-way"),
+        clean(enc.rangeLabel || enc.range || ""),
+        clean(enc.echoLabel || enc.echoRef || ""),
+        clean(enc.echoText || enc.echoLine || ""),
+      ].join("\t"));
+      for (const v of Array.isArray(enc.verses) ? enc.verses : []) {
+        lines.push(["V", sideTag, Number(v.chapter) || 1, Number(v.verse) || 1, v.isAnchor ? "1" : "0", clean(v.text || "")].join("\t"));
+      }
+    }
+  };
+  pushEncs(req.encounters, "M");
+  if (Array.isArray(req.vehicularEncounters) && req.vehicularEncounters.length > 0) {
+    pushEncs(req.vehicularEncounters, "V");
+  }
+  return new TextEncoder().encode(lines.join("\n"));
+}
+
+export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () => {}) {
+  const lang = String(payload.langCode || "es");
+  const sampleText = (payload.encounters || [])
+    .slice(0, 3)
+    .flatMap((e) => (e.verses || []).slice(0, 6).map((v) => v.text || ""))
+    .join(" ");
+  const detectedScript = resolveScriptIso15924ForLang(lang, payload.script || "", sampleText);
+  const primaryFontFile = payload.fontFile || FONT_FILE_BY_SCRIPT[detectedScript] || "CharisSIL-Regular.ttf";
+  const fontFsm = createFontLoadingHarelFsm();
+  const isDiglossic = Number(payload.editionId) === 18 && Array.isArray(payload.vehicularEncounters) && payload.vehicularEncounters.length > 0;
+  const vehFontFile = payload.vehicularFontFile || "CharisSIL-Regular.ttf";
+  const [wasmExports, f1Bytes, f2Bytes, vehBytes] = await Promise.all([
+    ensureWorkerWasmExports(payload.wasmUrl, payload.wasmBytes),
+    ensureFontBytesLoaded(primaryFontFile, payload.fontUrl, payload.fontBytes, fontFsm),
+    primaryFontFile === "CharisSIL-Regular.ttf"
+      ? Promise.resolve(null)
+      : ensureFontBytesLoaded("CharisSIL-Regular.ttf", "", payload.fallbackLatinBytes),
+    isDiglossic
+      ? (vehFontFile === primaryFontFile ? Promise.resolve(null) : ensureFontBytesLoaded(vehFontFile, "", payload.vehicularFontBytes))
+      : Promise.resolve(null),
+  ]);
+  if (!wasmExports || !f1Bytes || typeof wasmExports.wasm_render_evangelios_v2_manual !== "function") {
+    return {
+      type: "evangelios-v2-offline-notice",
+      lang,
+      fontFile: primaryFontFile,
+      detectedScript,
+      wasmReady: Boolean(wasmExports),
+      parts: [],
+    };
+  }
+  const specBytes = buildEvangeliosSpecBytes16({
+    editionId: isDiglossic ? 18 : 17,
+    booklet4n: Boolean(payload.booklet4n),
+    letter: Boolean(payload.letter),
+    largePrint13pt: Boolean(payload.largePrint13pt),
+    twoYearPlan: Boolean(payload.twoYearPlan),
+  });
+  const tsvBytes = encodeEvangeliosV2TsvPayload(payload);
+  const outCap = 6 * 1024 * 1024;
+  const f1Ptr = wasmExports.wasm_alloc(f1Bytes.byteLength) >>> 0;
+  const f2Ptr = f2Bytes ? wasmExports.wasm_alloc(f2Bytes.byteLength) >>> 0 : 0;
+  const vehPtr = vehBytes ? wasmExports.wasm_alloc(vehBytes.byteLength) >>> 0 : 0;
+  const specPtr = wasmExports.wasm_alloc(16) >>> 0;
+  const payPtr = wasmExports.wasm_alloc(tsvBytes.byteLength) >>> 0;
+  const descPtr = wasmExports.wasm_alloc(16) >>> 0;
+  const outPtr = wasmExports.wasm_alloc(outCap) >>> 0;
+  if (!f1Ptr || !specPtr || !payPtr || !descPtr || !outPtr) {
+    throw new Error("WASM alloc failed in runEvangeliosV2WorkerJob");
+  }
+  const parts = [];
+  try {
+    new Uint8Array(wasmExports.memory.buffer, f1Ptr, f1Bytes.byteLength).set(f1Bytes);
+    if (f2Ptr && f2Bytes) new Uint8Array(wasmExports.memory.buffer, f2Ptr, f2Bytes.byteLength).set(f2Bytes);
+    if (vehPtr && vehBytes) new Uint8Array(wasmExports.memory.buffer, vehPtr, vehBytes.byteLength).set(vehBytes);
+    new Uint8Array(wasmExports.memory.buffer, specPtr, 16).set(specBytes);
+    new Uint8Array(wasmExports.memory.buffer, payPtr, tsvBytes.byteLength).set(tsvBytes);
+    let totalParts = 1;
+    for (let pIdx = 0; pIdx < totalParts; pIdx += 1) {
+      const written = wasmExports.wasm_render_evangelios_v2_manual(
+        f1Ptr, f1Bytes.byteLength,
+        f2Ptr, f2Bytes ? f2Bytes.byteLength : 0,
+        vehPtr, vehBytes ? vehBytes.byteLength : 0,
+        specPtr, 16,
+        payPtr, tsvBytes.byteLength,
+        pIdx, descPtr, outPtr, outCap,
+      );
+      if (typeof wasmExports.wasm_evangelios_v2_last_parts_count === "function") {
+        totalParts = Math.max(1, wasmExports.wasm_evangelios_v2_last_parts_count() >>> 0);
+      }
+      if (!written) break;
+      const pdf = new Uint8Array(written);
+      pdf.set(new Uint8Array(wasmExports.memory.buffer, outPtr, written));
+      const dv = new DataView(wasmExports.memory.buffer, descPtr, 16);
+      const totalPages = dv.getUint32(4, true);
+      parts.push({ partIndex: pIdx, totalParts, totalPages, pdfBytes: pdf });
+      emitProgress({ type: "evangelios-v2-progress", partIndex: pIdx + 1, totalParts, bytes: written });
+    }
+  } finally {
+    wasmExports.wasm_free(f1Ptr, f1Bytes.byteLength);
+    if (f2Ptr && f2Bytes) wasmExports.wasm_free(f2Ptr, f2Bytes.byteLength);
+    if (vehPtr && vehBytes) wasmExports.wasm_free(vehPtr, vehBytes.byteLength);
+    wasmExports.wasm_free(specPtr, 16);
+    wasmExports.wasm_free(payPtr, tsvBytes.byteLength);
+    wasmExports.wasm_free(descPtr, 16);
+    wasmExports.wasm_free(outPtr, outCap);
+  }
+  return {
+    type: "evangelios-v2-complete",
+    lang,
+    bookCode: String(payload.bookCode || "MRK"),
+    detectedScript,
+    fontFile: primaryFontFile,
+    editionId: isDiglossic ? 18 : 17,
+    parts,
+  };
+}
+
 if (typeof self !== "undefined" && typeof self.addEventListener === "function" && typeof self.postMessage === "function") {
   self.addEventListener("message", async (ev) => {
     const data = ev?.data || {};
@@ -1327,7 +1540,9 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function" &
     }
     const activeJobId = data.jobId ? String(data.jobId) : "";
     try {
-      const result = await runWorkerTandaJob(data, (prog) => self.postMessage(prog));
+      const result = data.type === "RENDER_EVANGELIOS_V2"
+        ? await runEvangeliosV2WorkerJob(data, (prog) => self.postMessage(prog))
+        : await runWorkerTandaJob(data, (prog) => self.postMessage(prog));
       self.postMessage(result);
     } catch (err) {
       self.postMessage({

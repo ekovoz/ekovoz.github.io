@@ -224,6 +224,12 @@ export function resolveLanguageCapabilities(iso, sources = {}) {
   const i18nLocale = pickSupportedAssetLocale(iso, SUPPORTED_I18N_LOCALES);
   const felicesLocale = pickSupportedAssetLocale(iso, SUPPORTED_FELICES_LOCALES);
   const bookNamesLocale = pickSupportedAssetLocale(iso, CORE_WEB_BOOK_NAMES_LANGS);
+  const packList = [
+    ...(Array.isArray(sources.catalog?.packs) ? sources.catalog.packs : []),
+    ...(Array.isArray(sources.offlinePacksCatalog?.packs) ? sources.offlinePacksCatalog.packs : []),
+  ];
+  const packEntry = packList.find((p) => String(p?.lang || p?.iso || "").trim().toLowerCase() === norm) || null;
+  const evangelios = decodeEvangeliosCapabilitiesFromTiers(packEntry);
   return {
     iso: norm,
     isHosted,
@@ -234,5 +240,82 @@ export function resolveLanguageCapabilities(iso, sources = {}) {
     hasFelices: Boolean(felicesLocale),
     hasDataBookNames: Boolean(bookNamesLocale),
     hostedCorpusCount: getHostedCorpusCount(sources),
+    evangelios,
   };
+}
+
+const EVA_GOSPEL_INDICES = Object.freeze([
+  ["MAT", 39],
+  ["MRK", 40],
+  ["LUK", 41],
+  ["JHN", 42],
+]);
+
+function decodeEvangeliosCapabilitiesFromTiers(packEntry = null) {
+  const vec = Array.isArray(packEntry?.bookEpistemicTiers)
+    ? packEntry.bookEpistemicTiers
+    : Array.isArray(packEntry?.book_epistemic_tiers)
+      ? packEntry.book_epistemic_tiers
+      : null;
+  const availableBooks = [];
+  const isPortionByBook = {};
+  if (vec && vec.length >= 17) {
+    for (const [book, idx] of EVA_GOSPEL_INDICES) {
+      const bits = ((Number(vec[idx >>> 2]) || 0) >>> ((idx & 3) * 2)) & 0x03;
+      if (bits === 0 || bits === 1) {
+        availableBooks.push(book);
+        isPortionByBook[book] = Boolean(packEntry?.tier === 3 || (packEntry?.booksCount > 0 && packEntry?.booksCount < 27));
+      }
+    }
+  } else if (Array.isArray(packEntry?.available_books) || Array.isArray(packEntry?.availableBooks)) {
+    const rawBooks = packEntry.available_books || packEntry.availableBooks;
+    const bookSet = new Set(rawBooks.map((b) => String(b).toUpperCase()));
+    for (const [book] of EVA_GOSPEL_INDICES) {
+      if (bookSet.has(book)) {
+        availableBooks.push(book);
+        isPortionByBook[book] = Boolean(packEntry?.tier === 3);
+      }
+    }
+  }
+  const productMode = availableBooks.length === 4
+    ? "full_series"
+    : availableBooks.length > 0
+      ? "individual_manuals"
+      : "excluded";
+  return {
+    availableBooks,
+    productMode,
+    isPortionByBook,
+    hasAnyEvangelio: availableBooks.length > 0,
+  };
+}
+
+export function resolveVehicularBridge3Step(iso, ssotEntry = null, sources = {}) {
+  const norm = String(iso || "").trim().toLowerCase();
+  const paso1 = resolveHornOfAfricaOrRegionalBridge(norm, ssotEntry);
+  if (paso1 && paso1 !== norm && isHostedCorpusLanguage(paso1, sources)) return paso1;
+  const country = String(ssotEntry?.country || ssotEntry?.isoCountry || "").trim().toUpperCase();
+  const region = String(ssotEntry?.macro_region_id || ssotEntry?.macroRegionId || ssotEntry?.region || "").trim().toLowerCase();
+  const macroCandidate =
+    ["MX", "GT", "HN", "SV", "NI", "CR", "PA", "CO", "PE", "EC", "BO", "VE", "AR", "CL", "PY", "UY"].includes(country) ||
+    region.includes("latam") ||
+    region.includes("amer")
+      ? "es"
+      : ["ID", "MY"].includes(country)
+        ? "id"
+        : ["IN", "NP"].includes(country)
+          ? "hi"
+          : ["SA", "EG", "IQ", "SY", "JO", "MA", "DZ", "TN"].includes(country) || region.includes("mena")
+            ? "ar"
+            : ["FR", "CD", "SN", "CI", "CM", "HT"].includes(country)
+              ? "fr"
+              : ["BR", "AO", "MZ"].includes(country)
+                ? "pt"
+                : ["RU", "BY", "KZ", "KG"].includes(country)
+                  ? "ru"
+                  : "en";
+  if (macroCandidate !== norm && (isHostedCorpusLanguage(macroCandidate, sources) || macroCandidate === "es" || macroCandidate === "en")) {
+    return macroCandidate;
+  }
+  return norm === "es" ? "en" : "es";
 }
