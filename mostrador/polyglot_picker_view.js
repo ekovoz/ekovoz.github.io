@@ -5,7 +5,7 @@
 // ============================================================================
 
 import { escapeHtml } from "./bridge_and_chapter.js";
-import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_core.js";
+import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_route_tiny.js";
 import { syncAppearanceTriggerBadge } from "./chrome_and_plane_bindings.js";
 import {
   indexRegionShards,

@@ -103,7 +103,7 @@ export function renderImpositionDuplexSvgDiagram({
   labels = null,
   nf = String,
 } = {}) {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const lowLoc = String(uiLocale || "es").trim().toLowerCase(), isEn = lowLoc.startsWith("en"), isEs = lowLoc.startsWith("es");
   const lb = labels && typeof labels === "object" ? labels : {};
   const trLb = (k, enText, esText) => (typeof lb[k] === "string" && lb[k].trim() ? lb[k] : (isEn ? enText : esText));
   const safeDir = String(dir || "ltr").trim().toLowerCase() === "rtl" ? "rtl" : "ltr";
@@ -120,7 +120,7 @@ export function renderImpositionDuplexSvgDiagram({
     ? trLb("paperLetter", "Letter", "Carta")
     : (normPaper.includes("a3") ? "A3" : (normPaper.includes("folio") ? "Folio" : "A4"));
   const orientWord = String(orientation).toLowerCase() === "landscape"
-    ? trLb("orientLandscape", "Horizontal", "Horizontal")
+    ? trLb("orientLandscape", "Landscape", "Horizontal")
     : trLb("orientPortrait", "Portrait", "Vertical");
   const duplexWord = duplex
     ? trLb("duplexDouble", "Double-sided", "Doble cara")
@@ -157,9 +157,11 @@ export function renderImpositionDuplexSvgDiagram({
   const backWord = trLb("coverBack", "Back", "Contraportada");
   const insideWord = trLb("inside", "Inside", "Interior");
 
-  const svgAria = isEn
+  const svgAria = lb.svgAria || (isEn
     ? `Two-panel duplex folding diagram: ${sideALabel} [${aLeft}, ${aRight}], ${flipCaption}, ${sideBLabel} [${bLeft}, ${bRight}].`
-    : `Diagrama visual de doble cara y doblado: ${sideALabel} [${aLeft}, ${aRight}], ${flipCaption}, ${sideBLabel} [${bLeft}, ${bRight}].`;
+    : (isEs
+      ? `Diagrama visual de doble cara y doblado: ${sideALabel} [${aLeft}, ${aRight}], ${flipCaption}, ${sideBLabel} [${bLeft}, ${bRight}].`
+      : `${sideALabel} [${aLeft}, ${aRight}] · ${flipCaption} · ${sideBLabel} [${bLeft}, ${bRight}]`));
 
   return `
 <div class="imposition-svg-wrap" data-dir="${safeDir}" data-flip="${flipInfo.edge}" data-imposition="${impositionMode}">

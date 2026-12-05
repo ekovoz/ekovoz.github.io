@@ -13,7 +13,7 @@ import { searchMultiBookConcordance } from "./concordance_search.js";
 import { bindSurfaceActions } from "./dom_patch.js";
 import { normalizeEditionSlug } from "./dosis.js";
 import { DEFAULT_PRINT_CONFIG } from "./dosis_profiles_schema.js";
-import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_core.js";
+import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_route_tiny.js";
 import { syncActiveStrongInStudyDrawer, bindLifeTrailsNavigation } from "./drawer_hydrators.js";
 import { resolvePrintStageDescriptorsForTier } from "./print_stage_ribbon.js";
 import { bindCorpusPolyglotAndUiPreferences } from "./polyglot_picker_view.js";

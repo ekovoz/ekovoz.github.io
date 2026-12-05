@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "Front",
     "evangelios.svgCoverBack": "Back",
     "evangelios.svgInside": "Inside",
-    "evangelios.svgBlank": "[blank]"
+    "evangelios.svgBlank": "[blank]",
+    "evangelios.svgOrientLandscape": "Landscape",
+    "evangelios.svgDuplexDouble": "Double-sided",
+    "evangelios.svgScaleActual": "100% actual size",
+    "evangelios.prevEncAria": "Previous encounter",
+    "evangelios.nextEncAria": "Next encounter",
+    "evangelios.noLangMatch": "No matching language"
   }
 }

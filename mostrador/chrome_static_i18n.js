@@ -4,7 +4,7 @@
 // ============================================================================
 
 import { humanizeTechnicalCode, isExpertVocabularyEnabled } from "./human_labels.js";
-import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_core.js";
+import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_route_tiny.js";
 
 /**
  * Traduce los rótulos estáticos del cromo bilingüe y obras hermanas cuando cambia `uiLocale` (`D6-R41` / `D8-R38`).

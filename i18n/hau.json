@@ -319,9 +319,9 @@
     "evangelios.optsAria": "Zaɓuɓɓukan karatu",
     "evangelios.bookLabel": "Linjila",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N Takarda",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N Takarda",
     "evangelios.yesLabel": "I",
     "evangelios.noLabel": "A'a",
     "evangelios.readyPdfBtn": "PDF a shirye",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "Bango gaba",
     "evangelios.svgCoverBack": "Bango baya",
     "evangelios.svgInside": "Ciki",
-    "evangelios.svgBlank": "[babu komai]"
+    "evangelios.svgBlank": "[babu komai]",
+    "evangelios.svgOrientLandscape": "Kwance",
+    "evangelios.svgDuplexDouble": "Biyu-biyu (gaba da baya)",
+    "evangelios.svgScaleActual": "Girman gaske 100%",
+    "evangelios.prevEncAria": "Karatun baya",
+    "evangelios.nextEncAria": "Karatun gaba",
+    "evangelios.noLangMatch": "Babu harshen da ya dace"
   }
 }

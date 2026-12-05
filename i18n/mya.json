@@ -319,9 +319,9 @@
     "evangelios.optsAria": "ဖတ်ရှုမှု ရွေးချယ်စရာ",
     "evangelios.bookLabel": "ခရစ်ဝင်ကျမ်း",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N လက်တာ",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N လက်တာ",
     "evangelios.yesLabel": "ဟုတ်",
     "evangelios.noLabel": "မဟုတ်",
     "evangelios.readyPdfBtn": "အသင့် PDF",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "အဖုံးရှေ့",
     "evangelios.svgCoverBack": "နောက်ဖုံး",
     "evangelios.svgInside": "အတွင်း",
-    "evangelios.svgBlank": "[အလွတ်]"
+    "evangelios.svgBlank": "[အလွတ်]",
+    "evangelios.svgOrientLandscape": "အလျားလိုက်",
+    "evangelios.svgDuplexDouble": "နှစ်ဖက်ပုံနှိပ်",
+    "evangelios.svgScaleActual": "မူရင်းအရွယ် ၁၀၀%",
+    "evangelios.prevEncAria": "ယခင်သင်ခန်းစာ",
+    "evangelios.nextEncAria": "နောက်သင်ခန်းစာ",
+    "evangelios.noLangMatch": "ကိုက်ညီသောဘာသာစကားမရှိပါ"
   }
 }

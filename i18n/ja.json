@@ -319,9 +319,9 @@
     "evangelios.optsAria": "表示設定",
     "evangelios.bookLabel": "福音書",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N レター",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N レター",
     "evangelios.yesLabel": "はい",
     "evangelios.noLabel": "いいえ",
     "evangelios.readyPdfBtn": "PDFを開く",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "表紙",
     "evangelios.svgCoverBack": "裏表紙",
     "evangelios.svgInside": "内側",
-    "evangelios.svgBlank": "[空白]"
+    "evangelios.svgBlank": "[空白]",
+    "evangelios.svgOrientLandscape": "横向き",
+    "evangelios.svgDuplexDouble": "両面印刷",
+    "evangelios.svgScaleActual": "実寸 100%",
+    "evangelios.prevEncAria": "前の学び",
+    "evangelios.nextEncAria": "次の学び",
+    "evangelios.noLangMatch": "一致する言語なし"
   }
 }

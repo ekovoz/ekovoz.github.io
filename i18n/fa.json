@@ -319,9 +319,9 @@
     "evangelios.optsAria": "تنظیمات خواندن",
     "evangelios.bookLabel": "انجیل",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N لتر",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N لتر",
     "evangelios.yesLabel": "بله",
     "evangelios.noLabel": "خیر",
     "evangelios.readyPdfBtn": "PDF آماده",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "جلد",
     "evangelios.svgCoverBack": "پشت جلد",
     "evangelios.svgInside": "داخل",
-    "evangelios.svgBlank": "[خالی]"
+    "evangelios.svgBlank": "[خالی]",
+    "evangelios.svgOrientLandscape": "افقی",
+    "evangelios.svgDuplexDouble": "دورو",
+    "evangelios.svgScaleActual": "100% اندازه واقعی",
+    "evangelios.prevEncAria": "بخش قبلی",
+    "evangelios.nextEncAria": "بخش بعدی",
+    "evangelios.noLangMatch": "زبانی یافت نشد"
   }
 }

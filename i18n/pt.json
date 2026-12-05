@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "Capa",
     "evangelios.svgCoverBack": "Contracapa",
     "evangelios.svgInside": "Interior",
-    "evangelios.svgBlank": "[branco]"
+    "evangelios.svgBlank": "[branco]",
+    "evangelios.svgOrientLandscape": "Paisagem",
+    "evangelios.svgDuplexDouble": "Frente e verso",
+    "evangelios.svgScaleActual": "100% tamanho real",
+    "evangelios.prevEncAria": "Encontro anterior",
+    "evangelios.nextEncAria": "Próximo encontro",
+    "evangelios.noLangMatch": "Nenhum idioma correspondente"
   }
 }

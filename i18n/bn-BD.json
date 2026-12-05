@@ -319,9 +319,9 @@
     "evangelios.optsAria": "পড়ার বিকল্প",
     "evangelios.bookLabel": "সুসমাচার",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N লেটার",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N লেটার",
     "evangelios.yesLabel": "হ্যাঁ",
     "evangelios.noLabel": "না",
     "evangelios.readyPdfBtn": "প্রস্তুত PDF",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "প্রচ্ছদ",
     "evangelios.svgCoverBack": "পেছন মলাট",
     "evangelios.svgInside": "ভিতরে",
-    "evangelios.svgBlank": "[খালি]"
+    "evangelios.svgBlank": "[খালি]",
+    "evangelios.svgOrientLandscape": "অনুভূমিক",
+    "evangelios.svgDuplexDouble": "উভয় পৃষ্ঠায়",
+    "evangelios.svgScaleActual": "১০০% প্রকৃত আকার",
+    "evangelios.prevEncAria": "পূর্ববর্তী পাঠ",
+    "evangelios.nextEncAria": "পরবর্তী পাঠ",
+    "evangelios.noLangMatch": "কোনো ভাষা মেলেনি"
   }
 }

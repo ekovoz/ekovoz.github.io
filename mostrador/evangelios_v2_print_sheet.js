@@ -1,5 +1,5 @@
 import { escapeHtml as H } from "./bridge_and_chapter.js";
-import * as C from "./evangelios_v2_core.js";
+import * as C from "./evangelios_v2_boot.js";
 import { formatLocalizedNumeralWeb as F } from "./i18n.js";
 import { renderImpositionDuplexSvgDiagram as dupSvg } from "./print_imposition_and_duplex_svg.js";
 
@@ -39,12 +39,12 @@ export function renderEvangeliosPrintSheetHtml(st) {
   ["4n-a4", t("format4nA4", "4N A4")],
   ["4n-letter", t("format4nLetter", "4N Letter", "4N Carta")],
  ];
- const fmtRow = `<label class="e2t">${t("formatLabel", "Format", "Formato")}`
-  + `<div class="e2pl" data-eva-control="binding">${fmts.map(([v, l]) => btn("",
-   `data-eva-set="binding:${v}" aria-pressed="${v === act}"`, l)).join("")}</div></label>`;
- const bkS = bks.length ? `<label class="e2t">${t("bookLabel", "Gospel", "Evangelio")}`
-  + `<div class="e2pl" data-eva-control="book">${bks.map((b) => btn("",
-   `data-eva-set-book="${H(b.book)}" aria-pressed="${b.book === cur}"`, H(bkT(st, b.book)))).join("")}</div></label>` : "";
+ const fmtRow = `<div class="e2t">${t("formatLabel", "Format", "Formato")}`
+  + `<div class="e2pl" role="group" aria-label="${t("formatLabel", "Format", "Formato")}" data-eva-control="binding">`
+  + `${fmts.map(([v, l]) => btn("", `data-eva-set="binding:${v}" aria-pressed="${v === act}"`, l)).join("")}</div></div>`;
+ const bkS = bks.length ? `<div class="e2t">${t("bookLabel", "Gospel", "Evangelio")}`
+  + `<div class="e2pl" role="group" aria-label="${t("bookLabel", "Gospel", "Evangelio")}" data-eva-control="book">`
+  + `${bks.map((b) => btn("", `data-eva-set-book="${H(b.book)}" aria-pressed="${b.book === cur}"`, H(bkT(st, b.book)))).join("")}</div></div>` : "";
  const adv = c.booklet4n && rec.recommendLibro1N
   ? `<p class="e2t">${nf(rec.estimatedParts)}×4N — ${t("recommendLibro1N", "use Book 1..N", "conviene Libro 1..N")}</p>` : "";
  const realP = (st.pdfLinks || []).reduce((s, p) => s + (+p.totalPages || 0), 0);
@@ -55,7 +55,7 @@ export function renderEvangeliosPrintSheetHtml(st) {
  const dgLbl = c.diglossic ? ` · ${tr(st, "diglossicLabel", "Diglossic", "Diglósico")} (${vNm})` : "";
  const rcpt = `<aside class="e2bx ev2-receipt e2t">${H(bkT(st, cur))} (${nf(bI?.encounterCount || 18)}) · `
   + `${c.booklet4n ? "4N" : "1..N"} ${H(pLbl)} · ${nf(pt)} pt${H(dgLbl)} · `
-  + `${realP ? "" : "~"}${nf(pgCnt)} ${pgU} · ${realP ? "" : "~"}${nf(shCnt)} ${shU} · ${fast ? "Archive v2" : "WASM"}</aside>`;
+  + `${realP ? "" : "~"}${nf(pgCnt)} ${pgU} · ${realP ? "" : "~"}${nf(shCnt)} ${shU}</aside>`;
  const isRtl = Boolean(st.guarda?.rtl);
  const svgLabels = {
   sideA: tr(st, "svgSideA", "Side A (Front)", "Cara A (Frente)"),
@@ -70,11 +70,14 @@ export function renderEvangeliosPrintSheetHtml(st) {
   coverBack: tr(st, "svgCoverBack", "Back", "Contraportada"),
   inside: tr(st, "svgInside", "Inside", "Interior"),
   blank: tr(st, "svgBlank", "[blank]", "[en blanco]"),
+  orientLandscape: tr(st, "svgOrientLandscape", "Landscape", "Horizontal"),
+  duplexDouble: tr(st, "svgDuplexDouble", "Double-sided", "Doble cara"),
+  scaleActual: tr(st, "svgScaleActual", "100% actual size", "100% tamaño real"),
   paperLetter: pLbl,
  };
  const dup = c.booklet4n ? dupSvg({ uiLocale: st.uiLocale, dir: isRtl ? "rtl" : "ltr", paperFormat: paper,
   orientation: "landscape", totalPages: pgCnt, simpleCaption: true, labels: svgLabels, nf }) : "";
- const maxBookletPages = 48;
+ const maxBookletPages = 64;
  const partsEst = Math.max(1, Number(rec.estimatedParts) || Math.ceil(pgCnt / maxBookletPages));
  const samplePages = pgCnt > maxBookletPages ? Math.max(4, Math.ceil((pgCnt / partsEst) / 4) * 4) : pgCnt;
  const pairs = c.booklet4n ? compute4nSheetPairs(samplePages, isRtl) : [];

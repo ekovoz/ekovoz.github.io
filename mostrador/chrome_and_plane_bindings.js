@@ -61,6 +61,8 @@ export function filterCorpusLanguageDrawerByWork(activeWork = "biblia", targetDo
     const el = getEl(id, targetDoc);
     if (el) el.hidden = !isBible;
   }
+  const corpusLangBtn = getEl("sovereignCorpusLangBtn", targetDoc);
+  if (corpusLangBtn) corpusLangBtn.hidden = work === "evangelios";
   const sisterBar = getEl("corpusWorkLanguagesBar", targetDoc);
   if (sisterBar) {
     sisterBar.hidden = isBible;

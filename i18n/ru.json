@@ -319,9 +319,9 @@
     "evangelios.optsAria": "Настройки чтения",
     "evangelios.bookLabel": "Евангелие",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N Письмо",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N Письмо",
     "evangelios.yesLabel": "Да",
     "evangelios.noLabel": "Нет",
     "evangelios.readyPdfBtn": "Готовый PDF",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "Обложка",
     "evangelios.svgCoverBack": "Задняя обложка",
     "evangelios.svgInside": "Внутри",
-    "evangelios.svgBlank": "[пусто]"
+    "evangelios.svgBlank": "[пусто]",
+    "evangelios.svgOrientLandscape": "Альбомная",
+    "evangelios.svgDuplexDouble": "Двусторонняя",
+    "evangelios.svgScaleActual": "100% реальный размер",
+    "evangelios.prevEncAria": "Предыдущая встреча",
+    "evangelios.nextEncAria": "Следующая встреча",
+    "evangelios.noLangMatch": "Язык не найден"
   }
 }

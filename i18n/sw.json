@@ -319,9 +319,9 @@
     "evangelios.optsAria": "Chaguo za kusoma",
     "evangelios.bookLabel": "Injili",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N Barua",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N Barua",
     "evangelios.yesLabel": "Ndiyo",
     "evangelios.noLabel": "Hapana",
     "evangelios.readyPdfBtn": "PDF Tayari",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "Jalada",
     "evangelios.svgCoverBack": "Nyuma",
     "evangelios.svgInside": "Ndani",
-    "evangelios.svgBlank": "[tupu]"
+    "evangelios.svgBlank": "[tupu]",
+    "evangelios.svgOrientLandscape": "Mlalo",
+    "evangelios.svgDuplexDouble": "Pande mbili",
+    "evangelios.svgScaleActual": "Ukubwa halisi 100%",
+    "evangelios.prevEncAria": "Kipindi kilichopita",
+    "evangelios.nextEncAria": "Kipindi kijacho",
+    "evangelios.noLangMatch": "Hakuna lugha inayolingana"
   }
 }

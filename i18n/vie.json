@@ -319,9 +319,9 @@
     "evangelios.optsAria": "Tùy chọn đọc",
     "evangelios.bookLabel": "Phúc Âm",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N Thư",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N Thư",
     "evangelios.yesLabel": "Có",
     "evangelios.noLabel": "Không",
     "evangelios.readyPdfBtn": "PDF sẵn sàng",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "Bìa trước",
     "evangelios.svgCoverBack": "Bìa sau",
     "evangelios.svgInside": "Mặt trong",
-    "evangelios.svgBlank": "[trống]"
+    "evangelios.svgBlank": "[trống]",
+    "evangelios.svgOrientLandscape": "Ngang",
+    "evangelios.svgDuplexDouble": "In hai mặt",
+    "evangelios.svgScaleActual": "Kích thước thật 100%",
+    "evangelios.prevEncAria": "Bài trước",
+    "evangelios.nextEncAria": "Bài tiếp theo",
+    "evangelios.noLangMatch": "Không tìm thấy ngôn ngữ"
   }
 }

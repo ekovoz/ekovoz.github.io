@@ -91,6 +91,14 @@ let cachedPlayerWasmExports = null;
 const cachedFontBytes = new Map();
 let cachedFontManifestPromise = null;
 
+export function resetWorkerCachesForTest() {
+  cachedWorkerWasmExports = null;
+  cachedPlayerWasmExports = null;
+  cachedFontBytes.clear();
+  cachedFontManifestPromise = null;
+  if (typeof cancelledWorkerJobIds !== "undefined") cancelledWorkerJobIds.clear();
+}
+
 async function ensureFontManifestLoaded() {
   if (typeof fetch !== "function") return { map: {}, scriptFonts: null };
   if (!cachedFontManifestPromise) {
@@ -121,15 +129,15 @@ async function resolveFontManifestEntry(fontFile, overrideMap = null) {
 }
 
 export function resolveScriptIso15924ForLang(lang = "es", explicitScript = "", sampleText = "") {
+  const raw = String(lang || "es").trim().toLowerCase().replace(/_/g, "-");
+  if (raw.includes("hant") || raw === "zh-tw" || raw === "zh-hk" || raw === "zh-mo") return "Hant";
+  if (raw.includes("hans") || raw === "zh-cn" || raw === "zh-sg") return "Hans";
   const cleanScript = String(explicitScript || "").trim();
   if (cleanScript && FONT_FILE_BY_SCRIPT[cleanScript]) return cleanScript;
   if (sampleText && String(sampleText).trim().length > 0) {
     const detected = detectScriptUax24Js(sampleText);
     if (detected !== "Latn") return detected;
   }
-  const raw = String(lang || "es").trim().toLowerCase();
-  if (raw.includes("hant") || raw === "zh-tw" || raw === "zh-hk" || raw === "zh-mo") return "Hant";
-  if (raw.includes("hans") || raw === "zh-cn" || raw === "zh-sg") return "Hans";
   for (const subtag of raw.split("-")) {
     if (subtag.length === 4) {
       const titleCase = subtag[0].toUpperCase() + subtag.slice(1);
@@ -1384,6 +1392,7 @@ export function encodeEvangeliosV2TsvPayload(req = {}, detectedScript = "Latn") 
       clean(req.portionLabel || ""),
       clean(sc),
       isArab ? "arab" : bookIsRtl ? "hebr" : "ltr",
+      clean(req.vehicularLangCode || ""),
     ].join("\t"),
     [
       "GUARDA",
@@ -1465,11 +1474,25 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
       : Promise.resolve(null),
   ]);
   const vehBytes = reuseVehAsF2 ? f2Bytes : vehBytesRaw;
-  if (!wasmExports || !f1Bytes || typeof wasmExports.wasm_render_evangelios_v2_manual !== "function") {
+  const needsFallback = primaryFontFile !== "CharisSIL-Regular.ttf";
+  const needsVehicular = isDiglossic && vehFontFile !== primaryFontFile;
+  if (
+    !wasmExports
+    || !f1Bytes
+    || (needsFallback && !f2Bytes)
+    || (needsVehicular && !vehBytes)
+    || typeof wasmExports.wasm_render_evangelios_v2_manual !== "function"
+  ) {
     return {
       type: "evangelios-v2-offline-notice",
       lang,
-      fontFile: primaryFontFile,
+      fontFile: !f1Bytes
+        ? primaryFontFile
+        : (needsFallback && !f2Bytes)
+          ? "CharisSIL-Regular.ttf"
+          : (needsVehicular && !vehBytes)
+            ? vehFontFile
+            : primaryFontFile,
       detectedScript,
       wasmReady: Boolean(wasmExports),
       parts: [],

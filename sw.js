@@ -1,7 +1,7 @@
-// Ekovoz Service Worker clásico (ekovoz-mostrador-v72 · generado determinísticamente desde web/mostrador/sw_routing_core.js).
+// Ekovoz Service Worker clásico (ekovoz-mostrador-v73 · generado determinísticamente desde web/mostrador/sw_routing_core.js).
 // Cero sentencias ESM `export`/`import` para registro clásico universal; editar `sw_routing_core.js` y correr `node scripts/build_evangelios_v2_web.mjs`.
 // Opt-in persistido en CacheStorage para sobrevivir la suspensión efímera de 30s; fallback HTML restringido a `mode === "navigate"`.
-const CACHE_NAME = "ekovoz-mostrador-v72";
+const CACHE_NAME = "ekovoz-mostrador-v73";
 const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -70,11 +70,13 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/ekovoz_typeset_worker.wasm",
   "/mostrador/evangelios.js",
   "/mostrador/evangelios_v2_boot.js",
+  "/mostrador/evangelios_v2_route_tiny.js",
   "/mostrador/evangelios_v2_core.js",
   "/mostrador/evangelios_v2_print_sheet.js",
   "/mostrador/evangelios_v2_render.js",
   "/mostrador/evangelios_v2_stage.js",
   "/mostrador/evangelios_v2_wasm_export.js",
+  "/mostrador/print_imposition_and_duplex_svg.js",
   "/mostrador/uax24_script_core.js",
   "/mostrador/orthography_wfst.js",
   "/mostrador/diachronic_register.js",
@@ -107,7 +109,6 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/print_config_projector.js",
   "/mostrador/polyglot_picker_view.js",
   "/mostrador/print_guide_and_progress.js",
-  "/mostrador/print_imposition_and_duplex_svg.js",
   "/mostrador/print_stage_ribbon.js",
   "/mostrador/print_unified_options.js",
   "/mostrador/print_work_and_photocopy.js",
@@ -265,6 +266,23 @@ function classifyRequestRoute(rawUrl, options = {}) {
 
   if (path.startsWith("/data/evangelios/") || path === "/data/archive_evangelios_v2.json") {
     return "cache-first";
+  }
+
+  // App Shell autónomo de Evangelios V2 sin exigir opt-in de Biblia completa (`D-L10`).
+  if (
+    path === "/mostrador/ekovoz_typeset_worker.wasm" ||
+    path === "/data/fonts_zst_manifest.json"
+  ) {
+    return "cache-first";
+  }
+  if (
+    path.startsWith("/mostrador/evangelios") ||
+    path === "/mostrador/tanda_print_worker.js" ||
+    path === "/mostrador/uax24_script_core.js" ||
+    path === "/mostrador/sister_works_controller.js" ||
+    path === "/mostrador/print_imposition_and_duplex_svg.js"
+  ) {
+    return "network-first";
   }
 
   if (!optIn) {

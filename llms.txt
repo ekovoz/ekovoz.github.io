@@ -12,7 +12,7 @@
 - [Open Licensing & Provenance Observatory](https://ekovoz.github.io/datos/): SPDX 0-ND audit and archival bundle manifests.
 - [Canonical Sitemap](https://ekovoz.github.io/sitemap.xml): Zero-404 verified URLs.
 
-## Direct Printable Gospel PDFs (Simplex 1-Sided, Zero JS)
+## Direct Printable John (Bible) PDFs (Zero JS)
 
 - [ar (`JHN` · 671 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_ar_simplex.pdf): sha256 `670a7862e0bb7e90b9375bc081a956664be60bcd319c64899059a993d4bea641` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_ar_simplex.pdf)
 - [bn (`JHN` · 412 KB)](https://github.com/ekovoz/ekovoz.github.io/releases/download/direct-pdfs-jhn-v1/ekovoz_jhn_bn_simplex.pdf): sha256 `f1b88c06892420db9d3c2e1322f533e182a1438c48ce2a2c9be63ea7d297af60` · [Archive mirror](https://archive.org/download/ekovoz-open-bible-john-simplex-24/ekovoz_jhn_bn_simplex.pdf)

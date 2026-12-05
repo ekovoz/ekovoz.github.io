@@ -25,12 +25,15 @@ export const parseOsisRange = (raw = "") => {
  return s ? { book: s.book, start: s, end: (b && coord(b)) || s } : null;
 };
 
+const se = (x) => { const s = x?.start || coord(x?.startRef); return s ? [s, x?.end || coord(x?.endRef) || s] : []; };
+const exp = (a) => (a || []).map((e) => (e.start ? e : expandPlanEncounter(e)));
+
 export function formatHumanRange(lbl, enc, lang = "es", fmt = String) {
- const s = enc?.start || coord(enc?.startRef), e = enc?.end || coord(enc?.endRef) || s;
+ const [s, e] = se(enc);
  if (!s) return lbl;
- const sc = s.chapter === e.chapter, sv = sc && s.verse === e.verse, fn = (n) => fmt(n, lang);
- const tl = sv ? "" : `–${sc ? fn(e.verse) : `${fn(e.chapter)}:${fn(e.verse)}`}`, rng = `${fn(s.chapter)}:${fn(s.verse)}${tl}`;
- return lbl ? `${lbl} ${rng}` : rng;
+ const sameC = s.chapter === e.chapter, fn = (n) => fmt(n, lang);
+ const tl = sameC && s.verse === e.verse ? "" : `–${sameC ? fn(e.verse) : `${fn(e.chapter)}:${fn(e.verse)}`}`;
+ return `${lbl ? `${lbl} ` : ""}${fn(s.chapter)}:${fn(s.verse)}${tl}`;
 }
 
 export const formatOsisRangeLabel = (raw = "", res = null, lang = "es", fmt = String) => {
@@ -57,50 +60,26 @@ function scanRange(chs, s, e, chk = false) {
 
 export const extractRangeVerseItems = (r, c) => { const p = parseOsisRange(r); return p && c ? scanRange(c, p.start, p.end) : []; };
 
+const sc = (s, hant) => (s === "Hans" && hant ? "Hant" : s);
+const ALT = { "es-1909": "es", "bn-bd": "bn", "bn-in": "bn", "zh-hans": "zh-Hans", "zh-hant": "zh-Hant" };
+
 export function expandPlanEncounter(raw = {}) {
-  const startCoord = coord(raw.s) || { book: up(raw.b, "MRK"), chapter: 1, verse: 1 };
-  const endCoord = coord(raw.e) || startCoord;
-  return {
-    id: raw.id || "",
-    book: up(raw.b, startCoord.book),
-    encounterInBook: +raw.n || 1,
-    station: +raw.st || 1,
-    annualWeek: +raw.w || 1,
-    annualPrimary: (raw.annualPrimary ?? raw.ap) === true,
-    startRef: raw.s || "",
-    endRef: raw.e || "",
-    start: startCoord,
-    end: endCoord,
-    verseCount: +raw.vc || 1,
-    symbolId: raw.sym || "sym-lamp-road",
-    anchorRef: raw.anc || raw.s || "",
-    otRef: raw.ot || "",
-    synRef: raw.syn || "",
-    ntRef: raw.nt || "",
-    locRef: raw.loc || "",
-  };
+ const sc0 = coord(raw.s) || { book: up(raw.b, "MRK"), chapter: 1, verse: 1 }, g = (k) => raw[k] || "";
+ return {
+  id: g("id"), book: up(raw.b, sc0.book), encounterInBook: +raw.n || 1, station: +raw.st || 1,
+  annualWeek: +raw.w || 1, annualPrimary: (raw.annualPrimary ?? raw.ap) === true, startRef: g("s"), endRef: g("e"),
+  start: sc0, end: coord(raw.e) || sc0, verseCount: +raw.vc || 1, symbolId: raw.sym || "sym-lamp-road",
+  anchorRef: raw.anc || g("s"), otRef: g("ot"), synRef: g("syn"), ntRef: g("nt"), locRef: g("loc"),
+ };
 }
 
-export function resolveEncounterVersesTolerant(enc, chs = null, _skipFallback = false) {
-  let verses = [];
-  if (enc?.mergedSources?.length > 1) {
-    const primaryAnchorRef = enc.anchorRef || enc.mergedSources[0]?.anchorRef || "";
-    verses = enc.mergedSources.flatMap((sub) =>
-      resolveEncounterVersesTolerant({ ...sub, anchorRef: primaryAnchorRef }, chs, true).verses,
-    );
-  } else {
-    const s = enc?.start || coord(enc?.startRef), e = enc?.end || coord(enc?.endRef) || s;
-    if (!s || !chs) return { verses: [], coverageRatio: 0, isPortion: true };
-    verses = scanRange(chs, s, e, true).map((v) => ({
-      ...v,
-      isAnchor: `${s.book}.${v.chapter}.${v.verse}` === enc.anchorRef,
-    }));
-  }
-  if (!_skipFallback && verses.length > 0 && !verses.some((v) => v.isAnchor)) {
-    verses[0].isAnchor = true;
-  }
-  const ratio = Math.min(1, verses.length / Math.max(1, +enc?.verseCount || 1));
-  return { verses, coverageRatio: ratio, isPortion: ratio < 0.85 };
+export function resolveEncounterVersesTolerant(enc, chs = null, skip = false) {
+ const [s, e] = se(enc), vs = enc?.mergedSources?.length > 1
+  ? enc.mergedSources.flatMap((u) => resolveEncounterVersesTolerant({ ...u, anchorRef: enc.anchorRef || enc.mergedSources[0]?.anchorRef || "" }, chs, 1).verses)
+  : s && chs ? scanRange(chs, s, e, 1).map((v) => ({ ...v, isAnchor: `${s.book}.${v.chapter}.${v.verse}` === enc.anchorRef })) : [];
+ if (!skip && vs.length && !vs.some((v) => v.isAnchor)) vs[0].isAnchor = true;
+ const ratio = Math.min(1, vs.length / Math.max(1, +enc?.verseCount || 1));
+ return { verses: vs, coverageRatio: ratio, isPortion: ratio < 0.85 };
 }
 
 export function resolveEchoCascade4Level(
@@ -110,7 +89,7 @@ export function resolveEchoCascade4Level(
  const fmt = (r, v = false) => (rt ? rt(r, v) : r);
  const hit = (w) => Array.isArray(w) && w.length ? { text: w.map((x) => x.text).join(" "), verses: w }
   : (w = trim(typeof w === "string" ? w : "")) ? { text: w } : null;
- const look = (fn, r) => { const c = r && fn ? trim(r) : ""; return (c && hit(fn(c))) || (ST_D[c] ? hit(fn(ST_D[c])) : null); };
+ const look = (fn, r, c = r && fn ? trim(r) : "") => (c && (hit(fn(c)) || (ST_D[c] && hit(fn(ST_D[c]))))) || null;
  for (const [lvl, fn, r, v] of [[1, lr, enc?.otRef], [2, lr, enc?.ntRef], [2, lr, enc?.synRef], [3, lv, enc?.otRef, true]]) {
   const h = look(fn, r);
   if (h) return { level: lvl, label: fmt(r, v), ...h };
@@ -134,14 +113,13 @@ export function assignChronologicalPairSubs(encs = []) {
 }
 
 export function filterEncountersByPace(encs = [], pace = "1y", { isPortion = false, presentIds = null } = {}) {
- let list = (encs || []).map((e) => (e.start ? e : expandPlanEncounter(e)));
+ let list = exp(encs);
  if (presentIds instanceof Set) list = list.filter((e) => presentIds.has(e.id));
  if (isPortion || String(pace) !== "1y") return assignChronologicalPairSubs(list);
  const byWk = new Map();
- for (const e of list) { const w = byWk.get(e.annualWeek) || []; w.push(e); byWk.set(e.annualWeek, w); }
+ for (const e of list) byWk.set(e.annualWeek, [...(byWk.get(e.annualWeek) || []), e]);
  return [...byWk.keys()].sort((a, b) => a - b).map((wk) => {
-  const p = byWk.get(wk).sort((a, b) => a.encounterInBook - b.encounterInBook);
-  const pri = p.find((x) => x.annualPrimary) || p[0], a = p[0], b = p.at(-1);
+  const p = byWk.get(wk).sort((a, b) => a.encounterInBook - b.encounterInBook), pri = p.find((x) => x.annualPrimary) || p[0], a = p[0], b = p.at(-1);
   return {
    ...pri, pairSub: p.length > 1 ? "1+2" : 1, start: a.start, end: b.end, startRef: a.startRef,
    endRef: b.endRef, verseCount: p.reduce((s, x) => s + x.verseCount, 0), mergedIds: p.map((x) => x.id), mergedSources: p,
@@ -164,31 +142,23 @@ export function decodeShelfProfileTuple(raw, ot = {}) {
 
 const pMap = (lp) => lp?.p || {};
 export function resolveLangProfileV2(lang = "es", lp = null, sample = "", otDoc = null) {
-  const code = trim(lang), pm = pMap(lp), raw = pm[code] || pm[code.toLowerCase()], ot = otDoc?.ot?.[code] || {};
-  const sampleText = trim(sample);
-  if (raw) {
-    const decoded = decodeShelfProfileTuple(raw, ot);
-    if (sampleText) {
-      const detectedScript = detectScriptUax24Js(sampleText);
-      const closure = resolveClosureMarksForScript(detectedScript);
-      return { ...decoded, sc: detectedScript, rtl: closure.rtl, marks: closure.icons };
-    }
-    return decoded;
-  }
-  const sc = sampleText ? detectScriptUax24Js(sampleText) : "Latn", cm = resolveClosureMarksForScript(sc);
-  return { sc, rtl: cm.rtl, marks: cm.icons, br: code === "es" ? "en" : "es", por: false, porMask: 0, av: [], bk: {}, ot };
+ const c = trim(lang), lc = c.toLowerCase().replace(/_/g, "-"), pm = pMap(lp), alt = ALT[lc] || "";
+ const raw = pm[c] || pm[lc] || (alt && pm[alt]), ot = otDoc?.ot?.[c] || otDoc?.ot?.[alt] || {};
+ const txt = trim(sample), hant = /hant|-tw|-hk|-mo/.test(lc);
+ const mk = (x) => { const f = sc(x, hant), k = resolveClosureMarksForScript(f); return { sc: f, rtl: k.rtl, marks: k.icons }; };
+ if (raw) {
+  const d = decodeShelfProfileTuple(raw, ot);
+  return txt ? { ...d, ...mk(detectScriptUax24Js(txt)) } : { ...d, sc: sc(d.sc, hant) };
+ }
+ return { ...mk(txt ? detectScriptUax24Js(txt) : hant ? "Hant" : "Latn"), br: "en", por: false, porMask: 0, av: [], bk: {}, ot };
 }
 
 export function resolveBookLabel(bookCode, bn = null, gd = null, lang = "es", lp = null, otDoc = null) {
-  const bk = up(bookCode, "MRK"), ok = (s) => s && up(s) !== bk;
-  const prof = lp?.p ? resolveLangProfileV2(lang, lp, "", otDoc) : lp?.bk ? lp : null;
-  const brP = prof?.br && lp?.p ? resolveLangProfileV2(prof.br, lp, "", otDoc) : null;
-  const hit = bn?.books?.find((b) => up(b?.code) === bk)?.name;
-  const gTab = gd?.book_titles ? gd : null;
-  const pos = gTab?.book_order?.indexOf(bk) ?? -1;
-  const row = gTab?.book_titles?.[gTab?.book_title_aliases?.[lang] || lang] || gTab?.book_titles?.[lang];
-  const ot = prof?.ot?.[bk] || otDoc?.ot?.[lang]?.[bk];
-  return [prof?.bk?.[bk], hit, pos >= 0 && row?.[pos], ot, brP?.bk?.[bk], brP?.ot?.[bk]].find(ok) || bk;
+ const bk = up(bookCode, "MRK"), ok = (s) => s && (up(s) !== bk || (bk === "JOB" && trim(s) === "Job"));
+ const rp = (l) => resolveLangProfileV2(l, lp, "", otDoc), prof = lp?.p ? rp(lang) : lp?.bk ? lp : null, br = prof?.br && lp?.p ? rp(prof.br) : null;
+ const hit = bn?.books?.find((b) => up(b?.code) === bk)?.name, gTab = gd?.book_titles ? gd : null, bt = gTab?.book_titles;
+ const pos = gTab?.book_order?.indexOf(bk) ?? -1, row = bt?.[gTab?.book_title_aliases?.[lang] || lang] || bt?.[lang];
+ return [prof?.bk?.[bk], hit, pos >= 0 && row?.[pos], prof?.ot?.[bk] || otDoc?.ot?.[lang]?.[bk], br?.bk?.[bk], br?.ot?.[bk]].find(ok) || bk;
 }
 
 export function resolveGuardaForLocale(gd = null, lang = "es", uiLocale = "es", lp = null, sample = "", vehOvr = "") {
@@ -196,29 +166,26 @@ export function resolveGuardaForLocale(gd = null, lang = "es", uiLocale = "es", 
  const l = trim(lang), u = trim(uiLocale) || "es";
  const e = locs[[l, al[l], prof.br, u, al[u], "es", "en"].find((x) => x && locs[x])]
   || { sc: "Latn", r: "Recontar", sh: "Brilla", q: "Pregunta", st: "Paso" };
- const sc = prof.sc !== "Latn" || pMap(lp)[l] ? prof.sc : e.sc;
- const marks = resolveClosureMarksForScript(sc), vehSc = lp ? resolveLangProfileV2(trim(vehOvr || prof.br || "en"), lp).sc : "Latn";
- return { ...e, sc, rtl: marks.rtl, textRtl: !!e.rtl, marks, vehSc };
+ const s = prof.sc !== "Latn" || pMap(lp)[l] ? prof.sc : e.sc, m = resolveClosureMarksForScript(s);
+ const vehSc = lp ? resolveLangProfileV2(trim(vehOvr || prof.br || "en"), lp).sc : "Latn";
+ return { ...e, sc: s, rtl: m.rtl, textRtl: !!e.rtl, marks: m, vehSc };
 }
 
-export function computeBookletPartsRecommendation({ totalVerses: tv = 900, booklet4n = false, fontPt = 11.5, diglossic = false } = {}) {
- const v = fontPt >= 13 ? 13 : 17, vpp = diglossic ? v / 2 : v, c = Math.ceil;
- const est = booklet4n ? Math.max(1, c(Math.max(12, c((+tv || 600) / vpp) + 6) / 60)) : 1;
- return { estimatedParts: est, recommendLibro1N: !!(booklet4n && est > 3) };
+export function computeBookletPartsRecommendation({ totalVerses: tv = 900, booklet4n: b = false, fontPt: f = 11.5, diglossic: d = false } = {}) {
+ const v = f >= 13 ? 13 : 17, vpp = d ? v / 2 : v, est = b ? Math.max(1, Math.ceil(Math.max(12, Math.ceil((+tv || 600) / vpp) + 6) / 60)) : 1;
+ return { estimatedParts: est, recommendLibro1N: !!(b && est > 3) };
 }
 
 export function resolveHybridPdfRoute({
- lang = "es", bookCode = "MRK", archiveIndex = null, online = true, paper = "a4", fontPt = 11.5, diglossic = false, booklet4n = false,
+ lang = "es", bookCode = "MRK", archiveIndex: ax = null, online: on = true, paper: p = "a4", fontPt: f = 11.5, diglossic: d = false, booklet4n: b = false,
 } = {}) {
- const raw = archiveIndex?.languages?.[trim(lang) || "es"]?.[up(bookCode, "MRK")] || null;
- const entry = raw && Number(raw.engine_rev || 1) >= 2 ? raw : null;
- const def = paper === "a4" && +fontPt <= 11.5 && !diglossic && !booklet4n;
- return online && def && entry?.archive_pdf_url ? { mode: "fast-path", url: entry.archive_pdf_url, entry } : { mode: "wasm-custom" };
+ const raw = ax?.languages?.[trim(lang) || "es"]?.[up(bookCode, "MRK")] || null, en = raw && Number(raw.engine_rev || 1) >= 2 ? raw : null;
+ return on && p === "a4" && +f <= 11.5 && !d && !b && en?.archive_pdf_url ? { mode: "fast-path", url: en.archive_pdf_url, entry: en } : { mode: "wasm-custom" };
 }
 
 export const sanitizeInlineSymbolsSvg = (raw = "") => {
  const s = trim(raw);
- return s && !/<script|foreignObject|on\w+=/i.test(s) && s.startsWith("<svg") && s.includes("<defs>") && s.includes("</svg>") ? s : "";
+ return /^<svg[\s\S]*<defs>[\s\S]*<\/svg>/.test(s) && !/<script|foreignObject|on\w+=/i.test(s) ? s : "";
 };
 
 export const trEva = (s, k, d, d2) => {
@@ -232,7 +199,7 @@ export const resolveEvangeliosRehydrateTarget = (s = {}) => {
 };
 
 export function summarizeEvangeliosShelf(encs = [], evaCaps = null, archiveIndex = null, lang = "es", lp = null) {
- const list = (encs || []).map((e) => (e.start ? e : expandPlanEncounter(e))), prof = lp ? resolveLangProfileV2(lang, lp) : null;
+ const list = exp(encs), prof = lp ? resolveLangProfileV2(lang, lp) : null;
  const avail = new Set(evaCaps?.availableBooks ?? (prof ? prof.av : BKS));
  const books = BKS.filter((b) => avail.has(b)).map((b) => {
   const items = list.filter((e) => e.book === b), arch = archiveIndex?.languages?.[lang]?.[b], v2 = +arch?.engine_rev >= 2;

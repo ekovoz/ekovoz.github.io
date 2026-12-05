@@ -3,7 +3,6 @@
 // web/mostrador/sister_works_controller.js — Controlador de Obras Hermanas (Los Felices + Evangelios V2)
 // ============================================================================
 
-import { mountEvangeliosV2Stage } from "./evangelios_v2_boot.js";
 import { parseBiblicalCoordinateReference } from "./reference.js";
 import { WORK_DRAWER_ADAPTERS } from "./projection_contract.js";
 
@@ -124,15 +123,18 @@ export function bindSisterWorksStageEvents(ctx = {}) {
     });
   }
 
+  let activeEvangeliosWorker = null;
   const dispatchEvangeliosWorker = async (job = {}, onProgress = null) => {
     if (typeof globalThis.Worker === "function" && typeof globalThis.window !== "undefined") {
       return new Promise((resolve, reject) => {
         const worker = new globalThis.Worker(new URL("./tanda_print_worker.js", import.meta.url), { type: "module" });
+        activeEvangeliosWorker = worker;
         const jobId = `eva2-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
         let settled = false;
         const done = (fn, val) => {
           if (settled) return;
           settled = true;
+          if (activeEvangeliosWorker === worker) activeEvangeliosWorker = null;
           try { worker.terminate(); } catch { /* Non-fatal */ }
           fn(val);
         };
@@ -168,6 +170,7 @@ export function bindSisterWorksStageEvents(ctx = {}) {
     const resolvedCatalog = (state.offlinePacksCatalog?.packs ? state.offlinePacksCatalog : null)
       || dataLayer.getHydratedOfflinePacksCatalog?.()
       || (state.catalog?.packs ? state.catalog : null);
+    const { mountEvangeliosV2Stage } = await import("./evangelios_v2_boot.js");
     const mounted = await mountEvangeliosV2Stage({
       rootEl: hostEl,
       doc: targetDoc,
@@ -214,6 +217,10 @@ export function bindSisterWorksStageEvents(ctx = {}) {
       },
     });
     evSec._evaUnmount = () => {
+      if (activeEvangeliosWorker) {
+        try { activeEvangeliosWorker.terminate(); } catch { /* Non-fatal */ }
+        activeEvangeliosWorker = null;
+      }
       mounted?.unmount?.();
       evSec._evaUnmount = null;
     };

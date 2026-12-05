@@ -4,7 +4,7 @@
 // Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 + HIG16 + D14-SEO + OLA-INB1 (v66).
 // ============================================================================
 
-export const CACHE_NAME = "ekovoz-mostrador-v72";
+export const CACHE_NAME = "ekovoz-mostrador-v73";
 export const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 export const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -73,11 +73,13 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/ekovoz_typeset_worker.wasm",
   "/mostrador/evangelios.js",
   "/mostrador/evangelios_v2_boot.js",
+  "/mostrador/evangelios_v2_route_tiny.js",
   "/mostrador/evangelios_v2_core.js",
   "/mostrador/evangelios_v2_print_sheet.js",
   "/mostrador/evangelios_v2_render.js",
   "/mostrador/evangelios_v2_stage.js",
   "/mostrador/evangelios_v2_wasm_export.js",
+  "/mostrador/print_imposition_and_duplex_svg.js",
   "/mostrador/uax24_script_core.js",
   "/mostrador/orthography_wfst.js",
   "/mostrador/diachronic_register.js",
@@ -110,7 +112,6 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/print_config_projector.js",
   "/mostrador/polyglot_picker_view.js",
   "/mostrador/print_guide_and_progress.js",
-  "/mostrador/print_imposition_and_duplex_svg.js",
   "/mostrador/print_stage_ribbon.js",
   "/mostrador/print_unified_options.js",
   "/mostrador/print_work_and_photocopy.js",
@@ -268,6 +269,23 @@ export function classifyRequestRoute(rawUrl, options = {}) {
 
   if (path.startsWith("/data/evangelios/") || path === "/data/archive_evangelios_v2.json") {
     return "cache-first";
+  }
+
+  // App Shell autónomo de Evangelios V2 sin exigir opt-in de Biblia completa (`D-L10`).
+  if (
+    path === "/mostrador/ekovoz_typeset_worker.wasm" ||
+    path === "/data/fonts_zst_manifest.json"
+  ) {
+    return "cache-first";
+  }
+  if (
+    path.startsWith("/mostrador/evangelios") ||
+    path === "/mostrador/tanda_print_worker.js" ||
+    path === "/mostrador/uax24_script_core.js" ||
+    path === "/mostrador/sister_works_controller.js" ||
+    path === "/mostrador/print_imposition_and_duplex_svg.js"
+  ) {
+    return "network-first";
   }
 
   if (!optIn) {

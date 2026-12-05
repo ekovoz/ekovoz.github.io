@@ -319,9 +319,9 @@
     "evangelios.optsAria": "ຕົວເລືອກການອ່ານ",
     "evangelios.bookLabel": "ພຣະກິດຕິຄຸນ",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N ເຈ້ຍຈົດໝາຍ",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N ເຈ້ຍຈົດໝາຍ",
     "evangelios.yesLabel": "ແມ່ນ",
     "evangelios.noLabel": "ບໍ່",
     "evangelios.readyPdfBtn": "PDF ພ້ອມ",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "ໜ້າປົກ",
     "evangelios.svgCoverBack": "ປົກຫຼັງ",
     "evangelios.svgInside": "ດ້ານໃນ",
-    "evangelios.svgBlank": "[ວ່າງ]"
+    "evangelios.svgBlank": "[ວ່າງ]",
+    "evangelios.svgOrientLandscape": "ລວງນອນ",
+    "evangelios.svgDuplexDouble": "ພິມສອງໜ້າ",
+    "evangelios.svgScaleActual": "ຂະໜາດຈິງ 100%",
+    "evangelios.prevEncAria": "ບົດຮຽນກ່ອນໜ້າ",
+    "evangelios.nextEncAria": "ບົດຮຽນຕໍ່ໄປ",
+    "evangelios.noLangMatch": "ບໍ່ພົບພາສາທີ່ກົງກັນ"
   }
 }

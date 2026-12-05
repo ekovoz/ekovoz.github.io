@@ -319,9 +319,9 @@
     "evangelios.optsAria": "पढ्ने विकल्प",
     "evangelios.bookLabel": "सुसमाचार",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N लेटर",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N लेटर",
     "evangelios.yesLabel": "हो",
     "evangelios.noLabel": "होइन",
     "evangelios.readyPdfBtn": "तयार PDF",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "गाता",
     "evangelios.svgCoverBack": "पछिल्लो गाता",
     "evangelios.svgInside": "भित्र",
-    "evangelios.svgBlank": "[खाली]"
+    "evangelios.svgBlank": "[खाली]",
+    "evangelios.svgOrientLandscape": "तेर्सो",
+    "evangelios.svgDuplexDouble": "दुवै पाटा",
+    "evangelios.svgScaleActual": "१००% वास्तविक आकार",
+    "evangelios.prevEncAria": "अघिल्लो पाठ",
+    "evangelios.nextEncAria": "अर्को पाठ",
+    "evangelios.noLangMatch": "मिल्ने भाषा भेटिएन"
   }
 }

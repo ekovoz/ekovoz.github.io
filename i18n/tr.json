@@ -319,9 +319,9 @@
     "evangelios.optsAria": "Okuma seçenekleri",
     "evangelios.bookLabel": "İncil",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N Mektup",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N Mektup",
     "evangelios.yesLabel": "Evet",
     "evangelios.noLabel": "Hayır",
     "evangelios.readyPdfBtn": "Hazır PDF",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "Ön kapak",
     "evangelios.svgCoverBack": "Arka kapak",
     "evangelios.svgInside": "İç",
-    "evangelios.svgBlank": "[boş]"
+    "evangelios.svgBlank": "[boş]",
+    "evangelios.svgOrientLandscape": "Yatay",
+    "evangelios.svgDuplexDouble": "Çift taraflı",
+    "evangelios.svgScaleActual": "%100 gerçek boyut",
+    "evangelios.prevEncAria": "Önceki buluşma",
+    "evangelios.nextEncAria": "Sonraki buluşma",
+    "evangelios.noLangMatch": "Eşleşen dil yok"
   }
 }

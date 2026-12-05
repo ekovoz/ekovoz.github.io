@@ -319,9 +319,9 @@
     "evangelios.optsAria": "읽기 설정",
     "evangelios.bookLabel": "복음서",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N 레터",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N 레터",
     "evangelios.yesLabel": "예",
     "evangelios.noLabel": "아니오",
     "evangelios.readyPdfBtn": "PDF 받기",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "표지",
     "evangelios.svgCoverBack": "뒤표지",
     "evangelios.svgInside": "안쪽",
-    "evangelios.svgBlank": "[빈 면]"
+    "evangelios.svgBlank": "[빈 면]",
+    "evangelios.svgOrientLandscape": "가로",
+    "evangelios.svgDuplexDouble": "양면 인쇄",
+    "evangelios.svgScaleActual": "100% 실제 크기",
+    "evangelios.prevEncAria": "이전 만남",
+    "evangelios.nextEncAria": "다음 만남",
+    "evangelios.noLangMatch": "일치하는 언어 없음"
   }
 }

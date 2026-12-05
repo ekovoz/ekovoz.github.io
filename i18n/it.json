@@ -319,9 +319,9 @@
     "evangelios.optsAria": "Opzioni di lettura",
     "evangelios.bookLabel": "Vangelo",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N Lettera",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N Lettera",
     "evangelios.yesLabel": "Sì",
     "evangelios.noLabel": "No",
     "evangelios.readyPdfBtn": "PDF pronto",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "Copertina",
     "evangelios.svgCoverBack": "Retro",
     "evangelios.svgInside": "Interno",
-    "evangelios.svgBlank": "[vuoto]"
+    "evangelios.svgBlank": "[vuoto]",
+    "evangelios.svgOrientLandscape": "Orizzontale",
+    "evangelios.svgDuplexDouble": "Fronte/retro",
+    "evangelios.svgScaleActual": "100% dimensione reale",
+    "evangelios.prevEncAria": "Incontro precedente",
+    "evangelios.nextEncAria": "Incontro successivo",
+    "evangelios.noLangMatch": "Nessuna lingua trovata"
   }
 }

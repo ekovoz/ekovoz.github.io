@@ -319,9 +319,9 @@
     "evangelios.optsAria": "阅读设置",
     "evangelios.bookLabel": "福音书",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N 信纸",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N 信纸",
     "evangelios.yesLabel": "是",
     "evangelios.noLabel": "否",
     "evangelios.readyPdfBtn": "就绪 PDF",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "封面",
     "evangelios.svgCoverBack": "封底",
     "evangelios.svgInside": "内页",
-    "evangelios.svgBlank": "[空白]"
+    "evangelios.svgBlank": "[空白]",
+    "evangelios.svgOrientLandscape": "横向",
+    "evangelios.svgDuplexDouble": "双面打印",
+    "evangelios.svgScaleActual": "100% 实际大小",
+    "evangelios.prevEncAria": "上一课",
+    "evangelios.nextEncAria": "下一课",
+    "evangelios.noLangMatch": "未找到匹配语言"
   }
 }

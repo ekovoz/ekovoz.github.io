@@ -319,9 +319,9 @@
     "evangelios.optsAria": "Opsi membaca",
     "evangelios.bookLabel": "Injil",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N Kuarto",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N Kuarto",
     "evangelios.yesLabel": "Ya",
     "evangelios.noLabel": "Tidak",
     "evangelios.readyPdfBtn": "PDF Siap",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "Sampul depan",
     "evangelios.svgCoverBack": "Sampul belakang",
     "evangelios.svgInside": "Dalam",
-    "evangelios.svgBlank": "[kosong]"
+    "evangelios.svgBlank": "[kosong]",
+    "evangelios.svgOrientLandscape": "Lanskap",
+    "evangelios.svgDuplexDouble": "Bolak-balik",
+    "evangelios.svgScaleActual": "Ukuran asli 100%",
+    "evangelios.prevEncAria": "Pertemuan sebelumnya",
+    "evangelios.nextEncAria": "Pertemuan berikutnya",
+    "evangelios.noLangMatch": "Bahasa tidak ditemukan"
   }
 }

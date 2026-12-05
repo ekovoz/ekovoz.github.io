@@ -319,9 +319,9 @@
     "evangelios.optsAria": "خيارات القراءة",
     "evangelios.bookLabel": "الإنجيل",
     "evangelios.formatBookA4": "1..N A4",
-    "evangelios.formatBookLetter": "1..N Letter",
+    "evangelios.formatBookLetter": "1..N ليتر",
     "evangelios.format4nA4": "4N A4",
-    "evangelios.format4nLetter": "4N Letter",
+    "evangelios.format4nLetter": "4N ليتر",
     "evangelios.yesLabel": "نعم",
     "evangelios.noLabel": "لا",
     "evangelios.readyPdfBtn": "PDF جاهز",
@@ -356,6 +356,12 @@
     "evangelios.svgCoverFront": "الغلاف",
     "evangelios.svgCoverBack": "الغلاف الخلفي",
     "evangelios.svgInside": "الداخل",
-    "evangelios.svgBlank": "[فارغ]"
+    "evangelios.svgBlank": "[فارغ]",
+    "evangelios.svgOrientLandscape": "أفقي",
+    "evangelios.svgDuplexDouble": "على الوجهين",
+    "evangelios.svgScaleActual": "100% الحجم الفعلي",
+    "evangelios.prevEncAria": "اللقاء السابق",
+    "evangelios.nextEncAria": "اللقاء التالي",
+    "evangelios.noLangMatch": "لا توجد لغة مطابقة"
   }
 }

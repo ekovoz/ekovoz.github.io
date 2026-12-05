@@ -751,7 +751,12 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     if (!LANG_RE.test(String(lang)) || !BOOK_RE.test(String(book))) {
       return { status: STATUS.UNAVAILABLE, data: null, reason: "invalid_key" };
     }
-    const ekpackResult = await loadBookFromEkpackRange(lang, book);
+    let ekpackResult;
+    try {
+      ekpackResult = await loadBookFromEkpackRange(lang, book);
+    } catch {
+      ekpackResult = { status: STATUS.UNAVAILABLE, data: null, reason: "network_error" };
+    }
     if (ekpackResult.status === STATUS.READY) {
       if (globalThis?.indexedDB) {
         writeCachedBookToVaultWithLru(lang, book, ekpackResult.data, { provenance: ekpackResult.provenance }).catch(() => {});
@@ -1261,9 +1266,6 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
         cursor += 1;
         const bk = uniqueBooks[idx];
         const res = await loadBookText(lang, bk).catch(() => null);
-        if (res?.status === STATUS.READY && res.data && globalThis?.indexedDB) {
-          await writeCachedBookToVaultWithLru(lang, bk, res.data, { provenance: res.provenance }).catch(() => {});
-        }
         out[bk] = res;
       }
     });
