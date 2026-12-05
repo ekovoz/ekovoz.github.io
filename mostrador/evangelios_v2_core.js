@@ -129,7 +129,7 @@ export function filterEncountersByPace(encs = [], pace = "1y", { isPortion = fal
 
 export const resolveClosureMarksForScript = (sc = "Latn") =>
  sc === "Arab" || sc === "Aran" ? { icons: ["★", "؟", "←"], rtl: true }
-  : sc === "Hebr" || sc === "Syrc" || sc === "Thaa" ? { icons: ["★", "?", "←"], rtl: true }
+  : sc === "Hebr" || sc === "Syrc" || sc === "Thaa" || sc === "Nkoo" ? { icons: ["★", "?", "←"], rtl: true }
   : { icons: ["★", "?", "→"], rtl: false };
 
 export function decodeShelfProfileTuple(raw, ot = {}) {

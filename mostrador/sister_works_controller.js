@@ -29,11 +29,16 @@ export function syncSisterWorksTabsDom(cleanWork = "biblia", getElFn) {
   applySec(bibSec, cleanWork === "biblia");
   applySec(felSec, cleanWork === "felices");
   applySec(evaSec, cleanWork === "evangelios");
+  const isEv = cleanWork === "evangelios";
+  for (const ctrlId of ["btnFontSerif", "btnFontSans", "btnScaleDown", "btnScaleUp", "toggleRollMode"]) {
+    const ctrlEl = getElFn(ctrlId);
+    if (ctrlEl) ctrlEl.hidden = isEv;
+  }
   if (cleanWork !== "evangelios" && typeof evaSec?._evaUnmount === "function") {
     evaSec._evaUnmount();
   }
-  const hasDrawerAdapter = Boolean(WORK_DRAWER_ADAPTERS[cleanWork]) && cleanWork !== "felices" && cleanWork !== "evangelios";
-  const showGlobalDrawers = hasDrawerAdapter || Boolean(drawersHost?.getAttribute?.("data-inspector-open") === "true");
+  const hasDrawerAdapter = Boolean(WORK_DRAWER_ADAPTERS[cleanWork]) && cleanWork !== "felices" && !isEv;
+  const showGlobalDrawers = !isEv && (hasDrawerAdapter || Boolean(drawersHost?.getAttribute?.("data-inspector-open") === "true"));
   applySec(drawersHost, showGlobalDrawers);
 
   if (tabBib) tabBib.setAttribute("aria-selected", cleanWork === "biblia" ? "true" : "false");

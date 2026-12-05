@@ -11,7 +11,13 @@ import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_route_tiny.js"
  */
 export function applyStaticChromeTranslations(targetDoc, uiLocale = "es", state = null) {
   if (!targetDoc || typeof targetDoc.getElementById !== "function") return;
-  const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
+  const normLoc = String(uiLocale || "es").trim().toLowerCase();
+  const isEs = normLoc.startsWith("es");
+  const msgs = state?.i18nCatalog?.messages || globalThis.__ekovozI18nCatalog?.messages || null;
+  const pick = (key, esFb, fallback) => {
+    const val = msgs && typeof msgs[key] === "string" && msgs[key].trim() ? msgs[key] : "";
+    return val || (isEs ? esFb : fallback);
+  };
   const getEl = (id) => targetDoc.getElementById(id);
   const expertMode = isExpertVocabularyEnabled(state?.search || targetDoc?.location?.search || globalThis.location?.search || "");
   targetDoc.documentElement?.setAttribute?.("data-expert-mode", expertMode ? "true" : "false");
@@ -28,21 +34,19 @@ export function applyStaticChromeTranslations(targetDoc, uiLocale = "es", state 
   if (workTabs && typeof workTabs.setAttribute === "function") {
     workTabs.setAttribute(
       "aria-label",
-      isEn ? "Three Works: The Bible, The Blessed, and The Gospels" : "Tres Obras: La Biblia, Los Felices y Los Evangelios",
+      pick("mostrador.workTabsAria", "Tres Obras: La Biblia, Los Felices y Los Evangelios", "Three Works: The Bible, The Blessed, and The Gospels"),
     );
   }
   const sheetDoors = getEl("bibleProgressiveSheetDoors");
   if (sheetDoors && typeof sheetDoors.setAttribute === "function") {
     sheetDoors.setAttribute(
       "aria-label",
-      isEn ? "Reading, Printing, and Study Drawers" : "Gavetas de Lectura, Impresión y Estudio",
+      pick("mostrador.sheetDoorsAria", "Gavetas de Lectura, Impresión y Estudio", "Reading, Printing, and Study Drawers"),
     );
   }
   const btnFelOpen = getEl("btnFelicesOpenInBible");
   if (btnFelOpen) {
-    btnFelOpen.textContent = isEn
-      ? "📖 Open passage in The Bible"
-      : "📖 Abrir pasaje en La Biblia";
+    btnFelOpen.textContent = pick("felices.open_in_bible", "📖 Abrir pasaje en La Biblia", "📖 Open passage in The Bible");
   }
   const felDichaSel = getEl("felicesDichaSelect");
   if (felDichaSel && felDichaSel.options) {
@@ -76,36 +80,30 @@ export function applyStaticChromeTranslations(targetDoc, uiLocale = "es", state 
     };
     for (const opt of Array.from(felDichaSel.options)) {
       const k = String(opt.value || "");
-      const map = isEn ? enDichaTitles : esDichaTitles;
-      if (map[k]) opt.textContent = map[k];
+      const localized = pick(`felices.dicha.${k}`, esDichaTitles[k] || "", enDichaTitles[k] || "");
+      if (localized) opt.textContent = localized;
     }
   }
   const felPlateSel = getEl("felicesPlateSelect");
   if (felPlateSel && felPlateSel.options) {
     for (const opt of Array.from(felPlateSel.options)) {
       const txt = String(opt.textContent || "");
-      opt.textContent = isEn
-        ? txt.replace(/^Lámina\b/i, "Plate").replace(/\(Sal\s+/g, "(Ps ")
-        : txt.replace(/^Plate\b/i, "Lámina").replace(/\(Ps\s+/g, "(Sal ");
+      opt.textContent = isEs
+        ? txt.replace(/^Plate\b/i, "Lámina").replace(/\(Ps\s+/g, "(Sal ")
+        : txt.replace(/^Lámina\b/i, "Plate").replace(/\(Sal\s+/g, "(Ps ");
     }
   }
   const rosettaInp = getEl("rosettaSearchInput");
   if (rosettaInp) {
-    rosettaInp.placeholder = isEn
-      ? "Search H7225, G3056, GEN.31.55..."
-      : "Buscar H7225, G3056, GEN.31.55...";
+    rosettaInp.placeholder = pick("study.rosettaPlaceholder", "Buscar H7225, G3056, GEN.31.55...", "Search H7225, G3056, GEN.31.55...");
   }
   const stpLexInp = getEl("stpLexiconSearchInput");
   if (stpLexInp) {
-    stpLexInp.placeholder = isEn
-      ? "Filter Tepehuan lexicon (H0430, Dios, Jich Xoi'kam...)"
-      : "Filtrar léxico Tepehuano (H0430, Dios, Jich Xoi'kam...)";
+    stpLexInp.placeholder = pick("workshop.stpLexPlaceholder", "Filtrar léxico Tepehuano (H0430, Dios, Jich Xoi'kam...)", "Filter Tepehuan lexicon (H0430, Dios, Jich Xoi'kam...)");
   }
   const diaSummary = getEl("diachronicSubstitutionsSummary");
   if (diaSummary) {
-    diaSummary.textContent = isEn
-      ? "View 1909 → 21st Century substitutions in this chapter"
-      : "Ver sustituciones 1909 → Siglo XXI en este capítulo";
+    diaSummary.textContent = pick("study.diachronic_summary", "Ver sustituciones 1909 → Siglo XXI en este capítulo", "View 1909 → 21st Century substitutions in this chapter");
   }
   if (state && !state._evangeliosBootDefer && typeof state.hydrateEvangeliosSection === "function" && state.activeWork === "evangelios") {
     state.hydrateEvangeliosSection(...resolveEvangeliosRehydrateTarget(state));

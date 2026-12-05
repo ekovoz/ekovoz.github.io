@@ -20,7 +20,7 @@ export async function runEvangeliosWasmExport(x) {
   const pack = async (cm, l) => (await Promise.all(slots.map(async (ec) => {
    const vs = evs(ec, cm);
    if (!vs.length) return null;
-   const o = await echoOf(ec, l, vs.find((y) => y.isAnchor)?.text || "");
+   const o = await echoOf(ec, l, vs.find((y) => y.isAnchor)?.text || "", true);
    const pairSub = Number(ec.pairSub) === 2 || subMap.get(ec.id) === 2 ? 2 : 1;
    return { ...ec, pairSub, rangeLabel: C.formatHumanRange("", ec), echoLabel: o.label, echoText: o.text, verses: vs };
   }))).filter(Boolean);

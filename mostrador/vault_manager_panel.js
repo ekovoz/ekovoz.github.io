@@ -16,6 +16,7 @@ import { listRegionalDiasporaZips, loadDistributionMirrors } from "./distributio
 import { formatCopyForSurfacePlane, formatEditorialTraditionLabel, formatVaultEditionMetadata } from "./human_labels.js";
 import { DEEP_PROJECTION_SUBKEYS } from "./projection_contract.js";
 import {
+  IDB_STORE_BOOKS,
   IDB_STORE_FONTS,
   IDB_STORE_PACKS,
   deleteRecordFromIndexedDb,
@@ -109,6 +110,7 @@ function formatMegabytes(bytes = 0) {
 export function renderVaultStorageManagerHtml({
   storedPacks = [],
   storedFonts = [],
+  cachedBooks = [],
   quota = { usageBytes: 0, quotaBytes: 0, usagePct: 0, persisted: false },
   hydratedPacks = [],
   availableLangs = [],
@@ -291,12 +293,22 @@ export function renderVaultStorageManagerHtml({
       `</section>`
     : `<section id="vaultDiasporaZipsCard" class="ek-card ek-stack-xs ek-mt-xs" data-regional-zips="link"><a class="ek-meta" href="pdf/">${isEn ? "View 7 regional ZIP bundles & Archive.org mirrors →" : "Ver los 7 ZIPs regionales y espejos en Archive.org →"}</a></section>`;
 
+  const cachedBooksCount = Array.isArray(cachedBooks) ? cachedBooks.length : 0;
+  const cachedBooksSummaryHtml =
+    `<div id="vaultCachedBooksRow" class="ek-row-between ek-mt-xs" data-cached-books-count="${cachedBooksCount}">` +
+    `<span class="ek-meta">${isEn ? `Evangelios chapters cache (LRU): ${cachedBooksCount}` : `Caché libros Evangelios (LRU): ${cachedBooksCount}`}</span>` +
+    (cachedBooksCount > 0
+      ? `<button type="button" class="uls-chip" data-vault-clear-cached-books="true">🗑️ ${isEn ? "Clear cached books" : "Limpiar caché"}</button>`
+      : "") +
+    `</div>`;
+
   return (
-    `<section id="vaultStorageManagerPanel" class="vault-manager-card" data-vault-langs-count="${mergedLangs.length}" data-installed-packs="${packMap.size}" data-installed-fonts="${(storedFonts || []).length}" data-tier0-offline-bundle-bytes="${tier0BundleBytes}" data-total-fonts="${totalFontsCount}" data-deep-projection-keys="${Array.isArray(DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"]) ? DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"].length : 5}" data-tech-key="ekovoz_vault_v2">` +
+    `<section id="vaultStorageManagerPanel" class="vault-manager-card" data-vault-langs-count="${mergedLangs.length}" data-installed-packs="${packMap.size}" data-installed-fonts="${(storedFonts || []).length}" data-cached-books="${cachedBooksCount}" data-tier0-offline-bundle-bytes="${tier0BundleBytes}" data-total-fonts="${totalFontsCount}" data-deep-projection-keys="${Array.isArray(DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"]) ? DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"].length : 5}" data-tech-key="ekovoz_vault_v2">` +
     `<header class="vault-manager-header">` +
     `<strong>${isEn ? "🗄️ Offline Device Vault" : "🗄️ Bóveda sin conexión del dispositivo"}</strong>` +
     `<span class="uls-badge" data-vault-quota-badge="true">${escapeHtml(summaryLabel)} · ${totalFontsCount} ${isEn ? "fonts" : "fuentes"} (<bdi dir="ltr">${formatMegabytes(tier0BundleBytes)}</bdi>)</span>` +
     `</header>` +
+    cachedBooksSummaryHtml +
     `<progress class="vault-quota-bar" max="100" value="${pct}"${pct === 0 ? " hidden" : ""}>${pct}%</progress>` +
     `<ul class="vault-pack-list vault-pack-priority-list">${priorityRowsHtml}</ul>` +
     `<section id="vaultStandaloneOfflineReadersCard" class="ek-card ek-stack-xs ek-mt-xs" data-standalone-readers="5" data-quine-scope-packs="${mergedLangs.length}">` +
@@ -367,14 +379,16 @@ export async function hydrateVaultStorageManagerPanel(ctx = {}) {
   const errorByLang = state.vaultErrorByLang || (state.vaultErrorByLang = {});
   const isEnUi = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
   const renderNow = async () => {
-    const [storedPacks, storedFonts, quota] = await Promise.all([
+    const [storedPacks, storedFonts, cachedBooks, quota] = await Promise.all([
       listRecordsFromIndexedDb(IDB_STORE_PACKS, idbOverride),
       listRecordsFromIndexedDb(IDB_STORE_FONTS, idbOverride),
+      listRecordsFromIndexedDb(IDB_STORE_BOOKS, idbOverride),
       estimateVaultStorageQuota(storageOverride),
     ]);
     host.innerHTML = renderVaultStorageManagerHtml({
       storedPacks,
       storedFonts,
+      cachedBooks,
       quota,
       hydratedPacks: state.hydratedPacks24 || [],
       availableLangs: state.availablePackLangs24 || [],
@@ -412,6 +426,16 @@ export async function hydrateVaultStorageManagerPanel(ctx = {}) {
       }
     });
     host.addEventListener("click", async (e) => {
+      const clrBooks = e?.target?.closest ? e.target.closest("[data-vault-clear-cached-books]") : e?.target?.getAttribute?.("data-vault-clear-cached-books") ? e.target : null;
+      if (clrBooks) {
+        const rows = await listRecordsFromIndexedDb(IDB_STORE_BOOKS, idbOverride);
+        for (const r of rows) {
+          const bkKey = r?.bookKey || r?.key;
+          if (bkKey) await deleteRecordFromIndexedDb(IDB_STORE_BOOKS, bkKey, idbOverride);
+        }
+        await renderNow();
+        return;
+      }
       const delBtn = e?.target?.closest ? e.target.closest("[data-vault-delete]") : e?.target?.getAttribute?.("data-vault-delete") ? e.target : null;
       const delLang = delBtn?.getAttribute?.("data-vault-delete");
       if (delLang) {

@@ -4,7 +4,7 @@
 // Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 + HIG16 + D14-SEO + OLA-INB1 (v66).
 // ============================================================================
 
-export const CACHE_NAME = "ekovoz-mostrador-v73";
+export const CACHE_NAME = "ekovoz-mostrador-v74";
 export const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 export const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -271,19 +271,28 @@ export function classifyRequestRoute(rawUrl, options = {}) {
     return "cache-first";
   }
 
-  // App Shell autónomo de Evangelios V2 sin exigir opt-in de Biblia completa (`D-L10`).
+  // App Shell autónomo y recursos livianos visitados sin exigir opt-in de Biblia completa (`D-L10`, `D-M03` / `ARB-EVA-58`).
   if (
     path === "/mostrador/ekovoz_typeset_worker.wasm" ||
-    path === "/data/fonts_zst_manifest.json"
+    path === "/wasm/ekovoz_player_wasm.wasm" ||
+    path === "/data/fonts_zst_manifest.json" ||
+    (path.startsWith("/packs/fonts/") && (path.endsWith(".ttf.zst") || path.endsWith(".ekfonts")))
   ) {
     return "cache-first";
   }
   if (
-    path.startsWith("/mostrador/evangelios") ||
-    path === "/mostrador/tanda_print_worker.js" ||
-    path === "/mostrador/uax24_script_core.js" ||
-    path === "/mostrador/sister_works_controller.js" ||
-    path === "/mostrador/print_imposition_and_duplex_svg.js"
+    path === "/" ||
+    path === "/index.html" ||
+    path === "/manifest.webmanifest" ||
+    path === "/mostrador.css" ||
+    path === "/mostrador.js" ||
+    path === "/i18n_ui.js" ||
+    path === "/bible_constants.js" ||
+    (path.startsWith("/mostrador/") && path.endsWith(".js")) ||
+    path.startsWith("/i18n/") ||
+    path.startsWith("/data/book_names/") ||
+    path === "/data/offline_packs_catalog.json" ||
+    path === "/wasm/wasm_manifest.json"
   ) {
     return "network-first";
   }

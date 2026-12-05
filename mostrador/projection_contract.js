@@ -244,6 +244,24 @@ export function resolveActiveWorkDrawerContext(state = {}) {
     };
   }
   if (activeWork === "evangelios") {
+    const encId = String(state.evangeliosEncounterId || "").trim();
+    if (encId && encId !== "work") {
+      const encCode = encId.toUpperCase();
+      const workLabel = isEn ? `Gospels · ${encCode}` : `Evangelios · ${encCode}`;
+      return {
+        activeWork,
+        isSisterWork: true,
+        plateNum: null,
+        weekNum: null,
+        encounterId: encId,
+        anchorOsis,
+        workLabel,
+        pillText: `🌅 ${workLabel} (${anchorOsis})`,
+        bannerText: isEn
+          ? `${workLabel} · Biblical anchor: ${anchorOsis}`
+          : `${workLabel} · Pasaje ancla en Biblia: ${anchorOsis}`,
+      };
+    }
     const weekNum = Math.min(
       52,
       Math.max(1, Number(String(state.evangeliosWeekId || "1").replace(/^\D+/g, "")) || 1),

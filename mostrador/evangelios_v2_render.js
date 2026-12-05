@@ -2,28 +2,8 @@ import { escapeHtml as H } from "./bridge_and_chapter.js";
 import * as C from "./evangelios_v2_core.js";
 import { formatLocalizedNumeralWeb as F } from "./i18n.js";
 
-const DROP = /^(Latn|Cyrl|Grek)$/, RTL = /^(Arab|Aran|Hebr|Syrc|Thaa)$/, OPEN = /^[“«¡¿—"'‘]/;
-const SEA = /^(Mymr|Deva|Beng|Taml|Telu|Knda|Mlym|Thai|Laoo|Khmr)$/;
-export const EV2_STYLES = ".e2{--b:#F8F5F0;--s:#FFF;--f:#1C1917;--m:#3F3A36;--d:#C8C1B4;--a:#69300C;--c:#FFF;"
- + "max-width:720px;margin:auto;padding:8px;color:var(--f);background:var(--b);font:1em/1.5 sans-serif}"
- + ':root[data-theme="dark"] .e2{--b:#141210;--s:#1E1B18;--f:#F5F0E8;--m:#D6CEC3;--d:#4A423A;--a:#F0A06B;'
- + "--c:#141210;color-scheme:dark}"
- + ':root[data-theme="sepia"] .e2{--b:#F3EAD8;--s:#FAF4E8;--f:#261C12;--m:#443527;--d:#C5B398;--a:#6B2D08}'
- + ".e2lg{font-size:18px}.e2 [disabled]{opacity:.45}.e2t{font-size:13px;color:var(--m)}.e2 p{display:flow-root}.e2 .hang-punct{margin-inline-start:-.18em}"
- + ".e2b,.e2s,.e2bx{padding:8px;border:1px solid var(--d);border-radius:8px;background:var(--s)}.e2bx{margin:6px 0}"
- + ".e2b,.e2s{min-height:48px;min-width:48px;color:var(--f);font:inherit}.e2k{border-radius:99px}"
- + ".e2e{border-inline-start:3px solid var(--a);padding-inline-start:8px}.e2it{font-style:italic}"
- + ".e2 :focus-visible{outline:2px solid var(--a)}"
- + ".e2p,.e2 [aria-pressed=true],.e2 [aria-checked=true]{background:var(--a);color:var(--c);border-color:var(--a)}"
- + ".e2g,.e2dg,.e2dgb{display:grid;gap:8px}.e2dgb{gap:6px;margin-bottom:8px}"
- + "@media(min-width:640px){.e2g,.e2dgb{grid-template-columns:1fr 1fr}}.e2ser{font-family:Georgia,serif}"
- + ".e2sea{line-height:1.62;overflow-wrap:break-word}"
- + ".e2c{width:100%;flex-direction:column;border:0;background:0;text-align:inherit}"
- + ".e2c,.e2h,.e2pl{display:flex}.e2h,.e2pl{flex-wrap:wrap;gap:6px;align-items:center}.e2rh{flex-wrap:nowrap}.e2rh .e2s{flex:1;min-width:0}"
- + ".e2aa[hidden]{display:none}.e2h{justify-content:space-between}.e2pl *{flex:1}.ev2-compass{vertical-align:middle}"
- + ".anchor-verse{border-block:2px solid var(--a);padding:5px 2px;margin:6px 0;font-weight:600}"
- + ".e2dc,.e2cb,.verse-num{color:var(--a);margin-inline-end:4px}.e2dc{float:inline-start;font:700 2em/.82 serif}"
- + ".e2cb{padding:2px 6px;border:1px solid;font-weight:700}.verse-num{font-size:.7em;vertical-align:super;line-height:0;font-weight:600}";
+const DROP = /^(Latn|Cyrl|Grek)$/, RTL = /^(Arab|Aran|Hebr|Syrc|Thaa|Nkoo)$/, UI_RTL = /^(ar|he|ur|fa|ps|sd|ug|yi|ku)/i;
+const SEA = /^(Mymr|Deva|Beng|Guru|Gujr|Orya|Taml|Telu|Knda|Mlym|Sinh|Thai|Laoo|Khmr|Tibt)$/, OPEN = /^[“«¡¿—"'‘]/;
 
 const tr = C.trEva, vn = (n) => `<sup class="verse-num">${H(n)}</sup>`;
 const btn = (c, a, l) => `<button type="button" class="e2b${c ? ` ${c}` : ""}" ${a}>${l}</button>`;
@@ -47,7 +27,7 @@ const pillsHtml = (ctrl, lbl, items, active) => {
  return lbl ? `<div class="e2t">${H(lbl)}${row}</div>` : row;
 };
 const wrap = (st, scr, body, ex = "") => `<section class="e2${ex}" data-eva-screen="${scr}" `
- + `dir="${st.guarda?.rtl ? "rtl" : "ltr"}">${body}${(st.printOpen && st.renderPrintSheet?.(st)) || ""}</section>`;
+ + `dir="${UI_RTL.test(String(st.uiLocale || "es")) ? "rtl" : "ltr"}">${body}${(st.printOpen && st.renderPrintSheet?.(st)) || ""}</section>`;
 
 function renderProseBlocks(verses = [], lang = "es", script = "Latn") {
  const groups = [], simple = DROP.test(script);
@@ -77,7 +57,10 @@ export function renderEvangeliosShelfHtml(st) {
  const full = st.shelf?.productMode === "full_series", excl = st.shelf?.productMode === "excluded", nf = (n) => F(n, st.lang);
  const t = (k, d) => H(tr(st, k, d));
  const h2 = full ? t("seriesTitle", "Serie") : t("manualsTitle", "Evangelios");
- const cad = full ? t("cadenceFull", "52") : t("cadenceBook", "18");
+ const totE = st.shelf?.totalEncounters || (st.shelf?.books || []).reduce((a, b) => a + (+b.encounterCount || 0), 0) || (full ? 104 : 18);
+ const uiL = st.uiLocale || st.lang;
+ const cadRaw = full ? t("cadenceFull", "52") : t("cadenceBook", `${F(totE, uiL)} / ${F(Math.ceil(totE / 2), uiL)}`);
+ const cad = full ? cadRaw : cadRaw.replace(/(?:\b18\b|١٨)/, H(F(totE, uiL))).replace(/(?:\b9\b|٩)/, H(F(Math.ceil(totE / 2), uiL)));
  const r = st.resumeItem, rAut = r?.lang && r.lang !== st.lang ? lNm(st, r.lang) : "";
  const rAttr = r?.lang ? ` data-eva-resume-lang="${H(r.lang)}"` : "", box = (b, c = "") => `<div class="e2bx"${c}>${b}</div>`;
  const res = r?.enc ? box(btn("e2p", `data-eva-open-enc="${H(r.enc)}"${rAttr}`,
@@ -136,14 +119,14 @@ export function renderEvangeliosReaderHtml(st) {
   const ms = st.verses || [], vs = st.vehVerses || [], sz = ms.length <= 6 ? ms.length : 5, blks = [];
   const cv = (x) => (x ? x.chapter * 1e3 + x.verse : 0), lb = (l) => `<b class="e2t">${H(lNm(st, l))}</b>`;
   for (let i = 0; i < ms.length; i += sz) {
-   const mS = ms.slice(i, i + sz), min = cv(mS[0]), max = cv(mS.at(-1)) || 9e6;
+   const mS = ms.slice(i, i + sz), min = i === 0 ? 0 : cv(mS[0]), max = i + sz >= ms.length ? Infinity : (cv(mS.at(-1)) || Infinity);
    const vS = ms.length <= 6 ? vs : vs.filter((x) => cv(x) >= min && cv(x) <= max);
    blks.push(`<div class="e2dgb">${pb(mS, st.lang, sc, lb(st.lang))}${pb(vS, vL, g.vehSc || "Latn", lb(vL))}</div>`);
   }
   vv = `<div class="e2dg">${blks.join("")}</div>`;
  } else vv = pb(st.verses, st.lang, sc);
  const tipI = st.activeTip ?? 0, done = isD(e);
- const chips = `<span role="radiogroup" class="e2h">${ic.map((m, i) => btn("e2k",
+ const chips = `<span role="radiogroup" aria-label="${H(g.r || r("retellFallback", "Recontar"))}" class="e2h">${ic.map((m, i) => btn("e2k",
   `role="radio" aria-checked="${i === tipI}" tabindex="${i === tipI ? 0 : -1}" data-eva-chip="${i}"`,
   `${m} ${H(msgs[i] || "")}`)).join("")}</span>`;
  const gd = g.textRtl ? "rtl" : "ltr", arw = g.rtl ? ["›", "‹", "→"] : ["‹", "›", "←"];
