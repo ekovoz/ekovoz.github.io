@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "Leído",
     "evangelios.shareBtn": "Compartir",
     "evangelios.copiedLink": "Enlace copiado",
-    "evangelios.retellFallback": "Recontar"
+    "evangelios.retellFallback": "Recontar",
+    "evangelios.offlineFontNotice": "Conéctate una vez para descargar la tipografía ({script}) y generar el PDF sin conexión."
   }
 }

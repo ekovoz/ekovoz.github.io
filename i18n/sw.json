@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "Imesomwa",
     "evangelios.shareBtn": "Shiriki",
     "evangelios.copiedLink": "Kiungo kimenakiliwa",
-    "evangelios.retellFallback": "Simulia tena"
+    "evangelios.retellFallback": "Simulia tena",
+    "evangelios.offlineFontNotice": "Unganisha mara moja kupakua fonti ya ({script}) kwa uundaji wa PDF nje ya mtandao."
   }
 }

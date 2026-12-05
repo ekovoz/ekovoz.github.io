@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "Okundu",
     "evangelios.shareBtn": "Paylaş",
     "evangelios.copiedLink": "Bağlantı kopyalandı",
-    "evangelios.retellFallback": "Yeniden anlat"
+    "evangelios.retellFallback": "Yeniden anlat",
+    "evangelios.offlineFontNotice": "Çevrimdışı PDF oluşturmak için ({script}) yazı tipini indirmek üzere bir kez bağlanın."
   }
 }

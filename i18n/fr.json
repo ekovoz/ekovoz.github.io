@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "Lu",
     "evangelios.shareBtn": "Partager",
     "evangelios.copiedLink": "Lien copié",
-    "evangelios.retellFallback": "Raconter"
+    "evangelios.retellFallback": "Raconter",
+    "evangelios.offlineFontNotice": "Connectez-vous une fois pour télécharger la police ({script}) et exporter le PDF hors ligne."
   }
 }

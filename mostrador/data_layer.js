@@ -737,6 +737,16 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
     }
   }
 
+  const RECOVERABLE_OFFLINE_REASONS = new Set([
+    "missing",
+    "ekpack_range_incomplete",
+    "frame67_range_incomplete",
+    "network_error",
+    "offline",
+    "http_error",
+    "range_fetch_failed",
+  ]);
+
   async function loadBookText(lang, book) {
     if (!LANG_RE.test(String(lang)) || !BOOK_RE.test(String(book))) {
       return { status: STATUS.UNAVAILABLE, data: null, reason: "invalid_key" };
@@ -748,10 +758,10 @@ export function createDataLayer({ source, cacheLimit = 32 } = {}) {
       }
       return ekpackResult;
     }
-    if (ekpackResult.reason !== "missing") {
+    if (!RECOVERABLE_OFFLINE_REASONS.has(ekpackResult.reason)) {
       return ekpackResult;
     }
-    if (!source?.isFetchNetworkSource) {
+    if (!source?.isFetchNetworkSource && ekpackResult.reason === "missing") {
       const mockData = await getJson(`data/text/${lang}/${book}.json`);
       if (mockData && mockData.book === book && mockData.lang === lang) {
         return { status: STATUS.READY, data: mockData, provenance: mockData.provenance };

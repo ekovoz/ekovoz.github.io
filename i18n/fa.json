@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "خوانده شد",
     "evangelios.shareBtn": "اشتراک",
     "evangelios.copiedLink": "پیوند کپی شد",
-    "evangelios.retellFallback": "بازگو کن"
+    "evangelios.retellFallback": "بازگو کن",
+    "evangelios.offlineFontNotice": "برای دریافت قلم ({script}) و ساخت PDF آفلاین، یک‌بار متصل شوید."
   }
 }

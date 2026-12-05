@@ -9,9 +9,10 @@ const bkT = (st, bk) => C.resolveBookLabel(bk, st.bN, st.guarda, st.lang, st.lp,
 const rg = (st, e) => C.formatHumanRange("", e, st.lang, F);
 
 export function estimatePrintPagesAndSheets({ totalVerses: tv = 900, booklet4n: b4 = false, fontPt: fp = 11.5,
- diglossic: dg = false } = {}) {
+ diglossic: dg = false, single = false } = {}) {
  const vpp = fp >= 13 ? (dg ? 6.5 : 13) : dg ? 8.5 : 17, c = Math.ceil;
- const raw = Math.max(4, c((+tv || 600) / vpp) + 6), ep = b4 ? Math.max(4, c(raw / 4) * 4) : raw + (raw % 2);
+ const raw = Math.max(single ? 2 : 4, c((+tv || (single ? 30 : 600)) / vpp) + (single ? 1 : 6));
+ const ep = b4 ? Math.max(4, c(raw / 4) * 4) : raw + (raw % 2);
  return { estimatedPages: ep, estimatedSheets: b4 ? ep / 4 : c(ep / 2) };
 }
 
@@ -47,7 +48,8 @@ export function renderEvangeliosPrintSheetHtml(st) {
  const pgCnt = realP || estP.estimatedPages, shCnt = realP ? Math.ceil(realP / (c.booklet4n ? 4 : 2)) : estP.estimatedSheets;
  const pgU = t("pagesUnit", "pp.", "págs."), shU = t("sheetsUnit", "sheets", "hojas");
  const pLbl = paper === "letter" ? tr(st, "formatBookLetter", "Letter", "Carta").replace(/^1\.\.N\s*/i, "") : "A4";
- const dgLbl = c.diglossic ? ` · ${tr(st, "diglossicLabel", "Diglossic", "Diglósico")} (${st.vehLang || "es"})` : "";
+ const vCd = st.vehLang || "es", vNm = st.langOptions?.find(([k]) => k === vCd)?.[1] || vCd;
+ const dgLbl = c.diglossic ? ` · ${tr(st, "diglossicLabel", "Diglossic", "Diglósico")} (${vNm})` : "";
  const rcpt = `<aside class="e2bx ev2-receipt e2t">${H(bkT(st, cur))} (${nf(bI?.encounterCount || 18)}) · `
   + `${c.booklet4n ? "4N" : "1..N"} ${H(pLbl)} · ${nf(pt)} pt${H(dgLbl)} · `
   + `${realP ? "" : "~"}${nf(pgCnt)} ${pgU} · ${realP ? "" : "~"}${nf(shCnt)} ${shU} · ${fast ? "Archive v2" : "WASM"}</aside>`;
@@ -61,7 +63,9 @@ export function renderEvangeliosPrintSheetHtml(st) {
   ? `<a class="e2b e2p" href="${H(st.route.url)}" target="_blank" rel="noopener">${t("readyPdfBtn", "Ready PDF", "PDF · 1 clic")}</a>`
   : btn("e2p", 'data-eva-action="run-wasm-pdf"', t("compileLocalBtn", "Compile locally", "Compilar local"));
  const sEnc = e && e.book === cur ? rg(st, e) : "";
- const sEst = sEnc ? estimatePrintPagesAndSheets({ totalVerses: e.verseCount || 30, fontPt: pt, diglossic: c.diglossic }) : null;
+ const sEst = sEnc ? estimatePrintPagesAndSheets({
+  totalVerses: e.verseCount || 30, fontPt: pt, diglossic: c.diglossic, single: true,
+ }) : null;
  const singleBtn = sEnc ? btn("", 'data-eva-action="run-wasm-single"',
   `${t("singleEncBtn", "This encounter", "Solo este encuentro")} (${H(sEnc)} · ~${nf(sEst.estimatedPages)} ${pgU})`) : "";
  const vLbl = t("viewPdfBtn", "View PDF", "Ver PDF");

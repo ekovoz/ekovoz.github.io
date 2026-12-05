@@ -56,7 +56,6 @@ function scanRange(chs, s, e, chk = false) {
 }
 
 export const extractRangeVerseItems = (r, c) => { const p = parseOsisRange(r); return p && c ? scanRange(c, p.start, p.end) : []; };
-export const extractRangeVerses = (r, c) => extractRangeVerseItems(r, c).map((x) => x.text).join(" ");
 
 export function expandPlanEncounter(r = {}) {
  const s = coord(r.s) || { book: up(r.b, "MRK"), chapter: 1, verse: 1 }, e = coord(r.e) || s;
@@ -96,7 +95,7 @@ export function resolveEchoCascade4Level(
  const loc = look(lr, enc?.locRef), txt = loc?.text || trim(anchorText);
  const fRef = txt ? enc?.locRef || enc?.anchorRef || enc?.startRef || "" : String(enc?.otRef || enc?.synRef || enc?.anchorRef || "Guarda");
  return {
-  level: 4, label: fmt(fRef), text: txt || [gd?.sh, gd?.q].filter(Boolean).join(" · ") || "Recontar y caminar la Palabra.",
+  level: 4, label: fmt(fRef), text: txt || [gd?.sh, gd?.q].filter(Boolean).join(" · ") || "Recontar.",
   ...(loc?.verses ? { verses: loc.verses } : {}),
  };
 }
@@ -136,15 +135,15 @@ export function decodeShelfProfileTuple(raw, ot = {}) {
  if (!Array.isArray(raw)) return null;
  const sc = String(raw[0] || "Latn"), cm = resolveClosureMarksForScript(sc), pm = +raw[3] || 0;
  const bk = Object.fromEntries(BKS.map((k, i) => [k, raw[5 + i]]).filter(([, v]) => v));
- return { sc, rtl: !!raw[1], m: cm.icons, br: raw[2] || "en", por: pm !== 0, porMask: pm,
+ return { sc, rtl: !!raw[1], marks: cm.icons, br: raw[2] || "en", por: pm !== 0, porMask: pm,
   av: BKS.filter((_, i) => raw[4] & (1 << i)), bk, ot };
 }
 
 const pMap = (lp) => lp?.p || {};
 export function resolveLangProfileV2(lang = "es", lp = null, sample = "", otDoc = null) {
  const c = trim(lang), pm = pMap(lp), raw = pm[c] || pm[c.toLowerCase()], ot = otDoc?.ot?.[c] || {};
- if (raw) { const d = decodeShelfProfileTuple(raw, ot); return { ...d, marks: d.m }; }
- const s = String(sample || ""), sc = s.trim() ? detectScriptUax24Js(s) : "Latn", cm = resolveClosureMarksForScript(sc);
+ if (raw) return decodeShelfProfileTuple(raw, ot);
+ const s = trim(sample), sc = s ? detectScriptUax24Js(s) : "Latn", cm = resolveClosureMarksForScript(sc);
  return { sc, rtl: cm.rtl, marks: cm.icons, br: c === "es" ? "en" : "es", por: false, porMask: 0, av: [], bk: {}, ot };
 }
 
@@ -169,8 +168,8 @@ export function resolveGuardaForLocale(gd = null, lang = "es", uiLocale = "es", 
 }
 
 export function computeBookletPartsRecommendation({ totalVerses: tv = 900, booklet4n = false, fontPt = 11.5, diglossic = false } = {}) {
- const vpp = fontPt >= 13 ? (diglossic ? 6.5 : 13) : diglossic ? 8.5 : 17, ceil = Math.ceil;
- const est = booklet4n ? Math.max(1, ceil(Math.max(12, ceil((+tv || 600) / vpp) + 6) / 60)) : 1;
+ const v = fontPt >= 13 ? 13 : 17, vpp = diglossic ? v / 2 : v, c = Math.ceil;
+ const est = booklet4n ? Math.max(1, c(Math.max(12, c((+tv || 600) / vpp) + 6) / 60)) : 1;
  return { estimatedParts: est, recommendLibro1N: !!(booklet4n && est > 3) };
 }
 
@@ -180,9 +179,7 @@ export function resolveHybridPdfRoute({
  const raw = archiveIndex?.languages?.[trim(lang) || "es"]?.[up(bookCode, "MRK")] || null;
  const entry = raw && Number(raw.engine_rev || 1) >= 2 ? raw : null;
  const def = paper === "a4" && +fontPt <= 11.5 && !diglossic && !booklet4n;
- return online && def && entry?.archive_pdf_url
-  ? { mode: "fast-path", url: entry.archive_pdf_url, entry }
-  : { mode: "wasm-custom", reason: !online ? "offline" : !def ? "custom-layout" : raw ? "engine-rev-outdated" : "no-archive-entry" };
+ return online && def && entry?.archive_pdf_url ? { mode: "fast-path", url: entry.archive_pdf_url, entry } : { mode: "wasm-custom" };
 }
 
 export const sanitizeInlineSymbolsSvg = (raw = "") => {
@@ -190,9 +187,9 @@ export const sanitizeInlineSymbolsSvg = (raw = "") => {
  return s && !/<script|foreignObject|on\w+=/i.test(s) && s.startsWith("<svg") && s.includes("<defs>") && s.includes("</svg>") ? s : "";
 };
 
-export const trEva = (s, k, e, d) => {
+export const trEva = (s, k, d, d2) => {
  const p = `evangelios.${k}`, v = s?.t?.(p, "");
- return v && v !== p ? v : s?.uiLocale === "en" ? e : d;
+ return v && v !== p ? v : d2 ?? d;
 };
 
 export const resolveEvangeliosRehydrateTarget = (s = {}) => {

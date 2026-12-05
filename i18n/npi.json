@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "पढियो",
     "evangelios.shareBtn": "साझा गर्नुहोस्",
     "evangelios.copiedLink": "लिङ्क कपी भयो",
-    "evangelios.retellFallback": "फेरि सुनाउनुहोस्"
+    "evangelios.retellFallback": "फेरि सुनाउनुहोस्",
+    "evangelios.offlineFontNotice": "अफलाइन PDF बनाउन ({script}) फन्ट डाउनलोड गर्न एक पटक जडान गर्नुहोस्।"
   }
 }

@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "Прочитано",
     "evangelios.shareBtn": "Поделиться",
     "evangelios.copiedLink": "Ссылка скопирована",
-    "evangelios.retellFallback": "Пересказать"
+    "evangelios.retellFallback": "Пересказать",
+    "evangelios.offlineFontNotice": "Подключитесь один раз, чтобы загрузить шрифт ({script}) для создания PDF офлайн."
   }
 }

@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "مقروء",
     "evangelios.shareBtn": "مشاركة",
     "evangelios.copiedLink": "تم نسخ الرابط",
-    "evangelios.retellFallback": "أعد السرد"
+    "evangelios.retellFallback": "أعد السرد",
+    "evangelios.offlineFontNotice": "اتصل مرة واحدة لتنزيل خط ({script}) وإعداد ملف PDF دون اتصال."
   }
 }

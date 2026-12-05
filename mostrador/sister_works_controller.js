@@ -30,6 +30,9 @@ export function syncSisterWorksTabsDom(cleanWork = "biblia", getElFn) {
   applySec(bibSec, cleanWork === "biblia");
   applySec(felSec, cleanWork === "felices");
   applySec(evaSec, cleanWork === "evangelios");
+  if (cleanWork !== "evangelios" && typeof evaSec?._evaUnmount === "function") {
+    evaSec._evaUnmount();
+  }
   const hasDrawerAdapter = Boolean(WORK_DRAWER_ADAPTERS[cleanWork]) && cleanWork !== "felices" && cleanWork !== "evangelios";
   const showGlobalDrawers = hasDrawerAdapter || Boolean(drawersHost?.getAttribute?.("data-inspector-open") === "true");
   applySec(drawersHost, showGlobalDrawers);
@@ -149,6 +152,7 @@ export function bindSisterWorksStageEvents(ctx = {}) {
   const hydrateEvangeliosSection = async (_quarterFilter = "", weekOrEnc = state.evangeliosEncounterId || state.evangeliosWeekId || "") => {
     const evSec = getEl("evangeliosSovereignSection", targetDoc);
     if (!evSec) return null;
+    if (typeof evSec._evaUnmount === "function") evSec._evaUnmount();
     const hostEl = getEl("evangeliosV2Host", targetDoc) || evSec;
     const activeEvLang = String(state.lang || state.evangeliosLang || "es").trim() || "es";
     state.evangeliosLang = activeEvLang;
@@ -205,6 +209,10 @@ export function bindSisterWorksStageEvents(ctx = {}) {
         }
       },
     });
+    evSec._evaUnmount = () => {
+      mounted?.unmount?.();
+      evSec._evaUnmount = null;
+    };
     return mounted;
   };
 

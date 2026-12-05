@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "既読",
     "evangelios.shareBtn": "共有",
     "evangelios.copiedLink": "リンクをコピーしました",
-    "evangelios.retellFallback": "語り直す"
+    "evangelios.retellFallback": "語り直す",
+    "evangelios.offlineFontNotice": "({script}) フォントを取得してオフラインで PDF を作成するには一度接続してください。"
   }
 }

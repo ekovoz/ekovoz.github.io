@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "Read",
     "evangelios.shareBtn": "Share",
     "evangelios.copiedLink": "Link copied",
-    "evangelios.retellFallback": "Retell"
+    "evangelios.retellFallback": "Retell",
+    "evangelios.offlineFontNotice": "Connect once to download the ({script}) font for offline PDF export."
   }
 }

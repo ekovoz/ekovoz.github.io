@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "Dibaca",
     "evangelios.shareBtn": "Bagikan",
     "evangelios.copiedLink": "Tautan disalin",
-    "evangelios.retellFallback": "Ceritakan ulang"
+    "evangelios.retellFallback": "Ceritakan ulang",
+    "evangelios.offlineFontNotice": "Hubungkan sekali untuk mengunduh font ({script}) guna membuat PDF luring."
   }
 }

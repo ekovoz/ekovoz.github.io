@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "已读",
     "evangelios.shareBtn": "分享",
     "evangelios.copiedLink": "链接已复制",
-    "evangelios.retellFallback": "复述"
+    "evangelios.retellFallback": "复述",
+    "evangelios.offlineFontNotice": "请联网一次以下载 ({script}) 字体，之后即可离线生成 PDF。"
   }
 }

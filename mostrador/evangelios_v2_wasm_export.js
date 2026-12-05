@@ -29,6 +29,11 @@ export async function runEvangeliosWasmExport(x) {
    guarda: { marks: g.marks, retell: g.r, shine: g.sh, question: g.q, step: g.st, isRtl: g.rtl, textIsRtl: g.textRtl },
    encounters: await pack(chs, lang), vehicularEncounters: vC ? await pack(vC, v) : undefined,
   }, (p) => { if (p?.totalParts) { st.wasmStatus = `${p.partIndex}/${p.totalParts}`; paint(); } });
+  if (res?.type === "evangelios-v2-offline-notice") {
+   st.wasmStatus = m("offlineFontNotice", "Conéctate una vez para descargar la tipografía ({script}).")
+    .replace("{script}", res.detectedScript || g.sc || "Latn");
+   return paint();
+  }
   const ps = res?.type === "evangelios-v2-complete" && Array.isArray(res.parts) ? res.parts : res?.pdfBytes ? [res] : [];
   if (!ps.length) throw res?.error || m("wasmError", "PDF error", "Error PDF");
   st.pdfLinks = ps.map((p, i) => ({

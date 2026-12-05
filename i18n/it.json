@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "Letto",
     "evangelios.shareBtn": "Condividi",
     "evangelios.copiedLink": "Link copiato",
-    "evangelios.retellFallback": "Racconta"
+    "evangelios.retellFallback": "Racconta",
+    "evangelios.offlineFontNotice": "Connettiti una volta per scaricare il carattere ({script}) e creare il PDF offline."
   }
 }

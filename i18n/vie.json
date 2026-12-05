@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "Đã đọc",
     "evangelios.shareBtn": "Chia sẻ",
     "evangelios.copiedLink": "Đã sao chép liên kết",
-    "evangelios.retellFallback": "Kể lại"
+    "evangelios.retellFallback": "Kể lại",
+    "evangelios.offlineFontNotice": "Kết nối một lần để tải phông chữ ({script}) cho việc xuất PDF ngoại tuyến."
   }
 }

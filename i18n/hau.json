@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "An karanta",
     "evangelios.shareBtn": "Raba",
     "evangelios.copiedLink": "An kwafi hanyar",
-    "evangelios.retellFallback": "Sake ba da labari"
+    "evangelios.retellFallback": "Sake ba da labari",
+    "evangelios.offlineFontNotice": "Haɗa intanet sau ɗaya don sauke rubutun ({script}) da yin PDF ba tare da intanet ba."
   }
 }

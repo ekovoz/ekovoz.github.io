@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "ອ່ານແລ້ວ",
     "evangelios.shareBtn": "ແບ່ງປັນ",
     "evangelios.copiedLink": "ສຳເນົາລິ້ງແລ້ວ",
-    "evangelios.retellFallback": "ເລົ່າຄືນ"
+    "evangelios.retellFallback": "ເລົ່າຄືນ",
+    "evangelios.offlineFontNotice": "ກະລຸນາເຊື່ອມຕໍ່ໜຶ່ງຄັ້ງເພື່ອດາວໂຫຼດຟອນ ({script}) ສຳລັບສ້າງ PDF ແບບອອບລາຍ."
   }
 }

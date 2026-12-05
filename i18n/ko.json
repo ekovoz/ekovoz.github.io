@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "읽음",
     "evangelios.shareBtn": "공유",
     "evangelios.copiedLink": "링크 복사됨",
-    "evangelios.retellFallback": "다시 말하기"
+    "evangelios.retellFallback": "다시 말하기",
+    "evangelios.offlineFontNotice": "오프라인 PDF 생성을 위해 ({script}) 글꼴을 한 번 다운로드하세요."
   }
 }

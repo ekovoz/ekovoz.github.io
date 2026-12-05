@@ -343,6 +343,7 @@
     "evangelios.markedDoneBtn": "ဖတ်ပြီး",
     "evangelios.shareBtn": "မျှဝေမည်",
     "evangelios.copiedLink": "လင့်ခ် ကူးပြီးပါပြီ",
-    "evangelios.retellFallback": "ပြန်ပြောပြပါ"
+    "evangelios.retellFallback": "ပြန်ပြောပြပါ",
+    "evangelios.offlineFontNotice": "အော့ဖ်လိုင်း PDF ထုတ်ရန် ({script}) ဖောင့်ကို တစ်ကြိမ် ချိတ်ဆက်ဒေါင်းလုဒ်လုပ်ပါ။"
   }
 }
