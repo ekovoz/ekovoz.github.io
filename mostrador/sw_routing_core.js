@@ -4,7 +4,7 @@
 // Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 + HIG16 + D14-SEO + OLA-INB1 (v66).
 // ============================================================================
 
-export const CACHE_NAME = "ekovoz-mostrador-v71";
+export const CACHE_NAME = "ekovoz-mostrador-v72";
 export const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 export const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -72,6 +72,7 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/dosis_profiles_schema.js",
   "/mostrador/ekovoz_typeset_worker.wasm",
   "/mostrador/evangelios.js",
+  "/mostrador/evangelios_v2_boot.js",
   "/mostrador/evangelios_v2_core.js",
   "/mostrador/evangelios_v2_print_sheet.js",
   "/mostrador/evangelios_v2_render.js",
@@ -154,6 +155,12 @@ export const SHELL_CORE_ASSETS = [
   "/data/offline_packs_catalog.json",
   "/data/onomasticon_3657.json.zst",
   "/data/pericopes_and_glosses.json",
+  "/data/archive_evangelios_v2.json",
+  "/data/evangelios/guarda_3_v2.json",
+  "/data/evangelios/ot_titles_v2.json",
+  "/data/evangelios/plan_evangelios_v2.json",
+  "/data/evangelios/profiles_shelf_v2.json",
+  "/data/evangelios/symbols_defs_v2.svg",
   "/data/book_names/ar.json",
   "/data/book_names/bn.json",
   "/data/book_names/en.json",
@@ -182,15 +189,21 @@ export const KNOWN_I18N_CATALOG_FILES = Object.freeze({
   es: "es.json",
   fa: "fa.json",
   fr: "fr.json",
+  hau: "hau.json",
   hi: "hi.json",
   id: "id.json",
   it: "it.json",
   ja: "ja.json",
   ko: "ko.json",
+  lao: "lao.json",
+  mya: "mya.json",
+  npi: "npi.json",
   pt: "pt.json",
   ru: "ru.json",
+  sw: "sw.json",
   tr: "tr.json",
   ur: "ur.json",
+  vie: "vie.json",
   "zh-hans": "zh-Hans.json",
 });
 

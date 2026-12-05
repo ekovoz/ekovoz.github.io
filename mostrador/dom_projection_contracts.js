@@ -30,7 +30,6 @@ export const ARTIFACT_PROJECTION_SCHEMA = [
     requiredKeys: [
       "chapter_pericopes",
       "cultural_glosses",
-      "evangelios_macro_threads",
       "felices_12_dichas",
       "felices_28_plates",
       "life_trails",

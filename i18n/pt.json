@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "Compartilhar",
     "evangelios.copiedLink": "Link copiado",
     "evangelios.retellFallback": "Recontar",
-    "evangelios.offlineFontNotice": "Conecte-se uma vez para baixar a fonte ({script}) e gerar o PDF offline."
+    "evangelios.offlineFontNotice": "Conecte-se uma vez para baixar a fonte ({script}) e gerar o PDF offline.",
+    "evangelios.svgSideA": "Lado A (Frente)",
+    "evangelios.svgSideB": "Lado B (Verso)",
+    "evangelios.svgFlipShort": "Virar borda curta",
+    "evangelios.svgFlipLong": "Virar borda longa",
+    "evangelios.svgSingleSide": "Só frente",
+    "evangelios.svgFoldHalf": "Dobrar ao meio",
+    "evangelios.svgDirLtr": "Esq. p/ dir.",
+    "evangelios.svgDirRtl": "Dir. p/ esq.",
+    "evangelios.svgCoverFront": "Capa",
+    "evangelios.svgCoverBack": "Contracapa",
+    "evangelios.svgInside": "Interior",
+    "evangelios.svgBlank": "[branco]"
   }
 }

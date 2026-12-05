@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "साझा गर्नुहोस्",
     "evangelios.copiedLink": "लिङ्क कपी भयो",
     "evangelios.retellFallback": "फेरि सुनाउनुहोस्",
-    "evangelios.offlineFontNotice": "अफलाइन PDF बनाउन ({script}) फन्ट डाउनलोड गर्न एक पटक जडान गर्नुहोस्।"
+    "evangelios.offlineFontNotice": "अफलाइन PDF बनाउन ({script}) फन्ट डाउनलोड गर्न एक पटक जडान गर्नुहोस्।",
+    "evangelios.svgSideA": "पृष्ठ A (अगाडि)",
+    "evangelios.svgSideB": "पृष्ठ B (पछाडि)",
+    "evangelios.svgFlipShort": "छोटो छेउबाट पल्टाउने",
+    "evangelios.svgFlipLong": "लामो छेउबाट पल्टाउने",
+    "evangelios.svgSingleSide": "एकतर्फी मात्र",
+    "evangelios.svgFoldHalf": "बीचमा पट्याउने",
+    "evangelios.svgDirLtr": "बायाँदेखि दायाँ",
+    "evangelios.svgDirRtl": "दायाँदेखि बायाँ",
+    "evangelios.svgCoverFront": "गाता",
+    "evangelios.svgCoverBack": "पछिल्लो गाता",
+    "evangelios.svgInside": "भित्र",
+    "evangelios.svgBlank": "[खाली]"
   }
 }

@@ -15,8 +15,10 @@ import {
 } from "./evangelios.js";
 
 const EVA_V2_WEEK_COORDS = {
-  s01: "MRK.1.1", s08: "MAT.5.1", s14: "MRK.4.35", s25: "LUK.1.39",
-  s27: "LUK.5.1", s40: "LUK.24.36", s41: "JHN.1.1", s52: "JHN.20.1",
+  s01: "MRK.1.1", s03: "MRK.4.21", s06: "MRK.10.32", s09: "MRK.15.21",
+  s10: "MAT.1.1", s11: "MAT.5.1", s14: "MAT.11.1", s24: "MAT.28.1",
+  s25: "LUK.1.39", s27: "LUK.4.1", s34: "LUK.15.1", s40: "LUK.24.1",
+  s41: "JHN.1.1", s52: "JHN.20.1",
 };
 
 /**
@@ -38,11 +40,12 @@ export const CROSS_WORK_BRIDGE_TABLE = {
     { beatitudeIndex: 11, plateIndex: 25, book: "MAT", chapter: 5, verse: 1, evangeliosWeek: "s08", evangeliosQuarter: "T1" },
   ],
   evangeliosAnchors: {
-    "JHN.1": { weekId: "s01", quarter: "T1", book: "JHN", chapter: 1, verse: 1 },
-    "MAT.5": { weekId: "s08", quarter: "T1", book: "MAT", chapter: 5, verse: 3 },
-    "MRK.4": { weekId: "s14", quarter: "T2", book: "MRK", chapter: 4, verse: 35 },
-    "LUK.15": { weekId: "s27", quarter: "T3", book: "LUK", chapter: 15, verse: 11 },
-    "JHN.20": { weekId: "s40", quarter: "T4", book: "JHN", chapter: 20, verse: 19 },
+    "MRK.1": { weekId: "s01", quarter: "T1", book: "MRK", chapter: 1, verse: 1 },
+    "MRK.4": { weekId: "s03", quarter: "T1", book: "MRK", chapter: 4, verse: 21 },
+    "MAT.5": { weekId: "s11", quarter: "T1", book: "MAT", chapter: 5, verse: 1 },
+    "LUK.15": { weekId: "s34", quarter: "T3", book: "LUK", chapter: 15, verse: 11 },
+    "JHN.1": { weekId: "s41", quarter: "T4", book: "JHN", chapter: 1, verse: 1 },
+    "JHN.20": { weekId: "s52", quarter: "T4", book: "JHN", chapter: 20, verse: 19 },
   },
 };
 

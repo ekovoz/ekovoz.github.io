@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "Поделиться",
     "evangelios.copiedLink": "Ссылка скопирована",
     "evangelios.retellFallback": "Пересказать",
-    "evangelios.offlineFontNotice": "Подключитесь один раз, чтобы загрузить шрифт ({script}) для создания PDF офлайн."
+    "evangelios.offlineFontNotice": "Подключитесь один раз, чтобы загрузить шрифт ({script}) для создания PDF офлайн.",
+    "evangelios.svgSideA": "Сторона A (Лицо)",
+    "evangelios.svgSideB": "Сторона B (Оборот)",
+    "evangelios.svgFlipShort": "Переворот по кор. краю",
+    "evangelios.svgFlipLong": "Переворот по дл. краю",
+    "evangelios.svgSingleSide": "Только 1 сторона",
+    "evangelios.svgFoldHalf": "Сложить пополам",
+    "evangelios.svgDirLtr": "Слева направо",
+    "evangelios.svgDirRtl": "Справа налево",
+    "evangelios.svgCoverFront": "Обложка",
+    "evangelios.svgCoverBack": "Задняя обложка",
+    "evangelios.svgInside": "Внутри",
+    "evangelios.svgBlank": "[пусто]"
   }
 }

@@ -1,8 +1,7 @@
-// Ekovoz Service Worker clásico (v68.0.0 — Bóveda Soberana ekovoz-mostrador-v68, supersede ekovoz-mostrador-v20..v67, D14-SEO + OLA-INB1 + HIG17)
-// Cero sentencias ESM `export`/`import` para registro clásico universal; lógica pura espejo de `web/mostrador/sw_routing_core.js`.
+// Ekovoz Service Worker clásico (ekovoz-mostrador-v72 · generado determinísticamente desde web/mostrador/sw_routing_core.js).
+// Cero sentencias ESM `export`/`import` para registro clásico universal; editar `sw_routing_core.js` y correr `node scripts/build_evangelios_v2_web.mjs`.
 // Opt-in persistido en CacheStorage para sobrevivir la suspensión efímera de 30s; fallback HTML restringido a `mode === "navigate"`.
-
-const CACHE_NAME = "ekovoz-mostrador-v71";
+const CACHE_NAME = "ekovoz-mostrador-v72";
 const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -70,6 +69,7 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/dosis_profiles_schema.js",
   "/mostrador/ekovoz_typeset_worker.wasm",
   "/mostrador/evangelios.js",
+  "/mostrador/evangelios_v2_boot.js",
   "/mostrador/evangelios_v2_core.js",
   "/mostrador/evangelios_v2_print_sheet.js",
   "/mostrador/evangelios_v2_render.js",
@@ -152,6 +152,12 @@ const SHELL_CORE_ASSETS = [
   "/data/offline_packs_catalog.json",
   "/data/onomasticon_3657.json.zst",
   "/data/pericopes_and_glosses.json",
+  "/data/archive_evangelios_v2.json",
+  "/data/evangelios/guarda_3_v2.json",
+  "/data/evangelios/ot_titles_v2.json",
+  "/data/evangelios/plan_evangelios_v2.json",
+  "/data/evangelios/profiles_shelf_v2.json",
+  "/data/evangelios/symbols_defs_v2.svg",
   "/data/book_names/ar.json",
   "/data/book_names/bn.json",
   "/data/book_names/en.json",
@@ -180,15 +186,21 @@ const KNOWN_I18N_CATALOG_FILES = Object.freeze({
   es: "es.json",
   fa: "fa.json",
   fr: "fr.json",
+  hau: "hau.json",
   hi: "hi.json",
   id: "id.json",
   it: "it.json",
   ja: "ja.json",
   ko: "ko.json",
+  lao: "lao.json",
+  mya: "mya.json",
+  npi: "npi.json",
   pt: "pt.json",
   ru: "ru.json",
+  sw: "sw.json",
   tr: "tr.json",
   ur: "ur.json",
+  vie: "vie.json",
   "zh-hans": "zh-Hans.json",
 });
 
@@ -199,15 +211,21 @@ function setOfflineOptInState(enabled) {
   return _offlineOptInEnabled;
 }
 
-function serializeFieldFeedbackPatchL1L5(opts) {
-  const o = opts || {};
+function serializeFieldFeedbackPatchL1L5({
+  langCode = "es",
+  cascadeLevel = "L1",
+  targetRefOrLemma = "GEN.1.1",
+  oldSurface = "",
+  newSurface = "",
+  notePureText = "",
+} = {}) {
   return {
-    lang_code: String(o.langCode || "es"),
-    cascade_level: String(o.cascadeLevel || "L1"),
-    target: String(o.targetRefOrLemma || "GEN.1.1"),
-    old_surface: String(o.oldSurface || ""),
-    new_surface: String(o.newSurface || ""),
-    note_pure_text: String(o.notePureText || ""),
+    lang_code: String(langCode || "es"),
+    cascade_level: String(cascadeLevel || "L1"),
+    target: String(targetRefOrLemma || "GEN.1.1"),
+    old_surface: String(oldSurface || ""),
+    new_surface: String(newSurface || ""),
+    note_pure_text: String(notePureText || ""),
     audio_bytes: 0,
     jpg_bytes: 0,
   };
@@ -228,21 +246,31 @@ function shouldFallbackToIndexHtml(request) {
   return Boolean(request && request.mode === "navigate");
 }
 
-function classifyRequestRoute(rawUrl, options) {
-  const opts = options || {};
-  const optIn = Boolean(opts.offlineOptIn ?? _offlineOptInEnabled);
-  const hasRangeHeader = Boolean(opts.hasRangeHeader);
+function classifyRequestRoute(rawUrl, options = {}) {
+  const optIn = Boolean(options.offlineOptIn ?? _offlineOptInEnabled);
+  const hasRangeHeader = Boolean(options.hasRangeHeader);
   const path = String(rawUrl || "").split("?")[0];
 
   if (path === OPT_IN_META_KEY) {
     return "network-only";
   }
+
   if (isFullBibleOrWorkPdfUrl(path)) {
     return "bypass-full-pdf";
   }
-  if (hasRangeHeader || !optIn) {
+
+  if (hasRangeHeader) {
     return "network-only";
   }
+
+  if (path.startsWith("/data/evangelios/") || path === "/data/archive_evangelios_v2.json") {
+    return "cache-first";
+  }
+
+  if (!optIn) {
+    return "network-only";
+  }
+
   if (
     path === "/" ||
     path.endsWith("/index.html") ||
@@ -257,9 +285,11 @@ function classifyRequestRoute(rawUrl, options) {
   ) {
     return "network-first";
   }
+
   if (path.startsWith("/packs/fonts/") && (path.endsWith(".ttf.zst") || path.endsWith(".ekfonts"))) {
     return "cache-first";
   }
+
   if (
     path.startsWith("/data/") ||
     path.includes("/wasm/") ||
@@ -270,6 +300,7 @@ function classifyRequestRoute(rawUrl, options) {
   ) {
     return "cache-first";
   }
+
   return "network-first";
 }
 
@@ -298,15 +329,18 @@ const ACTIVE_LANG_FONT_ZST_MAP = {
   km: "NotoSansKhmer-Regular.ttf.zst",
 };
 
-function buildOptInAssetList(opts) {
-  const o = opts || {};
+function buildOptInAssetList({
+  uiLocale = "en",
+  lang = "es",
+  fontZstFiles = [],
+} = {}) {
   const urls = new Set(SHELL_CORE_ASSETS);
-  const cleanUi = String(o.uiLocale || "en").trim().toLowerCase();
+  const cleanUi = String(uiLocale || "en").trim().toLowerCase();
   const exactI18nFile = KNOWN_I18N_CATALOG_FILES[cleanUi];
   if (exactI18nFile && exactI18nFile !== "en.json") {
     urls.add(`/i18n/${exactI18nFile}`);
   }
-  const cleanLang = String(o.lang || "es").trim();
+  const cleanLang = String(lang || "es").trim();
   const lowerLang = cleanLang.toLowerCase();
   const matchedBookLang = Array.from(SUPPORTED_BOOK_NAMES_LANGS).find(
     (code) => code.toLowerCase() === lowerLang,
@@ -321,7 +355,7 @@ function buildOptInAssetList(opts) {
   if (activeZst) {
     urls.add(`/packs/fonts/${activeZst}`);
   }
-  for (const extraFile of Array.isArray(o.fontZstFiles) ? o.fontZstFiles : []) {
+  for (const extraFile of Array.isArray(fontZstFiles) ? fontZstFiles : []) {
     const cleanFile = String(extraFile || "").trim().replace(/^\/+/, "");
     if (cleanFile) {
       urls.add(cleanFile.startsWith("packs/") ? `/${cleanFile}` : `/packs/fonts/${cleanFile}`);

@@ -28,7 +28,7 @@ export function applyStaticChromeTranslations(targetDoc, uiLocale = "es", state 
   if (workTabs && typeof workTabs.setAttribute === "function") {
     workTabs.setAttribute(
       "aria-label",
-      isEn ? "Three Works: The Bible, The Blessed, and 1 Gospel" : "Tres Obras: La Biblia, Los Felices y 1 Evangelio",
+      isEn ? "Three Works: The Bible, The Blessed, and The Gospels" : "Tres Obras: La Biblia, Los Felices y Los Evangelios",
     );
   }
   const sheetDoors = getEl("bibleProgressiveSheetDoors");
@@ -107,7 +107,7 @@ export function applyStaticChromeTranslations(targetDoc, uiLocale = "es", state 
       ? "View 1909 → 21st Century substitutions in this chapter"
       : "Ver sustituciones 1909 → Siglo XXI en este capítulo";
   }
-  if (state && typeof state.hydrateEvangeliosSection === "function" && state.activeWork === "evangelios") {
+  if (state && !state._evangeliosBootDefer && typeof state.hydrateEvangeliosSection === "function" && state.activeWork === "evangelios") {
     state.hydrateEvangeliosSection(...resolveEvangeliosRehydrateTarget(state));
   }
 }

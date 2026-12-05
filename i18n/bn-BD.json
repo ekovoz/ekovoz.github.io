@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "শেয়ার",
     "evangelios.copiedLink": "লিংক কপি হয়েছে",
     "evangelios.retellFallback": "পুনরায় বলুন",
-    "evangelios.offlineFontNotice": "অফলাইনে PDF তৈরি করতে একবার সংযুক্ত হয়ে ({script}) ফন্ট ডাউনলোড করুন।"
+    "evangelios.offlineFontNotice": "অফলাইনে PDF তৈরি করতে একবার সংযুক্ত হয়ে ({script}) ফন্ট ডাউনলোড করুন।",
+    "evangelios.svgSideA": "পৃষ্ঠা A (সম্মুখ)",
+    "evangelios.svgSideB": "পৃষ্ঠা B (পিছন)",
+    "evangelios.svgFlipShort": "ছোট প্রান্তে উল্টান",
+    "evangelios.svgFlipLong": "বড় প্রান্তে উল্টান",
+    "evangelios.svgSingleSide": "এক পাশে",
+    "evangelios.svgFoldHalf": "মাঝে ভাঁজ করুন",
+    "evangelios.svgDirLtr": "বাম থেকে ডান",
+    "evangelios.svgDirRtl": "ডান থেকে বাম",
+    "evangelios.svgCoverFront": "প্রচ্ছদ",
+    "evangelios.svgCoverBack": "পেছন মলাট",
+    "evangelios.svgInside": "ভিতরে",
+    "evangelios.svgBlank": "[খালি]"
   }
 }

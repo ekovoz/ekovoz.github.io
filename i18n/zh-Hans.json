@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "分享",
     "evangelios.copiedLink": "链接已复制",
     "evangelios.retellFallback": "复述",
-    "evangelios.offlineFontNotice": "请联网一次以下载 ({script}) 字体，之后即可离线生成 PDF。"
+    "evangelios.offlineFontNotice": "请联网一次以下载 ({script}) 字体，之后即可离线生成 PDF。",
+    "evangelios.svgSideA": "A面（正面）",
+    "evangelios.svgSideB": "B面（背面）",
+    "evangelios.svgFlipShort": "短边翻转",
+    "evangelios.svgFlipLong": "长边翻转",
+    "evangelios.svgSingleSide": "仅单面",
+    "evangelios.svgFoldHalf": "对折",
+    "evangelios.svgDirLtr": "从左到右",
+    "evangelios.svgDirRtl": "从右到左",
+    "evangelios.svgCoverFront": "封面",
+    "evangelios.svgCoverBack": "封底",
+    "evangelios.svgInside": "内页",
+    "evangelios.svgBlank": "[空白]"
   }
 }

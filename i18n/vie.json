@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "Chia sẻ",
     "evangelios.copiedLink": "Đã sao chép liên kết",
     "evangelios.retellFallback": "Kể lại",
-    "evangelios.offlineFontNotice": "Kết nối một lần để tải phông chữ ({script}) cho việc xuất PDF ngoại tuyến."
+    "evangelios.offlineFontNotice": "Kết nối một lần để tải phông chữ ({script}) cho việc xuất PDF ngoại tuyến.",
+    "evangelios.svgSideA": "Mặt A (Trước)",
+    "evangelios.svgSideB": "Mặt B (Sau)",
+    "evangelios.svgFlipShort": "Lật cạnh ngắn",
+    "evangelios.svgFlipLong": "Lật cạnh dài",
+    "evangelios.svgSingleSide": "Chỉ một mặt",
+    "evangelios.svgFoldHalf": "Gấp đôi ở giữa",
+    "evangelios.svgDirLtr": "Trái sang phải",
+    "evangelios.svgDirRtl": "Phải sang trái",
+    "evangelios.svgCoverFront": "Bìa trước",
+    "evangelios.svgCoverBack": "Bìa sau",
+    "evangelios.svgInside": "Mặt trong",
+    "evangelios.svgBlank": "[trống]"
   }
 }

@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "साझा करें",
     "evangelios.copiedLink": "लिंक कॉपी हुआ",
     "evangelios.retellFallback": "फिर से सुनाएँ",
-    "evangelios.offlineFontNotice": "ऑफ़लाइन PDF बनाने के लिए ({script}) फ़ॉन्ट डाउनलोड करने हेतु एक बार जुड़ें।"
+    "evangelios.offlineFontNotice": "ऑफ़लाइन PDF बनाने के लिए ({script}) फ़ॉन्ट डाउनलोड करने हेतु एक बार जुड़ें।",
+    "evangelios.svgSideA": "पक्ष A (सामने)",
+    "evangelios.svgSideB": "पक्ष B (पीछे)",
+    "evangelios.svgFlipShort": "छोटे किनारे से पलटें",
+    "evangelios.svgFlipLong": "लंबे किनारे से पलटें",
+    "evangelios.svgSingleSide": "केवल एक ओर",
+    "evangelios.svgFoldHalf": "बीच से मोड़ें",
+    "evangelios.svgDirLtr": "बाएँ से दाएँ",
+    "evangelios.svgDirRtl": "दाएँ से बाएँ",
+    "evangelios.svgCoverFront": "आवरण",
+    "evangelios.svgCoverBack": "पृष्ठ भाग",
+    "evangelios.svgInside": "अंदर",
+    "evangelios.svgBlank": "[रिक्त]"
   }
 }

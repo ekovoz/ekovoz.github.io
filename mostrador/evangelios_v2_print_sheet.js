@@ -5,7 +5,7 @@ import { renderImpositionDuplexSvgDiagram as dupSvg } from "./print_imposition_a
 
 const tr = (s, k, e, d = e) => C.trEva(s, k, e, d);
 const btn = (cls, attr, lbl) => `<button type="button" class="e2b${cls ? ` ${cls}` : ""}" ${attr}>${lbl}</button>`;
-const bkT = (st, bk) => C.resolveBookLabel(bk, st.bN, st.guarda, st.lang, st.lp, st.otDoc);
+const bkT = (st, bk) => C.resolveBookLabel(bk, st.bN, st.guardaTable || st.guarda, st.lang, st.profilesTable || st.lp, st.otDoc);
 const rg = (st, e) => C.formatHumanRange("", e, st.lang, F);
 
 export function estimatePrintPagesAndSheets({ totalVerses: tv = 900, booklet4n: b4 = false, fontPt: fp = 11.5,
@@ -16,9 +16,12 @@ export function estimatePrintPagesAndSheets({ totalVerses: tv = 900, booklet4n: 
  return { estimatedPages: ep, estimatedSheets: b4 ? ep / 4 : c(ep / 2) };
 }
 
-export function compute4nSheetPairs(totalPages = 4) {
- const n = Math.min(64, Math.max(4, Math.ceil((+totalPages || 4) / 4) * 4)), out = [];
- for (let k = 1; k <= n / 4; k++) out.push({ sheet: k, front: [n - 2 * (k - 1), 2 * k - 1], back: [2 * k, n - 2 * k + 1] });
+export function compute4nSheetPairs(totalPages = 4, rtl = false) {
+ const n = Math.max(4, Math.ceil((+totalPages || 4) / 4) * 4), out = [];
+ for (let k = 1; k <= n / 4; k++) {
+  const hi = n - 2 * (k - 1), lo = 2 * k - 1, hi2 = n - 2 * k + 1, lo2 = 2 * k;
+  out.push({ sheet: k, front: rtl ? [lo, hi] : [hi, lo], back: rtl ? [hi2, lo2] : [lo2, hi2] });
+ }
  return out;
 }
 
@@ -53,11 +56,33 @@ export function renderEvangeliosPrintSheetHtml(st) {
  const rcpt = `<aside class="e2bx ev2-receipt e2t">${H(bkT(st, cur))} (${nf(bI?.encounterCount || 18)}) · `
   + `${c.booklet4n ? "4N" : "1..N"} ${H(pLbl)} · ${nf(pt)} pt${H(dgLbl)} · `
   + `${realP ? "" : "~"}${nf(pgCnt)} ${pgU} · ${realP ? "" : "~"}${nf(shCnt)} ${shU} · ${fast ? "Archive v2" : "WASM"}</aside>`;
- const dup = c.booklet4n ? dupSvg({ uiLocale: st.uiLocale, dir: st.guarda?.rtl ? "rtl" : "ltr", paperFormat: paper,
-  orientation: "landscape", simpleCaption: true }) : "";
- const pairs = c.booklet4n ? compute4nSheetPairs(pgCnt) : [];
+ const isRtl = Boolean(st.guarda?.rtl);
+ const svgLabels = {
+  sideA: tr(st, "svgSideA", "Side A (Front)", "Cara A (Frente)"),
+  sideB: tr(st, "svgSideB", "Side B (Back)", "Cara B (Reverso)"),
+  flipShort: tr(st, "svgFlipShort", "Flip short edge", "Volteo por borde corto"),
+  flipLong: tr(st, "svgFlipLong", "Flip long edge", "Volteo por borde largo"),
+  singleSide: tr(st, "svgSingleSide", "Single side only", "Solo 1 cara"),
+  foldHalf: tr(st, "svgFoldHalf", "Fold in half", "Doblar por la mitad"),
+  dirLtr: tr(st, "svgDirLtr", "Left-to-right", "Lectura izq. a der."),
+  dirRtl: tr(st, "svgDirRtl", "Right-to-left", "Lectura der. a izq."),
+  coverFront: tr(st, "svgCoverFront", "Front", "Portada"),
+  coverBack: tr(st, "svgCoverBack", "Back", "Contraportada"),
+  inside: tr(st, "svgInside", "Inside", "Interior"),
+  blank: tr(st, "svgBlank", "[blank]", "[en blanco]"),
+  paperLetter: pLbl,
+ };
+ const dup = c.booklet4n ? dupSvg({ uiLocale: st.uiLocale, dir: isRtl ? "rtl" : "ltr", paperFormat: paper,
+  orientation: "landscape", totalPages: pgCnt, simpleCaption: true, labels: svgLabels, nf }) : "";
+ const maxBookletPages = 48;
+ const partsEst = Math.max(1, Number(rec.estimatedParts) || Math.ceil(pgCnt / maxBookletPages));
+ const samplePages = pgCnt > maxBookletPages ? Math.max(4, Math.ceil((pgCnt / partsEst) / 4) * 4) : pgCnt;
+ const pairs = c.booklet4n ? compute4nSheetPairs(samplePages, isRtl) : [];
+ const bookletNote = partsEst > 1
+  ? `<p class="e2t">${nf(1)}/${nf(partsEst)} · ${nf(samplePages)}/${nf(pgCnt)} ${pgU} (${nf(shCnt)} ${shU})</p>` : "";
  const tbl = pairs.length ? `<details class="e2t"><summary>${t("impositionTableTitle", "4N Sheet Imposition", "Pliegos 4N")} `
-  + `(${nf(pairs.length)})</summary><table class="e2t"><tbody>${pairs.map((r) => `<tr><td>${nf(r.sheet)}</td><td>`
+  + `(${nf(pairs.length)}/${nf(shCnt)})</summary>${bookletNote}<table class="e2t"><thead><tr><th>#</th>`
+  + `<th>${H(svgLabels.sideA)}</th><th>${H(svgLabels.sideB)}</th></tr></thead><tbody>${pairs.map((r) => `<tr><td>${nf(r.sheet)}</td><td>`
   + `${nf(r.front[0])}|${nf(r.front[1])}</td><td>${nf(r.back[0])}|${nf(r.back[1])}</td></tr>`).join("")}</tbody></table></details>` : "";
  const cta = fast
   ? `<a class="e2b e2p" href="${H(st.route.url)}" target="_blank" rel="noopener">${t("readyPdfBtn", "Ready PDF", "PDF · 1 clic")}</a>`

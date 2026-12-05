@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "Share",
     "evangelios.copiedLink": "Link copied",
     "evangelios.retellFallback": "Retell",
-    "evangelios.offlineFontNotice": "Connect once to download the ({script}) font for offline PDF export."
+    "evangelios.offlineFontNotice": "Connect once to download the ({script}) font for offline PDF export.",
+    "evangelios.svgSideA": "Side A (Front)",
+    "evangelios.svgSideB": "Side B (Back)",
+    "evangelios.svgFlipShort": "Flip short edge",
+    "evangelios.svgFlipLong": "Flip long edge",
+    "evangelios.svgSingleSide": "Single side only",
+    "evangelios.svgFoldHalf": "Fold in half",
+    "evangelios.svgDirLtr": "Left to right",
+    "evangelios.svgDirRtl": "Right to left",
+    "evangelios.svgCoverFront": "Front",
+    "evangelios.svgCoverBack": "Back",
+    "evangelios.svgInside": "Inside",
+    "evangelios.svgBlank": "[blank]"
   }
 }

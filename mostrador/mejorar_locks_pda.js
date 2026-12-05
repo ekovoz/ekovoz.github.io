@@ -601,7 +601,7 @@ export function computeSisterWorksCascade({
   const evangeliosTargets =
     evangeliosEntries.length > 0
       ? evangeliosEntries.slice(0, 3).map((e) => `${e.verse_id || "JHN.1.1"} (${e.work || "evangelios"})`)
-      : ["Semana 01 (JHN.1.1–18)", "Semana 14 (LUK.15.1–32)", "Semana 52 (MAT.28.16–20)"];
+      : ["MRK.1.1 (evangelios)", "MAT.5.1 (evangelios)", "LUK.15.1 (evangelios)"];
 
   const allWorks = [
     {
@@ -618,7 +618,7 @@ export function computeSisterWorksCascade({
     },
     {
       workId: "evangelios",
-      workLabel: "3. Los Evangelios (52 Semanas Litúrgicas)",
+      workLabel: "3. Evangelios (4 Evangelios · 52/104 Encuentros)",
       ConcordantOccurrences: evangeliosCount,
       sampleTargets: evangeliosTargets,
     },

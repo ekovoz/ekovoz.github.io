@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "共有",
     "evangelios.copiedLink": "リンクをコピーしました",
     "evangelios.retellFallback": "語り直す",
-    "evangelios.offlineFontNotice": "({script}) フォントを取得してオフラインで PDF を作成するには一度接続してください。"
+    "evangelios.offlineFontNotice": "({script}) フォントを取得してオフラインで PDF を作成するには一度接続してください。",
+    "evangelios.svgSideA": "A面（表）",
+    "evangelios.svgSideB": "B面（裏）",
+    "evangelios.svgFlipShort": "短辺反転",
+    "evangelios.svgFlipLong": "長辺反転",
+    "evangelios.svgSingleSide": "片面のみ",
+    "evangelios.svgFoldHalf": "半分に折る",
+    "evangelios.svgDirLtr": "左から右",
+    "evangelios.svgDirRtl": "右から左",
+    "evangelios.svgCoverFront": "表紙",
+    "evangelios.svgCoverBack": "裏表紙",
+    "evangelios.svgInside": "内側",
+    "evangelios.svgBlank": "[空白]"
   }
 }

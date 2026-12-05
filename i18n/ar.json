@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "مشاركة",
     "evangelios.copiedLink": "تم نسخ الرابط",
     "evangelios.retellFallback": "أعد السرد",
-    "evangelios.offlineFontNotice": "اتصل مرة واحدة لتنزيل خط ({script}) وإعداد ملف PDF دون اتصال."
+    "evangelios.offlineFontNotice": "اتصل مرة واحدة لتنزيل خط ({script}) وإعداد ملف PDF دون اتصال.",
+    "evangelios.svgSideA": "الوجه أ (الأمامي)",
+    "evangelios.svgSideB": "الوجه ب (الخلفي)",
+    "evangelios.svgFlipShort": "القلب على الحافة القصيرة",
+    "evangelios.svgFlipLong": "القلب على الحافة الطويلة",
+    "evangelios.svgSingleSide": "وجه واحد فقط",
+    "evangelios.svgFoldHalf": "اطوِ من المنتصف",
+    "evangelios.svgDirLtr": "من اليسار إلى اليمين",
+    "evangelios.svgDirRtl": "من اليمين إلى اليسار",
+    "evangelios.svgCoverFront": "الغلاف",
+    "evangelios.svgCoverBack": "الغلاف الخلفي",
+    "evangelios.svgInside": "الداخل",
+    "evangelios.svgBlank": "[فارغ]"
   }
 }

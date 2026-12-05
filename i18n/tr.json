@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "Paylaş",
     "evangelios.copiedLink": "Bağlantı kopyalandı",
     "evangelios.retellFallback": "Yeniden anlat",
-    "evangelios.offlineFontNotice": "Çevrimdışı PDF oluşturmak için ({script}) yazı tipini indirmek üzere bir kez bağlanın."
+    "evangelios.offlineFontNotice": "Çevrimdışı PDF oluşturmak için ({script}) yazı tipini indirmek üzere bir kez bağlanın.",
+    "evangelios.svgSideA": "A Yüzü (Ön)",
+    "evangelios.svgSideB": "B Yüzü (Arka)",
+    "evangelios.svgFlipShort": "Kısa kenardan çevir",
+    "evangelios.svgFlipLong": "Uzun kenardan çevir",
+    "evangelios.svgSingleSide": "Tek yüz",
+    "evangelios.svgFoldHalf": "Ortadan katla",
+    "evangelios.svgDirLtr": "Soldan sağa",
+    "evangelios.svgDirRtl": "Sağdan sola",
+    "evangelios.svgCoverFront": "Ön kapak",
+    "evangelios.svgCoverBack": "Arka kapak",
+    "evangelios.svgInside": "İç",
+    "evangelios.svgBlank": "[boş]"
   }
 }

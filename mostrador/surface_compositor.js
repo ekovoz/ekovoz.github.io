@@ -226,23 +226,6 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
     tabEvEl.hidden = !showEvangelios;
     tabEvEl.setAttribute?.("aria-hidden", showEvangelios ? "false" : "true");
   }
-  if (typeof rootDoc.querySelectorAll === "function") {
-    for (const evScoped of Array.from(rootDoc.querySelectorAll('[data-work-scope="evangelios"]'))) {
-      evScoped.hidden = !showEvangelios;
-      if ("disabled" in evScoped) evScoped.disabled = !showEvangelios;
-    }
-  }
-  const evDraftBadge = resolveEl("evangeliosDraftPreviewBadge");
-  if (evDraftBadge) {
-    const showDraftBadge = showEvangelios && WORK_LIFECYCLE.evangelios !== "public";
-    evDraftBadge.hidden = !showDraftBadge;
-    if (showDraftBadge) {
-      const isEnUi = String(state.uiLocale || "en").trim().toLowerCase().startsWith("en");
-      evDraftBadge.textContent = isEnUi
-        ? "🧪 Draft · Internal Preview"
-        : "🧪 Borrador · Vista previa interna";
-    }
-  }
 
   const normalizedSheet = state.activeSheet === "improve" ? "field" : state.activeSheet || null;
   const hasOpenSheet = Boolean(normalizedSheet && HAREL_SHEET_MAP[normalizedSheet]);

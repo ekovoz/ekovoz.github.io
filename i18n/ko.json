@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "공유",
     "evangelios.copiedLink": "링크 복사됨",
     "evangelios.retellFallback": "다시 말하기",
-    "evangelios.offlineFontNotice": "오프라인 PDF 생성을 위해 ({script}) 글꼴을 한 번 다운로드하세요."
+    "evangelios.offlineFontNotice": "오프라인 PDF 생성을 위해 ({script}) 글꼴을 한 번 다운로드하세요.",
+    "evangelios.svgSideA": "A면 (앞면)",
+    "evangelios.svgSideB": "B면 (뒷면)",
+    "evangelios.svgFlipShort": "짧은 쪽 넘김",
+    "evangelios.svgFlipLong": "긴 쪽 넘김",
+    "evangelios.svgSingleSide": "단면 인쇄",
+    "evangelios.svgFoldHalf": "반으로 접기",
+    "evangelios.svgDirLtr": "왼쪽에서 오른쪽",
+    "evangelios.svgDirRtl": "오른쪽에서 왼쪽",
+    "evangelios.svgCoverFront": "표지",
+    "evangelios.svgCoverBack": "뒤표지",
+    "evangelios.svgInside": "안쪽",
+    "evangelios.svgBlank": "[빈 면]"
   }
 }

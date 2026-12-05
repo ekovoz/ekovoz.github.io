@@ -201,14 +201,6 @@ export const WORK_DRAWER_ADAPTERS = Object.freeze({
     shareTarget: "plate-card",
     llmsManifestPrefix: "llms/felices",
   }),
-  evangelios: Object.freeze({
-    workId: "evangelios",
-    studyPriority: "pericope-week",
-    printMode: "weekly-booklet",
-    workshopTarget: "liturgical-week",
-    shareTarget: "weekly-card",
-    llmsManifestPrefix: "llms/evangelios",
-  }),
 });
 
 export function resolveWorkDrawerAdapter(state = {}) {
@@ -542,7 +534,7 @@ export const SURFACE_AUDIENCE_CONTRACT = Object.freeze({
   progressiveDoors: Object.freeze({ selector: "#bibleProgressiveSheetDoors", singleToolbar: true, audience: "all" }),
   drawersHost: Object.freeze({ selector: "#sovereignGlobalDrawersHost", audience: "all" }),
   appearancePopover: Object.freeze({ selector: "#appearancePopover", audience: "all" }),
-  evangeliosTab: Object.freeze({ selector: "#tabWorkEvangelios", audience: "draft-preview", previewParam: "preview=1" }),
+  evangeliosTab: Object.freeze({ selector: "#tabWorkEvangelios", audience: "public" }),
   datosPortal: Object.freeze({ selector: "#linkOpenDataPortal", route: "datos/", audience: "technical" }),
 });
 
@@ -575,8 +567,7 @@ export const EXCLUSIVE_VISIBILITY_SLOTS = Object.freeze({
   bibleShareAndAuditSheet: Object.freeze({ owner: "surface_compositor", stateKey: "activeSheet" }),
   stickyDrawerContextHeader: Object.freeze({ owner: "surface_compositor", stateKey: "activeSheet" }),
   mobileSheetBackdrop: Object.freeze({ owner: "surface_compositor", stateKey: "mobileSheetOpen" }),
-  tabWorkEvangelios: Object.freeze({ owner: "surface_compositor", stateKey: "previewWorks" }),
-  evangeliosDraftPreviewBadge: Object.freeze({ owner: "surface_compositor", stateKey: "previewWorks" }),
+  tabWorkEvangelios: Object.freeze({ owner: "surface_compositor", stateKey: "activeWork" }),
   shareOpenGraphCardPanel: Object.freeze({ owner: "surface_compositor", stateKey: "activeSubtabBySheet.share" }),
   shareAuthenticityUnifiedCard: Object.freeze({ owner: "surface_compositor", stateKey: "activeSubtabBySheet.share" }),
   vaultStorageManagerHost: Object.freeze({ owner: "surface_compositor", stateKey: "activeSubtabBySheet.share" }),

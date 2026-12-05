@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "Partager",
     "evangelios.copiedLink": "Lien copié",
     "evangelios.retellFallback": "Raconter",
-    "evangelios.offlineFontNotice": "Connectez-vous une fois pour télécharger la police ({script}) et exporter le PDF hors ligne."
+    "evangelios.offlineFontNotice": "Connectez-vous une fois pour télécharger la police ({script}) et exporter le PDF hors ligne.",
+    "evangelios.svgSideA": "Face A (Recto)",
+    "evangelios.svgSideB": "Face B (Verso)",
+    "evangelios.svgFlipShort": "Retourner bord court",
+    "evangelios.svgFlipLong": "Retourner bord long",
+    "evangelios.svgSingleSide": "Recto seul",
+    "evangelios.svgFoldHalf": "Plier au milieu",
+    "evangelios.svgDirLtr": "Gauche à droite",
+    "evangelios.svgDirRtl": "Droite à gauche",
+    "evangelios.svgCoverFront": "Couverture",
+    "evangelios.svgCoverBack": "Dos",
+    "evangelios.svgInside": "Intérieur",
+    "evangelios.svgBlank": "[vide]"
   }
 }

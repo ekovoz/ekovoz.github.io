@@ -528,3 +528,4 @@ license: CC-BY-SA-4.0
 
 - Libro: `JHN` · Estación: 4 · Semana anual: 52 · Versículos: 25
 - Ancla: `JHN.21.17` · Eco bíblico: `EZK.34.23-EZK.34.25`
+

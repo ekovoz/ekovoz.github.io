@@ -8,6 +8,7 @@
 - [Printable Bible PDF Hub (262 Editions)](https://ekovoz.github.io/pdf/): Static zero-JS directory of all active Bible editions by macro-region.
 - [Polyglot Bible Structured Index](https://ekovoz.github.io/llms/biblia.md): Full machine-readable catalog of all 262 active `.ekpack` Bible editions.
 - [Evangelios V2 Continuous Manuals Partition](https://ekovoz.github.io/llms/evangelios/es.md): Continuous 104-encounter disciple manuals across the four Gospels.
+- [Evangelios V2 O'dam (Tepehuano del Sur) Partition](https://ekovoz.github.io/llms/evangelios/stp.md): Continuous 104-encounter disciple manuals in O'dam (`stp`).
 - [Open Licensing & Provenance Observatory](https://ekovoz.github.io/datos/): SPDX 0-ND audit and archival bundle manifests.
 - [Canonical Sitemap](https://ekovoz.github.io/sitemap.xml): Zero-404 verified URLs.
 

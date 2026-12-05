@@ -321,9 +321,9 @@ export function createMostradorController(options = {}) {
             navigatorLanguages: [state.uiLocale || "es", state.lang || "es"],
         });
         const chromeLabels = localizeWorkChromeLabels(state.uiLocale || "en");
-        const tabEvEl = getEl("tabWorkEvangelios", targetDoc);
-        if (tabEvEl && chromeLabels.evangeliosTab) {
-            tabEvEl.textContent = chromeLabels.evangeliosTab;
+        const felOpenEl = getEl("btnFelicesOpenInBible", targetDoc);
+        if (felOpenEl && chromeLabels.openInBible && state.activeWork === "felices") {
+            felOpenEl.textContent = chromeLabels.openInBible;
         }
         if (state.lastNavResult && state.lastNavResult.status === STATUS.READY) {
             renderViewportFromState(targetDoc);
@@ -838,6 +838,7 @@ export function createMostradorController(options = {}) {
             renderPrintDrawerPanelsSync,
             updateCompassTriggerDom,
             syncLifeTrailsActiveState,
+            syncActiveCorpusLabelDom,
             syncUrlFromState,
             t: (key, fb = "") => {
                 const v = i18nInstance?.t?.(key);
@@ -1054,24 +1055,36 @@ export async function bootBrowserMostrador(
         getEl: (id, d) => (d || doc)?.getElementById?.(id) || null,
     });
     controller.bindDomEvents(doc);
+    controller.state._evangeliosBootDefer = route.work === "evangelios";
     await controller.setUiLocale(route.ui, doc);
-    await controller.navigate(
-        {
-            lang: route.lang,
-            book: parsedRef.bookCode,
-            chapter: parsedRef.chapter || 1,
-            verse: parsedRef.verse || 1,
-            register: route.reg || undefined,
-            orthographyProfile: route.ortho || undefined,
-            paperFormat: route.format || "a4",
-        },
-        doc
-    );
-
-    if (route.work && route.work !== "biblia" && typeof controller.state.switchWork === "function") {
-        await controller.state.switchWork(route.work, doc);
-    } else if (route.blockedDraftWork) {
-        controller.syncUrlFromState(doc, { push: false });
+    controller.state._evangeliosBootDefer = false;
+    if (route.work === "evangelios" && typeof controller.state.switchWork === "function") {
+        controller.state.lang = route.lang;
+        controller.state.evangeliosLang = route.lang;
+        if (route.reg) controller.state.register = route.reg;
+        if (route.ortho) controller.state.orthographyProfile = route.ortho;
+        if (route.format) controller.state.paperFormat = route.format;
+        await controller.dataLayer?.loadCatalog?.().catch(() => null);
+        controller.renderStateToDom(doc, { syncUrl: false, pushUrl: false });
+        await controller.state.switchWork("evangelios", doc, { pushHistory: false });
+    } else {
+        await controller.navigate(
+            {
+                lang: route.lang,
+                book: parsedRef.bookCode,
+                chapter: parsedRef.chapter || 1,
+                verse: parsedRef.verse || 1,
+                register: route.reg || undefined,
+                orthographyProfile: route.ortho || undefined,
+                paperFormat: route.format || "a4",
+            },
+            doc
+        );
+        if (route.work && route.work !== "biblia" && typeof controller.state.switchWork === "function") {
+            await controller.state.switchWork(route.work, doc, { pushHistory: false });
+        } else if (route.blockedDraftWork) {
+            controller.syncUrlFromState(doc, { push: false });
+        }
     }
 
     if (!controller.state.userTouchedSheet) {
@@ -1118,22 +1131,34 @@ export async function bootBrowserMostrador(
             controller.state.evangeliosEncounterId = popRoute.encounterId || "";
             controller.state.evangeliosWeekId = popRoute.week || "";
             if (popRoute.format) controller.state.paperFormat = popRoute.format;
-            await controller.navigate(
-                {
-                    lang: popRoute.lang,
-                    book: popRef.bookCode,
-                    chapter: popRef.chapter || 1,
-                    verse: popRef.verse || 1,
-                    register: popRoute.reg || undefined,
-                    orthographyProfile: popRoute.ortho || undefined,
-                    paperFormat: popRoute.format || "a4",
-                },
-                doc,
-            );
-            if (popRoute.work === "evangelios" && controller.state.activeWork === "evangelios" && typeof controller.state.hydrateEvangeliosSection === "function") {
-                await controller.state.hydrateEvangeliosSection("", popRoute.encounterId || popRoute.week || "");
-            } else if (popRoute.work && typeof controller.state.switchWork === "function") {
-                await controller.state.switchWork(popRoute.work, doc);
+            if (popRoute.work === "evangelios") {
+                controller.state.lang = popRoute.lang;
+                controller.state.evangeliosLang = popRoute.lang;
+                if (popRoute.reg) controller.state.register = popRoute.reg;
+                if (popRoute.ortho) controller.state.orthographyProfile = popRoute.ortho;
+                controller.renderStateToDom(doc, { syncUrl: false, pushUrl: false });
+                if (controller.state.activeWork === "evangelios" && typeof controller.state.hydrateEvangeliosSection === "function") {
+                    await controller.state.hydrateEvangeliosSection("", popRoute.encounterId || popRoute.week || "");
+                } else if (typeof controller.state.switchWork === "function") {
+                    await controller.state.switchWork("evangelios", doc, { pushHistory: false });
+                }
+            } else {
+                await controller.navigate(
+                    {
+                        lang: popRoute.lang,
+                        book: popRef.bookCode,
+                        chapter: popRef.chapter || 1,
+                        verse: popRef.verse || 1,
+                        register: popRoute.reg || undefined,
+                        orthographyProfile: popRoute.ortho || undefined,
+                        paperFormat: popRoute.format || "a4",
+                        pushHistory: false,
+                    },
+                    doc,
+                );
+                if (popRoute.work && typeof controller.state.switchWork === "function") {
+                    await controller.state.switchWork(popRoute.work, doc, { pushHistory: false });
+                }
             }
         });
     }

@@ -57,27 +57,50 @@ function scanRange(chs, s, e, chk = false) {
 
 export const extractRangeVerseItems = (r, c) => { const p = parseOsisRange(r); return p && c ? scanRange(c, p.start, p.end) : []; };
 
-export function expandPlanEncounter(r = {}) {
- const s = coord(r.s) || { book: up(r.b, "MRK"), chapter: 1, verse: 1 }, e = coord(r.e) || s;
- return {
-  id: r.id || "", book: up(r.b, s.book), encounterInBook: +r.n || 1, station: +r.st || 1,
-  annualWeek: +r.w || 1, annualPrimary: r.ap !== false, startRef: r.s || "", endRef: r.e || "",
-  start: s, end: e, verseCount: +r.vc || 1, symbolId: r.sym || "sym-lamp-road",
-  anchorRef: r.anc || r.s || "", otRef: r.ot || "", synRef: r.syn || "", ntRef: r.nt || "", locRef: r.loc || "",
- };
+export function expandPlanEncounter(raw = {}) {
+  const startCoord = coord(raw.s) || { book: up(raw.b, "MRK"), chapter: 1, verse: 1 };
+  const endCoord = coord(raw.e) || startCoord;
+  return {
+    id: raw.id || "",
+    book: up(raw.b, startCoord.book),
+    encounterInBook: +raw.n || 1,
+    station: +raw.st || 1,
+    annualWeek: +raw.w || 1,
+    annualPrimary: (raw.annualPrimary ?? raw.ap) === true,
+    startRef: raw.s || "",
+    endRef: raw.e || "",
+    start: startCoord,
+    end: endCoord,
+    verseCount: +raw.vc || 1,
+    symbolId: raw.sym || "sym-lamp-road",
+    anchorRef: raw.anc || raw.s || "",
+    otRef: raw.ot || "",
+    synRef: raw.syn || "",
+    ntRef: raw.nt || "",
+    locRef: raw.loc || "",
+  };
 }
 
-export function resolveEncounterVersesTolerant(enc, chs = null) {
- let verses = [];
- if (enc?.mergedSources?.length > 1) {
-  verses = enc.mergedSources.flatMap((sub) => resolveEncounterVersesTolerant(sub, chs).verses);
- } else {
-  const s = enc?.start || coord(enc?.startRef), e = enc?.end || coord(enc?.endRef) || s;
-  if (!s || !chs) return { verses: [], coverageRatio: 0, isPortion: true };
-  verses = scanRange(chs, s, e, true).map((v) => ({ ...v, isAnchor: `${s.book}.${v.chapter}.${v.verse}` === enc.anchorRef }));
- }
- const ratio = Math.min(1, verses.length / Math.max(1, +enc?.verseCount || 1));
- return { verses, coverageRatio: ratio, isPortion: ratio < 0.85 };
+export function resolveEncounterVersesTolerant(enc, chs = null, _skipFallback = false) {
+  let verses = [];
+  if (enc?.mergedSources?.length > 1) {
+    const primaryAnchorRef = enc.anchorRef || enc.mergedSources[0]?.anchorRef || "";
+    verses = enc.mergedSources.flatMap((sub) =>
+      resolveEncounterVersesTolerant({ ...sub, anchorRef: primaryAnchorRef }, chs, true).verses,
+    );
+  } else {
+    const s = enc?.start || coord(enc?.startRef), e = enc?.end || coord(enc?.endRef) || s;
+    if (!s || !chs) return { verses: [], coverageRatio: 0, isPortion: true };
+    verses = scanRange(chs, s, e, true).map((v) => ({
+      ...v,
+      isAnchor: `${s.book}.${v.chapter}.${v.verse}` === enc.anchorRef,
+    }));
+  }
+  if (!_skipFallback && verses.length > 0 && !verses.some((v) => v.isAnchor)) {
+    verses[0].isAnchor = true;
+  }
+  const ratio = Math.min(1, verses.length / Math.max(1, +enc?.verseCount || 1));
+  return { verses, coverageRatio: ratio, isPortion: ratio < 0.85 };
 }
 
 export function resolveEchoCascade4Level(
@@ -141,20 +164,31 @@ export function decodeShelfProfileTuple(raw, ot = {}) {
 
 const pMap = (lp) => lp?.p || {};
 export function resolveLangProfileV2(lang = "es", lp = null, sample = "", otDoc = null) {
- const c = trim(lang), pm = pMap(lp), raw = pm[c] || pm[c.toLowerCase()], ot = otDoc?.ot?.[c] || {};
- if (raw) return decodeShelfProfileTuple(raw, ot);
- const s = trim(sample), sc = s ? detectScriptUax24Js(s) : "Latn", cm = resolveClosureMarksForScript(sc);
- return { sc, rtl: cm.rtl, marks: cm.icons, br: c === "es" ? "en" : "es", por: false, porMask: 0, av: [], bk: {}, ot };
+  const code = trim(lang), pm = pMap(lp), raw = pm[code] || pm[code.toLowerCase()], ot = otDoc?.ot?.[code] || {};
+  const sampleText = trim(sample);
+  if (raw) {
+    const decoded = decodeShelfProfileTuple(raw, ot);
+    if (sampleText) {
+      const detectedScript = detectScriptUax24Js(sampleText);
+      const closure = resolveClosureMarksForScript(detectedScript);
+      return { ...decoded, sc: detectedScript, rtl: closure.rtl, marks: closure.icons };
+    }
+    return decoded;
+  }
+  const sc = sampleText ? detectScriptUax24Js(sampleText) : "Latn", cm = resolveClosureMarksForScript(sc);
+  return { sc, rtl: cm.rtl, marks: cm.icons, br: code === "es" ? "en" : "es", por: false, porMask: 0, av: [], bk: {}, ot };
 }
 
 export function resolveBookLabel(bookCode, bn = null, gd = null, lang = "es", lp = null, otDoc = null) {
- const bk = up(bookCode, "MRK"), ok = (s) => s && up(s) !== bk;
- const prof = lp ? resolveLangProfileV2(lang, lp, "", otDoc) : null;
- const brP = prof?.br && lp ? resolveLangProfileV2(prof.br, lp, "", otDoc) : null;
- const hit = bn?.books?.find((b) => up(b?.code) === bk)?.name;
- const pos = gd?.book_order?.indexOf(bk) ?? -1, row = gd?.book_titles?.[gd?.book_title_aliases?.[lang] || lang] || gd?.book_titles?.[lang];
- const ot = prof?.ot?.[bk] || otDoc?.ot?.[lang]?.[bk];
- return [prof?.bk?.[bk], hit, pos >= 0 && row?.[pos], ot, brP?.bk?.[bk], brP?.ot?.[bk]].find(ok) || bk;
+  const bk = up(bookCode, "MRK"), ok = (s) => s && up(s) !== bk;
+  const prof = lp?.p ? resolveLangProfileV2(lang, lp, "", otDoc) : lp?.bk ? lp : null;
+  const brP = prof?.br && lp?.p ? resolveLangProfileV2(prof.br, lp, "", otDoc) : null;
+  const hit = bn?.books?.find((b) => up(b?.code) === bk)?.name;
+  const gTab = gd?.book_titles ? gd : null;
+  const pos = gTab?.book_order?.indexOf(bk) ?? -1;
+  const row = gTab?.book_titles?.[gTab?.book_title_aliases?.[lang] || lang] || gTab?.book_titles?.[lang];
+  const ot = prof?.ot?.[bk] || otDoc?.ot?.[lang]?.[bk];
+  return [prof?.bk?.[bk], hit, pos >= 0 && row?.[pos], ot, brP?.bk?.[bk], brP?.ot?.[bk]].find(ok) || bk;
 }
 
 export function resolveGuardaForLocale(gd = null, lang = "es", uiLocale = "es", lp = null, sample = "", vehOvr = "") {

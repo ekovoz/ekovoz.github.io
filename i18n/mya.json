@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "မျှဝေမည်",
     "evangelios.copiedLink": "လင့်ခ် ကူးပြီးပါပြီ",
     "evangelios.retellFallback": "ပြန်ပြောပြပါ",
-    "evangelios.offlineFontNotice": "အော့ဖ်လိုင်း PDF ထုတ်ရန် ({script}) ဖောင့်ကို တစ်ကြိမ် ချိတ်ဆက်ဒေါင်းလုဒ်လုပ်ပါ။"
+    "evangelios.offlineFontNotice": "အော့ဖ်လိုင်း PDF ထုတ်ရန် ({script}) ဖောင့်ကို တစ်ကြိမ် ချိတ်ဆက်ဒေါင်းလုဒ်လုပ်ပါ။",
+    "evangelios.svgSideA": "A ဘက် (အရှေ့)",
+    "evangelios.svgSideB": "B ဘက် (အနောက်)",
+    "evangelios.svgFlipShort": "အနားတိုဘက်လှန်",
+    "evangelios.svgFlipLong": "အနားရှည်ဘက်လှန်",
+    "evangelios.svgSingleSide": "တစ်ဖက်သာ",
+    "evangelios.svgFoldHalf": "အလယ်မှခေါက်",
+    "evangelios.svgDirLtr": "ဘယ်မှညာ",
+    "evangelios.svgDirRtl": "ညာမှဘယ်",
+    "evangelios.svgCoverFront": "အဖုံးရှေ့",
+    "evangelios.svgCoverBack": "နောက်ဖုံး",
+    "evangelios.svgInside": "အတွင်း",
+    "evangelios.svgBlank": "[အလွတ်]"
   }
 }

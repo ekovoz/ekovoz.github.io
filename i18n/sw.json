@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "Shiriki",
     "evangelios.copiedLink": "Kiungo kimenakiliwa",
     "evangelios.retellFallback": "Simulia tena",
-    "evangelios.offlineFontNotice": "Unganisha mara moja kupakua fonti ya ({script}) kwa uundaji wa PDF nje ya mtandao."
+    "evangelios.offlineFontNotice": "Unganisha mara moja kupakua fonti ya ({script}) kwa uundaji wa PDF nje ya mtandao.",
+    "evangelios.svgSideA": "Upande A (Mbele)",
+    "evangelios.svgSideB": "Upande B (Nyuma)",
+    "evangelios.svgFlipShort": "Geuza ukingo mfupi",
+    "evangelios.svgFlipLong": "Geuza ukingo mrefu",
+    "evangelios.svgSingleSide": "Upande mmoja",
+    "evangelios.svgFoldHalf": "Kunja katikati",
+    "evangelios.svgDirLtr": "Kushoto kwenda kulia",
+    "evangelios.svgDirRtl": "Kulia kwenda kushoto",
+    "evangelios.svgCoverFront": "Jalada",
+    "evangelios.svgCoverBack": "Nyuma",
+    "evangelios.svgInside": "Ndani",
+    "evangelios.svgBlank": "[tupu]"
   }
 }

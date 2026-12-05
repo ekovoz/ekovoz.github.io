@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "Raba",
     "evangelios.copiedLink": "An kwafi hanyar",
     "evangelios.retellFallback": "Sake ba da labari",
-    "evangelios.offlineFontNotice": "Haɗa intanet sau ɗaya don sauke rubutun ({script}) da yin PDF ba tare da intanet ba."
+    "evangelios.offlineFontNotice": "Haɗa intanet sau ɗaya don sauke rubutun ({script}) da yin PDF ba tare da intanet ba.",
+    "evangelios.svgSideA": "Shafi A (Gaba)",
+    "evangelios.svgSideB": "Shafi B (Baya)",
+    "evangelios.svgFlipShort": "Juya ta guntuwar gefe",
+    "evangelios.svgFlipLong": "Juya ta doguwar gefe",
+    "evangelios.svgSingleSide": "Gefe ɗaya kawai",
+    "evangelios.svgFoldHalf": "Ninke a tsakiya",
+    "evangelios.svgDirLtr": "Hagu zuwa dama",
+    "evangelios.svgDirRtl": "Dama zuwa hagu",
+    "evangelios.svgCoverFront": "Bango gaba",
+    "evangelios.svgCoverBack": "Bango baya",
+    "evangelios.svgInside": "Ciki",
+    "evangelios.svgBlank": "[babu komai]"
   }
 }

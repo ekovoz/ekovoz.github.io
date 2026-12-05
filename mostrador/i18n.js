@@ -472,15 +472,34 @@ export function isRtlLocale(tag) {
   return RTL_LANG_SET.has(language) || script === "Arab" || script === "Hebr" || script === "Aran";
 }
 
+const NUMERAL_SCRIPT_LOCALES = {
+  ar: "ar-EG",
+  arb: "ar-EG",
+  ckb: "ar-EG",
+  fa: "fa-IR",
+  ur: "fa-IR",
+  hi: "hi-IN-u-nu-deva",
+  mar: "hi-IN-u-nu-deva",
+  mag: "hi-IN-u-nu-deva",
+  mai: "hi-IN-u-nu-deva",
+  npi: "hi-IN-u-nu-deva",
+  mya: "my-MM-u-nu-mymr",
+  tha: "th-TH-u-nu-thai",
+  lao: "lo-LA-u-nu-laoo",
+  guj: "gu-IN-u-nu-gujr",
+  tam: "ta-IN-u-nu-tamldec",
+  tel: "te-IN-u-nu-telu",
+  knda: "kn-IN-u-nu-knda",
+  mlym: "ml-IN-u-nu-mlym",
+};
+
 export function formatLocalizedNumeralWeb(n, lang = "en") {
   const num = Number(n);
   if (!Number.isFinite(num)) return String(n ?? "");
-  const clean = String(lang || "en").toLowerCase();
+  const clean = String(lang || "en").trim().toLowerCase().split("-")[0];
   try {
-    if (clean === "ar") return new Intl.NumberFormat("ar-EG", { useGrouping: false }).format(num);
-    if (clean === "fa" || clean === "ur") return new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(num);
-    if (clean === "hi") return new Intl.NumberFormat("hi-IN-u-nu-deva", { useGrouping: false }).format(num);
-    if (clean.startsWith("bn")) return new Intl.NumberFormat("bn-BD-u-nu-beng", { useGrouping: false }).format(num);
+    const numLoc = clean === "bn" ? "bn-BD-u-nu-beng" : NUMERAL_SCRIPT_LOCALES[clean];
+    if (numLoc) return new Intl.NumberFormat(numLoc, { useGrouping: false }).format(num);
   } catch {
     // fallback ASCII
   }
@@ -531,7 +550,6 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
     return {
       bibliaTab: "📖 Biblia (66)",
       felicesTab: "🎨 Dichas (8)",
-      evangeliosTab: "🌅 Evangelios (4)",
       corpusPrefix: "Biblia",
       uiLabel: "Interfaz",
       compassBtn: "🧭 Brújula",
@@ -568,7 +586,6 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
     return {
       bibliaTab: "📖 Bíblia (66)",
       felicesTab: "🎨 Bem-aventuranças (8)",
-      evangeliosTab: "🌅 Evangelhos (4)",
       corpusPrefix: "Bíblia",
       uiLabel: "Interface",
       compassBtn: "🧭 Bússola",
@@ -605,7 +622,6 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
     return {
       bibliaTab: "📖 Bible (66)",
       felicesTab: "🎨 Béatitudes (8)",
-      evangeliosTab: "🌅 Les Évangiles (4)",
       corpusPrefix: "Bible",
       uiLabel: "Interface",
       compassBtn: "🧭 Boussole",
@@ -641,7 +657,6 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
   return {
     bibliaTab: "📖 Bible (66)",
     felicesTab: "🎨 Beatitudes (8)",
-    evangeliosTab: "🌅 The Gospels (4)",
     corpusPrefix: "Bible",
     uiLabel: "UI",
     compassBtn: "🧭 Compass",

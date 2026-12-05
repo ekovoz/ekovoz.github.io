@@ -28,11 +28,13 @@ export async function mountEvangeliosV2Stage({
  if (cleanSvg) inj("evaV2Symbols", "div", doc?.body, (x) => { x.hidden = true; x.innerHTML = cleanSvg; });
  const lp = C.resolveLangProfileV2(lang, lD), all = (plan.encounters || []).map(C.expandPlanEncounter), chsMap = {};
  const loadOt = async () => (st.otDoc ??= await q(dL.loadEvangeliosV2OtTitles?.()));
- const loadChs = async (l, b) => {
-  const k = `${l}:${b}`;
-  if (!(k in chsMap)) chsMap[k] = (await q(dL.loadBookText?.(l, b)))?.data?.chapters || null;
-  return chsMap[k];
- };
+  const loadChs = async (l, b) => {
+    const k = `${l}:${b}`;
+    if (Array.isArray(chsMap[k]) && chsMap[k].length) return chsMap[k];
+    const ch = (await q(dL.loadBookText?.(l, b)))?.data?.chapters;
+    if (Array.isArray(ch) && ch.length) chsMap[k] = ch;
+    return Array.isArray(ch) && ch.length ? ch : null;
+  };
  const pm = {}, effCat = catalog?.packs ? catalog : lCat?.packs ? lCat : catalog;
  for (const x of effCat?.packs || Object.values(effCat || {})) if (x?.lang) pm[x.lang] = x;
  const langs = Object.keys(lD?.p || {})
@@ -50,11 +52,11 @@ export async function mountEvangeliosV2Stage({
  const cfg = { pace: last?.pace === "2y" ? "2y" : "1y", fontPt: +last?.fontPt >= 13 ? 13 : 11.5, paper: "a4" };
  const pickV = (c) => (c && c !== lang ? c : langs.find(([k]) => k !== lang)?.[0] || (lang === "es" ? "en" : "es"));
  const doneAll = ls("done") || {}, doneSet = new Set(Array.isArray(doneAll[lang]) ? doneAll[lang] : []);
- const st = {
-  lang, uiLocale, lp, vehLang: pickV(lp.br), bN, t, shelf, resumeItem, doneSet,
-  langOptions: langs.length ? langs : [[lang, lang]], screen: enc0 ? "reader" : "shelf", activeEncounter: enc0,
-  printBook: enc0?.book || defBk, activeTip: 0, cfg, pdfLinks: [], onOpenBible: !!onOpenBible,
- };
+  const st = {
+    lang, uiLocale, lp, profilesTable: lD, guardaTable: gD, vehLang: pickV(lp.br), bN, t, shelf, resumeItem, doneSet,
+    langOptions: langs.length ? langs : [[lang, lang]], screen: enc0 ? "reader" : "shelf", activeEncounter: enc0,
+    printBook: enc0?.book || defBk, activeTip: 0, cfg, pdfLinks: [], onOpenBible: !!onOpenBible,
+  };
  const vL = () => pickV(st.vehLang || lp.br);
  const clearExport = () => {
   st.pdfLinks.forEach((p) => p?.url?.startsWith("blob:") && URL?.revokeObjectURL?.(p.url)); st.pdfLinks = []; st.wasmStatus = "";
@@ -73,7 +75,7 @@ export async function mountEvangeliosV2Stage({
   const pres = mC ? new Set(bkAll.filter((x) => evs(x, mC).length > 0).map((x) => x.id)) : null;
   return { mC, vC, bkAll, ePor, pres };
  };
- const bkLabel = (bk, l = lang) => C.resolveBookLabel(bk, st.bN, gD, l, lD, st.otDoc);
+  const bkLabel = (bk, l = lang) => C.resolveBookLabel(bk, l === lang ? st.bN : null, gD, l, lD, st.otDoc);
  const echoOf = async (enc, cL, anchor) => {
   const v = vL(), refs = [enc?.otRef, enc?.ntRef, enc?.synRef, enc?.locRef];
   await Promise.all([...new Set(refs.map((r) => C.parseOsisRange(r)?.book).filter(Boolean))].map((b) => loadChs(cL, b)));
@@ -95,30 +97,43 @@ export async function mountEvangeliosV2Stage({
   const f = st.bookEncounters?.find((x) => x.id === id) || all.find((x) => x.id === id);
   if (f) { st.activeEncounter = f; st.printBook = f.book; st.screen = "reader"; st.shareNote = ""; saveEnc(f); goRoute(f.id); }
  };
- async function paint() {
-  if (st.printOpen && !st.renderPrintSheet)
-   st.renderPrintSheet = (await import("./evangelios_v2_print_sheet.js")).renderEvangeliosPrintSheetHtml;
-  st.guarda = C.resolveGuardaForLocale(gD, lang, uiLocale, lD, "", st.vehLang);
-  if (st.screen === "reader" && st.activeEncounter) {
-   await loadOt();
-   const e = st.activeEncounter, { mC, vC, ePor, pres } = await loadBk(e.book);
-   const slots = getSlots(ePor ? "2y" : cfg.pace, e.book, ePor ? pres : null);
-   const matched = slots.find((x) => x.id === e.id || x.mergedIds?.includes(e.id)) || slots[0] || e;
-   st.activeEncounter = matched; st.verses = evs(matched, mC); st.vehVerses = vC ? evs(matched, vC) : [];
-   st.offlineMissing = !mC; st.diglossicFallback = Boolean(mC && cfg.diglossic && vL() !== lang && !vC);
-   const smp = st.verses.slice(0, 4).map((v) => v.text || "").join(" ");
-   if (smp) st.guarda = C.resolveGuardaForLocale(gD, lang, uiLocale, lD, smp, st.vehLang);
-   st.echo = await echoOf(matched, lang, st.verses.find((x) => x.isAnchor)?.text || "");
-   const idx = slots.findIndex((x) => x.id === matched.id);
-   st.bookEncounters = slots; st.prevId = slots[idx - 1]?.id || ""; st.nextId = slots[idx + 1]?.id || "";
+  let paintSeq = 0;
+  async function paint() {
+    const seq = ++paintSeq;
+    if (st.printOpen && !st.renderPrintSheet) {
+      const { renderEvangeliosPrintSheetHtml } = await import("./evangelios_v2_print_sheet.js");
+      st.renderPrintSheet = (s) => renderEvangeliosPrintSheetHtml(s);
+    }
+    if (seq !== paintSeq || ac.signal.aborted) return;
+    st.guarda = C.resolveGuardaForLocale(gD, lang, uiLocale, lD, "", st.vehLang);
+    if (st.screen === "reader" && st.activeEncounter) {
+      await loadOt();
+      if (seq !== paintSeq || ac.signal.aborted) return;
+      const e = st.activeEncounter, { mC, vC, ePor, pres } = await loadBk(e.book);
+      if (seq !== paintSeq || ac.signal.aborted) return;
+      const slots = getSlots(ePor ? "2y" : cfg.pace, e.book, ePor ? pres : null);
+      const matched = slots.find((x) => x.id === e.id || x.mergedIds?.includes(e.id)) || slots[0] || e;
+      st.activeEncounter = matched;
+      st.verses = evs(matched, mC);
+      st.vehVerses = vC ? evs(matched, vC) : [];
+      st.offlineMissing = !mC;
+      st.diglossicFallback = Boolean(mC && cfg.diglossic && vL() !== lang && (!vC || !st.vehVerses.length));
+      const smp = st.verses.slice(0, 4).map((v) => v.text || "").join(" ");
+      if (smp) st.guarda = C.resolveGuardaForLocale(gD, lang, uiLocale, lD, smp, st.vehLang);
+      st.echo = await echoOf(matched, lang, st.verses.find((x) => x.isAnchor)?.text || "");
+      if (seq !== paintSeq || ac.signal.aborted) return;
+      const idx = slots.findIndex((x) => x.id === matched.id);
+      st.bookEncounters = slots;
+      st.prevId = slots[idx - 1]?.id || "";
+      st.nextId = slots[idx + 1]?.id || "";
+    }
+    if (st.printOpen) {
+      st.route = C.resolveHybridPdfRoute({
+        lang, bookCode: st.printBook || defBk, archiveIndex: arch, online: nav?.onLine !== false, ...cfg,
+      });
+    }
+    rootEl.innerHTML = (st.screen === "reader" ? renderEvangeliosReaderHtml : renderEvangeliosShelfHtml)(st);
   }
-  if (st.printOpen) {
-   st.route = C.resolveHybridPdfRoute({
-    lang, bookCode: st.printBook || defBk, archiveIndex: arch, online: nav?.onLine !== false, ...cfg,
-   });
-  }
-  rootEl.innerHTML = (st.screen === "reader" ? renderEvangeliosReaderHtml : renderEvangeliosShelfHtml)(st);
- }
  rootEl._evaAc?.abort?.();
  const ac = new AbortController(); rootEl._evaAc = ac;
  rootEl.addEventListener("input", (ev) => {
@@ -154,38 +169,54 @@ export async function mountEvangeliosV2Stage({
   } else if (fwd ? st.nextId : st.prevId) { openEnc(fwd ? st.nextId : st.prevId); await paint(); }
  };
  (doc?.addEventListener ? doc : rootEl).addEventListener("keydown", onKey, { signal: ac.signal });
- rootEl.addEventListener("click", async (ev) => {
-  const d = (ev.target?.closest?.("button") || ev.target)?.dataset, a = d?.evaAction, ae = st.activeEncounter;
-  if (!d) return;
-  if (d.evaResumeLang && d.evaResumeLang !== lang && onChangeLang) return chLang(d.evaResumeLang, d.evaOpenEnc);
-  if (d.evaOpenEnc) openEnc(d.evaOpenEnc);
-  else if (d.evaSetBook) { st.printBook = d.evaSetBook; clearExport(); } else if (d.evaSet) {
-   const [k, v] = d.evaSet.split(":"); clearExport();
-   if (k === "pace") cfg.pace = v; else if (k === "fontPt") cfg.fontPt = +v >= 13 ? 13 : 11.5;
-   else if (k === "diglossic") cfg.diglossic = v === "1";
-   else if (k === "binding") { cfg.booklet4n = v.startsWith("4n"); cfg.paper = v.endsWith("letter") ? "letter" : "a4"; }
-   if (k === "pace" || k === "fontPt") ae ? saveEnc(ae) : last && ls("last", { ...last, pace: cfg.pace, fontPt: cfg.fontPt });
-  } else if (a === "toggle-done" && ae) {
-   const ids = ae.mergedIds?.length ? ae.mergedIds : [ae.id], allD = ids.every((id) => st.doneSet.has(id));
-   for (const id of ids) allD ? st.doneSet.delete(id) : st.doneSet.add(id);
-   doneAll[lang] = [...st.doneSet]; ls("done", doneAll);
-  } else if (a === "share-enc" && ae) {
-   const u = globalThis.location?.href || `?work=evangelios&lang=${lang}&enc=${ae.id}`;
-   await (nav?.share?.({ url: u }) || nav?.clipboard?.writeText?.(u))?.catch?.(() => {});
-   st.shareNote = 1;
-  } else if (a === "retry-load" && ae) delete chsMap[`${lang}:${ae.book}`];
-  else if (a === "back-shelf") { st.screen = "shelf"; st.activeEncounter = null; st.shareNote = ""; goRoute(""); }
-  else if (a === "toggle-print") st.printOpen = !st.printOpen; else if (a === "toggle-opts") st.optsOpen = !st.optsOpen;
-  else if (a?.startsWith("run-wasm")) {
-   const { runEvangeliosWasmExport } = await import("./evangelios_v2_wasm_export.js");
-   return runEvangeliosWasmExport({
-    st, dw, single: a.endsWith("single"), vL, bkOf, bkLabel, loadOt, clearExport, loadBk, evs, echoOf, paint,
-   });
-  }
-  else if (d.evaOpenBible && onOpenBible) onOpenBible(d.evaOpenBible);
-  else if (d.evaChip != null) st.activeTip = +d.evaChip;
-  await paint();
- }, { signal: ac.signal });
+  rootEl.addEventListener("click", async (ev) => {
+    const el = ev.target?.closest?.("[data-eva-action],[data-eva-open-enc],[data-eva-set],[data-eva-set-book],[data-eva-chip],[data-eva-open-bible]");
+    const d = el?.dataset || (ev.target?.closest?.("button") || ev.target)?.dataset;
+    const a = d?.evaAction, ae = st.activeEncounter;
+    if (!d || (!d.evaResumeLang && !d.evaOpenEnc && !d.evaSetBook && !d.evaSet && !a && !d.evaOpenBible && d.evaChip == null)) {
+      return;
+    }
+    let handled = true;
+    if (d.evaResumeLang && d.evaResumeLang !== lang && onChangeLang) return chLang(d.evaResumeLang, d.evaOpenEnc);
+    if (d.evaOpenEnc) openEnc(d.evaOpenEnc);
+    else if (d.evaSetBook) { st.printBook = d.evaSetBook; clearExport(); } else if (d.evaSet) {
+      const [k, v] = d.evaSet.split(":"); clearExport();
+      if (k === "pace") cfg.pace = v; else if (k === "fontPt") cfg.fontPt = +v >= 13 ? 13 : 11.5;
+      else if (k === "diglossic") cfg.diglossic = v === "1";
+      else if (k === "binding") { cfg.booklet4n = v.startsWith("4n"); cfg.paper = v.endsWith("letter") ? "letter" : "a4"; }
+      if (k === "pace" || k === "fontPt") ae ? saveEnc(ae) : last && ls("last", { ...last, pace: cfg.pace, fontPt: cfg.fontPt });
+    } else if (a === "toggle-done" && ae) {
+      const ids = ae.mergedIds?.length ? ae.mergedIds : [ae.id], allD = ids.every((id) => st.doneSet.has(id));
+      for (const id of ids) allD ? st.doneSet.delete(id) : st.doneSet.add(id);
+      doneAll[lang] = [...st.doneSet]; ls("done", doneAll);
+    } else if (a === "share-enc" && ae) {
+      const u = globalThis.location?.href || `?work=evangelios&lang=${lang}&enc=${ae.id}`;
+      let copied = false;
+      try {
+        if (nav?.share) { await nav.share({ url: u }); copied = true; }
+        else if (nav?.clipboard?.writeText) { await nav.clipboard.writeText(u); copied = true; }
+      } catch { copied = false; }
+      st.shareNote = copied ? 1 : 0;
+    } else if (a === "retry-load" && ae) {
+      delete chsMap[`${lang}:${ae.book}`];
+      delete chsMap[`${vL()}:${ae.book}`];
+      for (const r of [ae.otRef, ae.ntRef, ae.synRef, ae.locRef]) {
+        const eb = C.parseOsisRange(r)?.book;
+        if (eb) { delete chsMap[`${lang}:${eb}`]; delete chsMap[`${vL()}:${eb}`]; }
+      }
+    } else if (a === "back-shelf") { st.screen = "shelf"; st.activeEncounter = null; st.shareNote = ""; goRoute(""); }
+    else if (a === "toggle-print") st.printOpen = !st.printOpen;
+    else if (a === "toggle-opts") st.optsOpen = !st.optsOpen;
+    else if (a?.startsWith("run-wasm")) {
+      const { runEvangeliosWasmExport } = await import("./evangelios_v2_wasm_export.js");
+      return runEvangeliosWasmExport({
+        st, dw, single: a.endsWith("single"), vL, bkOf, bkLabel, loadOt, clearExport, loadBk, evs, echoOf, paint,
+      });
+    } else if (d.evaOpenBible && onOpenBible) onOpenBible(d.evaOpenBible);
+    else if (d.evaChip != null) st.activeTip = +d.evaChip;
+    else handled = false;
+    if (handled) await paint();
+  }, { signal: ac.signal });
  await paint();
  return { getState: () => st, paint, unmount: () => { clearExport(); ac.abort(); } };
 }

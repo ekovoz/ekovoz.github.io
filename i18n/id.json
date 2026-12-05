@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "Bagikan",
     "evangelios.copiedLink": "Tautan disalin",
     "evangelios.retellFallback": "Ceritakan ulang",
-    "evangelios.offlineFontNotice": "Hubungkan sekali untuk mengunduh font ({script}) guna membuat PDF luring."
+    "evangelios.offlineFontNotice": "Hubungkan sekali untuk mengunduh font ({script}) guna membuat PDF luring.",
+    "evangelios.svgSideA": "Sisi A (Depan)",
+    "evangelios.svgSideB": "Sisi B (Belakang)",
+    "evangelios.svgFlipShort": "Balik tepi pendek",
+    "evangelios.svgFlipLong": "Balik tepi panjang",
+    "evangelios.svgSingleSide": "Satu sisi",
+    "evangelios.svgFoldHalf": "Lipat tengah",
+    "evangelios.svgDirLtr": "Kiri ke kanan",
+    "evangelios.svgDirRtl": "Kanan ke kiri",
+    "evangelios.svgCoverFront": "Sampul depan",
+    "evangelios.svgCoverBack": "Sampul belakang",
+    "evangelios.svgInside": "Dalam",
+    "evangelios.svgBlank": "[kosong]"
   }
 }

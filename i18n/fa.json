@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "اشتراک",
     "evangelios.copiedLink": "پیوند کپی شد",
     "evangelios.retellFallback": "بازگو کن",
-    "evangelios.offlineFontNotice": "برای دریافت قلم ({script}) و ساخت PDF آفلاین، یک‌بار متصل شوید."
+    "evangelios.offlineFontNotice": "برای دریافت قلم ({script}) و ساخت PDF آفلاین، یک‌بار متصل شوید.",
+    "evangelios.svgSideA": "رویه A (رو)",
+    "evangelios.svgSideB": "رویه B (پشت)",
+    "evangelios.svgFlipShort": "برگرداندن از لبه کوتاه",
+    "evangelios.svgFlipLong": "برگرداندن از لبه بلند",
+    "evangelios.svgSingleSide": "فقط یک رو",
+    "evangelios.svgFoldHalf": "از وسط تا کنید",
+    "evangelios.svgDirLtr": "چپ به راست",
+    "evangelios.svgDirRtl": "راست به چپ",
+    "evangelios.svgCoverFront": "جلد",
+    "evangelios.svgCoverBack": "پشت جلد",
+    "evangelios.svgInside": "داخل",
+    "evangelios.svgBlank": "[خالی]"
   }
 }

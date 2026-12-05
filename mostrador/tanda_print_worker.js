@@ -52,12 +52,12 @@ export function createFontLoadingHarelFsm() {
 }
 
 const FONT_FILE_BY_SCRIPT = {
-  Arab: "NotoNaskhArabic-Regular.ttf",
+  Arab: "NotoSansArabic-Regular.ttf",
   Aran: "NotoNastaliqUrdu-Regular.ttf",
   Syrc: "NotoSansSyriac-Regular.ttf",
-  Hebr: "Cardo-Regular.ttf",
-  Grek: "EBGaramond-Regular.ttf",
-  Cyrl: "NotoSans-Regular.ttf",
+  Hebr: "NotoSansHebrew-Regular.ttf",
+  Grek: "Cardo-Regular.ttf",
+  Cyrl: "CharisSIL-Regular.ttf",
   Deva: "NotoSansDevanagari-Regular.ttf",
   Beng: "NotoSansBengali-Regular.ttf",
   Guru: "NotoSansGurmukhi-Regular.ttf",
@@ -91,9 +91,8 @@ let cachedPlayerWasmExports = null;
 const cachedFontBytes = new Map();
 let cachedFontManifestPromise = null;
 
-async function resolveFontManifestEntry(fontFile, overrideMap = null) {
-  if (overrideMap && typeof overrideMap === "object" && overrideMap[fontFile]) return overrideMap[fontFile];
-  if (typeof fetch !== "function") return null;
+async function ensureFontManifestLoaded() {
+  if (typeof fetch !== "function") return { map: {}, scriptFonts: null };
   if (!cachedFontManifestPromise) {
     cachedFontManifestPromise = (async () => {
       for (const rel of ["../data/fonts_zst_manifest.json", "../../data/fonts_zst_manifest.json"]) {
@@ -103,15 +102,22 @@ async function resolveFontManifestEntry(fontFile, overrideMap = null) {
             const doc = await r.json();
             const map = {};
             for (const f of doc?.fonts || []) if (f?.file) map[f.file] = f;
-            return map;
+            const scriptFonts = doc?.script_fonts && typeof doc.script_fonts === "object" ? doc.script_fonts : null;
+            if (scriptFonts) Object.assign(FONT_FILE_BY_SCRIPT, scriptFonts);
+            return { map, scriptFonts };
           }
         } catch { }
       }
-      return {};
+      return { map: {}, scriptFonts: null };
     })();
   }
-  const resolved = await cachedFontManifestPromise;
-  return resolved?.[fontFile] || null;
+  return cachedFontManifestPromise;
+}
+
+async function resolveFontManifestEntry(fontFile, overrideMap = null) {
+  if (overrideMap && typeof overrideMap === "object" && overrideMap[fontFile]) return overrideMap[fontFile];
+  const { map } = await ensureFontManifestLoaded();
+  return map?.[fontFile] || null;
 }
 
 export function resolveScriptIso15924ForLang(lang = "es", explicitScript = "", sampleText = "") {
@@ -1400,11 +1406,12 @@ export function encodeEvangeliosV2TsvPayload(req = {}, detectedScript = "Latn") 
         Number(enc.encounterInBook ?? enc.n ?? idx + 1) || 1,
         Number(enc.station ?? enc.st ?? 1) || 1,
         Number(enc.annualWeek ?? enc.w ?? idx + 1) || 1,
-        enc.annualPrimary === false || enc.ap === false ? "0" : "1",
+        (enc.annualPrimary ?? enc.ap) === true ? "1" : "0",
         clean(enc.symbolId || enc.sym || "sym-way"),
         clean(enc.rangeLabel || enc.range || ""),
         clean(enc.echoLabel || enc.echoRef || ""),
         clean(enc.echoText || enc.echoLine || ""),
+        enc.pairSub === 1 || enc.pairSub === 2 ? String(enc.pairSub) : "",
       ].join("\t"));
       for (const v of Array.isArray(enc.verses) ? enc.verses : []) {
         lines.push(["V", sideTag, Number(v.chapter) || 1, Number(v.verse) || 1, v.isAnchor ? "1" : "0", clean(v.text || "")].join("\t"));
@@ -1424,8 +1431,10 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
     .slice(0, 3)
     .flatMap((e) => (e.verses || []).slice(0, 6).map((v) => v.text || ""))
     .join(" ");
+  const manifestLoaded = await ensureFontManifestLoaded();
+  const ssotFonts = manifestLoaded.scriptFonts || FONT_FILE_BY_SCRIPT;
   const detectedScript = resolveScriptIso15924ForLang(lang, payload.script || "", sampleText);
-  const primaryFontFile = payload.fontFile || FONT_FILE_BY_SCRIPT[detectedScript] || "CharisSIL-Regular.ttf";
+  const primaryFontFile = payload.fontFile || ssotFonts[detectedScript] || FONT_FILE_BY_SCRIPT[detectedScript] || "CharisSIL-Regular.ttf";
   const fontFsm = createFontLoadingHarelFsm();
   const isDiglossic = Number(payload.editionId) === 18 && Array.isArray(payload.vehicularEncounters) && payload.vehicularEncounters.length > 0;
   const vehSample = isDiglossic
@@ -1434,23 +1443,28 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
   const vehScript = isDiglossic
     ? resolveScriptIso15924ForLang(payload.vehicularLangCode || "es", "", vehSample)
     : "Latn";
-  const vehFontFile = payload.vehicularFontFile || FONT_FILE_BY_SCRIPT[vehScript] || "CharisSIL-Regular.ttf";
+  const vehFontFile = payload.vehicularFontFile || ssotFonts[vehScript] || FONT_FILE_BY_SCRIPT[vehScript] || "CharisSIL-Regular.ttf";
+  const reuseVehAsF2 = isDiglossic
+    && vehFontFile === "CharisSIL-Regular.ttf"
+    && primaryFontFile !== "CharisSIL-Regular.ttf"
+    && !payload.vehicularFontBytes;
   const mfMap = payload.fontManifestMap || null;
   const [f1Meta, f2Meta, vehMeta] = await Promise.all([
     resolveFontManifestEntry(primaryFontFile, mfMap),
     primaryFontFile === "CharisSIL-Regular.ttf" ? null : resolveFontManifestEntry("CharisSIL-Regular.ttf", mfMap),
-    isDiglossic && vehFontFile !== primaryFontFile ? resolveFontManifestEntry(vehFontFile, mfMap) : null,
+    isDiglossic && vehFontFile !== primaryFontFile && !reuseVehAsF2 ? resolveFontManifestEntry(vehFontFile, mfMap) : null,
   ]);
-  const [wasmExports, f1Bytes, f2Bytes, vehBytes] = await Promise.all([
+  const [wasmExports, f1Bytes, f2Bytes, vehBytesRaw] = await Promise.all([
     ensureWorkerWasmExports(payload.wasmUrl, payload.wasmBytes),
     ensureFontBytesLoaded(primaryFontFile, payload.fontUrl, payload.fontBytes, fontFsm, f1Meta),
     primaryFontFile === "CharisSIL-Regular.ttf"
       ? Promise.resolve(null)
       : ensureFontBytesLoaded("CharisSIL-Regular.ttf", "", payload.fallbackLatinBytes, null, f2Meta),
-    isDiglossic
-      ? (vehFontFile === primaryFontFile ? Promise.resolve(null) : ensureFontBytesLoaded(vehFontFile, "", payload.vehicularFontBytes, null, vehMeta))
+    isDiglossic && vehFontFile !== primaryFontFile && !reuseVehAsF2
+      ? ensureFontBytesLoaded(vehFontFile, "", payload.vehicularFontBytes, null, vehMeta)
       : Promise.resolve(null),
   ]);
+  const vehBytes = reuseVehAsF2 ? f2Bytes : vehBytesRaw;
   if (!wasmExports || !f1Bytes || typeof wasmExports.wasm_render_evangelios_v2_manual !== "function") {
     return {
       type: "evangelios-v2-offline-notice",
@@ -1472,7 +1486,7 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
   let outCap = 6 * 1024 * 1024;
   const f1Ptr = wasmExports.wasm_alloc(f1Bytes.byteLength) >>> 0;
   const f2Ptr = f2Bytes ? wasmExports.wasm_alloc(f2Bytes.byteLength) >>> 0 : 0;
-  const vehPtr = vehBytes ? wasmExports.wasm_alloc(vehBytes.byteLength) >>> 0 : 0;
+  const vehPtr = reuseVehAsF2 && f2Ptr ? f2Ptr : (vehBytes ? wasmExports.wasm_alloc(vehBytes.byteLength) >>> 0 : 0);
   const specPtr = wasmExports.wasm_alloc(16) >>> 0;
   const payPtr = wasmExports.wasm_alloc(tsvBytes.byteLength) >>> 0;
   const descPtr = wasmExports.wasm_alloc(16) >>> 0;
@@ -1484,7 +1498,7 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
   try {
     new Uint8Array(wasmExports.memory.buffer, f1Ptr, f1Bytes.byteLength).set(f1Bytes);
     if (f2Ptr && f2Bytes) new Uint8Array(wasmExports.memory.buffer, f2Ptr, f2Bytes.byteLength).set(f2Bytes);
-    if (vehPtr && vehBytes) new Uint8Array(wasmExports.memory.buffer, vehPtr, vehBytes.byteLength).set(vehBytes);
+    if (vehPtr && vehBytes && !reuseVehAsF2) new Uint8Array(wasmExports.memory.buffer, vehPtr, vehBytes.byteLength).set(vehBytes);
     new Uint8Array(wasmExports.memory.buffer, specPtr, 16).set(specBytes);
     new Uint8Array(wasmExports.memory.buffer, payPtr, tsvBytes.byteLength).set(tsvBytes);
     let totalParts = 1;
@@ -1498,8 +1512,27 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
         pIdx, descPtr, outPtr, outCap,
       );
       if (typeof wasmExports.wasm_evangelios_v2_last_parts_count === "function") {
-        totalParts = Math.max(1, wasmExports.wasm_evangelios_v2_last_parts_count() >>> 0);
+        totalParts = wasmExports.wasm_evangelios_v2_last_parts_count() >>> 0;
       }
+      if (!written && totalParts === 0) {
+        let rustErr = "";
+        if (typeof wasmExports.wasm_evangelios_v2_last_error === "function") {
+          const errCap = 2048;
+          const errPtr = wasmExports.wasm_alloc(errCap) >>> 0;
+          if (errPtr) {
+            try {
+              const errLen = wasmExports.wasm_evangelios_v2_last_error(errPtr, errCap) >>> 0;
+              if (errLen > 0) {
+                rustErr = new TextDecoder().decode(new Uint8Array(wasmExports.memory.buffer, errPtr, Math.min(errLen, errCap)));
+              }
+            } finally {
+              wasmExports.wasm_free(errPtr, errCap);
+            }
+          }
+        }
+        throw new Error(rustErr || `WASM Evangelios V2 render failed at part ${pIdx + 1}`);
+      }
+      totalParts = Math.max(1, totalParts);
       if (!written && outCap < 12 * 1024 * 1024) {
         wasmExports.wasm_free(outPtr, outCap);
         outCap = 12 * 1024 * 1024;
@@ -1530,7 +1563,7 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
   } finally {
     wasmExports.wasm_free(f1Ptr, f1Bytes.byteLength);
     if (f2Ptr && f2Bytes) wasmExports.wasm_free(f2Ptr, f2Bytes.byteLength);
-    if (vehPtr && vehBytes) wasmExports.wasm_free(vehPtr, vehBytes.byteLength);
+    if (vehPtr && vehBytes && !reuseVehAsF2) wasmExports.wasm_free(vehPtr, vehBytes.byteLength);
     wasmExports.wasm_free(specPtr, 16);
     wasmExports.wasm_free(payPtr, tsvBytes.byteLength);
     wasmExports.wasm_free(descPtr, 16);

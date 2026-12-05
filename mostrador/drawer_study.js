@@ -70,7 +70,6 @@ export function hydrateLifeTrailsFromPericopesArtifact(artifact = null) {
     trailByButtonId,
     chapterPericopes: artifact?.chapter_pericopes && typeof artifact.chapter_pericopes === "object" ? artifact.chapter_pericopes : {},
     masoreticAndGospel: Array.isArray(artifact?.masoretic_and_gospel_pericopes) ? artifact.masoretic_and_gospel_pericopes : [],
-    evangeliosMacroThreads: artifact?.evangelios_macro_threads || {},
     felices12Dichas: Array.isArray(artifact?.felices_12_dichas) ? artifact.felices_12_dichas : [],
     felices28Plates: Array.isArray(artifact?.felices_28_plates) ? artifact.felices_28_plates : [],
   };

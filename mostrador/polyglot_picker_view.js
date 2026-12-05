@@ -438,7 +438,13 @@ export function bindCorpusPolyglotAndUiPreferences({
     }
     getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("aria-expanded", "false");
     if (state.activeWork === "evangelios" && typeof hydrateEvangeliosSection === "function") {
-      await hydrateEvangeliosSection(...resolveEvangeliosRehydrateTarget(state));
+      const mounted = await hydrateEvangeliosSection(...resolveEvangeliosRehydrateTarget(state));
+      const mountedEnc = mounted?.getState?.()?.activeEncounter?.id || "";
+      if (state.evangeliosEncounterId && !mountedEnc) {
+        state.evangeliosEncounterId = "";
+        state.evangeliosWeekId = "";
+        syncUrlFromState?.(targetDoc, { push: false });
+      }
     } else if (state.activeWork === "felices") {
       await syncFelicesWithCorpusLang(targetLang, targetDoc);
     }
@@ -509,7 +515,7 @@ export function bindCorpusPolyglotAndUiPreferences({
     let anyVisible = false;
     for (const pill of Array.from(bar.querySelectorAll?.("[data-work-scope]") || [])) {
       const sc = pill.getAttribute?.("data-work-scope");
-      const show = (sc === "felices" && w === "felices") || (sc === "evangelios" && w === "evangelios" && Boolean(state.previewEvangelios));
+      const show = (sc === "felices" && w === "felices") || (sc === "evangelios" && w === "evangelios");
       pill.hidden = !show;
       if (show) anyVisible = true;
     }

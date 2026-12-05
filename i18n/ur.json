@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "شیئر کریں",
     "evangelios.copiedLink": "لنک کاپی ہو گیا",
     "evangelios.retellFallback": "دوبارہ بیان کریں",
-    "evangelios.offlineFontNotice": "آف لائن PDF بنانے کے لیے ({script}) فونٹ ڈاؤن لوڈ کرنے کے لیے ایک بار منسلک ہوں۔"
+    "evangelios.offlineFontNotice": "آف لائن PDF بنانے کے لیے ({script}) فونٹ ڈاؤن لوڈ کرنے کے لیے ایک بار منسلک ہوں۔",
+    "evangelios.svgSideA": "رخ A (سامنے)",
+    "evangelios.svgSideB": "رخ B (پیچھے)",
+    "evangelios.svgFlipShort": "چھوٹے کنارے سے پلٹیں",
+    "evangelios.svgFlipLong": "لمبے کنارے سے پلٹیں",
+    "evangelios.svgSingleSide": "صرف ایک رخ",
+    "evangelios.svgFoldHalf": "درمیان سے موڑیں",
+    "evangelios.svgDirLtr": "بائیں سے دائیں",
+    "evangelios.svgDirRtl": "دائیں سے بائیں",
+    "evangelios.svgCoverFront": "سرِ ورق",
+    "evangelios.svgCoverBack": "پچھلا ورق",
+    "evangelios.svgInside": "اندر",
+    "evangelios.svgBlank": "[خالی]"
   }
 }

@@ -752,7 +752,7 @@ export function bindStageDomEvents(ctx = {}) {
     });
   }
 
-  const switchWork = async (workId, docRef = targetDoc) => {
+  const switchWork = async (workId, docRef = targetDoc, { pushHistory = true } = {}) => {
     const cleanWork = resolvePublicOrPreviewWork(workId, state);
     const prevWork = state.activeWork || "biblia";
     if (cleanWork !== "biblia" && state.activeSheet) {
@@ -804,7 +804,7 @@ export function bindStageDomEvents(ctx = {}) {
     updateCompassTriggerDom(docRef);
     syncLifeTrailsActiveState(docRef);
     syncI18nUiFromState(state, docRef);
-    syncUrlFromState(docRef, { push: prevWork !== cleanWork });
+    syncUrlFromState(docRef, { push: Boolean(pushHistory) && prevWork !== cleanWork });
 
     if (state.activeSheet === "study") await hydrateStudyDrawer(docRef);
     else if (state.activeSheet === "field") await hydrateImproveDrawer(docRef);

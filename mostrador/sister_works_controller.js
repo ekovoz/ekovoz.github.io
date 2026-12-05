@@ -3,7 +3,7 @@
 // web/mostrador/sister_works_controller.js — Controlador de Obras Hermanas (Los Felices + Evangelios V2)
 // ============================================================================
 
-import { mountEvangeliosV2Stage } from "./evangelios_v2_stage.js";
+import { mountEvangeliosV2Stage } from "./evangelios_v2_boot.js";
 import { parseBiblicalCoordinateReference } from "./reference.js";
 import { WORK_DRAWER_ADAPTERS } from "./projection_contract.js";
 
@@ -56,6 +56,7 @@ export function bindSisterWorksStageEvents(ctx = {}) {
     selectVerse,
     switchWork,
     hydrateBookAndChapterSelectors,
+    syncActiveCorpusLabelDom,
     syncUrlFromState,
     t,
   } = ctx;
@@ -194,6 +195,9 @@ export function bindSisterWorksStageEvents(ctx = {}) {
         state.evangeliosLang = nextL;
         state.evangeliosEncounterId = String(targetEnc || "");
         state.evangeliosWeekId = "";
+        const sel = getEl("bibleSelectLang", targetDoc);
+        if (sel) sel.value = nextL;
+        syncActiveCorpusLabelDom?.(targetDoc);
         syncUrlFromState?.(targetDoc, { push: true });
         await hydrateEvangeliosSection("", state.evangeliosEncounterId);
       },

@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "Condividi",
     "evangelios.copiedLink": "Link copiato",
     "evangelios.retellFallback": "Racconta",
-    "evangelios.offlineFontNotice": "Connettiti una volta per scaricare il carattere ({script}) e creare il PDF offline."
+    "evangelios.offlineFontNotice": "Connettiti una volta per scaricare il carattere ({script}) e creare il PDF offline.",
+    "evangelios.svgSideA": "Lato A (Fronte)",
+    "evangelios.svgSideB": "Lato B (Retro)",
+    "evangelios.svgFlipShort": "Capovolgi lato corto",
+    "evangelios.svgFlipLong": "Capovolgi lato lungo",
+    "evangelios.svgSingleSide": "Solo fronte",
+    "evangelios.svgFoldHalf": "Piegare a metà",
+    "evangelios.svgDirLtr": "Da sinistra a destra",
+    "evangelios.svgDirRtl": "Da destra a sinistra",
+    "evangelios.svgCoverFront": "Copertina",
+    "evangelios.svgCoverBack": "Retro",
+    "evangelios.svgInside": "Interno",
+    "evangelios.svgBlank": "[vuoto]"
   }
 }

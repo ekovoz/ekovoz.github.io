@@ -344,6 +344,18 @@
     "evangelios.shareBtn": "Compartir",
     "evangelios.copiedLink": "Enlace copiado",
     "evangelios.retellFallback": "Recontar",
-    "evangelios.offlineFontNotice": "Conéctate una vez para descargar la tipografía ({script}) y generar el PDF sin conexión."
+    "evangelios.offlineFontNotice": "Conéctate una vez para descargar la tipografía ({script}) y generar el PDF sin conexión.",
+    "evangelios.svgSideA": "Cara A (Frente)",
+    "evangelios.svgSideB": "Cara B (Reverso)",
+    "evangelios.svgFlipShort": "Volteo borde corto",
+    "evangelios.svgFlipLong": "Volteo borde largo",
+    "evangelios.svgSingleSide": "Solo 1 cara",
+    "evangelios.svgFoldHalf": "Doblar al centro",
+    "evangelios.svgDirLtr": "Izq. a der.",
+    "evangelios.svgDirRtl": "Der. a izq.",
+    "evangelios.svgCoverFront": "Portada",
+    "evangelios.svgCoverBack": "Contraportada",
+    "evangelios.svgInside": "Interior",
+    "evangelios.svgBlank": "[en blanco]"
   }
 }
