@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "Serie completa (4 manuali)",
     "evangelios.manualsTitle": "Manuali dei Vangeli",
     "evangelios.cadenceFull": "52 / 104 domeniche",
-    "evangelios.cadenceBook": "18 / 9 domeniche",
+    "evangelios.cadenceBook": "{enc} / {half} domeniche",
     "evangelios.portionTag": "Porzione",
     "evangelios.continueLabel": "Continua",
     "evangelios.langFilterPlaceholder": "Filtra lingua...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "100% dimensione reale",
     "evangelios.prevEncAria": "Incontro precedente",
     "evangelios.nextEncAria": "Incontro successivo",
-    "evangelios.noLangMatch": "Nessuna lingua trovata"
+    "evangelios.noLangMatch": "Nessuna lingua trovata",
+    "evangelios.offlineBookNotice": "Dati offline non disponibili per questo brano."
   }
 }

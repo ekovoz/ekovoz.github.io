@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "全シリーズ（4冊）",
     "evangelios.manualsTitle": "福音書ガイド",
     "evangelios.cadenceFull": "52 / 104 週",
-    "evangelios.cadenceBook": "18 / 9 週",
+    "evangelios.cadenceBook": "{enc} / {half} 週",
     "evangelios.portionTag": "抜粋",
     "evangelios.continueLabel": "続ける",
     "evangelios.langFilterPlaceholder": "言語を絞り込む...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "実寸 100%",
     "evangelios.prevEncAria": "前の学び",
     "evangelios.nextEncAria": "次の学び",
-    "evangelios.noLangMatch": "一致する言語なし"
+    "evangelios.noLangMatch": "一致する言語なし",
+    "evangelios.offlineBookNotice": "この箇所のオフラインデータはまだ利用できません。"
   }
 }

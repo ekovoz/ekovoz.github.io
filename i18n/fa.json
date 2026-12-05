@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "مجموعه کامل (۴ دفترچه)",
     "evangelios.manualsTitle": "دفترچه‌های انجیل",
     "evangelios.cadenceFull": "۵۲ / ۱۰۴ یکشنبه",
-    "evangelios.cadenceBook": "۱۸ / ۹ یکشنبه",
+    "evangelios.cadenceBook": "{enc} / {half} یکشنبه",
     "evangelios.portionTag": "بخش",
     "evangelios.continueLabel": "ادامه",
     "evangelios.langFilterPlaceholder": "فیلتر زبان...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "100% اندازه واقعی",
     "evangelios.prevEncAria": "بخش قبلی",
     "evangelios.nextEncAria": "بخش بعدی",
-    "evangelios.noLangMatch": "زبانی یافت نشد"
+    "evangelios.noLangMatch": "زبانی یافت نشد",
+    "evangelios.offlineBookNotice": "داده‌های آفلاین برای این بخش هنوز در دسترس نیست."
   }
 }

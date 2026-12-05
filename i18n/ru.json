@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "Полная серия (4 пособия)",
     "evangelios.manualsTitle": "Пособия по Евангелиям",
     "evangelios.cadenceFull": "52 / 104 воскресенья",
-    "evangelios.cadenceBook": "18 / 9 воскресений",
+    "evangelios.cadenceBook": "{enc} / {half} воскресений",
     "evangelios.portionTag": "Фрагмент",
     "evangelios.continueLabel": "Продолжить",
     "evangelios.langFilterPlaceholder": "Фильтр языка...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "100% реальный размер",
     "evangelios.prevEncAria": "Предыдущая встреча",
     "evangelios.nextEncAria": "Следующая встреча",
-    "evangelios.noLangMatch": "Язык не найден"
+    "evangelios.noLangMatch": "Язык не найден",
+    "evangelios.offlineBookNotice": "Офлайн-данные для этого отрывка пока недоступны."
   }
 }

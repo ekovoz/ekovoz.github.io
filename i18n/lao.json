@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "ຊຸດຄົບຖ້ວນ (4 ຫົວ)",
     "evangelios.manualsTitle": "ຄູ່ມືຂ່າວດີ",
     "evangelios.cadenceFull": "52 / 104 ວັນອາທິດ",
-    "evangelios.cadenceBook": "18 / 9 ວັນອາທິດ",
+    "evangelios.cadenceBook": "{enc} / {half} ວັນອາທິດ",
     "evangelios.portionTag": "ບາງສ່ວນ",
     "evangelios.continueLabel": "ອ່ານຕໍ່",
     "evangelios.langFilterPlaceholder": "ຄົ້ນຫາພາສາ...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "ຂະໜາດຈິງ 100%",
     "evangelios.prevEncAria": "ບົດຮຽນກ່ອນໜ້າ",
     "evangelios.nextEncAria": "ບົດຮຽນຕໍ່ໄປ",
-    "evangelios.noLangMatch": "ບໍ່ພົບພາສາທີ່ກົງກັນ"
+    "evangelios.noLangMatch": "ບໍ່ພົບພາສາທີ່ກົງກັນ",
+    "evangelios.offlineBookNotice": "ຂໍ້ມູນອອບໄລນ໌ສຳລັບຕອນນີ້ຍັງບໍ່ທັນພ້ອມໃຊ້."
   }
 }

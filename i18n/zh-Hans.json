@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "全套系列（4册手册）",
     "evangelios.manualsTitle": "福音书手册",
     "evangelios.cadenceFull": "52 / 104 个主日",
-    "evangelios.cadenceBook": "18 / 9 个主日",
+    "evangelios.cadenceBook": "{enc} / {half} 个主日",
     "evangelios.portionTag": "节选",
     "evangelios.continueLabel": "继续阅读",
     "evangelios.langFilterPlaceholder": "筛选语言...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "100% 实际大小",
     "evangelios.prevEncAria": "上一课",
     "evangelios.nextEncAria": "下一课",
-    "evangelios.noLangMatch": "未找到匹配语言"
+    "evangelios.noLangMatch": "未找到匹配语言",
+    "evangelios.offlineBookNotice": "此段落的离线数据尚不可用。"
   }
 }

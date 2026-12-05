@@ -14,6 +14,7 @@ import {
   resolveActiveWorkDrawerContext,
   resolveDrawerChromePriority,
   resolvePublicOrPreviewWork,
+  resolveWorkSurfaceContract,
   resolveWorkDrawerAdapter,
   syncStickyDrawerContextHeader
 } from "./projection_contract.js";
@@ -238,14 +239,19 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
   const isMobileEnv = viewWin ? isMobileSheetViewport(viewWin) : true;
   const isMobileModalOpen = Boolean(hasOpenSheet && state.mobileSheetOpen === true && isMobileEnv);
 
+  const surfaceContract = resolveWorkSurfaceContract(activeWork);
+  const allowedDoors = new Set(surfaceContract.availableDoors || []);
+  const allowAnySheet = allowedDoors.size > 0;
+  const effectiveOpenSheet = hasOpenSheet && (allowAnySheet || activeWork !== "evangelios");
+
   const drawersHost = resolveEl("sovereignGlobalDrawersHost");
   if (drawersHost) {
-    const showDrawersHost = activeWork !== "felices" || hasOpenSheet;
+    const showDrawersHost = allowAnySheet || effectiveOpenSheet;
     drawersHost.hidden = !showDrawersHost;
-    drawersHost.setAttribute?.("data-inspector-open", hasOpenSheet ? "true" : "false");
+    drawersHost.setAttribute?.("data-inspector-open", effectiveOpenSheet ? "true" : "false");
     drawersHost.setAttribute?.("data-intent-group", resolvePrimaryIntentGroup(state.activeIntent));
     drawersHost.setAttribute?.("data-chrome-audience", "orthogonal");
-    if (isMobileModalOpen) {
+    if (isMobileModalOpen && effectiveOpenSheet) {
       drawersHost.setAttribute?.("role", "dialog");
       drawersHost.setAttribute?.("aria-modal", "true");
     } else {
@@ -264,7 +270,7 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
   ]) {
     const bgEl = resolveEl(bgId);
     if (!bgEl) continue;
-    if (isMobileModalOpen) {
+    if (isMobileModalOpen && effectiveOpenSheet) {
       bgEl.inert = true;
       bgEl.setAttribute?.("aria-hidden", "true");
       bgEl.setAttribute?.("data-inert-by-sheet", "true");
@@ -275,7 +281,7 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
     }
   }
   if (rootDoc?.body?.setAttribute) {
-    if (isMobileModalOpen) {
+    if (isMobileModalOpen && effectiveOpenSheet) {
       rootDoc.body.setAttribute("data-overlay-open", "true");
     } else if (!state.activeModal) {
       rootDoc.body.setAttribute("data-overlay-open", "false");
@@ -284,11 +290,11 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
 
   const doorsBar = resolveEl("bibleProgressiveSheetDoors");
   if (doorsBar) {
-    doorsBar.hidden = activeWork === "felices";
+    doorsBar.hidden = allowedDoors.size === 0;
   }
 
   for (const [sheetKey, cfg] of Object.entries(HAREL_SHEET_MAP)) {
-    const isOpen = hasOpenSheet && sheetKey === normalizedSheet;
+    const isOpen = effectiveOpenSheet && sheetKey === normalizedSheet;
     const panel = resolveEl(cfg.panelId);
     const btn = resolveEl(cfg.buttonId);
     const priority = resolveDrawerChromePriority(sheetKey);
@@ -296,7 +302,7 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
       panel.hidden = !isOpen;
     }
     if (btn) {
-      btn.hidden = activeWork === "felices";
+      btn.hidden = !allowedDoors.has(sheetKey);
       btn.setAttribute?.("data-open", isOpen ? "true" : "false");
       btn.setAttribute?.("aria-expanded", isOpen ? "true" : "false");
       btn.setAttribute?.("aria-pressed", isOpen ? "true" : "false");

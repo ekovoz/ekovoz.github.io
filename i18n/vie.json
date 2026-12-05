@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "Trọn bộ (4 Sách hướng dẫn)",
     "evangelios.manualsTitle": "Sách hướng dẫn Phúc Âm",
     "evangelios.cadenceFull": "52 / 104 Chúa nhật",
-    "evangelios.cadenceBook": "18 / 9 Chúa nhật",
+    "evangelios.cadenceBook": "{enc} / {half} Chúa nhật",
     "evangelios.portionTag": "Phần trích",
     "evangelios.continueLabel": "Tiếp tục",
     "evangelios.langFilterPlaceholder": "Lọc ngôn ngữ...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "Kích thước thật 100%",
     "evangelios.prevEncAria": "Bài trước",
     "evangelios.nextEncAria": "Bài tiếp theo",
-    "evangelios.noLangMatch": "Không tìm thấy ngôn ngữ"
+    "evangelios.noLangMatch": "Không tìm thấy ngôn ngữ",
+    "evangelios.offlineBookNotice": "Dữ liệu ngoại tuyến chưa khả dụng cho đoạn này."
   }
 }

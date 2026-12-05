@@ -61,7 +61,10 @@ function scanRange(chs, s, e, chk = false) {
 export const extractRangeVerseItems = (r, c) => { const p = parseOsisRange(r); return p && c ? scanRange(c, p.start, p.end) : []; };
 
 const sc = (s, hant) => (s === "Hans" && hant ? "Hant" : s);
-const ALT = { "es-1909": "es", "bn-bd": "bn", "bn-in": "bn", "zh-hans": "zh-Hans", "zh-hant": "zh-Hant" };
+const ALT = Object.fromEntries((
+ "es-1909:es bn-bd:bn bn-in:bn zh-hans:zh-Hans zh-hant:zh-Hant spa:es eng:en fra:fr por:pt deu:de ita:it rus:ru arb:ar "
+ + "hin:hi ben:bn urd:ur pes:fa heb:he zho:zh jpn:ja kor:ko ind:id swa:sw vie:vi tha:th tur:tr pol:pl ukr:uk nld:nl ell:el ron:ro tam:ta tel:te"
+).split(" ").map((x) => x.split(":")));
 
 export function expandPlanEncounter(raw = {}) {
  const sc0 = coord(raw.s) || { book: up(raw.b, "MRK"), chapter: 1, verse: 1 }, g = (k) => raw[k] || "";
@@ -127,10 +130,10 @@ export function filterEncountersByPace(encs = [], pace = "1y", { isPortion = fal
  });
 }
 
-export const resolveClosureMarksForScript = (sc = "Latn") =>
- sc === "Arab" || sc === "Aran" ? { icons: ["★", "؟", "←"], rtl: true }
-  : sc === "Hebr" || sc === "Syrc" || sc === "Thaa" || sc === "Nkoo" ? { icons: ["★", "?", "←"], rtl: true }
-  : { icons: ["★", "?", "→"], rtl: false };
+export const resolveClosureMarksForScript = (sc = "Latn") => {
+ const a = sc === "Arab" || sc === "Aran", rtl = a || /^(Hebr|Syrc|Thaa|Nkoo)$/.test(sc);
+ return { icons: ["★", a ? "؟" : "?", rtl ? "←" : "→"], rtl };
+};
 
 export function decodeShelfProfileTuple(raw, ot = {}) {
  if (!Array.isArray(raw)) return null;

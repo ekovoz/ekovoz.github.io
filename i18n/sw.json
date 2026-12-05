@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "Mfululizo Kamili (Vitabu 4)",
     "evangelios.manualsTitle": "Miongozo ya Injili",
     "evangelios.cadenceFull": "Jumapili 52 / 104",
-    "evangelios.cadenceBook": "Jumapili 18 / 9",
+    "evangelios.cadenceBook": "Jumapili {enc} / {half}",
     "evangelios.portionTag": "Sehemu",
     "evangelios.continueLabel": "Endelea",
     "evangelios.langFilterPlaceholder": "Chuja lugha...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "Ukubwa halisi 100%",
     "evangelios.prevEncAria": "Kipindi kilichopita",
     "evangelios.nextEncAria": "Kipindi kijacho",
-    "evangelios.noLangMatch": "Hakuna lugha inayolingana"
+    "evangelios.noLangMatch": "Hakuna lugha inayolingana",
+    "evangelios.offlineBookNotice": "Data ya nje ya mtandao haipatikani kwa kifungu hiki."
   }
 }

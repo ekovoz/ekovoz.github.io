@@ -296,7 +296,7 @@ export function renderVaultStorageManagerHtml({
   const cachedBooksCount = Array.isArray(cachedBooks) ? cachedBooks.length : 0;
   const cachedBooksSummaryHtml =
     `<div id="vaultCachedBooksRow" class="ek-row-between ek-mt-xs" data-cached-books-count="${cachedBooksCount}">` +
-    `<span class="ek-meta">${isEn ? `Evangelios chapters cache (LRU): ${cachedBooksCount}` : `Caché libros Evangelios (LRU): ${cachedBooksCount}`}</span>` +
+    `<span class="ek-meta">${isEn ? `Offline books cache (Bible & Gospels · LRU): ${cachedBooksCount}` : `Caché libros offline (Biblia y Evangelios · LRU): ${cachedBooksCount}`}</span>` +
     (cachedBooksCount > 0
       ? `<button type="button" class="uls-chip" data-vault-clear-cached-books="true">🗑️ ${isEn ? "Clear cached books" : "Limpiar caché"}</button>`
       : "") +
@@ -421,8 +421,16 @@ export async function hydrateVaultStorageManagerPanel(ctx = {}) {
     host._vaultManagerBound = true;
     host.addEventListener("input", async (e) => {
       if (e?.target?.id === "vaultPacksFilterInput") {
+        const selPos = typeof e.target.selectionStart === "number" ? e.target.selectionStart : null;
         state.vaultFilterQuery = String(e.target.value || "");
         await renderNow();
+        const nextInp = host.querySelector?.("#vaultPacksFilterInput");
+        if (nextInp && typeof nextInp.focus === "function") {
+          nextInp.focus();
+          if (selPos !== null && typeof nextInp.setSelectionRange === "function") {
+            nextInp.setSelectionRange(selPos, selPos);
+          }
+        }
       }
     });
     host.addEventListener("click", async (e) => {

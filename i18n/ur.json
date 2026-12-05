@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "مکمل سلسلہ (4 کتابچے)",
     "evangelios.manualsTitle": "انجیل کے کتابچے",
     "evangelios.cadenceFull": "52 / 104 اتوار",
-    "evangelios.cadenceBook": "18 / 9 اتوار",
+    "evangelios.cadenceBook": "{enc} / {half} اتوار",
     "evangelios.portionTag": "حصہ",
     "evangelios.continueLabel": "جاری رکھیں",
     "evangelios.langFilterPlaceholder": "زبان تلاش کریں...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "100% اصل سائز",
     "evangelios.prevEncAria": "پچھلا سبق",
     "evangelios.nextEncAria": "اگلا سبق",
-    "evangelios.noLangMatch": "کوئی زبان نہیں ملی"
+    "evangelios.noLangMatch": "کوئی زبان نہیں ملی",
+    "evangelios.offlineBookNotice": "اس حصے کا آف لائن ڈیٹا ابھی دستیاب نہیں ہے۔"
   }
 }

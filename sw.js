@@ -1,7 +1,7 @@
-// Ekovoz Service Worker clásico (ekovoz-mostrador-v74 · generado determinísticamente desde web/mostrador/sw_routing_core.js).
+// Ekovoz Service Worker clásico (ekovoz-mostrador-v75 · generado determinísticamente desde web/mostrador/sw_routing_core.js).
 // Cero sentencias ESM `export`/`import` para registro clásico universal; editar `sw_routing_core.js` y correr `node scripts/build_evangelios_v2_web.mjs`.
 // Opt-in persistido en CacheStorage para sobrevivir la suspensión efímera de 30s; fallback HTML restringido a `mode === "navigate"`.
-const CACHE_NAME = "ekovoz-mostrador-v74";
+const CACHE_NAME = "ekovoz-mostrador-v75";
 const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -273,6 +273,7 @@ function classifyRequestRoute(rawUrl, options = {}) {
     path === "/mostrador/ekovoz_typeset_worker.wasm" ||
     path === "/wasm/ekovoz_player_wasm.wasm" ||
     path === "/data/fonts_zst_manifest.json" ||
+    path === "/assets/fonts/CharisSIL-Regular.ttf" ||
     (path.startsWith("/packs/fonts/") && (path.endsWith(".ttf.zst") || path.endsWith(".ekfonts")))
   ) {
     return "cache-first";
@@ -289,6 +290,7 @@ function classifyRequestRoute(rawUrl, options = {}) {
     path.startsWith("/i18n/") ||
     path.startsWith("/data/book_names/") ||
     path === "/data/offline_packs_catalog.json" ||
+    path === "/data/catalog.json" ||
     path === "/wasm/wasm_manifest.json"
   ) {
     return "network-first";
@@ -331,16 +333,31 @@ function classifyRequestRoute(rawUrl, options = {}) {
   return "network-first";
 }
 
+const EVANGELIOS_LITE_SHELL_ASSETS = [
+  "/",
+  "/index.html",
+  "/manifest.webmanifest",
+  "/mostrador.css",
+  "/mostrador.js",
+  "/i18n_ui.js",
+  "/bible_constants.js",
+  "/mostrador/evangelios_v2_boot.js",
+  "/data/evangelios/plan_evangelios_v2.json",
+  "/data/evangelios/guarda_3_v2.json",
+  "/data/evangelios/profiles_shelf_v2.json",
+  "/data/evangelios/symbols_defs_v2.svg",
+];
+
 const ACTIVE_LANG_FONT_ZST_MAP = {
-  ar: "NotoNaskhArabic-Regular.ttf.zst",
-  arb: "NotoNaskhArabic-Regular.ttf.zst",
-  fa: "NotoNaskhArabic-Regular.ttf.zst",
-  ur: "NotoNastaliqUrdu-Regular.ttf.zst",
+  ar: "NotoSansArabic-Regular.ttf.zst",
+  arb: "NotoSansArabic-Regular.ttf.zst",
+  fa: "NotoSansArabic-Regular.ttf.zst",
+  ur: "NotoSansArabic-Regular.ttf.zst",
   syr: "NotoSansSyriac-Regular.ttf.zst",
-  he: "Cardo-Regular.ttf.zst",
-  grc: "EBGaramond-Regular.ttf.zst",
-  el: "EBGaramond-Regular.ttf.zst",
-  ru: "NotoSans-Regular.ttf.zst",
+  he: "NotoSansHebrew-Regular.ttf.zst",
+  grc: "Cardo-Regular.ttf.zst",
+  el: "Cardo-Regular.ttf.zst",
+  ru: "CharisSIL-Regular.ttf.zst",
   hi: "NotoSansDevanagari-Regular.ttf.zst",
   bn: "NotoSansBengali-Regular.ttf.zst",
   ta: "NotoSansTamil-Regular.ttf.zst",
@@ -424,10 +441,25 @@ async function resolvePersistentOptInState() {
 }
 
 if (typeof self !== "undefined" && typeof self.addEventListener === "function") {
-  self.addEventListener("install", () => {
-    if (typeof self.skipWaiting === "function") {
-      self.skipWaiting();
-    }
+  self.addEventListener("install", (event) => {
+    const preUrls = [...new Set([
+      ...EVANGELIOS_LITE_SHELL_ASSETS,
+      ...SHELL_CORE_ASSETS.filter((u) => u.startsWith("/mostrador/") && u.endsWith(".js") && !u.includes("worker")),
+    ])];
+    event.waitUntil(
+      caches.open(CACHE_NAME).then((cache) =>
+        Promise.all(
+          preUrls.map(async (u) => {
+            try {
+              const res = await fetch(u);
+              if (isCacheableResponse(res)) await cache.put(u, res);
+            } catch {
+              // No abortar instalacion ante fallo puntual de red
+            }
+          }),
+        ),
+      ).then(() => (typeof self.skipWaiting === "function" ? self.skipWaiting() : undefined)),
+    );
   });
 
   self.addEventListener("activate", (event) => {
@@ -528,7 +560,9 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function") 
           const cached = await caches.match(event.request);
           if (cached) return cached;
           if (shouldFallbackToIndexHtml(event.request)) {
-            const shellFallback = await caches.match("/index.html");
+            const shellFallback =
+              (await caches.match("/index.html", { ignoreSearch: true })) ||
+              (await caches.match("/", { ignoreSearch: true }));
             if (shellFallback) return shellFallback;
           }
           return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });

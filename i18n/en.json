@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "Complete Series (4 Manuals)",
     "evangelios.manualsTitle": "Gospel Manuals",
     "evangelios.cadenceFull": "52 / 104 Sundays",
-    "evangelios.cadenceBook": "18 / 9 Sundays",
+    "evangelios.cadenceBook": "{enc} / {half} Sundays",
     "evangelios.portionTag": "Portion",
     "evangelios.continueLabel": "Continue",
     "evangelios.langFilterPlaceholder": "Filter language...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "100% actual size",
     "evangelios.prevEncAria": "Previous encounter",
     "evangelios.nextEncAria": "Next encounter",
-    "evangelios.noLangMatch": "No matching language"
+    "evangelios.noLangMatch": "No matching language",
+    "evangelios.offlineBookNotice": "Offline data unavailable for this passage."
   }
 }

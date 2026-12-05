@@ -92,10 +92,23 @@ export function bindFelicesStageEvents(ctx = {}) {
     const plateIdx = Number(coordPlateIndex ?? state.activePlateIndex ?? 1);
     const baseLang = String(state.lang || "es").split("-")[0].toLowerCase();
     const isCoverPlate = plateIdx === 1 && baseLang === "es";
+    const felicesSec = getEl("felicesSovereignSection", targetDoc);
+    if (felicesSec && state.activeWork === "felices") {
+      felicesSec.hidden = false;
+      felicesSec.removeAttribute?.("hidden");
+    }
     const frame = getEl("focalPlateFrame", targetDoc);
     const img = getEl("focalPlateImg", targetDoc);
+    if (frame) {
+      frame.hidden = false;
+      frame.removeAttribute?.("hidden");
+    }
     if (img) {
       img.hidden = false;
+      img.removeAttribute?.("hidden");
+      if (!img.src) {
+        img.src = `assets/felices/plates/${String(plateIdx).padStart(2, "0")}.jpg`;
+      }
     }
     for (const el of [frame, img]) {
       if (!el?.setAttribute || !el?.removeAttribute) continue;

@@ -147,7 +147,7 @@ export function parseInitialRouteAndLocale({
   const plate = b("plate", FELICES_N);
   const dicha = b("dicha", 12);
   const week = parseWeekSlug27(g("week"));
-  const encounterId = parseEncounterSlugV2(g("enc"));
+  const encounterId = parseEncounterSlugV2(g("enc") || g("unit"));
   const rW = g("work").toLowerCase();
   const requestedWork = REGISTERED_WORK_IDS.includes(rW)
     ? rW

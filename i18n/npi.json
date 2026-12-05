@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "पूर्ण शृङ्खला (४ पुस्तिका)",
     "evangelios.manualsTitle": "सुसमाचार पुस्तिकाहरू",
     "evangelios.cadenceFull": "५२ / १०४ आइतबार",
-    "evangelios.cadenceBook": "१८ / ९ आइतबार",
+    "evangelios.cadenceBook": "{enc} / {half} आइतबार",
     "evangelios.portionTag": "अंश",
     "evangelios.continueLabel": "जारी राख्नुहोस्",
     "evangelios.langFilterPlaceholder": "भाषा खोज्नुहोस्...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "१००% वास्तविक आकार",
     "evangelios.prevEncAria": "अघिल्लो पाठ",
     "evangelios.nextEncAria": "अर्को पाठ",
-    "evangelios.noLangMatch": "मिल्ने भाषा भेटिएन"
+    "evangelios.noLangMatch": "मिल्ने भाषा भेटिएन",
+    "evangelios.offlineBookNotice": "यस खण्डको अफलाइन डेटा अझै उपलब्ध छैन।"
   }
 }

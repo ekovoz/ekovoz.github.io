@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "စုံလင်သော အတွဲ (၄ အုပ်)",
     "evangelios.manualsTitle": "ခရစ်ဝင်ကျမ်း လမ်းညွှန်များ",
     "evangelios.cadenceFull": "၅၂ / ၁၀၄ တနင်္ဂနွေ",
-    "evangelios.cadenceBook": "၁၈ / ၉ တနင်္ဂနွေ",
+    "evangelios.cadenceBook": "{enc} / {half} တနင်္ဂနွေ",
     "evangelios.portionTag": "အပိုင်း",
     "evangelios.continueLabel": "ဆက်ဖတ်မည်",
     "evangelios.langFilterPlaceholder": "ဘာသာစကား ရှာရန်...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "မူရင်းအရွယ် ၁၀၀%",
     "evangelios.prevEncAria": "ယခင်သင်ခန်းစာ",
     "evangelios.nextEncAria": "နောက်သင်ခန်းစာ",
-    "evangelios.noLangMatch": "ကိုက်ညီသောဘာသာစကားမရှိပါ"
+    "evangelios.noLangMatch": "ကိုက်ညီသောဘာသာစကားမရှိပါ",
+    "evangelios.offlineBookNotice": "ဤအပိုင်းအတွက် အော့ဖ်လိုင်းဒေတာ မရရှိနိုင်သေးပါ။"
   }
 }

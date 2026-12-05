@@ -352,16 +352,19 @@ async function ensureFontBytesLoaded(
 
   if (typeof fetch === "function") {
     fsm?.transition("FETCHING_SAME_ORIGIN_ZST");
+    const tier0Name = resolveTier0AssetFontFilename(fontFile);
     const tier0 = tier0OfflineCandidateForFont(fontFile);
     const sameOriginZstUrl = new URL(`../packs/fonts/${fontFile}.zst`, import.meta.url);
     const rootPacksZstUrl = new URL(`../../packs/fonts/${fontFile}.zst`, import.meta.url);
     const localAssetsRawUrl = new URL(`../../assets/fonts/${fontFile}`, import.meta.url);
+    const isExactTier0 = tier0 && tier0Name === fontFile;
     const candidates = fontUrlOverride
       ? [{ url: fontUrlOverride, isZst: String(fontUrlOverride).endsWith(".zst") }]
       : [
-        tier0 ? { url: tier0, isZst: false } : null,
+        isExactTier0 ? { url: tier0, isZst: false } : null,
         { url: sameOriginZstUrl, isZst: true },
         { url: rootPacksZstUrl, isZst: true },
+        tier0 && !isExactTier0 ? { url: tier0, isZst: false, substitute: true } : null,
         { url: localAssetsRawUrl, isZst: false },
       ].filter(Boolean);
 
@@ -385,12 +388,13 @@ async function ensureFontBytesLoaded(
           }
           if (bytes instanceof Uint8Array && bytes.byteLength > 64) {
             const actualRawSha = await sha256HexBytes(bytes);
-            if (expectedRawSha && actualRawSha !== expectedRawSha) {
+            if (!cand.substitute && expectedRawSha && actualRawSha !== expectedRawSha) {
               continue;
             }
+            const persistedSha = cand.substitute ? actualRawSha : (expectedRawSha || actualRawSha);
             storeFontBytesInVault(fontFile, bytes, {
               fontFile,
-              rawSha256: expectedRawSha || actualRawSha,
+              rawSha256: persistedSha,
             }).catch(() => undefined);
             fsm?.transition("READY_OPENTYPE");
             return cacheLoadedFontInRam(fontFile, bytes);
@@ -1376,7 +1380,7 @@ export function encodeEvangeliosV2TsvPayload(req = {}, detectedScript = "Latn") 
   const clean = (s) => String(s ?? "").replace(/[\r\n\t]+/g, " ");
   const sc = String(req.script || detectedScript || "Latn");
   const isArab = sc === "Arab" || sc === "Aran";
-  const bookIsRtl = isArab || sc === "Hebr" || sc === "Syrc" || sc === "Thaa";
+  const bookIsRtl = isArab || sc === "Hebr" || sc === "Syrc" || sc === "Thaa" || sc === "Nkoo";
   const guardaTextIsRtl = Boolean(req.guarda?.textIsRtl ?? req.guarda?.textRtl ?? req.guarda?.isRtl);
   const modeIcons = Array.isArray(req.marksMode) ? req.marksMode : req.marksMode?.icons;
   const marksQ = req.guarda?.marks?.icons?.[1] || modeIcons?.[1] || (isArab ? "؟" : "?");
@@ -1416,7 +1420,7 @@ export function encodeEvangeliosV2TsvPayload(req = {}, detectedScript = "Latn") 
         Number(enc.station ?? enc.st ?? 1) || 1,
         Number(enc.annualWeek ?? enc.w ?? idx + 1) || 1,
         (enc.annualPrimary ?? enc.ap) === true ? "1" : "0",
-        clean(enc.symbolId || enc.sym || "sym-way"),
+        clean(enc.symbolId || enc.sym || "sym-lamp-road"),
         clean(enc.rangeLabel || enc.range || ""),
         clean(enc.echoLabel || enc.echoRef || ""),
         clean(enc.echoText || enc.echoLine || ""),
@@ -1507,18 +1511,37 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
   });
   const tsvBytes = encodeEvangeliosV2TsvPayload(payload, detectedScript);
   let outCap = 6 * 1024 * 1024;
-  const f1Ptr = wasmExports.wasm_alloc(f1Bytes.byteLength) >>> 0;
-  const f2Ptr = f2Bytes ? wasmExports.wasm_alloc(f2Bytes.byteLength) >>> 0 : 0;
-  const vehPtr = reuseVehAsF2 && f2Ptr ? f2Ptr : (vehBytes ? wasmExports.wasm_alloc(vehBytes.byteLength) >>> 0 : 0);
-  const specPtr = wasmExports.wasm_alloc(16) >>> 0;
-  const payPtr = wasmExports.wasm_alloc(tsvBytes.byteLength) >>> 0;
-  const descPtr = wasmExports.wasm_alloc(16) >>> 0;
-  let outPtr = wasmExports.wasm_alloc(outCap) >>> 0;
-  if (!f1Ptr || !specPtr || !payPtr || !descPtr || !outPtr) {
-    throw new Error("WASM alloc failed in runEvangeliosV2WorkerJob");
-  }
+  let f1Ptr = 0, f2Ptr = 0, vehPtr = 0, specPtr = 0, payPtr = 0, descPtr = 0, outPtr = 0;
   const parts = [];
+  const readLastError = () => {
+    let rustErr = "";
+    if (typeof wasmExports.wasm_evangelios_v2_last_error === "function") {
+      const errCap = 2048;
+      const errPtr = wasmExports.wasm_alloc(errCap) >>> 0;
+      if (errPtr) {
+        try {
+          const errLen = wasmExports.wasm_evangelios_v2_last_error(errPtr, errCap) >>> 0;
+          if (errLen > 0) {
+            rustErr = new TextDecoder().decode(new Uint8Array(wasmExports.memory.buffer, errPtr, Math.min(errLen, errCap)));
+          }
+        } finally {
+          wasmExports.wasm_free(errPtr, errCap);
+        }
+      }
+    }
+    return rustErr;
+  };
   try {
+    f1Ptr = wasmExports.wasm_alloc(f1Bytes.byteLength) >>> 0;
+    f2Ptr = f2Bytes ? wasmExports.wasm_alloc(f2Bytes.byteLength) >>> 0 : 0;
+    vehPtr = reuseVehAsF2 && f2Ptr ? f2Ptr : (vehBytes ? wasmExports.wasm_alloc(vehBytes.byteLength) >>> 0 : 0);
+    specPtr = wasmExports.wasm_alloc(16) >>> 0;
+    payPtr = wasmExports.wasm_alloc(tsvBytes.byteLength) >>> 0;
+    descPtr = wasmExports.wasm_alloc(16) >>> 0;
+    outPtr = wasmExports.wasm_alloc(outCap) >>> 0;
+    if (!f1Ptr || (f2Bytes && !f2Ptr) || (vehBytes && !reuseVehAsF2 && !vehPtr) || !specPtr || !payPtr || !descPtr || !outPtr) {
+      throw new Error("WASM alloc failed in runEvangeliosV2WorkerJob");
+    }
     new Uint8Array(wasmExports.memory.buffer, f1Ptr, f1Bytes.byteLength).set(f1Bytes);
     if (f2Ptr && f2Bytes) new Uint8Array(wasmExports.memory.buffer, f2Ptr, f2Bytes.byteLength).set(f2Bytes);
     if (vehPtr && vehBytes && !reuseVehAsF2) new Uint8Array(wasmExports.memory.buffer, vehPtr, vehBytes.byteLength).set(vehBytes);
@@ -1538,26 +1561,12 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
         totalParts = wasmExports.wasm_evangelios_v2_last_parts_count() >>> 0;
       }
       if (!written && totalParts === 0) {
-        let rustErr = "";
-        if (typeof wasmExports.wasm_evangelios_v2_last_error === "function") {
-          const errCap = 2048;
-          const errPtr = wasmExports.wasm_alloc(errCap) >>> 0;
-          if (errPtr) {
-            try {
-              const errLen = wasmExports.wasm_evangelios_v2_last_error(errPtr, errCap) >>> 0;
-              if (errLen > 0) {
-                rustErr = new TextDecoder().decode(new Uint8Array(wasmExports.memory.buffer, errPtr, Math.min(errLen, errCap)));
-              }
-            } finally {
-              wasmExports.wasm_free(errPtr, errCap);
-            }
-          }
-        }
-        throw new Error(rustErr || `WASM Evangelios V2 render failed at part ${pIdx + 1}`);
+        throw new Error(readLastError() || `WASM Evangelios V2 render failed at part ${pIdx + 1}`);
       }
       totalParts = Math.max(1, totalParts);
       if (!written && outCap < 12 * 1024 * 1024) {
         wasmExports.wasm_free(outPtr, outCap);
+        outPtr = 0;
         outCap = 12 * 1024 * 1024;
         outPtr = wasmExports.wasm_alloc(outCap) >>> 0;
         if (!outPtr) throw new Error("WASM retry alloc failed in runEvangeliosV2WorkerJob");
@@ -1571,7 +1580,7 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
         );
       }
       if (!written) {
-        throw new Error(`WASM PDF output overflow or empty at part ${pIdx + 1}/${totalParts}`);
+        throw new Error(readLastError() || `WASM PDF output overflow or empty at part ${pIdx + 1}/${totalParts}`);
       }
       const pdf = new Uint8Array(written);
       pdf.set(new Uint8Array(wasmExports.memory.buffer, outPtr, written));
@@ -1584,13 +1593,13 @@ export async function runEvangeliosV2WorkerJob(payload = {}, emitProgress = () =
       throw new Error(`WASM PDF truncated: ${parts.length}/${totalParts} parts`);
     }
   } finally {
-    wasmExports.wasm_free(f1Ptr, f1Bytes.byteLength);
+    if (f1Ptr) wasmExports.wasm_free(f1Ptr, f1Bytes.byteLength);
     if (f2Ptr && f2Bytes) wasmExports.wasm_free(f2Ptr, f2Bytes.byteLength);
     if (vehPtr && vehBytes && !reuseVehAsF2) wasmExports.wasm_free(vehPtr, vehBytes.byteLength);
-    wasmExports.wasm_free(specPtr, 16);
-    wasmExports.wasm_free(payPtr, tsvBytes.byteLength);
-    wasmExports.wasm_free(descPtr, 16);
-    wasmExports.wasm_free(outPtr, outCap);
+    if (specPtr) wasmExports.wasm_free(specPtr, 16);
+    if (payPtr) wasmExports.wasm_free(payPtr, tsvBytes.byteLength);
+    if (descPtr) wasmExports.wasm_free(descPtr, 16);
+    if (outPtr) wasmExports.wasm_free(outPtr, outCap);
   }
   return {
     type: "evangelios-v2-complete",

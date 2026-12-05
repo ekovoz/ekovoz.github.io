@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "전체 시리즈(4권)",
     "evangelios.manualsTitle": "복음서 안내서",
     "evangelios.cadenceFull": "52 / 104주",
-    "evangelios.cadenceBook": "18 / 9주",
+    "evangelios.cadenceBook": "{enc} / {half}주",
     "evangelios.portionTag": "부분",
     "evangelios.continueLabel": "이어 읽기",
     "evangelios.langFilterPlaceholder": "언어 검색...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "100% 실제 크기",
     "evangelios.prevEncAria": "이전 만남",
     "evangelios.nextEncAria": "다음 만남",
-    "evangelios.noLangMatch": "일치하는 언어 없음"
+    "evangelios.noLangMatch": "일치하는 언어 없음",
+    "evangelios.offlineBookNotice": "이 구절의 오프라인 데이터를 아직 사용할 수 없습니다."
   }
 }

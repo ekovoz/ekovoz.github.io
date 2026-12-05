@@ -4,6 +4,12 @@ let wasmBusy = false;
 
 export async function runEvangeliosWasmExport(x) {
  const { st, dw, single, vL, curBk, bkOf, bkLabel, loadOt, clearExport, loadBk, evs, echoOf, paint } = x;
+ if (x.pin) {
+  const pBk = st.printBook || st.activeEncounter?.book || x.fb || "MRK";
+  await loadBk(pBk, true, [...new Set(bkOf(pBk).flatMap(x.echoBks))]);
+  st.pinStatus = "✓";
+  return paint();
+ }
  const lang = x.lang || st.lang, m = (k, e, d = e, n = "") => C.trEva(st, k, e, d).replace("{n}", n);
  if (!dw) { st.wasmStatus = m("noWorker", "No worker"); return paint(); }
  if (wasmBusy) return;
@@ -32,7 +38,7 @@ export async function runEvangeliosWasmExport(x) {
   st.wasmStatus = "..."; await paint();
   const presVerses = packedEncs.reduce((s, e) => s + (e.verses?.length || 0), 0);
   const canonVerses = slots.reduce((s, e) => s + (Number(e.verseCount) || 1), 0);
-  const pcEntry = st.lp?.pc?.[lang]?.[bk];
+  const pcEntry = st.profilesTable?.pc?.[lang]?.[bk];
   const pct = pcEntry ? pcEntry[0] : (canonVerses ? Math.min(100, Math.round((presVerses * 100) / canonVerses)) : 100);
   const g = st.guarda, por = ePor || pct < 85;
   const rng = slots[0] ? C.formatHumanRange("", { start: slots[0].start, end: slots.at(-1).end }) : "";
@@ -57,7 +63,8 @@ export async function runEvangeliosWasmExport(x) {
    label: ps.length > 1 ? `PDF ${i + 1}/${ps.length}` : "PDF", totalPages: +p.totalPages || 0,
   }));
   st.wasmStatus = m("pdfCount", "{n} PDF", "{n} PDF", ps.length);
- } catch (err) { st.wasmStatus = String(err?.message || err || m("wasmError", "PDF error")); }
- finally { wasmBusy = false; }
+ } catch (err) {
+  if (err?.message !== "ABORTED") st.wasmStatus = String(err?.message || err || m("wasmError", "PDF error"));
+ } finally { wasmBusy = false; }
  await paint();
 }

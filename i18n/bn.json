@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "সম্পূর্ণ সিরিজ (৪টি সহায়িকা)",
     "evangelios.manualsTitle": "সুসমাচার সহায়িকা",
     "evangelios.cadenceFull": "৫২ / ১০৪ রবিবার",
-    "evangelios.cadenceBook": "১৮ / ৯ রবিবার",
+    "evangelios.cadenceBook": "{enc} / {half} রবিবার",
     "evangelios.portionTag": "অংশ",
     "evangelios.continueLabel": "চালিয়ে যান",
     "evangelios.langFilterPlaceholder": "ভাষা খুঁজুন...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "১০০% প্রকৃত আকার",
     "evangelios.prevEncAria": "পূর্ববর্তী পাঠ",
     "evangelios.nextEncAria": "পরবর্তী পাঠ",
-    "evangelios.noLangMatch": "কোনো ভাষা মেলেনি"
+    "evangelios.noLangMatch": "কোনো ভাষা মেলেনি",
+    "evangelios.offlineBookNotice": "এই অংশের অফলাইন ডেটা এখনও উপলব্ধ নয়।"
   }
 }

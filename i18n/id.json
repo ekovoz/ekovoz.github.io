@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "Seri Lengkap (4 Panduan)",
     "evangelios.manualsTitle": "Panduan Injil",
     "evangelios.cadenceFull": "52 / 104 Minggu",
-    "evangelios.cadenceBook": "18 / 9 Minggu",
+    "evangelios.cadenceBook": "{enc} / {half} Minggu",
     "evangelios.portionTag": "Bagian",
     "evangelios.continueLabel": "Lanjutkan",
     "evangelios.langFilterPlaceholder": "Cari bahasa...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "Ukuran asli 100%",
     "evangelios.prevEncAria": "Pertemuan sebelumnya",
     "evangelios.nextEncAria": "Pertemuan berikutnya",
-    "evangelios.noLangMatch": "Bahasa tidak ditemukan"
+    "evangelios.noLangMatch": "Bahasa tidak ditemukan",
+    "evangelios.offlineBookNotice": "Data luring belum tersedia untuk bagian ini."
   }
 }

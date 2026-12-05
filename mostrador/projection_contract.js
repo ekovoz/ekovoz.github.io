@@ -366,6 +366,7 @@ export function projectStoreAttributesToDom(state = {}, targetDoc) {
       el.setAttribute("data-font-family", fontFamily);
       el.setAttribute("data-stealth-mode", stealth ? "true" : "false");
       el.setAttribute("data-active-work", activeWork);
+      el.setAttribute("data-work", activeWork);
       el.setAttribute("data-mobile-sheet-open", mobileSheetOpen ? "true" : "false");
       if (activeSheet) {
         el.setAttribute("data-active-sheet", activeSheet);

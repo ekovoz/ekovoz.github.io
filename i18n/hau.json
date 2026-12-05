@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "Jerin Littattafai (4)",
     "evangelios.manualsTitle": "Littattafan Bishara",
     "evangelios.cadenceFull": "Lahadi 52 / 104",
-    "evangelios.cadenceBook": "Lahadi 18 / 9",
+    "evangelios.cadenceBook": "Lahadi {enc} / {half}",
     "evangelios.portionTag": "Sashe",
     "evangelios.continueLabel": "Ci gaba",
     "evangelios.langFilterPlaceholder": "Tace harshe...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "Girman gaske 100%",
     "evangelios.prevEncAria": "Karatun baya",
     "evangelios.nextEncAria": "Karatun gaba",
-    "evangelios.noLangMatch": "Babu harshen da ya dace"
+    "evangelios.noLangMatch": "Babu harshen da ya dace",
+    "evangelios.offlineBookNotice": "Bayanin wannan sashe bai samu ba tukuna ba tare da intanet ba."
   }
 }

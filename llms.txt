@@ -6,6 +6,8 @@
 
 - [Ekovoz Sovereign Web Reader](https://ekovoz.github.io/): Interactive multi-Bible reader & two-sided home PDF generator.
 - [Printable Bible PDF Hub (262 Editions)](https://ekovoz.github.io/pdf/): Static zero-JS directory of all active Bible editions by macro-region.
+- [Four Gospels Print Hub](https://ekovoz.github.io/evangelios/): Static print-first guides and direct links for Mark, Matthew, Luke, and John ([es](https://ekovoz.github.io/evangelios/es/), [en](https://ekovoz.github.io/evangelios/en/)).
+- [The Blessed (Los Felices) Print Hub](https://ekovoz.github.io/felices/): Static Matthew 5 coloring booklet landing ([es](https://ekovoz.github.io/felices/es/), [en](https://ekovoz.github.io/felices/en/)).
 - [Polyglot Bible Structured Index](https://ekovoz.github.io/llms/biblia.md): Full machine-readable catalog of all 262 active `.ekpack` Bible editions.
 - [Evangelios V2 Continuous Manuals Partition](https://ekovoz.github.io/llms/evangelios/es.md): Continuous 104-encounter disciple manuals across the four Gospels.
 - [Evangelios V2 O'dam (Tepehuano del Sur) Partition](https://ekovoz.github.io/llms/evangelios/stp.md): Continuous 104-encounter disciple manuals in O'dam (`stp`).

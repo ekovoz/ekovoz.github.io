@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "Tam Seri (4 El Kitabı)",
     "evangelios.manualsTitle": "İncil El Kitapları",
     "evangelios.cadenceFull": "52 / 104 Pazar",
-    "evangelios.cadenceBook": "18 / 9 Pazar",
+    "evangelios.cadenceBook": "{enc} / {half} Pazar",
     "evangelios.portionTag": "Bölüm",
     "evangelios.continueLabel": "Devam et",
     "evangelios.langFilterPlaceholder": "Dil filtrele...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "%100 gerçek boyut",
     "evangelios.prevEncAria": "Önceki buluşma",
     "evangelios.nextEncAria": "Sonraki buluşma",
-    "evangelios.noLangMatch": "Eşleşen dil yok"
+    "evangelios.noLangMatch": "Eşleşen dil yok",
+    "evangelios.offlineBookNotice": "Bu bölüm için çevrimdışı veriler henüz mevcut değil."
   }
 }

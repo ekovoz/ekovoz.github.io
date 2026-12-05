@@ -1,8 +1,9 @@
 # web/ui_capabilities.toml — Matriz Formal de Capacidades UI <-> Motor Rust / JS (Ronda 20 D7, D8, S26)
 # Reemplaza las etiquetas cosméticas data-inv / data-fn / UNMOUNTED_CLIENT_FN (DEB-R20-07)
 # por verificación cruzada real: selector en web/index.html -> handler exportado -> test automatizado.
-# REGLA PERMANENTE DE GOBERNANZA (R11): Las entradas con `release_stage = "draft"` (ej. `evangelios`) están
+# REGLA PERMANENTE DE GOBERNANZA (R11): Las entradas con `release_stage = "draft"` permanecen
 # deshabilitadas intencionalmente (`?preview=1`). NO promoverlas a `"public"` en auditorías de exposición backend->UI.
+# Nota actual: `evangelios` ya fue graduado a `"public"` (`r11_draft_works = []`).
 
 [meta]
 schema_version    = "ronda20-v1"

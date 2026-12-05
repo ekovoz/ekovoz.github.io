@@ -46,9 +46,10 @@ export function renderEvangeliosPrintSheetHtml(st) {
   + `<div class="e2pl" role="group" aria-label="${t("bookLabel", "Gospel", "Evangelio")}" data-eva-control="book">`
   + `${bks.map((b) => btn("", `data-eva-set-book="${H(b.book)}" aria-pressed="${b.book === cur}"`, H(bkT(st, b.book)))).join("")}</div></div>` : "";
  const adv = c.booklet4n && rec.recommendLibro1N
-  ? `<p class="e2t">${nf(rec.estimatedParts)}×4N — ${t("recommendLibro1N", "use Book 1..N", "conviene Libro 1..N")}</p>` : "";
+  ? `<p class="e2t">${btn("", `data-eva-set="binding:book-${paper}"`, `${nf(rec.estimatedParts)}×4N — ${t("recommendLibro1N", "use Book 1..N", "conviene Libro 1..N")}`)}</p>` : "";
  const realP = (st.pdfLinks || []).reduce((s, p) => s + (+p.totalPages || 0), 0);
- const pgCnt = realP || estP.estimatedPages, shCnt = realP ? Math.ceil(realP / (c.booklet4n ? 4 : 2)) : estP.estimatedSheets;
+ const pgCnt = realP ? (c.booklet4n ? realP * 2 : realP) : estP.estimatedPages;
+ const shCnt = realP ? Math.ceil(realP / 2) : estP.estimatedSheets;
  const pgU = t("pagesUnit", "pp.", "págs."), shU = t("sheetsUnit", "sheets", "hojas");
  const pLbl = paper === "letter" ? tr(st, "formatBookLetter", "Letter", "Carta").replace(/^1\.\.N\s*/i, "") : "A4";
  const vCd = st.vehLang || "es", vNm = st.langOptions?.find(([k]) => k === vCd)?.[1] || vCd;
@@ -100,6 +101,7 @@ export function renderEvangeliosPrintSheetHtml(st) {
  const links = (st.pdfLinks || []).map((p) => `<a class="e2b" href="${H(p.url)}" download="${H(p.name)}">${H(p.label)}`
   + `${p.totalPages ? ` (${nf(p.totalPages)} ${pgU})` : ""}</a>`
   + `<a class="e2b" href="${H(p.url)}" target="_blank" rel="noopener">${vLbl}</a>`).join("");
+ const pinBtn = btn("", 'data-eva-action="pin-offline"', `${t("saveOfflineBtn", "Save offline", "Guardar offline")}${st.pinStatus ? ` ${H(st.pinStatus)}` : ""}`);
  return `<div id="evaV2PrintSheet" class="e2bx">${bkS}${fmtRow}${adv}${rcpt}${dup}${tbl}`
-  + `<div class="e2h">${cta}${singleBtn}${links}${st.wasmStatus ? `<span class="e2t">${H(st.wasmStatus)}</span>` : ""}</div></div>`;
+  + `<div class="e2h">${cta}${singleBtn}${pinBtn}${links}${st.wasmStatus ? `<span class="e2t">${H(st.wasmStatus)}</span>` : ""}</div></div>`;
 }

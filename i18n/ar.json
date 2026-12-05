@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "السلسلة الكاملة (4 أدلة)",
     "evangelios.manualsTitle": "أدلة الأناجيل",
     "evangelios.cadenceFull": "52 / 104 أحدًا",
-    "evangelios.cadenceBook": "18 / 9 أحاد",
+    "evangelios.cadenceBook": "{enc} / {half} أحاد",
     "evangelios.portionTag": "جزء",
     "evangelios.continueLabel": "متابعة",
     "evangelios.langFilterPlaceholder": "تصفية اللغة...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "100% الحجم الفعلي",
     "evangelios.prevEncAria": "اللقاء السابق",
     "evangelios.nextEncAria": "اللقاء التالي",
-    "evangelios.noLangMatch": "لا توجد لغة مطابقة"
+    "evangelios.noLangMatch": "لا توجد لغة مطابقة",
+    "evangelios.offlineBookNotice": "بيانات هذا المقطع غير متوفرة دون اتصال بعد."
   }
 }

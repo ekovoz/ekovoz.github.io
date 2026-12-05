@@ -129,20 +129,25 @@ export function bindSisterWorksStageEvents(ctx = {}) {
   }
 
   let activeEvangeliosWorker = null;
+  let activeEvangeliosReject = null;
   const dispatchEvangeliosWorker = async (job = {}, onProgress = null) => {
     if (typeof globalThis.Worker === "function" && typeof globalThis.window !== "undefined") {
       return new Promise((resolve, reject) => {
         const worker = new globalThis.Worker(new URL("./tanda_print_worker.js", import.meta.url), { type: "module" });
         activeEvangeliosWorker = worker;
-        const jobId = `eva2-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
         let settled = false;
         const done = (fn, val) => {
           if (settled) return;
           settled = true;
-          if (activeEvangeliosWorker === worker) activeEvangeliosWorker = null;
+          if (activeEvangeliosWorker === worker) {
+            activeEvangeliosWorker = null;
+            activeEvangeliosReject = null;
+          }
           try { worker.terminate(); } catch { /* Non-fatal */ }
           fn(val);
         };
+        activeEvangeliosReject = (err) => done(reject, err);
+        const jobId = `eva2-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
         worker.addEventListener("message", (ev) => {
           const d = ev?.data;
           if (d?.type === "evangelios-v2-progress") onProgress?.(d);
@@ -222,10 +227,13 @@ export function bindSisterWorksStageEvents(ctx = {}) {
       },
     });
     evSec._evaUnmount = () => {
+      const pendingReject = activeEvangeliosReject;
+      activeEvangeliosReject = null;
       if (activeEvangeliosWorker) {
         try { activeEvangeliosWorker.terminate(); } catch { /* Non-fatal */ }
         activeEvangeliosWorker = null;
       }
+      pendingReject?.(new Error("ABORTED"));
       mounted?.unmount?.();
       evSec._evaUnmount = null;
     };

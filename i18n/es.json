@@ -303,7 +303,7 @@
     "evangelios.seriesTitle": "Serie Completa (4 Manuales)",
     "evangelios.manualsTitle": "Manuales de los Evangelios",
     "evangelios.cadenceFull": "52 / 104 domingos",
-    "evangelios.cadenceBook": "18 / 9 domingos",
+    "evangelios.cadenceBook": "{enc} / {half} domingos",
     "evangelios.portionTag": "Porción",
     "evangelios.continueLabel": "Continuar",
     "evangelios.langFilterPlaceholder": "Buscar idioma...",
@@ -362,6 +362,7 @@
     "evangelios.svgScaleActual": "100% tamaño real",
     "evangelios.prevEncAria": "Encuentro anterior",
     "evangelios.nextEncAria": "Siguiente encuentro",
-    "evangelios.noLangMatch": "Sin coincidencias"
+    "evangelios.noLangMatch": "Sin coincidencias",
+    "evangelios.offlineBookNotice": "Datos sin conexión no disponibles para este pasaje."
   }
 }
