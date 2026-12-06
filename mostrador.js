@@ -269,17 +269,15 @@ export function createMostradorController(options = {}) {
                     : CANONICAL_ECO_PACKS_MANIFEST;
             const activePackMeta =
                 packPool.find((p) => String(p?.lang || "").trim().toLowerCase() === normStateLang) || null;
-            const rawBadge = formatActiveCorpusBadgeText(state.lang, packsCount, state.uiLocale, {
-                activeWork: state.activeWork,
-                register: state.register,
-                langLabel: activePackMeta?.autonym || activePackMeta?.name || "",
-            });
-            const sepIdx = rawBadge.indexOf(" · ");
+            const rawBadge = formatActiveCorpusBadgeText(state.lang, packsCount, state.uiLocale, { activeWork: state.activeWork, register: state.register, langLabel: activePackMeta?.autonym || activePackMeta?.name || "" });
+            const corpusBtn = getEl("sovereignCorpusLangBtn", targetDoc);
+            if (corpusBtn) { corpusBtn.setAttribute?.("title", rawBadge); corpusBtn.setAttribute?.("aria-label", rawBadge); }
+            const winWidth = Number(targetDoc?.defaultView?.innerWidth || globalThis.innerWidth || 0);
+            const shownBadge = (winWidth > 0 && winWidth < 768) ? `${normStateLang.toUpperCase()} · ${packsCount}` : rawBadge;
+            const sepIdx = shownBadge.indexOf(" · ");
             if (sepIdx > 0 && "innerHTML" in corpusLbl) {
-                corpusLbl.innerHTML = `<bdi dir="auto">${escapeHtml(rawBadge.slice(0, sepIdx))}</bdi>${escapeHtml(rawBadge.slice(sepIdx))}`;
-            } else {
-                corpusLbl.textContent = rawBadge;
-            }
+                corpusLbl.innerHTML = `<bdi dir="auto">${escapeHtml(shownBadge.slice(0, sepIdx))}</bdi>${escapeHtml(shownBadge.slice(sepIdx))}`;
+            } else { corpusLbl.textContent = shownBadge; }
         }
         const allowDraft = Boolean(state.previewEvangelios) || (Array.isArray(state.previewWorks) && state.previewWorks.length > 0) ||
             /[?&]preview=(?:1|true|all|aud|kgv)\b/i.test(String(targetDoc?.defaultView?.location?.search || state.search || ""));
@@ -1022,11 +1020,8 @@ export async function bootBrowserMostrador(
         controller.state.activeDose = route.dose;
         controller.state.activeDoseScope = String(route.dose);
     }
-    if (route.subtab && route.sheet === "field") {
-        controller.state.activeSubtabBySheet = {
-            ...(controller.state.activeSubtabBySheet || {}),
-            field: route.subtab,
-        };
+    if (route.subtab && (route.sheet === "field" || route.sheet === "study" || route.sheet === "print")) {
+        controller.state.activeSubtabBySheet = { ...(controller.state.activeSubtabBySheet || {}), [route.sheet]: route.subtab };
     }
     if (route.bridge) controller.state.bridgeLang = route.bridge;
     controller.state.explicitPlateRequested = route.plate !== null;

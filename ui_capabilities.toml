@@ -273,7 +273,7 @@ selector        = '[data-capability="wfst_reverse_orthography_and_scriptio_conti
 module    = "mostrador/orthography_wfst.js"
 handler   = "transduceOrthographyWeb"
 test_file = "mostrador/orthography_wfst.test.mjs"
-test_name = "D1-B+: Reglas contextuales WFST en stp (INALI_2018 <-> ILV_1950) preservan prÃ©stamos y contexto vocÃ¡lico"
+test_name = "D1-B+: Reglas contextuales WFST en stp (INALI_2018 <-> ILV_1950) preservan préstamos y contexto vocálico"
 
 exposure_tier = "drawer-secondary"
 [capability.diachronic_register_enclitics_and_aoa_metrics]
@@ -282,7 +282,7 @@ selector  = "#btnRegIntergeneracional"
 module    = "mostrador/diachronic_register.js"
 handler   = "applySpanish21DiachronicRegister"
 test_file = "mostrador/diachronic_register.test.mjs"
-test_name = "D2-B+: Modernizador diacrÃ³nico ejecuta las 3 capas (Tier 1 lÃ©xico, Tier 2 morfologÃ­a, Tier 3 inversiÃ³n de enclÃ­ticos)"
+test_name = "D2-B+: Modernizador diacrónico ejecuta las 3 capas (Tier 1 léxico, Tier 2 morfología, Tier 3 inversión de enclíticos)"
 
 exposure_tier = "drawer-secondary"
 [capability.philology_rosetta_root_lxx_ketiv_qere]
@@ -636,7 +636,7 @@ selector        = "#shareAuthenticityUnifiedCard"
 module          = "mostrador/drawer_share.js"
 handler         = "hydrateShareAndAuditDrawerPanel"
 test_file       = "web/subtractive_parity_r9.test.mjs"
-test_name       = "SLICE_R9_08_09: Share Vault promoted above accordions, Workshop audit moved to RevisiÃ³n, Formulaic parallels exposed"
+test_name       = "SLICE_R9_08_09: Share Vault promoted above accordions, Workshop audit moved to Revisión, Formulaic parallels exposed"
 
 exposure_tier = "drawer-secondary"
 [capability.formulaic_parallels_study]
@@ -645,7 +645,7 @@ selector  = "#studyFormulaicParallelsHost"
 module    = "mostrador/study_onomasticon_and_ubs.js"
 handler   = "renderFormulaicParallelsCardHtml"
 test_file = "web/subtractive_parity_r9.test.mjs"
-test_name = "SLICE_R9_08_09: Share Vault promoted above accordions, Workshop audit moved to RevisiÃ³n, Formulaic parallels exposed"
+test_name = "SLICE_R9_08_09: Share Vault promoted above accordions, Workshop audit moved to Revisión, Formulaic parallels exposed"
 
 exposure_tier = "drawer-secondary"
 [capability.creator_commitment_merkle_verifier]
@@ -919,7 +919,7 @@ selector        = "#btnOpenOfflineLibrarySheet"
 module          = "mostrador/drawer_share.js"
 handler         = "hydrateShareAndAuditDrawerPanel"
 test_file       = "tests/web/apple_hig4_behavioral_oracles.test.mjs"
-test_name       = "Wave C HIG4-C: Share sheet isolates social sharing from Offline Library and single Authenticity modal"
+test_name       = "ORACLE 6 (Wave C HIG4-C): Sin colisiones ui_capabilities, Hoja Offline aislada, Autenticidad única, Validador en Taller y 0 jerga L1"
 
 [capability.workshop_draft_validator]
 surface         = "public-ui"
@@ -933,7 +933,7 @@ template_module = "mostrador/workshop_elicit_and_cldf.js"
 module          = "mostrador/workshop_elicit_and_cldf.js"
 handler         = "renderWorkshopDraftValidatorHtml"
 test_file       = "tests/web/apple_hig4_behavioral_oracles.test.mjs"
-test_name       = "Wave C HIG4-C: Workshop integrates local .usfm/.txt/.docx 8-lock draft validator"
+test_name       = "ORACLE 6 (Wave C HIG4-C): Sin colisiones ui_capabilities, Hoja Offline aislada, Autenticidad única, Validador en Taller y 0 jerga L1"
 
 [capability.open_data_eight_locks_validator]
 surface         = "public-ui"
@@ -1064,12 +1064,26 @@ test_name       = "SLICE-H17B-03: capa aditiva L2 expone Boveda Pro colapsada si
 
 [capability.braille_nemeth_b70]
 surface        = "editor-cli"
+exposure_tier  = "editor-cli"
 surface_target = "cli"
 cli_subcommand = "compile --edition 11_braille_nemeth_b70"
 reason         = "D9-HIG4 (ARB-EKOVOZ-145/154): braille_brf_codec.js purgado en HIG14; streaming_pdf_kernel.rs emite tinta visual 16pt sin .brf tactil. En web se promueve 13_baja_vision_18pt AAA."
 
+[capability.adaptive_foveal_chrome_l1_l2]
+surface         = "public-ui"
+surface_target  = "L1"
+exposure_tier   = "primary-stage"
+release_stage   = "public"
+intent          = "read"
+canonical_owner = "#sovereignTopBar"
+selector        = '[data-capability="adaptive_foveal_chrome_l1_l2"]'
+module          = "mostrador/projection_contract.js"
+handler         = "resolveWorkSurfaceContract"
+test_file       = "tests/web/apple_hig4_behavioral_oracles.test.mjs"
+test_name       = "ORACLE 1: Cromo L1/L2 unificado y adaptativo sin controles duplicados"
+
 [intent_contracts]
-primary_intents          = ["read", "print", "study", "workshop", "share"]
+primary_intents          = ["read", "print", "study", "workshop", "share", "offline"]
 semantic_attrs           = ["data-capability", "data-intent"]
 max_hops                 = 2
 max_prod_details         = 18
@@ -1117,7 +1131,7 @@ draft_work_gate = ""
 editorial_audit_unblocked = "#editorialAuditStatusPanel"
 felices_compiled_languages = 18
 workshop_scope_toggle = "#btnWorkshopSubtabLadder"
-sw_cache_version = "ekovoz-mostrador-v75"
+sw_cache_version = "ekovoz-mostrador-v76"
 pro_boveda_study_accordion_slot = "#proBovedaStudyAccordionSlot"
 master_census_board_helper = "renderCensusCard"
 declarative_visibility_slots = "EXCLUSIVE_VISIBILITY_SLOTS"

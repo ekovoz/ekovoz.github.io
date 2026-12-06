@@ -7,6 +7,7 @@
 import { escapeHtml } from "./bridge_and_chapter.js";
 import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_route_tiny.js";
 import { syncAppearanceTriggerBadge } from "./chrome_and_plane_bindings.js";
+import { DEFAULT_RECYCLED_WINDOW_CAP, sliceRecycledWindow } from "./recycled_list_window.js";
 import {
   GEOGRAPHIC_MACRO_REGIONS,
   indexRegionShards,
@@ -31,7 +32,7 @@ import {
   resolveLanguageCapabilities,
 } from "./language_capability_core.js";
 
-export const POLYGLOT_RECYCLED_WINDOW_CAP = 36;
+export const POLYGLOT_RECYCLED_WINDOW_CAP = DEFAULT_RECYCLED_WINDOW_CAP;
 
 /**
  * Crea o reutiliza una ventana DOM acotada de máximo 36 nodos `[data-polyglot-row]`
@@ -77,7 +78,7 @@ function cleanPolyglotLabel(rawLabel = "", code = "") {
 }
 
 export function renderPolyglotRecycledWindow(hostEl, entries = [], { activeLang = "", targetDoc = null } = {}) {
-  const sliced = (Array.isArray(entries) ? entries : []).slice(0, POLYGLOT_RECYCLED_WINDOW_CAP);
+  const sliced = sliceRecycledWindow(entries, { page: 1, pageSize: POLYGLOT_RECYCLED_WINDOW_CAP, cap: POLYGLOT_RECYCLED_WINDOW_CAP }).items;
   if (!hostEl) return sliced;
   hostEl.setAttribute?.("data-polyglot-window", "true");
   hostEl.setAttribute?.("data-polyglot-visible-count", String(sliced.length));

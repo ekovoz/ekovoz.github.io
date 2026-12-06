@@ -134,7 +134,7 @@ export function renderWorkshopReviewContextCardHtml({
     : "";
   const activeUpper = String(activeStrongId || "").trim().toUpperCase();
   const chipsHtml = (Array.isArray(keyWords) ? keyWords : [])
-    .slice(0, 5)
+    .slice(0, 2)
     .map((kw) => {
       const sId = String(kw?.strongId || "").trim().toUpperCase();
       const selected = Boolean(sId && sId === activeUpper);
@@ -247,10 +247,11 @@ export function renderImproveDrawerHtml({
     `<h4 class="ek-m-0" data-i18n="improve.title">${esc(t("improve.title"))}</h4>` +
     `<p class="ek-subtitle" data-i18n="improve.subtitle">${esc(t("improve.subtitle"))}</p>` +
     `</header>` +
-    `<label class="ek-label">` +
+    `<div class="ek-label">` +
     `<span data-i18n="improve.current">${esc(t("improve.current"))}</span>` +
-    `<textarea id="improveOldSurfaceInput" class="ek-input" rows="2" readonly>${esc(resolvedVerseText)}</textarea>` +
-    `</label>` +
+    `<input type="hidden" id="improveOldSurfaceInput" value="${esc(resolvedVerseText)}">` +
+    `<blockquote class="ek-card-muted ek-m-0">${esc(resolvedVerseText)}</blockquote>` +
+    `</div>` +
     `<label class="ek-label">` +
     `<span data-i18n="improve.proposed">${esc(t("improve.proposed"))}</span>` +
     `<textarea id="improveNewSurfaceInput" class="ek-input" rows="2" placeholder="${isEn ? "Type how it sounds clearest in everyday speech..." : "Escribe cómo suena más claro y natural..."}">${esc(resolvedProposedSurface)}</textarea>` +
@@ -304,7 +305,7 @@ export function renderCascadeAndLadderHtml({
     const filtered = activeRung && activeRung !== "ALL"
       ? rawList.filter((it) => it?.rung === activeRung)
       : rawList;
-    const shown = (filtered.length > 0 ? filtered : rawList).slice(0, Math.max(4, Number(limit) || 18));
+    const shown = (filtered.length > 0 ? filtered : rawList).slice(0, Math.max(3, Number(limit) || 18));
     const filterButtons = Object.entries(CELF_RUNG_HUMAN_LABELS)
       .map(([rungKey, lbl]) =>
         `<button type="button" class="uls-chip workshop-chip-btn" data-celf-rung-filter="${esc(rungKey)}" aria-pressed="${activeRung === rungKey ? "true" : "false"}">${esc(isEn ? lbl.en : lbl.es)}</button>`,
@@ -436,9 +437,9 @@ export function renderWorkshopSubmitTrayHtml({
     `<a id="linkWorkshopOpenDataPortal" class="ek-meta" href="datos/#validador">${isEn ? "Open local 8-check file validator (.usfm / .txt / .docx) →" : "Validador local 8 controles (.usfm / .txt / .docx) →"}</a>` +
     ` · <a class="ek-meta" href="datos/#cobertura">${isEn ? "Open coverage & data (CC0)" : "Cobertura y datos abiertos (CC0)"}</a>` +
     `</div>` +
-    `<details class="tech-details ek-mt-xs"><summary>${isEn ? "Technical workflow: ekovoz-batch-v1 ↔ triage-inbox" : "Flujo técnico: ekovoz-batch-v1 ↔ triage-inbox"}</summary>` +
+    `<section class="tech-details ek-mt-xs">` +
     `<p class="ek-meta ek-m-0">${isEn ? "Submissions are serialized as zero-PII JSON (ekovoz-batch-v1) validated by 8 structural checks and routed to the anonymous triage-inbox worker for human L1–L5 cascade review." : "Cada envío se serializa como JSON sin datos personales (ekovoz-batch-v1), pasa 8 controles estructurales y entra al buzón anónimo triage-inbox para revisión humana en cascada L1–L5."}</p>` +
-    `</details>` +
+    `</section>` +
     `</section>`
   );
 }

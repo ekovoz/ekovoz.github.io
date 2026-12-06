@@ -287,7 +287,7 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
       bgEl.inert = true;
       bgEl.setAttribute?.("aria-hidden", "true");
       bgEl.setAttribute?.("data-inert-by-sheet", "true");
-    } else if (bgEl.getAttribute?.("data-inert-by-sheet") === "true" || bgEl.inert === true) {
+    } else if (bgEl.getAttribute?.("data-inert-by-sheet") === "true" || (!state.activeModal && bgEl.inert === true)) {
       bgEl.inert = false;
       bgEl.removeAttribute?.("aria-hidden");
       bgEl.removeAttribute?.("data-inert-by-sheet");
@@ -304,12 +304,6 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
   const doorsBar = resolveEl("sovereignWorkActions") || resolveEl("bibleProgressiveSheetDoors");
   if (doorsBar) {
     doorsBar.hidden = allowedDoors.size === 0;
-  }
-  const studioBtn = resolveEl("btnOpenStudioLayer");
-  if (studioBtn) {
-    const isStudioLayerOpen = state.activeLayer === "studio" || state.studioLayerOpen === true;
-    studioBtn.setAttribute?.("aria-expanded", isStudioLayerOpen ? "true" : "false");
-    studioBtn.setAttribute?.("aria-pressed", isStudioLayerOpen ? "true" : "false");
   }
 
   for (const [sheetKey, cfg] of Object.entries(HAREL_SHEET_MAP)) {

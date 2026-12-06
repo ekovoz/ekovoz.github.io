@@ -169,7 +169,6 @@ export function createEkovozStore(initialState = {}, options = {}) {
     workshopDraftByKey: {},
     corpusLang: initialState.lang || state.lang || "es",
     uiLocale: initialState.uiLocale || state.uiLocale || "en",
-    studioLayerOpen: false,
     verifiedOverlaysByOsis: null,
     overlayRevision: 0,
     lastWorkshopSubmitMessage: "",
@@ -517,12 +516,21 @@ export function isRegisteredWorkId(workId, lifecycle = WORK_LIFECYCLE) {
   return Boolean(key && Object.prototype.hasOwnProperty.call(lifecycle, key));
 }
 
+const ALLOWED_SHEETS_BY_WORK = Object.freeze({
+  biblia: new Set(["print", "study", "share", "offline", "field"]),
+  felices: new Set(["print", "share", "offline", "field"]),
+  evangelios: new Set(["print", "share", "offline", "field"]),
+});
+
 export function setActiveWork(store, workId, lifecycle = WORK_LIFECYCLE) {
   if (!store || typeof store.setState !== "function") return "biblia";
   const cleanWork = isRegisteredWorkId(workId, lifecycle) ? String(workId).trim().toLowerCase() : "biblia";
+  const curSheet = store.getState?.()?.activeSheet || null;
+  const allowed = ALLOWED_SHEETS_BY_WORK[cleanWork] || ALLOWED_SHEETS_BY_WORK.biblia;
+  const shouldCloseSheet = Boolean(curSheet && !allowed.has(curSheet));
   store.batch?.(({ setState }) => {
     setState({ activeWork: cleanWork }, "work");
-    if (cleanWork !== "biblia") {
+    if (shouldCloseSheet) {
       setState({ activeSheet: null, mobileSheetOpen: false }, "sheet");
       setState({ activeIntent: "read" }, "surface");
     }

@@ -8,7 +8,7 @@
 import { BIBLE_CONSTANTS } from "./data_layer.js";
 import { decodeSdbhHierarchicalCode, translateNsm65PrimePhrase } from "./estudio.js";
 import { formatSourceCorpusLabel } from "./human_labels.js";
-import { renderMasterCensusBoardSectionHtml } from "./provenance_and_support_panel.js";
+import { renderEditorialProvenanceCardHtml, renderMasterCensusBoardSectionHtml } from "./provenance_and_support_panel.js";
 
 function escHtml(val) {
   return String(val ?? "")
@@ -27,6 +27,8 @@ export function renderAnnotationAndBlindCalibrationCardHtml({
   blindCalibrationRows = null,
   diachronicRegister = null,
   masterCensus = null,
+  editorialProvenance = null,
+  onomasticonTotalCount = 0,
   sampleRow = null,
   activeLang = "es",
   activeBook = "GEN",
@@ -182,11 +184,30 @@ export function renderAnnotationAndBlindCalibrationCardHtml({
     parts.push(renderMasterCensusBoardSectionHtml(masterCensus, uiLocale));
   }
 
+  if (onomasticonTotalCount > 0) {
+    parts.push(
+      `<section class="ek-card ek-mt-sm" data-pro-boveda-onomasticon="true" data-onomasticon-total="${Number(onomasticonTotalCount) || 3657}">` +
+      `<strong>📛 ${isEn ? `Onomasticon & Semantic Domains (${Number(onomasticonTotalCount).toLocaleString("en-US")})` : `Onomasticon y Dominios Semánticos (${Number(onomasticonTotalCount).toLocaleString("en-US")})`}</strong>` +
+      `<p class="ek-meta ek-mt-xs">${isEn ? "Complete Biblical proper names, Strong cross-links, and 15-descriptor matrix active in Study." : "Nombres propios bíblicos, enlaces Strong y matriz de 15 descriptores disponibles in situ dentro de Estudiar."}</p>` +
+      `</section>`,
+    );
+  }
+
+  if (editorialProvenance && typeof editorialProvenance === "object") {
+    parts.push(
+      renderEditorialProvenanceCardHtml(editorialProvenance, uiLocale, {
+        masterCensus,
+        includeBerneForm: false,
+        idSuffix: "ProBoveda",
+      }),
+    );
+  }
+
   return parts.join("");
 }
 
 /**
- * Hidrata bajo demanda los datos de Bóveda Pro dentro de Estudio (`annotationReport` + `blindCalibrationRows` + `diachronicRegister` + `masterCensus`).
+ * Hidrata bajo demanda los datos de Bóveda Pro dentro de Estudio (`annotationReport` + `blindCalibrationRows` + `diachronicRegister` + `masterCensus` + `editorialProvenance` + `onomasticon`).
  */
 export async function hydrateProBovedaStudyCalibration({
   slotEl,
@@ -209,11 +230,25 @@ export async function hydrateProBovedaStudyCalibration({
   if (!state.masterCensusSummary && typeof dataLayer?.loadMasterCensusSummary === "function") {
     try { state.masterCensusSummary = await dataLayer.loadMasterCensusSummary(); } catch { }
   }
+  if (!state.editorialProvenance && typeof dataLayer?.loadEditorialProvenance === "function") {
+    try { state.editorialProvenance = await dataLayer.loadEditorialProvenance(); } catch { }
+  }
+  if (!state.onomasticonEntries && typeof dataLayer?.loadOnomasticonCatalog === "function") {
+    try {
+      const onoLoaded = await dataLayer.loadOnomasticonCatalog();
+      if (Array.isArray(onoLoaded?.entries)) {
+        state.onomasticonEntries = onoLoaded.entries;
+        state.onomasticonTotalCount = Number(onoLoaded.total_count || onoLoaded.entries.length) || 3657;
+      }
+    } catch { }
+  }
   const html = renderAnnotationAndBlindCalibrationCardHtml({
     annotationReport: state.annotationIndexReport || dataLayer?.getHydratedAnnotationIndexReport?.() || null,
     blindCalibrationRows: state.blindCalibrationReport || dataLayer?.getHydratedBlindCalibrationReport?.() || null,
     diachronicRegister: state.diachronicRegisterPayload || null,
     masterCensus: state.masterCensusSummary || null,
+    editorialProvenance: state.editorialProvenance || null,
+    onomasticonTotalCount: Number(state.onomasticonTotalCount || state.onomasticonEntries?.length || 0),
     sampleRow,
     activeLang: state.lang,
     activeBook: state.book,

@@ -32,7 +32,7 @@ import {
 import { humanizeUiCopy } from "./human_labels.js";
 import { renderStudyMasterStripHtml, selectStudyMasterWordIndex } from "./roving_and_master_detail.js";
 import { formatNonEmptyCoreMeaning, partitionContentAndFunctionRows, repairGreekTranslitIfCorrupt, resolveDefaultStrongForPassage, resolveTestamentRegime, selectPrimaryLexicalToken } from "./study_verse_viewmodel.js";
-import { renderStudyWordPagerHtml, sliceStudyWordsPage } from "./study_word_pager.js";
+import { renderStudyWordPagerHtml, resolveDefaultStudyPageSize, sliceStudyWordsPage } from "./study_word_pager.js";
 export {
   aggregateBlindCalibration12Langs, CANONICAL_5_RESIDUAL_KINDS, detectContextualCulturalGlossesForVerse, hydrateCulturalGlossesLexicon, hydratePhilologyRosettaIndex, PHILOLOGY_ROSETTA_DEFAULT_INDEX, renderPhilologyRosettaExplorerHtml, renderPhilologyRosettaInspectorHtml, renderPhilologyRosettaResultsRowsHtml, resolveBicanonicalDivergence, resolveConsonantalRootFamily, resolveKetivQereResiduals, resolveLxxMtCognateBridge, resolveParatextEngOrgMapping, searchPhilologyRosettaIndex
 };
@@ -407,8 +407,9 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   const masterStrip = useMasterDetail ? renderStudyMasterStripHtml(normalizedRows, options, activeStrongTarget, isEn) : { activeCardIdx: 0, html: "" };
   const activeCardIdx = masterStrip.activeCardIdx;
   const masterStripHtml = masterStrip.html;
-  const shouldPaginateList = !useMasterDetail && normalizedRows.length > 20;
-  const wordPager = shouldPaginateList ? sliceStudyWordsPage(normalizedRows, options.studyWordPage || 1, 20) : null;
+  const studyPageLimit = Number(options.pageSize) || resolveDefaultStudyPageSize();
+  const shouldPaginateList = !useMasterDetail && normalizedRows.length > studyPageLimit;
+  const wordPager = shouldPaginateList ? sliceStudyWordsPage(normalizedRows, options.studyWordPage || 1, studyPageLimit) : null;
   const wordPagerHtml = wordPager ? renderStudyWordPagerHtml({ ...wordPager, uiLocale }) : "";
   const cardsToRender = wordPager && options.studyWordPage != null ? wordPager.items : normalizedRows;
   const cardIdxOffset = wordPager && options.studyWordPage != null ? wordPager.startIndex : 0;
@@ -466,12 +467,6 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   const firstTokenRow = contentRows[0] || normalizedRows.find((r) => r.c07_strong_id && r.c07_strong_id !== "∅") || normalizedRows[0] || null;
   const focusedStrongId = resolveDefaultStrongForPassage(book, contentRows.length ? contentRows : normalizedRows, activeStrongTarget);
   const focusedOsisRef = String(firstTokenRow?.c02_ref || `${book}.${chapter}.${activeVerseNum}`);
-  const focusedActionBarHtml = normalizedRows.length > 0
-    ? `<div id="studyFocusedTokenActionBar" class="study-focused-token-bar ek-row-between ek-mb-xs" data-focused-token-actions="true">` +
-    `<span class="ek-meta">${isEn ? "Selected word" : "Palabra enfocada"}: <code>${escapeHtml(focusedStrongId)}</code></span>` +
-    `<button type="button" id="btnFocusedTokenProposeRoot" class="uls-chip btn-propose-strong-root" data-propose-strong-id="${escapeHtml(focusedStrongId)}" data-osis-ref="${escapeHtml(focusedOsisRef)}">✍️ ${isEn ? "Improve root" : "Mejorar raíz"} (${escapeHtml(focusedStrongId)})</button>` +
-    `</div>`
-    : "";
 
   const nsmEntries = shard?.nsm && typeof shard.nsm === "object" ? Object.values(shard.nsm) : [];
   const rawRealiaEntries = Array.isArray(shard?.realia) ? shard.realia : [];
@@ -552,7 +547,6 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   return (
     `<section class="study-14col-drawer" data-book="${escapeHtml(book)}" data-chapter="${chapter}" data-verse="${activeVerseNum}" data-scope="${effectiveScopeAttr}" data-rows-rendered="${normalizedRows.length}">` +
     scopeBarHtml +
-    focusedActionBarHtml +
     gmisSectionHtml +
     masterStripHtml +
     wordPagerHtml +
@@ -562,10 +556,9 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
     wordPagerHtml +
     rosettaSummaryHtml +
     (includeInlineStrata ? nsmHtml + realiaHtml : "") +
-    `<details class="study-attribution-footer">` +
-    `<summary class="ek-meta">${isEn ? "Source & CC BY 4.0 credits" : "Fuente y créditos CC BY 4.0"}</summary>` +
+    `<footer class="study-attribution-footer">` +
     `<p class="ek-meta ek-m-0">${escapeHtml(attribution)}</p>` +
-    `</details>` +
+    `</footer>` +
     `</section>`
   );
 }
@@ -730,6 +723,7 @@ export function renderStudyStrataCards(matrixShard, options = {}) {
     `<strong class="stratum-title">🔗 ${isEn ? `Stratum 3 · Intertextual OT↔NT Echoes (TSK · ${escapeHtml(book)} ${chapter}:${verse} · ${escapeHtml(firstStrong)})` : `Estrato 3 · Ecos Intertextuales AT↔NT (TSK · ${escapeHtml(book)} ${chapter}:${verse} · ${escapeHtml(firstStrong)})`}</strong>` +
     `<div class="tsk-pills-row">` +
     baseTsk
+      .slice(0, 3)
       .map(
         (refStr) =>
           `<button type="button" class="uls-chip mostrador-tsk-pill" data-tsk-ref="${escapeHtml(refStr)}">📖 ${escapeHtml(refStr)}</button>`

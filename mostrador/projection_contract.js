@@ -80,11 +80,11 @@ export const SURFACE_SLOT_MANIFEST = Object.freeze({
       "studyFormulaicParallelsHost",
     ]),
     slotOrder: Object.freeze([
+      "studyTskFormulaicAccordion",
       "nsm65StratumCard",
       "studyUbsAccordion",
       "studyOnomasticonAccordion",
       "studyRealiaAccordion",
-      "studyTskFormulaicAccordion",
     ]),
   }),
   "study:calibrate": Object.freeze({
@@ -158,14 +158,14 @@ const WORK_SURFACE_CONTRACT = Object.freeze({
   felices: Object.freeze({
     workId: "felices",
     releaseStage: "public",
-    availableDoors: Object.freeze(["print", "share", "offline"]),
+    availableDoors: Object.freeze(["print", "share", "offline", "field"]),
     showBibleCorpusTabs: false,
     showBibleRegisterSelector: false,
   }),
   evangelios: Object.freeze({
     workId: "evangelios",
     releaseStage: "public",
-    availableDoors: Object.freeze(["print", "share", "offline"]),
+    availableDoors: Object.freeze(["print", "share", "offline", "field"]),
     showBibleCorpusTabs: false,
     showBibleRegisterSelector: false,
   }),
@@ -254,7 +254,8 @@ const SEMANTIC_CAPABILITY_SELECTORS = Object.freeze([
   '[data-capability="spatial_reference_compass"]',
   '[data-capability="accessibility_ui_controls"]',
   '[data-capability="corpus_262_catalog"]',
-  '[data-capability="open-studio-layer"]',
+  '[data-capability="adaptive_mobile_thumb_dock"]',
+  '[data-capability="recycled_list_window_36"]',
   '[data-capability="braille_nemeth_b70"]',
 ]);
 
@@ -607,7 +608,7 @@ export function validateTwoLayerContract(detailsCount = 0, contract = INTENT_LAY
 const SURFACE_AUDIENCE_CONTRACT = Object.freeze({
   primaryStage: Object.freeze({ selector: "#bibleSovereignSection", tag: "MAIN", audience: "all" }),
   progressiveDoors: Object.freeze({ selector: '[data-capability="print_first_stage_ribbon"]', singleToolbar: true, audience: "all" }),
-  studioLayerTrigger: Object.freeze({ selector: "#btnOpenStudioLayer", audience: "studio" }),
+  inSituDeepLayer: Object.freeze({ selector: "#proBovedaStudyAccordionSlot", lensParam: "layer=studio", audience: "all" }),
   drawersHost: Object.freeze({ selector: "#sovereignGlobalDrawersHost", audience: "all" }),
   appearancePopover: Object.freeze({ selector: "#appearancePopover", audience: "all" }),
   evangeliosTab: Object.freeze({ selector: "#tabWorkEvangelios", audience: "public" }),

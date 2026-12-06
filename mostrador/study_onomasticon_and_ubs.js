@@ -7,6 +7,7 @@
 import { escapeHtml } from "./bridge_and_chapter.js";
 import { compareUbsSixTraditions } from "./canonical_versification.js";
 import { bindSurfaceActions, patchTextAndAttrs } from "./dom_patch.js";
+import { formatFormulaicTemplateCopy } from "./human_labels.js";
 
 const CURATED_ONOMASTICON_SEED = Object.freeze([
   { id: "ONO-0001", entity_class: "PERSON", strong: "H0085", name_es: "Abraham", name_en: "Abraham", original: "אַבְרָהָם", first_ref: "GEN.17.5", cv_skeleton: "VC.CV.CVC" },
@@ -360,7 +361,7 @@ export function renderFormulaicParallelsCardHtml({
     const ot = String(q?.ot_ref || "").toUpperCase();
     return nt === osisRef || ot === osisRef || nt.startsWith(chapPrefix) || ot.startsWith(chapPrefix);
   });
-  const matchedQuotes = (exactQuotes.length > 0 ? exactQuotes : rawQuotes).slice(0, 6);
+  const matchedQuotes = (exactQuotes.length > 0 ? exactQuotes : rawQuotes).slice(0, 3);
   const matchingTemplates = rawTemplates
     .filter((tpl) => {
       const anchor = String(tpl?.canonical_anchor_ref || "").toUpperCase();
@@ -385,13 +386,15 @@ export function renderFormulaicParallelsCardHtml({
     ? `<div id="formulaicSkeletonsDetails" class="tech-details ek-mt-xs">` +
     `<div class="ek-meta ek-stack-xs ek-mt-xs">` +
     (matchingTemplates.length > 0 ? matchingTemplates : rawTemplates.slice(0, 2))
-      .map(
-        (t) =>
+      .map((t) => {
+        const { categoryLabel, skeletonText } = formatFormulaicTemplateCopy(t, uiLocale);
+        return (
           `<div data-formulaic-template="${escapeHtml(t.template_id || "")}">` +
-          `<strong>🧬 ${escapeHtml(t.category || t.template_id)}</strong> (${Number(t.covered_verses_count || 0)} vv. · ${escapeHtml(t.canonical_anchor_ref)})` +
-          (t.parameterized_skeleton ? `<br><code>${escapeHtml(t.parameterized_skeleton)}</code>` : "") +
-          `</div>`,
-      )
+          `<strong>🧬 ${escapeHtml(categoryLabel)}</strong> (${Number(t.covered_verses_count || 0)} vv. · ${escapeHtml(t.canonical_anchor_ref)})` +
+          (skeletonText ? `<br><span class="ek-meta">${escapeHtml(skeletonText)}</span>` : "") +
+          `</div>`
+        );
+      })
       .join("") +
     `</div></div>`
     : "";

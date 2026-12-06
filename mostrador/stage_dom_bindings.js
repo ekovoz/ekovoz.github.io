@@ -9,6 +9,7 @@ import { getActivePlateIndex, setActivePlateIndex, setPaperFormat, syncFelicesWi
 import { HAREL_SHEET_MAP, LIFE_TRAILS_ANCHORS, escapeHtml, lookupWordTokenStrongEntry, projectCrossWorkCoordinate } from "./bridge_and_chapter.js";
 import { SEED_PACKS_FALLBACK_COUNT } from "./catalog_counts_ssot.js";
 import { bindChromeAndPlaneEvents, filterCorpusLanguageDrawerByWork, syncAppearanceTriggerBadge } from "./chrome_and_plane_bindings.js";
+import { bindMobileDockAndOverlayGuard } from "./mobile_dock_and_overlay_guard.js";
 import { searchMultiBookConcordance } from "./concordance_search.js";
 import { bindSurfaceActions } from "./dom_patch.js";
 import { normalizeEditionSlug } from "./dosis.js";
@@ -459,6 +460,7 @@ export function bindStageDomEvents(ctx = {}) {
       scales: APPEARANCE_SCALE_BINDINGS,
     },
   });
+  bindMobileDockAndOverlayGuard({ targetDoc, getEl, state, closeAppearancePopover, syncBodyWorkAndOverlayAttrs });
 
   const refInput = getEl("mostradorRefInput", targetDoc);
   const refBtn = getEl("btnGoReference", targetDoc);

@@ -189,12 +189,6 @@ export function formatCopyForSurfacePlane(editorialCopy = "", technicalCopy = ""
   return isTech ? String(technicalCopy ?? editorialCopy ?? "") : String(editorialCopy ?? technicalCopy ?? "");
 }
 
-export function resolveRegisterCopy({ human = "", scientific = "", register = "human" } = {}) {
-  return String(register || "human").toLowerCase() === "scientific"
-    ? String(scientific || human || "")
-    : String(human || scientific || "");
-}
-
 export function humanizeTechnicalCode(rawCode, uiLocale = "es", { register = "human" } = {}) {
   const clean = String(rawCode || "").trim();
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
@@ -372,4 +366,46 @@ export function formatVaultEditionMetadata(pack = {}, uiLocale = "es") {
     : (booksCount >= 66 ? (isEn ? "66 books" : "66 libros") : `${booksCount} ${isEn ? "books" : "libros"}`);
   const note = pack?.subsettedBiblical ? (isEn ? "embedded script fonts" : "fuentes incluidas") : (isEn ? "ready offline" : "lista sin conexión");
   return `${langName} · ${scope} · ${note}`;
+}
+
+export function formatFormulaicTemplateCopy(template = {}, uiLocale = "es") {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const rawCategory = String(template?.category || template?.template_id || "").trim();
+  const cleanCategory = humanizeUiCopy(rawCategory.replace(/_/g, " "), uiLocale) || (isEn ? "Canonical pattern" : "Patrón canónico");
+  const rawSkeleton = String(template?.parameterized_skeleton || "").trim();
+  const slotMap = isEn
+    ? {
+        ANCESTOR: "ancestor",
+        DESCENDANT: "descendant",
+        CITY_NAME: "city",
+        KING: "king",
+        PREDECESSOR: "predecessor",
+        MOTHER: "mother",
+        TRIBE: "tribe",
+        NATION: "nation",
+        OFFERING: "offering",
+        DAY: "day",
+      }
+    : {
+        ANCESTOR: "antepasado",
+        DESCENDANT: "descendiente",
+        CITY_NAME: "ciudad",
+        KING: "rey",
+        PREDECESSOR: "antecesor",
+        MOTHER: "madre",
+        TRIBE: "tribu",
+        NATION: "nación",
+        OFFERING: "ofrenda",
+        DAY: "día",
+      };
+  const cleanSkeleton = rawSkeleton
+    .replace(/\{YEARS(?:_\d+)?\}/gi, "[N]")
+    .replace(/\{([A-Z0-9_]+)\}/g, (_, tok) => {
+      const upper = String(tok || "").toUpperCase();
+      const mapped = slotMap[upper] || upper.replace(/_/g, " ").toLowerCase();
+      return `[${mapped}]`;
+    })
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return { categoryLabel: cleanCategory, skeletonText: cleanSkeleton };
 }

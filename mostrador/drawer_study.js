@@ -25,7 +25,7 @@ import { renderStudyBicanonicalAndDiachronicPanelHtml } from "./study_bicanonica
 import { hydrateOnomasticonAndUbsPanels, renderFormulaicParallelsCardHtml } from "./study_onomasticon_and_ubs.js";
 import { formatNonEmptyCoreMeaning } from "./study_verse_viewmodel.js";
 import { buildRosettaMultiPivotCompareHtml, summarizeAnnotationIndexTotals, summarizeDiachronicAndBlindCalibration } from "./study_verse_viewmodel.js";
-import { bindStudyWordPagerEvents } from "./study_word_pager.js";
+import { bindStudyWordPagerEvents, resolveDefaultStudyPageSize } from "./study_word_pager.js";
 import { renderModernizeRegisterDiffHtml } from "./workshop_elicit_and_cldf.js";
 
 export const HAREL_STUDY_SUBTABS = ["words", "rosetta", "calibrate"];
@@ -232,15 +232,6 @@ export function syncActiveStrongInStudyDrawer(
     searchInp.value = cleanStrong;
   }
 
-  const focusedBtn = getEl("btnFocusedTokenProposeRoot", targetDoc);
-  if (focusedBtn && typeof focusedBtn.setAttribute === "function") {
-    const isEnUi = String(state?.uiLocale || "es").trim().toLowerCase().startsWith("en");
-    const activeOsis = `${state?.book || "GEN"}.${Number(state?.chapter) || 1}.${Number(state?.verse) || 1}`;
-    focusedBtn.setAttribute("data-propose-strong-id", cleanStrong);
-    focusedBtn.setAttribute("data-osis-ref", activeOsis);
-    focusedBtn.textContent = `✍️ ${isEnUi ? "Improve root" : "Mejorar raíz"} (${cleanStrong})`;
-  }
-
   const rowsEl = getEl("rosettaExplorerResultsRows", targetDoc);
   if (rowsEl) {
     const renderRowsFn =
@@ -360,6 +351,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
     uiLocale: state.uiLocale || "es",
     scope: state.studyScope || "verse",
     studyWordPage: state.studyWordPage || 1,
+    pageSize: resolveDefaultStudyPageSize(targetDoc?.defaultView),
     activeStrongId: state.activeStrongId || "",
     nsmLexicon,
     rosettaIndex,
@@ -467,10 +459,11 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
       if (rowsEl) {
         const activeRef = `${state.book}.${state.chapter}.${state.verse}`;
         const bookPref = `${String(state.book || "").toUpperCase()}.`;
+        const cleanRq = String(state.rosettaQuery || "").trim();
         const items = searchPhilologyRosettaIndex(
-          state.rosettaQuery || "",
+          cleanRq,
           state.rosettaCategory || "all",
-          12,
+          cleanRq ? 12 : 1,
           rosettaIndex,
           activeRef,
         ).sort((a, b) => (String(b?.ref || "").toUpperCase().startsWith(bookPref) ? 1 : 0) - (String(a?.ref || "").toUpperCase().startsWith(bookPref) ? 1 : 0));

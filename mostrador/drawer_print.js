@@ -225,7 +225,6 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
       uiLocale: state.uiLocale || "es",
     });
     const printIsEn = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
-    const inspectorHtml = `<details id="printTypologyDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">📐 ${printIsEn ? "Advanced options · Typology & Script Adaptation (12 × 16)" : "Opciones avanzadas · Tipología y maquetación por escritura (12 × 16)"}</summary><div class="ek-mt-xs">${renderBranchAndTypologyInspectorHtml({ lang: state.effectiveCorpusLang || state.lang || "es", activeBranchId, activeTypologyId: activeTypoId, uiLocale: state.uiLocale || "es" })}</div></details>`;
     const contourPreviewHtml = renderPrintContourPreviewSectionHtml({
       uiLocale: state.uiLocale || "es",
       outlineBookmarks: Boolean(state.printOutlineBookmarks),
@@ -233,8 +232,21 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
       fontPt: Number(state.fontSizePt) || 10.5,
       columns: Number(state.columns) || 2,
     });
-    mountSlotView(typologyHost, { html: `${compactTypoHtml}${inspectorHtml}${contourPreviewHtml}`, ownerId: "drawer_print:imposition:typology", orderIndex: 1 });
+    const inspectorHtml = `<details id="printTypologyDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">📐 ${printIsEn ? "Advanced options · Typology & Script Adaptation (12 × 16)" : "Opciones avanzadas · Tipología y maquetación por escritura (12 × 16)"}</summary><div class="ek-mt-xs">${compactTypoHtml}${renderBranchAndTypologyInspectorHtml({ lang: state.effectiveCorpusLang || state.lang || "es", activeBranchId, activeTypologyId: activeTypoId, uiLocale: state.uiLocale || "es" })}${contourPreviewHtml}</div></details>`;
+    mountSlotView(typologyHost, { html: inspectorHtml, ownerId: "drawer_print:imposition:typology", orderIndex: 1 });
     bindPrintContourPreviewEvents({ state, targetDoc, getEl });
+    const advBtn = getEl("btnToggleImpositionAdvanced", targetDoc);
+    if (advBtn && typeof advBtn.addEventListener === "function" && !advBtn._impAdvBound) {
+      advBtn._impAdvBound = true;
+      advBtn.addEventListener("click", () => {
+        const wrap = getEl("impositionAdvancedControlsWrap", targetDoc);
+        const panelsHost = getEl("impositionAdvancedPanelsHost", targetDoc);
+        const nextOpen = wrap ? wrap.hidden : (panelsHost ? panelsHost.hidden : false);
+        if (wrap) wrap.hidden = !nextOpen;
+        if (panelsHost) panelsHost.hidden = !nextOpen;
+        advBtn.setAttribute("aria-expanded", String(nextOpen));
+      });
+    }
     const branchSel = getEl("printBranchProfileSelect", targetDoc);
     const typoSel = getEl("printTypologyProfileSelect", targetDoc);
     const techBranchSel = getEl("branchProfileSelect", targetDoc);

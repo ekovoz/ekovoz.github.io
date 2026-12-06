@@ -77,7 +77,7 @@
 
 <body data-intent="read" data-work="biblia" data-overlay-open="false" data-theme="light" data-font-family="serif"
     data-stealth-mode="false">
-    <header id="sovereignTopBar" class="top-bar-shell site-header">
+    <header id="sovereignTopBar" class="top-bar-shell site-header" data-capability="adaptive_foveal_chrome_l1_l2">
         <div class="top-bar-row">
             <span class="top-bar-brand" data-i18n-autonym="true">Ekovoz</span>
             <nav id="sovereignWorkTabs" class="top-bar-work-tabs" role="tablist" aria-label="Editorial Works">
@@ -92,38 +92,43 @@
                     aria-controls="evangeliosSovereignSection" data-work-tab="evangelios" data-work-i18n="evangelios"
                     data-capability="evangelios_52_weeks" data-i18n="mostrador.tab.evangelios">🌅 Gospels</button>
             </nav>
-            <nav id="sovereignWorkActions" class="inspector-doors-grid" data-capability="print_first_stage_ribbon"
-                role="toolbar" aria-label="Biblical Tools Drawers">
-                <button type="button" id="btnOpenPrintEditionsSheet" class="uls-chip" data-open="false"
-                    data-ergos-primary-action="true" data-capability="print_dosis_drawer" aria-expanded="false"
-                    aria-controls="biblePrintEditionsSheet"><strong data-i18n="mostrador.door.print">🖨️
-                        Imprimir</strong></button>
-                <button type="button" id="bibleEasyDrawer" class="uls-chip" data-open="false"
-                    data-ergos-primary-action="true" data-capability="study_14col_drawer" aria-expanded="false"
-                    aria-controls="bibleEasyDrawerPanel"><strong data-i18n="mostrador.door.study">🔬
-                        Estudiar</strong></button>
-                <button type="button" id="btnOpenShareAndAuditSheet" class="uls-chip" data-open="false"
-                    data-ergos-primary-action="true" data-capability="share_airgap_drawer" aria-expanded="false"
-                    aria-controls="bibleShareAndAuditSheet"><strong data-i18n="mostrador.door.share">📲
-                        Compartir</strong></button>
-                <button type="button" id="btnOpenOfflineLibrarySheet" class="uls-chip" data-open="false"
-                    data-capability="offline_library_drawer" aria-expanded="false"
-                    aria-controls="bibleOfflineLibrarySheet"><strong data-i18n="mostrador.door.offline">📦
-                        Sin conexión</strong></button>
-                <button type="button" id="btnOpenFieldWorkshopSheet" class="uls-chip" data-open="false"
-                    data-ergos-primary-action="true" data-capability="workshop_patch_drawer" aria-expanded="false"
-                    aria-controls="bibleFieldWorkshopSheet"><strong data-i18n="mostrador.door.improve">🌱
-                        Taller</strong></button>
-                <button type="button" id="btnOpenStudioLayer" class="uls-chip" data-open="false"
-                    data-capability="open-studio-layer" aria-expanded="false" aria-pressed="false"
-                    aria-label="Open Studio Layer (L2)"><strong data-i18n="studio.openBtn">🔬 Estudio</strong></button>
-            </nav>
             <div class="language-region-pill-group" role="group" aria-label="Language and Appearance">
                 <button type="button" class="uls-chip" id="sovereignCorpusLangBtn" data-i18n-autonym="true"
                     data-capability="corpus_262_catalog" aria-expanded="false"
                     aria-controls="bibleLanguageAndRegisterDrawer">
                     🌍 <span id="sovereignActiveCorpusLabel">Español · 262 ediciones</span>
                 </button>
+                <button type="button" class="uls-chip" id="btnAppearanceMenu" data-i18n-autonym="true"
+                    data-capability="accessibility_ui_controls" aria-expanded="false" aria-controls="appearancePopover"
+                    aria-label="Appearance, Typography &amp; Reading Mode">Aa</button>
+            </div>
+        </div>
+        <div id="appearancePopover" hidden role="region" aria-label="Typography, Theme and Reading Mode">
+            <div class="appearance-group" role="group" aria-label="Theme">
+                <button type="button" id="btnThemeLight" class="uls-chip" data-i18n="top.theme.light"
+                    aria-pressed="true">☀️
+                    Día</button>
+                <button type="button" id="btnThemeSepia" class="uls-chip" data-i18n="top.theme.sepia"
+                    aria-pressed="false">📜 Sepia</button>
+                <button type="button" id="btnThemeDark" class="uls-chip" data-i18n="top.theme.dark"
+                    aria-pressed="false">🌙
+                    Noche</button>
+            </div>
+            <div class="appearance-group" role="group" aria-label="Font and Text Size">
+                <button type="button" id="btnFontSerif" class="uls-chip" data-i18n-autonym="true"
+                    aria-pressed="true">Serif</button>
+                <button type="button" id="btnFontSans" class="uls-chip" data-i18n-autonym="true"
+                    aria-pressed="false">Sans</button>
+                <button type="button" id="btnScaleDown" class="uls-chip" data-i18n-autonym="true"
+                    aria-label="Decrease text size">A-</button>
+                <button type="button" id="btnScaleUp" class="uls-chip" data-i18n-autonym="true"
+                    aria-label="Increase text size">A+</button>
+            </div>
+            <div class="appearance-group" role="group" aria-label="Reading Mode">
+                <button type="button" id="toggleRollMode" class="uls-chip" data-i18n="mostrador.register.roll_toggle"
+                    aria-pressed="false">📄 Page view ↔ Continuous scroll</button>
+            </div>
+            <div class="appearance-group" role="group" aria-label="App Language">
                 <button type="button" class="uls-chip uls-trigger-btn" id="ulsTriggerBtn" data-i18n-autonym="true"
                     aria-haspopup="listbox" aria-expanded="false" aria-controls="langSelect"
                     aria-label="App interface language (24)">
@@ -156,35 +161,6 @@
                     <option value="sw">Kiswahili</option>
                     <option value="hau">Hausa</option>
                 </select>
-                <button type="button" class="uls-chip" id="btnAppearanceMenu" data-i18n-autonym="true"
-                    data-capability="accessibility_ui_controls" aria-expanded="false" aria-controls="appearancePopover"
-                    aria-label="Appearance, Typography &amp; Reading Mode">Aa</button>
-            </div>
-        </div>
-        <div id="appearancePopover" hidden role="region" aria-label="Typography, Theme and Reading Mode">
-            <div class="appearance-group" role="group" aria-label="Theme">
-                <button type="button" id="btnThemeLight" class="uls-chip" data-i18n="top.theme.light"
-                    aria-pressed="true">☀️
-                    Día</button>
-                <button type="button" id="btnThemeSepia" class="uls-chip" data-i18n="top.theme.sepia"
-                    aria-pressed="false">📜 Sepia</button>
-                <button type="button" id="btnThemeDark" class="uls-chip" data-i18n="top.theme.dark"
-                    aria-pressed="false">🌙
-                    Noche</button>
-            </div>
-            <div class="appearance-group" role="group" aria-label="Font and Text Size">
-                <button type="button" id="btnFontSerif" class="uls-chip" data-i18n-autonym="true"
-                    aria-pressed="true">Serif</button>
-                <button type="button" id="btnFontSans" class="uls-chip" data-i18n-autonym="true"
-                    aria-pressed="false">Sans</button>
-                <button type="button" id="btnScaleDown" class="uls-chip" data-i18n-autonym="true"
-                    aria-label="Decrease text size">A-</button>
-                <button type="button" id="btnScaleUp" class="uls-chip" data-i18n-autonym="true"
-                    aria-label="Increase text size">A+</button>
-            </div>
-            <div class="appearance-group" role="group" aria-label="Reading Mode">
-                <button type="button" id="toggleRollMode" class="uls-chip" data-i18n="mostrador.register.roll_toggle"
-                    aria-pressed="false">📄 Page view ↔ Continuous scroll</button>
             </div>
         </div>
         <!-- Global Orthogonal Corpus Language Funnel (Single-Purpose Language Picker: 262 Packs + SIL 7,164) -->
@@ -381,7 +357,7 @@
                                 aria-label="Corpus Language Selector">
                                 <select id="bibleSelectRegion" aria-label="Macro-region"></select>
                                 <select id="bibleSelectCountry" aria-label="Country"></select>
-                                <select id="bibleSelectLang" aria-label="Reading Language" hidden aria-hidden="true"></select>
+                                <select id="bibleSelectLang" aria-label="Reading Language"></select>
                             </div>
                         </section>
                     </div>
@@ -389,6 +365,38 @@
             </div>
         </details>
     </header>
+    <nav id="sovereignWorkActions" class="inspector-doors-grid" data-capability="print_first_stage_ribbon"
+        role="toolbar" aria-label="Biblical Tools Drawers">
+        <button type="button" id="btnOpenPrintEditionsSheet" class="uls-chip" data-open="false"
+            data-ergos-primary-action="true" data-capability="print_dosis_drawer" aria-expanded="false"
+            aria-controls="biblePrintEditionsSheet"><strong data-i18n="mostrador.door.print">🖨️
+                Imprimir</strong></button>
+        <button type="button" id="bibleEasyDrawer" class="uls-chip" data-open="false"
+            data-ergos-primary-action="true" data-capability="study_14col_drawer" aria-expanded="false"
+            aria-controls="bibleEasyDrawerPanel"><strong data-i18n="mostrador.door.study">🔬
+                Estudiar</strong></button>
+        <button type="button" id="btnOpenShareAndAuditSheet" class="uls-chip" data-open="false"
+            data-ergos-primary-action="true" data-capability="share_airgap_drawer" aria-expanded="false"
+            aria-controls="bibleShareAndAuditSheet"><strong data-i18n="mostrador.door.share">📲
+                Compartir</strong></button>
+        <div class="more-work-actions-wrap">
+            <button type="button" id="btnMoreWorkActions" class="uls-chip" data-i18n-autonym="true"
+                aria-haspopup="menu" aria-expanded="false" aria-controls="moreWorkActionsPopover"
+                aria-label="More tools and portals">⋯ Más</button>
+            <div id="moreWorkActionsPopover" class="more-actions-popover" hidden role="menu">
+                <button type="button" id="btnOpenOfflineLibrarySheet" class="uls-chip" data-open="false"
+                    data-capability="offline_library_drawer" aria-expanded="false"
+                    aria-controls="bibleOfflineLibrarySheet"><strong data-i18n="mostrador.door.offline">📦
+                        Sin conexión</strong></button>
+                <button type="button" id="btnOpenFieldWorkshopSheet" class="uls-chip" data-open="false"
+                    data-ergos-primary-action="true" data-capability="workshop_patch_drawer"
+                    aria-expanded="false" aria-controls="bibleFieldWorkshopSheet"><strong
+                        data-i18n="mostrador.door.improve">🌱 Taller</strong></button>
+                <a id="linkMoreDataPortal" class="uls-chip" href="datos/"
+                    data-i18n="footer.open_data">🌍 Datos abiertos</a>
+            </div>
+        </div>
+    </nav>
     <main id="bibleSovereignSection" class="bible-stage-card" data-active-work="true" data-roll-mode="chapter"
         data-cowan-focal-groups="4" data-audio-bytes="0" data-jpg-bytes="0">
         <div class="stage-heading-row">
@@ -420,7 +428,7 @@
             <p class="bible-verse-line" data-i18n="mostrador.status.loading">Loading passage…</p>
         </div>
         <div id="stage-action"></div>
-        <dialog id="bibleCoordinateCompassModal" aria-label="Tactile 66-Book Compass">
+        <dialog id="bibleCoordinateCompassModal" closedby="closerequest" aria-label="Tactile 66-Book Compass">
             <div class="modal-header">
                 <h3 class="modal-title" data-i18n="mostrador.step2.title">Compass &amp; Search</h3>
                 <button type="button" class="modal-close" id="btnCloseCompassModal" data-i18n-autonym="true"
@@ -683,25 +691,25 @@
                     aria-selected="false" tabindex="-1">🏛️ Realia y contexto</button>
             </div>
             <div id="studyStrataPanelsHost" data-study-subtab-panel="rosetta" hidden>
-                <div id="nsm65StratumCard"></div>
-                <details id="studyUbsAccordion" class="r9-stratum-accordion" hidden>
-                    <summary data-i18n="study.acc.ubs">⚖️ UBS 6 Bicanonical Traditions</summary>
-                    <div id="studyUbsComparatorHost"></div>
-                </details>
-                <details id="studyOnomasticonAccordion" class="r9-stratum-accordion" hidden>
-                    <summary data-i18n="study.acc.onomasticon">🧭 Onomasticon (3,657 Proper Names)</summary>
-                    <div id="studyOnomasticonExplorerHost"></div>
-                </details>
-                <section id="studyRealiaAccordion" class="r9-stratum-accordion" hidden>
-                    <h4 data-i18n="study.acc.realia">🏺 Biblical Culture, Objects &amp; Measures (1,800)</h4>
-                    <div id="realiaMetrologyStratumCard"></div>
-                </section>
                 <details id="studyTskFormulaicAccordion" class="r9-stratum-accordion">
                     <summary data-i18n="study.acc.tskFormulaic">🔗 Cross-Refs TSK &amp; OT↔NT Formulaic Parallels
                     </summary>
                     <div id="studyFormulaicParallelsHost"></div>
                     <div id="tskCrossRefsStratumCard"></div>
                 </details>
+                <div id="nsm65StratumCard"></div>
+                <section id="studyUbsAccordion" class="r9-stratum-accordion" hidden>
+                    <h4 data-i18n="study.acc.ubs">⚖️ UBS 6 Bicanonical Traditions</h4>
+                    <div id="studyUbsComparatorHost"></div>
+                </section>
+                <section id="studyOnomasticonAccordion" class="r9-stratum-accordion" hidden>
+                    <h4 data-i18n="study.acc.onomasticon">🧭 Onomasticon (3,657 Proper Names)</h4>
+                    <div id="studyOnomasticonExplorerHost"></div>
+                </section>
+                <section id="studyRealiaAccordion" class="r9-stratum-accordion" hidden>
+                    <h4 data-i18n="study.acc.realia">🏺 Biblical Culture, Objects &amp; Measures (1,800)</h4>
+                    <div id="realiaMetrologyStratumCard"></div>
+                </section>
             </div>
             <div id="bibleAnalyticalThermometerPanel" data-study-subtab-panel="calibrate" hidden></div>
             <details id="studyOrthographyAccordion" class="r9-stratum-accordion" data-study-subtab-panel="calibrate"
@@ -833,28 +841,36 @@
                     <option value="a3" data-i18n="dose.paper.a3">A3 (297×420 mm · Mural Sheet)</option>
                     <option value="folio" data-i18n="dose.paper.folio">Folio / Oficio (216×330 mm)</option>
                 </select>
-                <select id="kindleOrientationSelector" aria-label="Page Orientation">
-                    <option value="portrait" selected data-i18n="print.orient.portrait">↕️ Portrait</option>
-                    <option value="landscape" data-i18n="print.orient.landscape">↔️ Landscape (Center Fold)
-                    </option>
-                </select>
-                <select id="bibleFoliationModeSelect" aria-label="Foliation and Binding Mode">
-                    <option value="saddle_stitch" selected data-i18n="print.foliation.saddle">📘 Folded Booklet (9.2 mm
-                        spine)</option>
-                    <option value="single_sheet_20mm" data-i18n="print.foliation.loose">📄 Loose Sheets (20 mm margin)
-                    </option>
-                </select>
                 <label class="hig-toggle-row"><input type="checkbox" id="kindleDuplexToggle" class="hig-switch" checked>
                     <span id="kindleDuplexLabelText" data-i18n="dose.1.duplex_label">Double-sided printing
                         (duplex)</span></label>
                 <output id="kindleBudgetOutput" data-print-tool="layout">9.5pt · 2 col · Portrait · A4 (58
                     cpl)</output>
+                <button type="button" id="btnToggleImpositionAdvanced" class="uls-chip" aria-expanded="false"
+                    aria-controls="impositionAdvancedControlsWrap" data-i18n-autonym="true">⚙️ Orientación y
+                    cuadernillo</button>
+                <div id="impositionAdvancedControlsWrap" class="ek-stack ek-mt-xs" hidden>
+                    <select id="kindleOrientationSelector" aria-label="Page Orientation">
+                        <option value="portrait" selected data-i18n="print.orient.portrait">↕️ Portrait</option>
+                        <option value="landscape" data-i18n="print.orient.landscape">↔️ Landscape (Center Fold)
+                        </option>
+                    </select>
+                    <select id="bibleFoliationModeSelect" aria-label="Foliation and Binding Mode">
+                        <option value="saddle_stitch" selected data-i18n="print.foliation.saddle">📘 Folded Booklet (9.2 mm
+                            spine)</option>
+                        <option value="single_sheet_20mm" data-i18n="print.foliation.loose">📄 Loose Sheets (20 mm margin)
+                        </option>
+                    </select>
+                </div>
             </div>
             <div id="printTypologyBridgeHost" data-print-subtab-panel="imposition"></div>
-            <div id="printScriptTypographyHost" data-print-subtab-panel="imposition"></div>
-            <div id="printFontsVaultHost" data-print-subtab-panel="imposition"></div>
-            <div id="duplexAssistantPanel" data-print-subtab-panel="imposition"></div>
-            <div id="impositionBookletPreviewHost" data-print-subtab-panel="imposition" data-print-tool="imposition">
+            <div id="printImpositionAdvancedSection" data-print-subtab-panel="imposition">
+                <div id="impositionAdvancedPanelsHost" hidden>
+                    <div id="printScriptTypographyHost"></div>
+                    <div id="printFontsVaultHost"></div>
+                    <div id="duplexAssistantPanel"></div>
+                    <div id="impositionBookletPreviewHost" data-print-tool="imposition"></div>
+                </div>
             </div>
             <section id="photocopyResilienceUnifiedSection" class="photocopy-unified-card ek-card ek-mt-sm"
                 data-print-subtab-panel="stationery">
@@ -907,19 +923,19 @@
                 <button type="button" id="btnShareQuine" class="uls-chip"
                     data-i18n="mostrador.offline.save_cta">Export portable HTML copy (USB / Bluetooth)</button>
             </div>
-            <section id="shareOfflinePacksDetails" class="r9-stratum-accordion">
-                <strong class="ek-title-sm" data-i18n="share.packs.details_title">📦 Paquetes offline y copia
-                    USB/Bluetooth</strong>
+            <details id="shareOfflinePacksDetails" class="r9-stratum-accordion">
+                <summary class="ek-title-sm" data-i18n="share.packs.details_title">📦 Paquetes offline y copia
+                    USB/Bluetooth</summary>
                 <div id="offlinePacksCatalogPanel"></div>
-            </section>
-            <section id="shareFontVaultDetails" class="r9-stratum-accordion">
-                <strong class="ek-title-sm" data-i18n="share.fonts.details_title">🔤 Fuentes tipográficas sin conexión
-                    (34 fuentes)</strong>
+            </details>
+            <details id="shareFontVaultDetails" class="r9-stratum-accordion">
+                <summary class="ek-title-sm" data-i18n="share.fonts.details_title">🔤 Fuentes tipográficas sin conexión
+                    (34 fuentes)</summary>
                 <div id="editorialFontPackVaultPanel"></div>
-            </section>
+            </details>
         </section>
     </section>
-    <dialog id="previewModal">
+    <dialog id="previewModal" closedby="closerequest">
         <div class="modal-header">
             <h3 class="modal-title" id="previewModalTitle" data-i18n="felices.previewModalTitle">Muestra de Láminas para
                 Colorear</h3>
@@ -948,7 +964,7 @@
                 data-i18n="felices.closeBtn">Cerrar</button>
         </div>
     </dialog>
-    <dialog id="plateModal">
+    <dialog id="plateModal" closedby="closerequest">
         <div class="modal-header">
             <h3 class="modal-title" id="plateModalTitle" data-i18n="felices.plateModalTitle">Vista Previa en Alta
                 Resolución</h3>
@@ -974,7 +990,7 @@
             <a id="linkOpenPdfPortalFooter" class="uls-chip footer-about-btn" href="pdf/">📄 PDFs (262)</a>
         </div>
     </footer>
-    <dialog id="authenticityAuditDialog" role="dialog" aria-modal="true" aria-label="Certificado Editorial, Guías y Verificación">
+    <dialog id="authenticityAuditDialog" closedby="closerequest" role="dialog" aria-modal="true" aria-label="Certificado Editorial, Guías y Verificación">
         <div class="modal-header">
             <h3 class="modal-title" id="authenticityAuditDialogTitle" data-i18n="share.auth.unifiedTitle">Certificado Editorial, Guías y Verificación</h3>
             <button type="button" class="modal-close" id="btnCloseAuthenticityAuditDialog" data-i18n-autonym="true" aria-label="Cerrar">✕</button>
@@ -1002,7 +1018,7 @@
             </section>
         </div>
     </dialog>
-    <dialog id="supportContactDialog" aria-label="Report an Issue or Feedback">
+    <dialog id="supportContactDialog" closedby="closerequest" aria-label="Report an Issue or Feedback">
         <div class="modal-header">
             <h3 class="modal-title" id="supportContactTitle" data-i18n="support.dialog_title">Report an Issue or
                 Feedback</h3>

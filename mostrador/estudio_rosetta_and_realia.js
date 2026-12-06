@@ -660,7 +660,8 @@ export function renderPhilologyRosettaResultsRowsHtml({
 } = {}) {
   const cleanCat = String(category || "all").trim().toLowerCase();
   const cleanQuery = String(query || "").trim();
-  const results = searchPhilologyRosettaIndex(cleanQuery, cleanCat, 12, rosettaIndex, activeRef);
+  const rosettaCap = cleanQuery ? 12 : 1;
+  const results = searchPhilologyRosettaIndex(cleanQuery, cleanCat, rosettaCap, rosettaIndex, activeRef);
   return results
     .map(
       (item) =>
@@ -682,7 +683,8 @@ export function renderPhilologyRosettaExplorerHtml({
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const cleanCat = String(category || "all").trim().toLowerCase();
   const cleanQuery = String(query || "").trim();
-  const results = searchPhilologyRosettaIndex(cleanQuery, cleanCat, 12, rosettaIndex, activeRef);
+  const rosettaCap = cleanQuery ? 12 : 1;
+  const results = searchPhilologyRosettaIndex(cleanQuery, cleanCat, rosettaCap, rosettaIndex, activeRef);
   const catPairs = [
     ["all", "All manuscript & reading notes", "Todas las notas y variantes textuales"],
     ["roots", "1. Semitic consonantal roots", "1. Raíces consonánticas semíticas"],

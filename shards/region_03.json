@@ -1,1 +1,2092 @@
-{"macro_region_id":3,"region_name_es":"Europa Occidental y Mediterráneo","total_languages":163,"subclades_covered":33,"featured_languages":[["aae","Arbëreshë Albanian","Arbëreshë Albanian (aae)","Calabria,Sicily"],["aat","Arvanitika Albanian","Arvanitika Albanian (aat)","Attica,Boeotia"],["act","Achterhoeks","Achterhoeks (act)","Gelderland,Overijssel"],["acy","Cypriot Arabic","Cypriot Arabic (acy)","Regional_EU"],["ajt","Judeo-Tunisian Arabic","Judeo-Tunisian Arabic (ajt)","Regional_EU"],["aln","Gheg Albanian","Gheg Albanian (aln)","Regional_EU"],["als","Tosk Albanian","Tosk Albanian (als)","Regional_EU"],["arg","Aragonese","Aragonese (arg)","Regional_EU"],["asq","Austrian Sign Language","Austrian Sign Language (asq)","Regional_EU"],["ast","Asturian","Asturian (ast)","Regional_EU"],["bar","Bavarian","Bavarian (bar)","Regional_EU"],["bfi","British Sign Language","British Sign Language (bfi)","Regional_EU"],["bre","Breton","Breton (bre)","Regional_EU"],["cat","Catalan","Catalan (cat)","Regional_EU"],["ces","Czech","Czech (ces)","Regional_EU"],["cim","Cimbrian","Cimbrian (cim)","Regional_EU"],["cor","Cornish","Cornish (cor)","Regional_EU"],["cos","Corsican","Corsican (cos)","Regional_EU"],["csc","Catalan Sign Language","Catalan Sign Language (csc)","Regional_EU"],["dan","Danish","Danish (dan)","Regional_EU"],["deu","German","Deutsch","Bayern,NRW"],["drc","Minderico","Minderico (drc)","Regional_EU"],["drt","Drents","Drents (drt)","Regional_EU"],["dsb","Lower Sorbian","Lower Sorbian (dsb)","Regional_EU"],["dse","Dutch Sign Language","Dutch Sign Language (dse)","Regional_EU"],["dsl","Danish Sign Language","Danish Sign Language (dsl)","Regional_EU"],["egl","Emilian","Emilian (egl)","Regional_EU"],["ell","Greek","Ελληνικά","Attica,Thessaloniki"],["eml","Emiliano-Romagnolo","Emiliano-Romagnolo (eml)","Regional_EU"],["emx","Erromintxela","Erromintxela (emx)","Regional_EU"],["enm","Middle English","Middle English (enm)","Regional_EU"],["ett","Etruscan","Etruscan (ett)","Regional_EU"],["eus","Basque","Euskara","Euskadi,Navarra"],["ext","Extremaduran","Extremaduran (ext)","Regional_EU"],["fao","Faroese","Faroese (fao)","Regional_EU"],["fax","Fala","Fala (fax)","Regional_EU"],["fit","Tornedalen Finnish","Tornedalen Finnish (fit)","Regional_EU"],["fkv","Kven Finnish","Kven Finnish (fkv)","Regional_EU"],["fra","Francés","Français","Kinshasa,Katanga,Kivu"],["frk","Old Frankish","Old Frankish (frk)","Regional_EU"],["fro","Old French (842-ca. 1400)","Old French (842-ca. 1400) (fro)","Regional_EU"],["frp","Arpitan","Arpitan (frp)","Regional_EU"],["frr","Northern Frisian","Northern Frisian (frr)","Regional_EU"],["frs","Eastern Frisian","Eastern Frisian (frs)","Regional_EU"],["fry","Western Frisian","Western Frisian (fry)","Regional_EU"],["fse","Finnish Sign Language","Finnish Sign Language (fse)","Regional_EU"],["fsl","French Sign Language","French Sign Language (fsl)","Regional_EU"],["fss","Finland-Swedish Sign Language","Finland-Swedish Sign Language (fss)","Regional_EU"],["fur","Friulian","Friulian (fur)","Regional_EU"],["gla","Scottish Gaelic","Scottish Gaelic (gla)","Regional_EU"],["gle","Irish","Irish (gle)","Regional_EU"],["glg","Galician","Galician (glg)","Regional_EU"],["glv","Manx","Manx (glv)","Regional_EU"],["gos","Gronings","Gronings (gos)","Regional_EU"],["gsg","German Sign Language","German Sign Language (gsg)","Regional_EU"],["gss","Greek Sign Language","Greek Sign Language (gss)","Regional_EU"],["gsw","Swiss German","Swiss German (gsw)","Regional_EU"],["hrv","Croatian","Croatian (hrv)","Regional_EU"],["hsb","Upper Sorbian","Upper Sorbian (hsb)","Regional_EU"],["hun","Hungarian","Hungarian (hun)","Regional_EU"],["icl","Icelandic Sign Language","Icelandic Sign Language (icl)","Regional_EU"],["ils","International Sign","International Sign (ils)","Regional_EU"],["ise","Italian Sign Language","Italian Sign Language (ise)","Regional_EU"],["isg","Irish Sign Language","Irish Sign Language (isg)","Regional_EU"],["isl","Icelandic","Icelandic (isl)","Regional_EU"],["ita","Italiano","Italiano","Lombardia,Lazio"],["itk","Judeo-Italian","Judeo-Italian (itk)","Regional_EU"],["kal","Kalaallisut","Kalaallisut (kal)","Regional_EU"],["krl","Karelian","Karelian (krl)","Regional_EU"],["ksh","Kölsch","Kölsch (ksh)","Regional_EU"],["lad","Ladino","Ladino (lad)","Regional_EU"],["lij","Ligurian","Ligurian (lij)","Regional_EU"],["lim","Limburgan","Limburgan (lim)","Regional_EU"],["lld","Ladin","Ladin (lld)","Regional_EU"],["lmo","Lombard","Lombard (lmo)","Regional_EU"],["ltz","Luxembourgish","Luxembourgish (ltz)","Regional_EU"],["mdl","Maltese Sign Language","Maltese Sign Language (mdl)","Regional_EU"],["mhn","Mócheno","Mócheno (mhn)","Regional_EU"],["mkd","Macedonian","Macedonian (mkd)","Regional_EU"],["mlt","Maltese","Maltese (mlt)","Regional_EU"],["mwl","Mirandese","Mirandese (mwl)","Regional_EU"],["mzg","Monastic Sign Language","Monastic Sign Language (mzg)","Regional_EU"],["nap","Neapolitan","Neapolitan (nap)","Regional_EU"],["nds","Low German","Low German (nds)","Regional_EU"],["nld","Dutch","Dutch (nld)","Regional_EU"],["nno","Norwegian Nynorsk","Norwegian Nynorsk (nno)","Regional_EU"],["nob","Norwegian Bokmål","Norwegian Bokmål (nob)","Regional_EU"],["nor","Norwegian","Norwegian (nor)","Regional_EU"],["nrf","Jèrriais","Jèrriais (nrf)","Regional_EU"],["nsl","Norwegian Sign Language","Norwegian Sign Language (nsl)","Regional_EU"],["oci","Occitan (post 1500)","Occitan (post 1500) (oci)","Regional_EU"],["olo","Livvi","Livvi (olo)","Regional_EU"],["ovd","Elfdalian","Elfdalian (ovd)","Regional_EU"],["pcd","Picard","Picard (pcd)","Regional_EU"],["pfl","Pfaelzisch","Pfaelzisch (pfl)","Regional_EU"],["pld","Polari","Polari (pld)","Regional_EU"],["psr","Portuguese Sign Language","Portuguese Sign Language (psr)","Regional_EU"],["quq","Quinqui","Quinqui (quq)","Regional_EU"],["rge","Romano-Greek","Romano-Greek (rge)","Regional_EU"],["rgn","Romagnol","Romagnol (rgn)","Regional_EU"],["rmc","Carpathian Romani","Carpathian Romani (rmc)","Regional_EU"],["rmf","Kalo Finnish Romani","Kalo Finnish Romani (rmf)","Regional_EU"],["rmg","Traveller Norwegian","Traveller Norwegian (rmg)","Regional_EU"],["rmn","Balkan Romani","Balkan Romani (rmn)","Regional_EU"],["rmo","Sinte Romani","Sinte Romani (rmo)","Regional_EU"],["rmq","Caló","Caló (rmq)","Regional_EU"],["rmu","Tavringer Romani","Tavringer Romani (rmu)","Regional_EU"],["rmw","Welsh Romani","Welsh Romani (rmw)","Regional_EU"],["rmy","Vlax Romani","Vlax Romani (rmy)","Regional_EU"],["roh","Romansh","Romansh (roh)","Regional_EU"],["rup","Macedo-Romanian","Macedo-Romanian (rup)","Regional_EU"],["ruq","Megleno Romanian","Megleno Romanian (ruq)","Regional_EU"],["scn","Sicilian","Sicilian (scn)","Regional_EU"],["sco","Scots","Scots (sco)","Regional_EU"],["sdc","Sassarese Sardinian","Sassarese Sardinian (sdc)","Regional_EU"],["sdn","Gallurese Sardinian","Gallurese Sardinian (sdn)","Regional_EU"],["sdz","Sallands","Sallands (sdz)","Regional_EU"],["sfb","Langue des signes de Belgique Francophone","Langue des signes de Belgique Francophone (sfb)","Regional_EU"],["sgg","Swiss-German Sign Language","Swiss-German Sign Language (sgg)","Regional_EU"],["sje","Pite Sami","Pite Sami (sje)","Regional_EU"],["sju","Ume Sami","Ume Sami (sju)","Regional_EU"],["slf","Swiss-Italian Sign Language","Swiss-Italian Sign Language (slf)","Regional_EU"],["slk","Slovak","Slovak (slk)","Regional_EU"],["slv","Slovenian","Slovenian (slv)","Regional_EU"],["sma","Southern Sami","Southern Sami (sma)","Regional_EU"],["sme","Northern Sami","Northern Sami (sme)","Regional_EU"],["smj","Lule Sami","Lule Sami (smj)","Regional_EU"],["smn","Inari Sami","Inari Sami (smn)","Regional_EU"],["sms","Skolt Sami","Skolt Sami (sms)","Regional_EU"],["sqi","Albanian","Albanian (sqi)","Regional_EU"],["sqk","Albanian Sign Language","Albanian Sign Language (sqk)","Regional_EU"],["src","Logudorese Sardinian","Logudorese Sardinian (src)","Regional_EU"],["srd","Sardinian","Sardinian (srd)","Regional_EU"],["srn","Sranan Tongo","Sranan Tongo (srn)","Regional_EU"],["sro","Campidanese Sardinian","Campidanese Sardinian (sro)","Regional_EU"],["srp","Serbian","Serbian (srp)","Regional_EU"],["ssp","Spanish Sign Language","Spanish Sign Language (ssp)","Regional_EU"],["ssr","Swiss-French Sign Language","Swiss-French Sign Language (ssr)","Regional_EU"],["sth","Shelta","Shelta (sth)","Regional_EU"],["stl","Stellingwerfs","Stellingwerfs (stl)","Regional_EU"],["stq","Saterfriesisch","Saterfriesisch (stq)","Regional_EU"],["svm","Slavomolisano","Slavomolisano (svm)","Regional_EU"],["swb","Maore Comorian","Maore Comorian (swb)","Regional_EU"],["swe","Swedish","Swedish (swe)","Regional_EU"],["swg","Swabian","Swabian (swg)","Regional_EU"],["swl","Swedish Sign Language","Swedish Sign Language (swl)","Regional_EU"],["sxu","Upper Saxon","Upper Saxon (sxu)","Regional_EU"],["tsd","Tsakonian","Tsakonian (tsd)","Regional_EU"],["twd","Twents","Twents (twd)","Regional_EU"],["vel","Veluws","Veluws (vel)","Regional_EU"],["vgt","Vlaamse Gebarentaal","Vlaamse Gebarentaal (vgt)","Regional_EU"],["vls","Vlaams","Vlaams (vls)","Regional_EU"],["vmf","Mainfränkisch","Mainfränkisch (vmf)","Regional_EU"],["vsv","Valencian Sign Language","Valencian Sign Language (vsv)","Regional_EU"],["wae","Walser","Walser (wae)","Regional_EU"],["wep","Westphalien","Westphalien (wep)","Regional_EU"],["wln","Walloon","Walloon (wln)","Regional_EU"],["wls","Wallisian","Wallisian (wls)","Regional_EU"],["yec","Yeniche","Yeniche (yec)","Regional_EU"],["yej","Yevanic","Yevanic (yej)","Regional_EU"],["yhd","Judeo-Iraqi Arabic","Judeo-Iraqi Arabic (yhd)","Regional_EU"],["yih","Western Yiddish","Western Yiddish (yih)","Regional_EU"],["zea","Zeeuws","Zeeuws (zea)","Regional_EU"]],"alt_names":{"aae":["Calabrian Albanian","Campo Marino Albanian","Central Mountain Albanian","Molise Albanian","Sicilian Albanian","Arbëreshë","Albanian, Arbëreshë","알바니아어, 아르베레쉬어","Албанский, Арбереше"],"aln":["Geg","Gegnisht-Shqyp","Gheg","Guegue","Shopni","Shqip","Shqyp","Albanian, Kosovar","알바니아어, 게그","Албанский, Гег"],"als":["Cham Tosk","Lab Tosk","Northern Tosk","Labërisht","Çam","Arnaut","Shkip","Skchip","Zhgabe","Arvanitika","Camerija","알바니아어","Aлбанский"],"ast":["Central Asturian","Eastern Asturian","Leonese","Montañes","Pasiegan","Western Asturian","Bable","Lleones","Pasiego","Pasiegu","Astur-Leonese","Asturian-Leonese","Asturianu","Asturleonese","West Asturian","아스투리아스","Астурийский"],"bfi":["BSL","영국 수화","Британский язык жестов"],"bre":["Gwenedeg","Kerneveg","Leoneg","Tregerieg","Cornouaillais","Leonais","Tregorrois","Vannetais","Berton","Brezhoneg","브르타뉴어","бретонский"],"cat":["Catalan-Valencian-Balear","Català","Balearic","Catalan-Rousillonese","Central Catalan","Northwestern Catalan","Valencian","Aiguavivan","Balear","Eastern Aragonese","Eivissenc","Insular Catalan","Lleidatà","Mallorqui","Menorqui","Menorquin","Northern Catalan","Pallarese","Ribagorçan","Valenciano","Valencià","Catalonian","Alghero","Algherese","Algherese Catalan","Formenterenc","Catalan - Valencian - Balear","카탈루냐어 - 발렌시아 - 발레아레스어","Каталанский - Валенсийский - Балеарский"],"ces":["Bohemian","Cestina","Central Bohemian","Czecho-Moravian","Hanak","Lach","Northeast Bohemian","Southwest Bohemian","Yalach","Český jazyk","Češki","Cehă","Texas Czech","체코어","чешский"],"cor":["Curnoack","Kernewek","Kernowek","콘월 말","Корнуолл"],"cos":["Northern Corsican","Sartenais","Venaco","Vico-Ajaccio","Bastia","Cape Cors","Corse","Corsi","Corso","Corsu","코르시카","корсиканец"],"csc":["Catalonian Sign Language","LSC","Lengua de Señas Catalana","Lengua de Signos Catalana","Llengua de Signes Catalana","카탈루냐어 수화","Каталонский язык жестов"],"dan":["Southern Jutish","Sønderjysk","Dansk","Dänisch","Bornholmsk","Island Danish","Jutlandic","Bornholmian","Eastern Danish","Insular Danish","Jutish","Jutlandish","Jysk","Western Danish","Rigsdansk","덴마크어","датский"],"deu":["German, Standard","독일어, 표준","Немецкий, Стандартный"],"dse":["Lenguaje de señas de los Países Bajos","Linguagem de Sinais dos Países Baixos","Langue des signes des Pays-Bas","Nederlandse Gebarentaal","Gebärdensprache der Niederlande","荷兰手语","네덜란드 수화","Язык жестов Нидерландов","لغة الإشارة الهولندية"],"dsl":["Lengua de señas danesa","Linguagem de Sinais Dinamarquesa","Langue des signes danoise","Deense gebarentaal","Dänische Gebärdensprache","덴마크어 수화","Датский язык жестов","لغة الإشارة الدنماركية"],"ell":["Northern Estonian","Cypriot Greek","Dimotiki","Katharevousa","Saracatsan","Grec","Greco","Neo-Hellenic","Romaic","Görög","Aspromonte","Salento","Griko","Katoitaliótika","Greacă","Yunan","Mariupol Greek","Crimeo-Rumeic","Tavro-Rumeic","Hretsʹkyy","Urum","그리스어","греческий"],"eus":["Alavan","Eastern Navarrese","Middle Basque","South High Navarrese","Western Basque","Alto Navarro Meridional","Arabar euskalkia","Biscayan","Ekialdeko nafarrera","Gipuzkera","Gipuzkoan","Guipuzcoan","Guipuzcoano","Hegoaldeko goi nafarrera","High Navarrese","Mendebaldeko euskalkia","Roncalese","Upper Navarran","Vizcaino","Euska","Euskera","Euskerie","Navarrese-Labourtan","Souletin","Bajo Navarro Occidental","Bajo Navarro Oriental","Benaffarera","Eastern Low Navarrese","Labourdin","Lapurdiera","Nafar-lapurtera","Navarro-Labourdin","Souletino","Suberoan","Suletino","Western Low Navarrese","Xiberoera","Zuberera","Zuberoera","유스카라","Эускара"],"fao":["Suthuroy","Faeroese","Føroyskt","페로어","фарерский"],"fra":["Fransen","Französisch","프랑스어","Французский"],"frr":["Ferring","Helgoland","Mooringer","Sölreng","Fohr-Amrum","Mainland Frisian","Mooringa","Sylt","Frasch","Freesch","Freesk","Friisk","Fräisch","Nordfriesisch","Frisian, Northern","프리지아어, 북부","Фризская, Северная"],"fry":["Fries, Westlauwers Fries","Klaaifrysk","Súdhoeksk","Wâldfrysk","Frysk","Westlauwers Fries","프리시안","фризский"],"fse":["Lenguaje de señas finlandés","Língua de Sinais Finlandesa","Langue des signes finlandaise","Finse gebarentaal","Finnische Gebärdensprache","芬兰手语","핀란드 수화","Финский язык жестов","لغة الإشارة الفنلندية"],"fsl":["Marseille Sign Language","Southern French Sign Language","LSF","Langue des signes française","Lenguaje de señas francés","Língua de Sinais Francesa","Franse gebarentaal","Französische Gebärdensprache","法国手语","프랑스어 수화","Французский язык жестов","لغة الإشارة الفرنسية"],"fur":["Carnico","East Central Friulian","Western Friulian","Frioulan","Frioulian","Friulano","Furlan","Marilenghe","Priulian","프리울리안","Фриульский"],"gla":["Canadian Gaelic","Gàidhlig","Gàidhlig na h-Alba","Gaelic","Gàidhlig Albannach","Scots Gaelic","Gaelic, Scottish","게일어, 스코틀랜드어","гэльский, шотландский"],"gle":["Erse","Gaeilge","Gaelic Irish","Irish Gaelic","Connacht","Donegal","Munster-Leinster","Northern Irish","Southern Irish","Ulster","Western Irish","Gaelic, Irish","게일어, 아일랜드어","гэльский, ирландский"],"glg":["Galego","Gallego","Guadramilese","Rionorese","Guadramilês","Rionorês","갈리시아어","галисийский"],"gsg":["Lengua de señas alemana","Linguagem de Sinais Alemã","Langue des signes allemande","Duitse gebarentaal","Deutsche Gebärdensprache","德国手语","독일 수화","Немецкий язык жестов","لغة الإشارة الألمانية"],"gsw":["German, Swiss","Alsacien","Alsatian","Alemanic","Alemannic","Alemannisch","Schweizerdeutsch","Schwiizertüütsch","Schwizerdütsch","Schwizertitsch","Schwizertitsch Mundart","Schwytzertuetsch","Schwyzerdütsch","Schwyzerdütschi Sprooch","Upper Alemannic"],"hrv":["Burgenland Croatian","Hrvatski","Serbo-Croatian","Serbian","Chakavski","Kaykavski","Shtokavski","Ijekavski","크로아티아어","хорватский"],"hun":["Magyar","Oberwart","Ungarisch","Madžarski","Central Transdanubian","Northeastern Hungarian","Palóc","Southern Great Plains","Southern Transdanubian","Tisza–Körös","Western Transdanubian","Csángó","Mezoségi","Székely","Maghiar","Mađarski","Maďarský","Uhorsʹkyy","헝가리어","венгерский"],"isl":["Íslenska","아이슬란드어","исландский"],"ita":["Italienisch","Italien","Talijanski","Abruzzese","Central Marchigiano","Cicolano-Reatino-Aquilano","Laziale","Molisano","Pugliese","Tuscan","Umbrian","Salentino","Italiană","Italijanski","Talyaaniga","Italian","이탈리아어","итальянский"],"kal":["Greenlandic","Greenlandic Kalaallisut","Grønlandsk","Inuktitut","East Greenlandic","Thule Inuit","West Greenlandic","Avanersuarmiutut","North Greenlandic","Polar Inuit","Tunumiit oraasiat","Polar Eskimo","Greenlandic Inuktitut","Kalaallisut (Greenlandic)","칼라알리수트(그린란드어)","Калааллисут (гренландский)"],"krl":["Norgorod","Northern Karelian","Southern Karelian","Tver","Kalinin","Karelian Proper","Karely","Novgorod","Karel","Karel'skiy Jazyk","Severno-Karel'skij","Sobstvenno-Karel'skij-Jazyk","노스 카렐리안","Северо-Карельский"],"lim":["Limberger","Limbourgeois","Limburgian","Limburgic","Limburgs","Limburgs Plat","Lèmburgs","Plat","Limburgisch","림뷔르흐어","Лимбургский"],"ltz":["Areler","Letzburgisch","Luxembourgeois","Eechternoacher","Kliärrwer","Veiner","Luxemburgian","Lëtzebuergesch","Moselle Franconian","Minetter","Miseler","Frankish","Platt","Stater","Weelzer","Luxemburgish","룩셈부르크","Люксембургский"],"mkd":["Republic of Macedonia","Macedonian Slavic","Slavic","Northern Macedonian","Southeastern Macedonian","Western Macedonian","마케도니아어","македонский"],"mlt":["Gozo","Port Maltese","Rural Central Maltese","Rural East Maltese","Rural West Maltese","Standard Maltese","Zurrieq","Malti","몰티즈","мальтийский"],"mwl":["Mirandese Central","Mirandés Meridional","Mirandés Setentrional","Miranadese Normal","Mirandés Raiano","Mirandés Sendinês","Sendinês","Mirandés","미란디즈","Мирандезе"],"nds":["Pomerano","Pommersch","Eastphalian","Holsteinisch","Mark-Brandenburg","Mecklenburg-Anterior Pomerania","Northern Low Saxon","Sleswickian","Westphalian","East Prussian","Holsatian","Maerkisch-Brandenburgisch","Margravian","Mecklenburgisch-Vorpommersch","Märkisch-Brandenburgisch","North Low Saxon","Ostfaelisch","Ostfälisch","Pomeranian","Nedderdütsch","Neddersassisch","Nedersaksisch","Niederdeutsch","Niedersächsisch","Plattdeutsch","Plattdüütsch","Pomeranian, Brazilian"],"nld":["Hollands, Nederlands","Nederlands","Antwerps","Brabants","Oost-Vlaams","Flemish","Vlaams","Noord Hollands","Westfries","네덜란드어","Голландский"],"nob":["Norway","노르웨이","Норвегия"],"nor":["Norsk","Norwegian, Bokmal","노르웨이어, 복말","Норвежский, Бокмаль"],"nrf":["Augeron","Cauchois","Cotentinais","Normand","Normaund","Serquiais","Dgernesiais","Guernsey French","Jersey French","Jersey Norman","Guernésiais","게르네시아","Гернесий"],"nsl":["Norsk Tegnspråk [NTS]","Lengua de señas noruega","Língua de Sinais Norueguesa","Langue des signes norvégienne","Noorse gebarentaal","Norwegische Gebärdensprache","挪威手语","노르웨이 수화","Норвежский жестовый язык","لغة الإشارة النرويجية"],"oci":["Occitani","Occitan","옥시탄","окситанский"],"olo":["Aunus","Livvikovian","Livvin kieli","Olonets","Olonetsian","Karel","Karelian","Livvikovskij Jazyk","Southern Olonetsian","리비","Ливви"],"rmc":["Roman","Romani, East Slovak","Burgenland Romani","Central Romani","East Slovak Romani","Moravian Romani","West Slovak Romani","Bashaldo","Hungarian-Slovak Romani","Karpacki Roma","Romungro","Gurvari","Vend Romani","Veršend Romani","Bergitka","South Polish Romani","Galician","Transylvanian","Prekmurski Romani","Servika Romani","Romanes","Sárvika Romá","Ungrike Romá","로마니, 카르파티아","Романи, Карпаты"],"rmn":["Arli","Drindari","Dzambazi","East Bulgarian Romani","Greek Romani","Ironworker Romani","Khorakhani","Paspatian","Pazardžik Kalajdži","Tinners Romani","Chalgijis","Erli","Kitajis","Sofia Erli","Gypsy","Pyrgos","Romancilikanes","Sepečides Romani","Serres","Arlije","Sepeči","Romano","Zargari Romani","Romani ćhib","Ursári","Usari","Bugurdži Romani","Prilep","Arabadži","Kovački","Rabadži","Prizren","Kosovan Arli","Kosovan Romani","Roma","Romani","Rumelian Romani","Crimean Romani","Kyrymitika Roma","Romani, Balkan","로마니, 발칸","Цыганский, Балканский"],"rmo":["Romani, Sinte","Manuš","Romanes","Sinte","Sinti","Sintitikes","Lallere","Tsigane","Eftawagaria","Estracharia","Gadschkene","Kranaria","Krantiki","Praistiki","Sinto-Manush","Zigeuner","Manouche","Manuche","Manush","Piedmont Sintí","Slovenian-Croatian","Venetian Sinti","Piedmontese Sinti","Abbruzzesi","Serbian Romani","Slovenian-Croatian Romani","Sasítka Romá","로마니, 신티","Романи, Синти"],"rmq":["Brazilian Calão","Chibi","Gitano","Iberian Romani","Catalonian Caló","Portuguese Calão","Spanish Caló","Calão","Lusitano-Romani","Caló Romani","Hispanoromani","Romanó","Chibi, Setentrional","치비, 세텐트리셔널","Чиби, Сетентриаль"],"rmy":["Gurbet","North Albanian","South Albanian","Fieri","Korça","Romani Vlax","Rom","Austrian Lovari","Kalderash","Serbo-Bosnian","Southern Vlax","Machvano","Machwaya","Danubian","Gurbéti","Gypsy","Tsigene","Vlax","Ihtiman","Filipidzía","Grekurja","Kalpazea","Lovari","Xandurja","Greco","Romanés","Tsingani","Cerhari","Hungarian Lovari","Beás","Cigány","Roma","Italian Xoraxane","Italian Kalderash","Das","Džambazi","Mexican Vlax","Norwegian Lovari","Polish Lovari","Churari","Eastern Vlax Romani","Gabor","Ghagar","Sedentar Romani","Sedentary Bulgarian","Ukraine-Moldavia","Vallachian","Zagundzi","Bisa","Churarícko","Coppersmith","Kalderari","Kelderash","Kelderashícko","Lovarícko","Machvanmcko","Sievemakers","Romanese","Romani","Vlax Romany","Gurbetsky","Serbian Kalderash","Central Vlax Romani","Crimean Romani","Chokeshi Lovari","Russian Kalderash","Arli","Taikon Kalderash","Slovak Bougesti","Kaldarári","Ukrainian Vlax","Romani de Vlach","로마니, 블라흐","Романи, Влах"],"roh":["Rumantsch","Rhaeto-Romance","Rheto-Romance","Romanche","Romansch","로만슈어","ретороманский"],"rup":["Aromanian","Armani","Armina","Armini","Aromunian","Arumanisht","Arumenian","Arumun","Macedo Romanian","Macedo-Rumanian","Vlach","Macedo","Romanian","Vlav","Macedo Romania","Arumanian","아루마니안","румынский"],"scn":["Central Metafonetica","Eastern Nonmetafonetica","Isole Eolie","Messinese","Pantesco","Southeast Metafonetica","Southern Calabro","Western Sicilian","Central-Western Agrigentino","Palermo","Trapani","Calabro-Sicilian","Sicilianu","Siculu","시칠리아","сицилийский"],"sco":["Doric","Lallans","Ulster","Braid Scots","Scotch","Ulster-Scots","스코틀랜드","шотландцы"],"slk":["Slovenčina","Slovenský Jazyk","Slovakian","슬로바키아어","Cловацкий"],"slv":["Slovene","Slovenščina","Slovenski jezik","Prekmurski","Cividale","Primorski","Resia","Lower Carniola","Stajerski","Upper Carniola","슬로베니아어","Cловенский"],"sme":["Davvisámegiella, Sámegiella","North Sámi","Northern Saami","Saami","Same","Samic"],"smn":["Aanaar Saami Anarâškielâ","Anar","Saam","Saame","Samic","Sámi"],"sms":["Kolta","Koltta","Lopar","Russian Lapp","Saame","Same","Skolt Lappish","Notozer","Yokan","Saam","Saami","Skolt","Saami, Skolt","사미, 스콜트","Саамы, скольт"],"sqi":["알바니아어","Aлбанский"],"src":["Barbaricino","Northern Logudorese","Nuorese","Southwestern Logudorese","Central Sardinian","Logudorese","Sard","Sardarese","Sardinian, Logudorese","사르디니아 어, 로구도레즈어","Cардинский, логудорский"],"srn":["Surinaams","Suriname Creole English","Surinamese","Taki-Taki","스라난","Сранан"],"srp":["Serbo-Croatian","Montenegrin","Shtokavski","Torlakian","Stokavian","세르비아어","српски‎"],"ssp":["LSE","Lengua de Señas Española","Lengua de Signos Española","Mímica","Linguagem de Sinais Espanhola","Langue des signes espagnole","Spaanse gebarentaal","Spanische Gebärdensprache","西班牙手语","스페인어 수화","Испанский язык жестов","لغة الإشارة الإسبانية"],"swb":["Comorian, Maore","Comores Swahili","Comorian","Comoro","Komoro","Maore","Shimaore","시모어","Симаоре"],"swe":["Åland Islands Swedish","Sverige","Southwest Finland Swedish","Standard Swedish","Uusimaa Swedish","Österbotten","Nyland Swedish","Ostrobothnian","Ruotsi","Svenska","Dalecarlian","Eastern Swedish","Elfdalian","Gutniska","Jamska","Northern Swedish","Southern Swedish","Svea","Estonian Swedish","Finland Swedish","Gotlandic","Gutamal","Gutnic","Norrland","Scanian","Skåne","Skånska","Älvdalska","Övdalian","Övdalsk","스웨덴어","Шведский"],"swl":["Lenguaje de señas sueco","Linguagem de Sinais Sueca","Langue des signes suédoise","Zweedse gebarentaal","Schwedische Gebärdensprache","瑞典手语","스웨덴 수화","Шведский язык жестов","لغة الإشارة السويدية"],"wls":["East Uvean","Uvean","Wallisien","East Uvea","월리스의","Уоллисианский"],"zea":["Zeaws","Axels","Bevelands","Duvelands","Flakkees","Fluplands","Goerees","Kezands","Schouws","Walchers","Zeelandic","제우스","Зеувс"]}}
+{
+  "macro_region_id": 3,
+  "region_name_es": "Europa Occidental y Mediterráneo",
+  "total_languages": 163,
+  "subclades_covered": 33,
+  "featured_languages": [
+    [
+      "aae",
+      "Arbëreshë Albanian",
+      "Arbëreshë Albanian (aae)",
+      "Calabria,Sicily"
+    ],
+    [
+      "aat",
+      "Arvanitika Albanian",
+      "Arvanitika Albanian (aat)",
+      "Attica,Boeotia"
+    ],
+    [
+      "act",
+      "Achterhoeks",
+      "Achterhoeks (act)",
+      "Gelderland,Overijssel"
+    ],
+    [
+      "acy",
+      "Cypriot Arabic",
+      "Cypriot Arabic (acy)",
+      "Regional_EU"
+    ],
+    [
+      "ajt",
+      "Judeo-Tunisian Arabic",
+      "Judeo-Tunisian Arabic (ajt)",
+      "Regional_EU"
+    ],
+    [
+      "aln",
+      "Gheg Albanian",
+      "Gheg Albanian (aln)",
+      "Regional_EU"
+    ],
+    [
+      "als",
+      "Tosk Albanian",
+      "Tosk Albanian (als)",
+      "Regional_EU"
+    ],
+    [
+      "arg",
+      "Aragonese",
+      "Aragonese (arg)",
+      "Regional_EU"
+    ],
+    [
+      "asq",
+      "Austrian Sign Language",
+      "Austrian Sign Language (asq)",
+      "Regional_EU"
+    ],
+    [
+      "ast",
+      "Asturian",
+      "Asturian (ast)",
+      "Regional_EU"
+    ],
+    [
+      "bar",
+      "Bavarian",
+      "Bavarian (bar)",
+      "Regional_EU"
+    ],
+    [
+      "bfi",
+      "British Sign Language",
+      "British Sign Language (bfi)",
+      "Regional_EU"
+    ],
+    [
+      "bre",
+      "Breton",
+      "Breton (bre)",
+      "Regional_EU"
+    ],
+    [
+      "cat",
+      "Catalan",
+      "Catalan (cat)",
+      "Regional_EU"
+    ],
+    [
+      "ces",
+      "Czech",
+      "Czech (ces)",
+      "Regional_EU"
+    ],
+    [
+      "cim",
+      "Cimbrian",
+      "Cimbrian (cim)",
+      "Regional_EU"
+    ],
+    [
+      "cor",
+      "Cornish",
+      "Cornish (cor)",
+      "Regional_EU"
+    ],
+    [
+      "cos",
+      "Corsican",
+      "Corsican (cos)",
+      "Regional_EU"
+    ],
+    [
+      "csc",
+      "Catalan Sign Language",
+      "Catalan Sign Language (csc)",
+      "Regional_EU"
+    ],
+    [
+      "dan",
+      "Danish",
+      "Danish (dan)",
+      "Regional_EU"
+    ],
+    [
+      "deu",
+      "German",
+      "Deutsch",
+      "Bayern,NRW"
+    ],
+    [
+      "drc",
+      "Minderico",
+      "Minderico (drc)",
+      "Regional_EU"
+    ],
+    [
+      "drt",
+      "Drents",
+      "Drents (drt)",
+      "Regional_EU"
+    ],
+    [
+      "dsb",
+      "Lower Sorbian",
+      "Lower Sorbian (dsb)",
+      "Regional_EU"
+    ],
+    [
+      "dse",
+      "Dutch Sign Language",
+      "Dutch Sign Language (dse)",
+      "Regional_EU"
+    ],
+    [
+      "dsl",
+      "Danish Sign Language",
+      "Danish Sign Language (dsl)",
+      "Regional_EU"
+    ],
+    [
+      "egl",
+      "Emilian",
+      "Emilian (egl)",
+      "Regional_EU"
+    ],
+    [
+      "ell",
+      "Greek",
+      "Ελληνικά",
+      "Attica,Thessaloniki"
+    ],
+    [
+      "eml",
+      "Emiliano-Romagnolo",
+      "Emiliano-Romagnolo (eml)",
+      "Regional_EU"
+    ],
+    [
+      "emx",
+      "Erromintxela",
+      "Erromintxela (emx)",
+      "Regional_EU"
+    ],
+    [
+      "enm",
+      "Middle English",
+      "Middle English (enm)",
+      "Regional_EU"
+    ],
+    [
+      "ett",
+      "Etruscan",
+      "Etruscan (ett)",
+      "Regional_EU"
+    ],
+    [
+      "eus",
+      "Basque",
+      "Euskara",
+      "Euskadi,Navarra"
+    ],
+    [
+      "ext",
+      "Extremaduran",
+      "Extremaduran (ext)",
+      "Regional_EU"
+    ],
+    [
+      "fao",
+      "Faroese",
+      "Faroese (fao)",
+      "Regional_EU"
+    ],
+    [
+      "fax",
+      "Fala",
+      "Fala (fax)",
+      "Regional_EU"
+    ],
+    [
+      "fit",
+      "Tornedalen Finnish",
+      "Tornedalen Finnish (fit)",
+      "Regional_EU"
+    ],
+    [
+      "fkv",
+      "Kven Finnish",
+      "Kven Finnish (fkv)",
+      "Regional_EU"
+    ],
+    [
+      "fra",
+      "Francés",
+      "Français",
+      "Kinshasa,Katanga,Kivu"
+    ],
+    [
+      "frk",
+      "Old Frankish",
+      "Old Frankish (frk)",
+      "Regional_EU"
+    ],
+    [
+      "fro",
+      "Old French (842-ca. 1400)",
+      "Old French (842-ca. 1400) (fro)",
+      "Regional_EU"
+    ],
+    [
+      "frp",
+      "Arpitan",
+      "Arpitan (frp)",
+      "Regional_EU"
+    ],
+    [
+      "frr",
+      "Northern Frisian",
+      "Northern Frisian (frr)",
+      "Regional_EU"
+    ],
+    [
+      "frs",
+      "Eastern Frisian",
+      "Eastern Frisian (frs)",
+      "Regional_EU"
+    ],
+    [
+      "fry",
+      "Western Frisian",
+      "Western Frisian (fry)",
+      "Regional_EU"
+    ],
+    [
+      "fse",
+      "Finnish Sign Language",
+      "Finnish Sign Language (fse)",
+      "Regional_EU"
+    ],
+    [
+      "fsl",
+      "French Sign Language",
+      "French Sign Language (fsl)",
+      "Regional_EU"
+    ],
+    [
+      "fss",
+      "Finland-Swedish Sign Language",
+      "Finland-Swedish Sign Language (fss)",
+      "Regional_EU"
+    ],
+    [
+      "fur",
+      "Friulian",
+      "Friulian (fur)",
+      "Regional_EU"
+    ],
+    [
+      "gla",
+      "Scottish Gaelic",
+      "Scottish Gaelic (gla)",
+      "Regional_EU"
+    ],
+    [
+      "gle",
+      "Irish",
+      "Irish (gle)",
+      "Regional_EU"
+    ],
+    [
+      "glg",
+      "Galician",
+      "Galician (glg)",
+      "Regional_EU"
+    ],
+    [
+      "glv",
+      "Manx",
+      "Manx (glv)",
+      "Regional_EU"
+    ],
+    [
+      "gos",
+      "Gronings",
+      "Gronings (gos)",
+      "Regional_EU"
+    ],
+    [
+      "gsg",
+      "German Sign Language",
+      "German Sign Language (gsg)",
+      "Regional_EU"
+    ],
+    [
+      "gss",
+      "Greek Sign Language",
+      "Greek Sign Language (gss)",
+      "Regional_EU"
+    ],
+    [
+      "gsw",
+      "Swiss German",
+      "Swiss German (gsw)",
+      "Regional_EU"
+    ],
+    [
+      "hrv",
+      "Croatian",
+      "Croatian (hrv)",
+      "Regional_EU"
+    ],
+    [
+      "hsb",
+      "Upper Sorbian",
+      "Upper Sorbian (hsb)",
+      "Regional_EU"
+    ],
+    [
+      "hun",
+      "Hungarian",
+      "Hungarian (hun)",
+      "Regional_EU"
+    ],
+    [
+      "icl",
+      "Icelandic Sign Language",
+      "Icelandic Sign Language (icl)",
+      "Regional_EU"
+    ],
+    [
+      "ils",
+      "International Sign",
+      "International Sign (ils)",
+      "Regional_EU"
+    ],
+    [
+      "ise",
+      "Italian Sign Language",
+      "Italian Sign Language (ise)",
+      "Regional_EU"
+    ],
+    [
+      "isg",
+      "Irish Sign Language",
+      "Irish Sign Language (isg)",
+      "Regional_EU"
+    ],
+    [
+      "isl",
+      "Icelandic",
+      "Icelandic (isl)",
+      "Regional_EU"
+    ],
+    [
+      "ita",
+      "Italiano",
+      "Italiano",
+      "Lombardia,Lazio"
+    ],
+    [
+      "itk",
+      "Judeo-Italian",
+      "Judeo-Italian (itk)",
+      "Regional_EU"
+    ],
+    [
+      "kal",
+      "Kalaallisut",
+      "Kalaallisut (kal)",
+      "Regional_EU"
+    ],
+    [
+      "krl",
+      "Karelian",
+      "Karelian (krl)",
+      "Regional_EU"
+    ],
+    [
+      "ksh",
+      "Kölsch",
+      "Kölsch (ksh)",
+      "Regional_EU"
+    ],
+    [
+      "lad",
+      "Ladino",
+      "Ladino (lad)",
+      "Regional_EU"
+    ],
+    [
+      "lij",
+      "Ligurian",
+      "Ligurian (lij)",
+      "Regional_EU"
+    ],
+    [
+      "lim",
+      "Limburgan",
+      "Limburgan (lim)",
+      "Regional_EU"
+    ],
+    [
+      "lld",
+      "Ladin",
+      "Ladin (lld)",
+      "Regional_EU"
+    ],
+    [
+      "lmo",
+      "Lombard",
+      "Lombard (lmo)",
+      "Regional_EU"
+    ],
+    [
+      "ltz",
+      "Luxembourgish",
+      "Luxembourgish (ltz)",
+      "Regional_EU"
+    ],
+    [
+      "mdl",
+      "Maltese Sign Language",
+      "Maltese Sign Language (mdl)",
+      "Regional_EU"
+    ],
+    [
+      "mhn",
+      "Mócheno",
+      "Mócheno (mhn)",
+      "Regional_EU"
+    ],
+    [
+      "mkd",
+      "Macedonian",
+      "Macedonian (mkd)",
+      "Regional_EU"
+    ],
+    [
+      "mlt",
+      "Maltese",
+      "Maltese (mlt)",
+      "Regional_EU"
+    ],
+    [
+      "mwl",
+      "Mirandese",
+      "Mirandese (mwl)",
+      "Regional_EU"
+    ],
+    [
+      "mzg",
+      "Monastic Sign Language",
+      "Monastic Sign Language (mzg)",
+      "Regional_EU"
+    ],
+    [
+      "nap",
+      "Neapolitan",
+      "Neapolitan (nap)",
+      "Regional_EU"
+    ],
+    [
+      "nds",
+      "Low German",
+      "Low German (nds)",
+      "Regional_EU"
+    ],
+    [
+      "nld",
+      "Dutch",
+      "Dutch (nld)",
+      "Regional_EU"
+    ],
+    [
+      "nno",
+      "Norwegian Nynorsk",
+      "Norwegian Nynorsk (nno)",
+      "Regional_EU"
+    ],
+    [
+      "nob",
+      "Norwegian Bokmål",
+      "Norwegian Bokmål (nob)",
+      "Regional_EU"
+    ],
+    [
+      "nor",
+      "Norwegian",
+      "Norwegian (nor)",
+      "Regional_EU"
+    ],
+    [
+      "nrf",
+      "Jèrriais",
+      "Jèrriais (nrf)",
+      "Regional_EU"
+    ],
+    [
+      "nsl",
+      "Norwegian Sign Language",
+      "Norwegian Sign Language (nsl)",
+      "Regional_EU"
+    ],
+    [
+      "oci",
+      "Occitan (post 1500)",
+      "Occitan (post 1500) (oci)",
+      "Regional_EU"
+    ],
+    [
+      "olo",
+      "Livvi",
+      "Livvi (olo)",
+      "Regional_EU"
+    ],
+    [
+      "ovd",
+      "Elfdalian",
+      "Elfdalian (ovd)",
+      "Regional_EU"
+    ],
+    [
+      "pcd",
+      "Picard",
+      "Picard (pcd)",
+      "Regional_EU"
+    ],
+    [
+      "pfl",
+      "Pfaelzisch",
+      "Pfaelzisch (pfl)",
+      "Regional_EU"
+    ],
+    [
+      "pld",
+      "Polari",
+      "Polari (pld)",
+      "Regional_EU"
+    ],
+    [
+      "psr",
+      "Portuguese Sign Language",
+      "Portuguese Sign Language (psr)",
+      "Regional_EU"
+    ],
+    [
+      "quq",
+      "Quinqui",
+      "Quinqui (quq)",
+      "Regional_EU"
+    ],
+    [
+      "rge",
+      "Romano-Greek",
+      "Romano-Greek (rge)",
+      "Regional_EU"
+    ],
+    [
+      "rgn",
+      "Romagnol",
+      "Romagnol (rgn)",
+      "Regional_EU"
+    ],
+    [
+      "rmc",
+      "Carpathian Romani",
+      "Carpathian Romani (rmc)",
+      "Regional_EU"
+    ],
+    [
+      "rmf",
+      "Kalo Finnish Romani",
+      "Kalo Finnish Romani (rmf)",
+      "Regional_EU"
+    ],
+    [
+      "rmg",
+      "Traveller Norwegian",
+      "Traveller Norwegian (rmg)",
+      "Regional_EU"
+    ],
+    [
+      "rmn",
+      "Balkan Romani",
+      "Balkan Romani (rmn)",
+      "Regional_EU"
+    ],
+    [
+      "rmo",
+      "Sinte Romani",
+      "Sinte Romani (rmo)",
+      "Regional_EU"
+    ],
+    [
+      "rmq",
+      "Caló",
+      "Caló (rmq)",
+      "Regional_EU"
+    ],
+    [
+      "rmu",
+      "Tavringer Romani",
+      "Tavringer Romani (rmu)",
+      "Regional_EU"
+    ],
+    [
+      "rmw",
+      "Welsh Romani",
+      "Welsh Romani (rmw)",
+      "Regional_EU"
+    ],
+    [
+      "rmy",
+      "Vlax Romani",
+      "Vlax Romani (rmy)",
+      "Regional_EU"
+    ],
+    [
+      "roh",
+      "Romansh",
+      "Romansh (roh)",
+      "Regional_EU"
+    ],
+    [
+      "rup",
+      "Macedo-Romanian",
+      "Macedo-Romanian (rup)",
+      "Regional_EU"
+    ],
+    [
+      "ruq",
+      "Megleno Romanian",
+      "Megleno Romanian (ruq)",
+      "Regional_EU"
+    ],
+    [
+      "scn",
+      "Sicilian",
+      "Sicilian (scn)",
+      "Regional_EU"
+    ],
+    [
+      "sco",
+      "Scots",
+      "Scots (sco)",
+      "Regional_EU"
+    ],
+    [
+      "sdc",
+      "Sassarese Sardinian",
+      "Sassarese Sardinian (sdc)",
+      "Regional_EU"
+    ],
+    [
+      "sdn",
+      "Gallurese Sardinian",
+      "Gallurese Sardinian (sdn)",
+      "Regional_EU"
+    ],
+    [
+      "sdz",
+      "Sallands",
+      "Sallands (sdz)",
+      "Regional_EU"
+    ],
+    [
+      "sfb",
+      "Langue des signes de Belgique Francophone",
+      "Langue des signes de Belgique Francophone (sfb)",
+      "Regional_EU"
+    ],
+    [
+      "sgg",
+      "Swiss-German Sign Language",
+      "Swiss-German Sign Language (sgg)",
+      "Regional_EU"
+    ],
+    [
+      "sje",
+      "Pite Sami",
+      "Pite Sami (sje)",
+      "Regional_EU"
+    ],
+    [
+      "sju",
+      "Ume Sami",
+      "Ume Sami (sju)",
+      "Regional_EU"
+    ],
+    [
+      "slf",
+      "Swiss-Italian Sign Language",
+      "Swiss-Italian Sign Language (slf)",
+      "Regional_EU"
+    ],
+    [
+      "slk",
+      "Slovak",
+      "Slovak (slk)",
+      "Regional_EU"
+    ],
+    [
+      "slv",
+      "Slovenian",
+      "Slovenian (slv)",
+      "Regional_EU"
+    ],
+    [
+      "sma",
+      "Southern Sami",
+      "Southern Sami (sma)",
+      "Regional_EU"
+    ],
+    [
+      "sme",
+      "Northern Sami",
+      "Northern Sami (sme)",
+      "Regional_EU"
+    ],
+    [
+      "smj",
+      "Lule Sami",
+      "Lule Sami (smj)",
+      "Regional_EU"
+    ],
+    [
+      "smn",
+      "Inari Sami",
+      "Inari Sami (smn)",
+      "Regional_EU"
+    ],
+    [
+      "sms",
+      "Skolt Sami",
+      "Skolt Sami (sms)",
+      "Regional_EU"
+    ],
+    [
+      "sqi",
+      "Albanian",
+      "Albanian (sqi)",
+      "Regional_EU"
+    ],
+    [
+      "sqk",
+      "Albanian Sign Language",
+      "Albanian Sign Language (sqk)",
+      "Regional_EU"
+    ],
+    [
+      "src",
+      "Logudorese Sardinian",
+      "Logudorese Sardinian (src)",
+      "Regional_EU"
+    ],
+    [
+      "srd",
+      "Sardinian",
+      "Sardinian (srd)",
+      "Regional_EU"
+    ],
+    [
+      "srn",
+      "Sranan Tongo",
+      "Sranan Tongo (srn)",
+      "Regional_EU"
+    ],
+    [
+      "sro",
+      "Campidanese Sardinian",
+      "Campidanese Sardinian (sro)",
+      "Regional_EU"
+    ],
+    [
+      "srp",
+      "Serbian",
+      "Serbian (srp)",
+      "Regional_EU"
+    ],
+    [
+      "ssp",
+      "Spanish Sign Language",
+      "Spanish Sign Language (ssp)",
+      "Regional_EU"
+    ],
+    [
+      "ssr",
+      "Swiss-French Sign Language",
+      "Swiss-French Sign Language (ssr)",
+      "Regional_EU"
+    ],
+    [
+      "sth",
+      "Shelta",
+      "Shelta (sth)",
+      "Regional_EU"
+    ],
+    [
+      "stl",
+      "Stellingwerfs",
+      "Stellingwerfs (stl)",
+      "Regional_EU"
+    ],
+    [
+      "stq",
+      "Saterfriesisch",
+      "Saterfriesisch (stq)",
+      "Regional_EU"
+    ],
+    [
+      "svm",
+      "Slavomolisano",
+      "Slavomolisano (svm)",
+      "Regional_EU"
+    ],
+    [
+      "swb",
+      "Maore Comorian",
+      "Maore Comorian (swb)",
+      "Regional_EU"
+    ],
+    [
+      "swe",
+      "Swedish",
+      "Swedish (swe)",
+      "Regional_EU"
+    ],
+    [
+      "swg",
+      "Swabian",
+      "Swabian (swg)",
+      "Regional_EU"
+    ],
+    [
+      "swl",
+      "Swedish Sign Language",
+      "Swedish Sign Language (swl)",
+      "Regional_EU"
+    ],
+    [
+      "sxu",
+      "Upper Saxon",
+      "Upper Saxon (sxu)",
+      "Regional_EU"
+    ],
+    [
+      "tsd",
+      "Tsakonian",
+      "Tsakonian (tsd)",
+      "Regional_EU"
+    ],
+    [
+      "twd",
+      "Twents",
+      "Twents (twd)",
+      "Regional_EU"
+    ],
+    [
+      "vel",
+      "Veluws",
+      "Veluws (vel)",
+      "Regional_EU"
+    ],
+    [
+      "vgt",
+      "Vlaamse Gebarentaal",
+      "Vlaamse Gebarentaal (vgt)",
+      "Regional_EU"
+    ],
+    [
+      "vls",
+      "Vlaams",
+      "Vlaams (vls)",
+      "Regional_EU"
+    ],
+    [
+      "vmf",
+      "Mainfränkisch",
+      "Mainfränkisch (vmf)",
+      "Regional_EU"
+    ],
+    [
+      "vsv",
+      "Valencian Sign Language",
+      "Valencian Sign Language (vsv)",
+      "Regional_EU"
+    ],
+    [
+      "wae",
+      "Walser",
+      "Walser (wae)",
+      "Regional_EU"
+    ],
+    [
+      "wep",
+      "Westphalien",
+      "Westphalien (wep)",
+      "Regional_EU"
+    ],
+    [
+      "wln",
+      "Walloon",
+      "Walloon (wln)",
+      "Regional_EU"
+    ],
+    [
+      "wls",
+      "Wallisian",
+      "Wallisian (wls)",
+      "Regional_EU"
+    ],
+    [
+      "yec",
+      "Yeniche",
+      "Yeniche (yec)",
+      "Regional_EU"
+    ],
+    [
+      "yej",
+      "Yevanic",
+      "Yevanic (yej)",
+      "Regional_EU"
+    ],
+    [
+      "yhd",
+      "Judeo-Iraqi Arabic",
+      "Judeo-Iraqi Arabic (yhd)",
+      "Regional_EU"
+    ],
+    [
+      "yih",
+      "Western Yiddish",
+      "Western Yiddish (yih)",
+      "Regional_EU"
+    ],
+    [
+      "zea",
+      "Zeeuws",
+      "Zeeuws (zea)",
+      "Regional_EU"
+    ]
+  ],
+  "alt_names": {
+    "aae": [
+      "Calabrian Albanian",
+      "Campo Marino Albanian",
+      "Central Mountain Albanian",
+      "Molise Albanian",
+      "Sicilian Albanian",
+      "Arbëreshë",
+      "Albanian, Arbëreshë",
+      "알바니아어, 아르베레쉬어",
+      "Албанский, Арбереше"
+    ],
+    "aln": [
+      "Geg",
+      "Gegnisht-Shqyp",
+      "Gheg",
+      "Guegue",
+      "Shopni",
+      "Shqip",
+      "Shqyp",
+      "Albanian, Kosovar",
+      "알바니아어, 게그",
+      "Албанский, Гег"
+    ],
+    "als": [
+      "Cham Tosk",
+      "Lab Tosk",
+      "Northern Tosk",
+      "Labërisht",
+      "Çam",
+      "Arnaut",
+      "Shkip",
+      "Skchip",
+      "Zhgabe",
+      "Arvanitika",
+      "Camerija",
+      "알바니아어",
+      "Aлбанский"
+    ],
+    "ast": [
+      "Central Asturian",
+      "Eastern Asturian",
+      "Leonese",
+      "Montañes",
+      "Pasiegan",
+      "Western Asturian",
+      "Bable",
+      "Lleones",
+      "Pasiego",
+      "Pasiegu",
+      "Astur-Leonese",
+      "Asturian-Leonese",
+      "Asturianu",
+      "Asturleonese",
+      "West Asturian",
+      "아스투리아스",
+      "Астурийский"
+    ],
+    "bfi": [
+      "BSL",
+      "영국 수화",
+      "Британский язык жестов"
+    ],
+    "bre": [
+      "Gwenedeg",
+      "Kerneveg",
+      "Leoneg",
+      "Tregerieg",
+      "Cornouaillais",
+      "Leonais",
+      "Tregorrois",
+      "Vannetais",
+      "Berton",
+      "Brezhoneg",
+      "브르타뉴어",
+      "бретонский"
+    ],
+    "cat": [
+      "Catalan-Valencian-Balear",
+      "Català",
+      "Balearic",
+      "Catalan-Rousillonese",
+      "Central Catalan",
+      "Northwestern Catalan",
+      "Valencian",
+      "Aiguavivan",
+      "Balear",
+      "Eastern Aragonese",
+      "Eivissenc",
+      "Insular Catalan",
+      "Lleidatà",
+      "Mallorqui",
+      "Menorqui",
+      "Menorquin",
+      "Northern Catalan",
+      "Pallarese",
+      "Ribagorçan",
+      "Valenciano",
+      "Valencià",
+      "Catalonian",
+      "Alghero",
+      "Algherese",
+      "Algherese Catalan",
+      "Formenterenc",
+      "Catalan - Valencian - Balear",
+      "카탈루냐어 - 발렌시아 - 발레아레스어",
+      "Каталанский - Валенсийский - Балеарский"
+    ],
+    "ces": [
+      "Bohemian",
+      "Cestina",
+      "Central Bohemian",
+      "Czecho-Moravian",
+      "Hanak",
+      "Lach",
+      "Northeast Bohemian",
+      "Southwest Bohemian",
+      "Yalach",
+      "Český jazyk",
+      "Češki",
+      "Cehă",
+      "Texas Czech",
+      "체코어",
+      "чешский"
+    ],
+    "cor": [
+      "Curnoack",
+      "Kernewek",
+      "Kernowek",
+      "콘월 말",
+      "Корнуолл"
+    ],
+    "cos": [
+      "Northern Corsican",
+      "Sartenais",
+      "Venaco",
+      "Vico-Ajaccio",
+      "Bastia",
+      "Cape Cors",
+      "Corse",
+      "Corsi",
+      "Corso",
+      "Corsu",
+      "코르시카",
+      "корсиканец"
+    ],
+    "csc": [
+      "Catalonian Sign Language",
+      "LSC",
+      "Lengua de Señas Catalana",
+      "Lengua de Signos Catalana",
+      "Llengua de Signes Catalana",
+      "카탈루냐어 수화",
+      "Каталонский язык жестов"
+    ],
+    "dan": [
+      "Southern Jutish",
+      "Sønderjysk",
+      "Dansk",
+      "Dänisch",
+      "Bornholmsk",
+      "Island Danish",
+      "Jutlandic",
+      "Bornholmian",
+      "Eastern Danish",
+      "Insular Danish",
+      "Jutish",
+      "Jutlandish",
+      "Jysk",
+      "Western Danish",
+      "Rigsdansk",
+      "덴마크어",
+      "датский"
+    ],
+    "deu": [
+      "German, Standard",
+      "독일어, 표준",
+      "Немецкий, Стандартный"
+    ],
+    "dse": [
+      "Lenguaje de señas de los Países Bajos",
+      "Linguagem de Sinais dos Países Baixos",
+      "Langue des signes des Pays-Bas",
+      "Nederlandse Gebarentaal",
+      "Gebärdensprache der Niederlande",
+      "荷兰手语",
+      "네덜란드 수화",
+      "Язык жестов Нидерландов",
+      "لغة الإشارة الهولندية"
+    ],
+    "dsl": [
+      "Lengua de señas danesa",
+      "Linguagem de Sinais Dinamarquesa",
+      "Langue des signes danoise",
+      "Deense gebarentaal",
+      "Dänische Gebärdensprache",
+      "덴마크어 수화",
+      "Датский язык жестов",
+      "لغة الإشارة الدنماركية"
+    ],
+    "ell": [
+      "Northern Estonian",
+      "Cypriot Greek",
+      "Dimotiki",
+      "Katharevousa",
+      "Saracatsan",
+      "Grec",
+      "Greco",
+      "Neo-Hellenic",
+      "Romaic",
+      "Görög",
+      "Aspromonte",
+      "Salento",
+      "Griko",
+      "Katoitaliótika",
+      "Greacă",
+      "Yunan",
+      "Mariupol Greek",
+      "Crimeo-Rumeic",
+      "Tavro-Rumeic",
+      "Hretsʹkyy",
+      "Urum",
+      "그리스어",
+      "греческий"
+    ],
+    "eus": [
+      "Alavan",
+      "Eastern Navarrese",
+      "Middle Basque",
+      "South High Navarrese",
+      "Western Basque",
+      "Alto Navarro Meridional",
+      "Arabar euskalkia",
+      "Biscayan",
+      "Ekialdeko nafarrera",
+      "Gipuzkera",
+      "Gipuzkoan",
+      "Guipuzcoan",
+      "Guipuzcoano",
+      "Hegoaldeko goi nafarrera",
+      "High Navarrese",
+      "Mendebaldeko euskalkia",
+      "Roncalese",
+      "Upper Navarran",
+      "Vizcaino",
+      "Euska",
+      "Euskera",
+      "Euskerie",
+      "Navarrese-Labourtan",
+      "Souletin",
+      "Bajo Navarro Occidental",
+      "Bajo Navarro Oriental",
+      "Benaffarera",
+      "Eastern Low Navarrese",
+      "Labourdin",
+      "Lapurdiera",
+      "Nafar-lapurtera",
+      "Navarro-Labourdin",
+      "Souletino",
+      "Suberoan",
+      "Suletino",
+      "Western Low Navarrese",
+      "Xiberoera",
+      "Zuberera",
+      "Zuberoera",
+      "유스카라",
+      "Эускара"
+    ],
+    "fao": [
+      "Suthuroy",
+      "Faeroese",
+      "Føroyskt",
+      "페로어",
+      "фарерский"
+    ],
+    "fra": [
+      "Fransen",
+      "Französisch",
+      "프랑스어",
+      "Французский"
+    ],
+    "frr": [
+      "Ferring",
+      "Helgoland",
+      "Mooringer",
+      "Sölreng",
+      "Fohr-Amrum",
+      "Mainland Frisian",
+      "Mooringa",
+      "Sylt",
+      "Frasch",
+      "Freesch",
+      "Freesk",
+      "Friisk",
+      "Fräisch",
+      "Nordfriesisch",
+      "Frisian, Northern",
+      "프리지아어, 북부",
+      "Фризская, Северная"
+    ],
+    "fry": [
+      "Fries, Westlauwers Fries",
+      "Klaaifrysk",
+      "Súdhoeksk",
+      "Wâldfrysk",
+      "Frysk",
+      "Westlauwers Fries",
+      "프리시안",
+      "фризский"
+    ],
+    "fse": [
+      "Lenguaje de señas finlandés",
+      "Língua de Sinais Finlandesa",
+      "Langue des signes finlandaise",
+      "Finse gebarentaal",
+      "Finnische Gebärdensprache",
+      "芬兰手语",
+      "핀란드 수화",
+      "Финский язык жестов",
+      "لغة الإشارة الفنلندية"
+    ],
+    "fsl": [
+      "Marseille Sign Language",
+      "Southern French Sign Language",
+      "LSF",
+      "Langue des signes française",
+      "Lenguaje de señas francés",
+      "Língua de Sinais Francesa",
+      "Franse gebarentaal",
+      "Französische Gebärdensprache",
+      "法国手语",
+      "프랑스어 수화",
+      "Французский язык жестов",
+      "لغة الإشارة الفرنسية"
+    ],
+    "fur": [
+      "Carnico",
+      "East Central Friulian",
+      "Western Friulian",
+      "Frioulan",
+      "Frioulian",
+      "Friulano",
+      "Furlan",
+      "Marilenghe",
+      "Priulian",
+      "프리울리안",
+      "Фриульский"
+    ],
+    "gla": [
+      "Canadian Gaelic",
+      "Gàidhlig",
+      "Gàidhlig na h-Alba",
+      "Gaelic",
+      "Gàidhlig Albannach",
+      "Scots Gaelic",
+      "Gaelic, Scottish",
+      "게일어, 스코틀랜드어",
+      "гэльский, шотландский"
+    ],
+    "gle": [
+      "Erse",
+      "Gaeilge",
+      "Gaelic Irish",
+      "Irish Gaelic",
+      "Connacht",
+      "Donegal",
+      "Munster-Leinster",
+      "Northern Irish",
+      "Southern Irish",
+      "Ulster",
+      "Western Irish",
+      "Gaelic, Irish",
+      "게일어, 아일랜드어",
+      "гэльский, ирландский"
+    ],
+    "glg": [
+      "Galego",
+      "Gallego",
+      "Guadramilese",
+      "Rionorese",
+      "Guadramilês",
+      "Rionorês",
+      "갈리시아어",
+      "галисийский"
+    ],
+    "gsg": [
+      "Lengua de señas alemana",
+      "Linguagem de Sinais Alemã",
+      "Langue des signes allemande",
+      "Duitse gebarentaal",
+      "Deutsche Gebärdensprache",
+      "德国手语",
+      "독일 수화",
+      "Немецкий язык жестов",
+      "لغة الإشارة الألمانية"
+    ],
+    "gsw": [
+      "German, Swiss",
+      "Alsacien",
+      "Alsatian",
+      "Alemanic",
+      "Alemannic",
+      "Alemannisch",
+      "Schweizerdeutsch",
+      "Schwiizertüütsch",
+      "Schwizerdütsch",
+      "Schwizertitsch",
+      "Schwizertitsch Mundart",
+      "Schwytzertuetsch",
+      "Schwyzerdütsch",
+      "Schwyzerdütschi Sprooch",
+      "Upper Alemannic"
+    ],
+    "hrv": [
+      "Burgenland Croatian",
+      "Hrvatski",
+      "Serbo-Croatian",
+      "Serbian",
+      "Chakavski",
+      "Kaykavski",
+      "Shtokavski",
+      "Ijekavski",
+      "크로아티아어",
+      "хорватский"
+    ],
+    "hun": [
+      "Magyar",
+      "Oberwart",
+      "Ungarisch",
+      "Madžarski",
+      "Central Transdanubian",
+      "Northeastern Hungarian",
+      "Palóc",
+      "Southern Great Plains",
+      "Southern Transdanubian",
+      "Tisza–Körös",
+      "Western Transdanubian",
+      "Csángó",
+      "Mezoségi",
+      "Székely",
+      "Maghiar",
+      "Mađarski",
+      "Maďarský",
+      "Uhorsʹkyy",
+      "헝가리어",
+      "венгерский"
+    ],
+    "isl": [
+      "Íslenska",
+      "아이슬란드어",
+      "исландский"
+    ],
+    "ita": [
+      "Italienisch",
+      "Italien",
+      "Talijanski",
+      "Abruzzese",
+      "Central Marchigiano",
+      "Cicolano-Reatino-Aquilano",
+      "Laziale",
+      "Molisano",
+      "Pugliese",
+      "Tuscan",
+      "Umbrian",
+      "Salentino",
+      "Italiană",
+      "Italijanski",
+      "Talyaaniga",
+      "Italian",
+      "이탈리아어",
+      "итальянский"
+    ],
+    "kal": [
+      "Greenlandic",
+      "Greenlandic Kalaallisut",
+      "Grønlandsk",
+      "Inuktitut",
+      "East Greenlandic",
+      "Thule Inuit",
+      "West Greenlandic",
+      "Avanersuarmiutut",
+      "North Greenlandic",
+      "Polar Inuit",
+      "Tunumiit oraasiat",
+      "Polar Eskimo",
+      "Greenlandic Inuktitut",
+      "Kalaallisut (Greenlandic)",
+      "칼라알리수트(그린란드어)",
+      "Калааллисут (гренландский)"
+    ],
+    "krl": [
+      "Norgorod",
+      "Northern Karelian",
+      "Southern Karelian",
+      "Tver",
+      "Kalinin",
+      "Karelian Proper",
+      "Karely",
+      "Novgorod",
+      "Karel",
+      "Karel'skiy Jazyk",
+      "Severno-Karel'skij",
+      "Sobstvenno-Karel'skij-Jazyk",
+      "노스 카렐리안",
+      "Северо-Карельский"
+    ],
+    "lim": [
+      "Limberger",
+      "Limbourgeois",
+      "Limburgian",
+      "Limburgic",
+      "Limburgs",
+      "Limburgs Plat",
+      "Lèmburgs",
+      "Plat",
+      "Limburgisch",
+      "림뷔르흐어",
+      "Лимбургский"
+    ],
+    "ltz": [
+      "Areler",
+      "Letzburgisch",
+      "Luxembourgeois",
+      "Eechternoacher",
+      "Kliärrwer",
+      "Veiner",
+      "Luxemburgian",
+      "Lëtzebuergesch",
+      "Moselle Franconian",
+      "Minetter",
+      "Miseler",
+      "Frankish",
+      "Platt",
+      "Stater",
+      "Weelzer",
+      "Luxemburgish",
+      "룩셈부르크",
+      "Люксембургский"
+    ],
+    "mkd": [
+      "Republic of Macedonia",
+      "Macedonian Slavic",
+      "Slavic",
+      "Northern Macedonian",
+      "Southeastern Macedonian",
+      "Western Macedonian",
+      "마케도니아어",
+      "македонский"
+    ],
+    "mlt": [
+      "Gozo",
+      "Port Maltese",
+      "Rural Central Maltese",
+      "Rural East Maltese",
+      "Rural West Maltese",
+      "Standard Maltese",
+      "Zurrieq",
+      "Malti",
+      "몰티즈",
+      "мальтийский"
+    ],
+    "mwl": [
+      "Mirandese Central",
+      "Mirandés Meridional",
+      "Mirandés Setentrional",
+      "Miranadese Normal",
+      "Mirandés Raiano",
+      "Mirandés Sendinês",
+      "Sendinês",
+      "Mirandés",
+      "미란디즈",
+      "Мирандезе"
+    ],
+    "nds": [
+      "Pomerano",
+      "Pommersch",
+      "Eastphalian",
+      "Holsteinisch",
+      "Mark-Brandenburg",
+      "Mecklenburg-Anterior Pomerania",
+      "Northern Low Saxon",
+      "Sleswickian",
+      "Westphalian",
+      "East Prussian",
+      "Holsatian",
+      "Maerkisch-Brandenburgisch",
+      "Margravian",
+      "Mecklenburgisch-Vorpommersch",
+      "Märkisch-Brandenburgisch",
+      "North Low Saxon",
+      "Ostfaelisch",
+      "Ostfälisch",
+      "Pomeranian",
+      "Nedderdütsch",
+      "Neddersassisch",
+      "Nedersaksisch",
+      "Niederdeutsch",
+      "Niedersächsisch",
+      "Plattdeutsch",
+      "Plattdüütsch",
+      "Pomeranian, Brazilian"
+    ],
+    "nld": [
+      "Hollands, Nederlands",
+      "Nederlands",
+      "Antwerps",
+      "Brabants",
+      "Oost-Vlaams",
+      "Flemish",
+      "Vlaams",
+      "Noord Hollands",
+      "Westfries",
+      "네덜란드어",
+      "Голландский"
+    ],
+    "nob": [
+      "Norway",
+      "노르웨이",
+      "Норвегия"
+    ],
+    "nor": [
+      "Norsk",
+      "Norwegian, Bokmal",
+      "노르웨이어, 복말",
+      "Норвежский, Бокмаль"
+    ],
+    "nrf": [
+      "Augeron",
+      "Cauchois",
+      "Cotentinais",
+      "Normand",
+      "Normaund",
+      "Serquiais",
+      "Dgernesiais",
+      "Guernsey French",
+      "Jersey French",
+      "Jersey Norman",
+      "Guernésiais",
+      "게르네시아",
+      "Гернесий"
+    ],
+    "nsl": [
+      "Norsk Tegnspråk [NTS]",
+      "Lengua de señas noruega",
+      "Língua de Sinais Norueguesa",
+      "Langue des signes norvégienne",
+      "Noorse gebarentaal",
+      "Norwegische Gebärdensprache",
+      "挪威手语",
+      "노르웨이 수화",
+      "Норвежский жестовый язык",
+      "لغة الإشارة النرويجية"
+    ],
+    "oci": [
+      "Occitani",
+      "Occitan",
+      "옥시탄",
+      "окситанский"
+    ],
+    "olo": [
+      "Aunus",
+      "Livvikovian",
+      "Livvin kieli",
+      "Olonets",
+      "Olonetsian",
+      "Karel",
+      "Karelian",
+      "Livvikovskij Jazyk",
+      "Southern Olonetsian",
+      "리비",
+      "Ливви"
+    ],
+    "rmc": [
+      "Roman",
+      "Romani, East Slovak",
+      "Burgenland Romani",
+      "Central Romani",
+      "East Slovak Romani",
+      "Moravian Romani",
+      "West Slovak Romani",
+      "Bashaldo",
+      "Hungarian-Slovak Romani",
+      "Karpacki Roma",
+      "Romungro",
+      "Gurvari",
+      "Vend Romani",
+      "Veršend Romani",
+      "Bergitka",
+      "South Polish Romani",
+      "Galician",
+      "Transylvanian",
+      "Prekmurski Romani",
+      "Servika Romani",
+      "Romanes",
+      "Sárvika Romá",
+      "Ungrike Romá",
+      "로마니, 카르파티아",
+      "Романи, Карпаты"
+    ],
+    "rmn": [
+      "Arli",
+      "Drindari",
+      "Dzambazi",
+      "East Bulgarian Romani",
+      "Greek Romani",
+      "Ironworker Romani",
+      "Khorakhani",
+      "Paspatian",
+      "Pazardžik Kalajdži",
+      "Tinners Romani",
+      "Chalgijis",
+      "Erli",
+      "Kitajis",
+      "Sofia Erli",
+      "Gypsy",
+      "Pyrgos",
+      "Romancilikanes",
+      "Sepečides Romani",
+      "Serres",
+      "Arlije",
+      "Sepeči",
+      "Romano",
+      "Zargari Romani",
+      "Romani ćhib",
+      "Ursári",
+      "Usari",
+      "Bugurdži Romani",
+      "Prilep",
+      "Arabadži",
+      "Kovački",
+      "Rabadži",
+      "Prizren",
+      "Kosovan Arli",
+      "Kosovan Romani",
+      "Roma",
+      "Romani",
+      "Rumelian Romani",
+      "Crimean Romani",
+      "Kyrymitika Roma",
+      "Romani, Balkan",
+      "로마니, 발칸",
+      "Цыганский, Балканский"
+    ],
+    "rmo": [
+      "Romani, Sinte",
+      "Manuš",
+      "Romanes",
+      "Sinte",
+      "Sinti",
+      "Sintitikes",
+      "Lallere",
+      "Tsigane",
+      "Eftawagaria",
+      "Estracharia",
+      "Gadschkene",
+      "Kranaria",
+      "Krantiki",
+      "Praistiki",
+      "Sinto-Manush",
+      "Zigeuner",
+      "Manouche",
+      "Manuche",
+      "Manush",
+      "Piedmont Sintí",
+      "Slovenian-Croatian",
+      "Venetian Sinti",
+      "Piedmontese Sinti",
+      "Abbruzzesi",
+      "Serbian Romani",
+      "Slovenian-Croatian Romani",
+      "Sasítka Romá",
+      "로마니, 신티",
+      "Романи, Синти"
+    ],
+    "rmq": [
+      "Brazilian Calão",
+      "Chibi",
+      "Gitano",
+      "Iberian Romani",
+      "Catalonian Caló",
+      "Portuguese Calão",
+      "Spanish Caló",
+      "Calão",
+      "Lusitano-Romani",
+      "Caló Romani",
+      "Hispanoromani",
+      "Romanó",
+      "Chibi, Setentrional",
+      "치비, 세텐트리셔널",
+      "Чиби, Сетентриаль"
+    ],
+    "rmy": [
+      "Gurbet",
+      "North Albanian",
+      "South Albanian",
+      "Fieri",
+      "Korça",
+      "Romani Vlax",
+      "Rom",
+      "Austrian Lovari",
+      "Kalderash",
+      "Serbo-Bosnian",
+      "Southern Vlax",
+      "Machvano",
+      "Machwaya",
+      "Danubian",
+      "Gurbéti",
+      "Gypsy",
+      "Tsigene",
+      "Vlax",
+      "Ihtiman",
+      "Filipidzía",
+      "Grekurja",
+      "Kalpazea",
+      "Lovari",
+      "Xandurja",
+      "Greco",
+      "Romanés",
+      "Tsingani",
+      "Cerhari",
+      "Hungarian Lovari",
+      "Beás",
+      "Cigány",
+      "Roma",
+      "Italian Xoraxane",
+      "Italian Kalderash",
+      "Das",
+      "Džambazi",
+      "Mexican Vlax",
+      "Norwegian Lovari",
+      "Polish Lovari",
+      "Churari",
+      "Eastern Vlax Romani",
+      "Gabor",
+      "Ghagar",
+      "Sedentar Romani",
+      "Sedentary Bulgarian",
+      "Ukraine-Moldavia",
+      "Vallachian",
+      "Zagundzi",
+      "Bisa",
+      "Churarícko",
+      "Coppersmith",
+      "Kalderari",
+      "Kelderash",
+      "Kelderashícko",
+      "Lovarícko",
+      "Machvanmcko",
+      "Sievemakers",
+      "Romanese",
+      "Romani",
+      "Vlax Romany",
+      "Gurbetsky",
+      "Serbian Kalderash",
+      "Central Vlax Romani",
+      "Crimean Romani",
+      "Chokeshi Lovari",
+      "Russian Kalderash",
+      "Arli",
+      "Taikon Kalderash",
+      "Slovak Bougesti",
+      "Kaldarári",
+      "Ukrainian Vlax",
+      "Romani de Vlach",
+      "로마니, 블라흐",
+      "Романи, Влах"
+    ],
+    "roh": [
+      "Rumantsch",
+      "Rhaeto-Romance",
+      "Rheto-Romance",
+      "Romanche",
+      "Romansch",
+      "로만슈어",
+      "ретороманский"
+    ],
+    "rup": [
+      "Aromanian",
+      "Armani",
+      "Armina",
+      "Armini",
+      "Aromunian",
+      "Arumanisht",
+      "Arumenian",
+      "Arumun",
+      "Macedo Romanian",
+      "Macedo-Rumanian",
+      "Vlach",
+      "Macedo",
+      "Romanian",
+      "Vlav",
+      "Macedo Romania",
+      "Arumanian",
+      "아루마니안",
+      "румынский"
+    ],
+    "scn": [
+      "Central Metafonetica",
+      "Eastern Nonmetafonetica",
+      "Isole Eolie",
+      "Messinese",
+      "Pantesco",
+      "Southeast Metafonetica",
+      "Southern Calabro",
+      "Western Sicilian",
+      "Central-Western Agrigentino",
+      "Palermo",
+      "Trapani",
+      "Calabro-Sicilian",
+      "Sicilianu",
+      "Siculu",
+      "시칠리아",
+      "сицилийский"
+    ],
+    "sco": [
+      "Doric",
+      "Lallans",
+      "Ulster",
+      "Braid Scots",
+      "Scotch",
+      "Ulster-Scots",
+      "스코틀랜드",
+      "шотландцы"
+    ],
+    "slk": [
+      "Slovenčina",
+      "Slovenský Jazyk",
+      "Slovakian",
+      "슬로바키아어",
+      "Cловацкий"
+    ],
+    "slv": [
+      "Slovene",
+      "Slovenščina",
+      "Slovenski jezik",
+      "Prekmurski",
+      "Cividale",
+      "Primorski",
+      "Resia",
+      "Lower Carniola",
+      "Stajerski",
+      "Upper Carniola",
+      "슬로베니아어",
+      "Cловенский"
+    ],
+    "sme": [
+      "Davvisámegiella, Sámegiella",
+      "North Sámi",
+      "Northern Saami",
+      "Saami",
+      "Same",
+      "Samic"
+    ],
+    "smn": [
+      "Aanaar Saami Anarâškielâ",
+      "Anar",
+      "Saam",
+      "Saame",
+      "Samic",
+      "Sámi"
+    ],
+    "sms": [
+      "Kolta",
+      "Koltta",
+      "Lopar",
+      "Russian Lapp",
+      "Saame",
+      "Same",
+      "Skolt Lappish",
+      "Notozer",
+      "Yokan",
+      "Saam",
+      "Saami",
+      "Skolt",
+      "Saami, Skolt",
+      "사미, 스콜트",
+      "Саамы, скольт"
+    ],
+    "sqi": [
+      "알바니아어",
+      "Aлбанский"
+    ],
+    "src": [
+      "Barbaricino",
+      "Northern Logudorese",
+      "Nuorese",
+      "Southwestern Logudorese",
+      "Central Sardinian",
+      "Logudorese",
+      "Sard",
+      "Sardarese",
+      "Sardinian, Logudorese",
+      "사르디니아 어, 로구도레즈어",
+      "Cардинский, логудорский"
+    ],
+    "srn": [
+      "Surinaams",
+      "Suriname Creole English",
+      "Surinamese",
+      "Taki-Taki",
+      "스라난",
+      "Сранан"
+    ],
+    "srp": [
+      "Serbo-Croatian",
+      "Montenegrin",
+      "Shtokavski",
+      "Torlakian",
+      "Stokavian",
+      "세르비아어",
+      "српски‎"
+    ],
+    "ssp": [
+      "LSE",
+      "Lengua de Señas Española",
+      "Lengua de Signos Española",
+      "Mímica",
+      "Linguagem de Sinais Espanhola",
+      "Langue des signes espagnole",
+      "Spaanse gebarentaal",
+      "Spanische Gebärdensprache",
+      "西班牙手语",
+      "스페인어 수화",
+      "Испанский язык жестов",
+      "لغة الإشارة الإسبانية"
+    ],
+    "swb": [
+      "Comorian, Maore",
+      "Comores Swahili",
+      "Comorian",
+      "Comoro",
+      "Komoro",
+      "Maore",
+      "Shimaore",
+      "시모어",
+      "Симаоре"
+    ],
+    "swe": [
+      "Åland Islands Swedish",
+      "Sverige",
+      "Southwest Finland Swedish",
+      "Standard Swedish",
+      "Uusimaa Swedish",
+      "Österbotten",
+      "Nyland Swedish",
+      "Ostrobothnian",
+      "Ruotsi",
+      "Svenska",
+      "Dalecarlian",
+      "Eastern Swedish",
+      "Elfdalian",
+      "Gutniska",
+      "Jamska",
+      "Northern Swedish",
+      "Southern Swedish",
+      "Svea",
+      "Estonian Swedish",
+      "Finland Swedish",
+      "Gotlandic",
+      "Gutamal",
+      "Gutnic",
+      "Norrland",
+      "Scanian",
+      "Skåne",
+      "Skånska",
+      "Älvdalska",
+      "Övdalian",
+      "Övdalsk",
+      "스웨덴어",
+      "Шведский"
+    ],
+    "swl": [
+      "Lenguaje de señas sueco",
+      "Linguagem de Sinais Sueca",
+      "Langue des signes suédoise",
+      "Zweedse gebarentaal",
+      "Schwedische Gebärdensprache",
+      "瑞典手语",
+      "스웨덴 수화",
+      "Шведский язык жестов",
+      "لغة الإشارة السويدية"
+    ],
+    "wls": [
+      "East Uvean",
+      "Uvean",
+      "Wallisien",
+      "East Uvea",
+      "월리스의",
+      "Уоллисианский"
+    ],
+    "zea": [
+      "Zeaws",
+      "Axels",
+      "Bevelands",
+      "Duvelands",
+      "Flakkees",
+      "Fluplands",
+      "Goerees",
+      "Kezands",
+      "Schouws",
+      "Walchers",
+      "Zeelandic",
+      "제우스",
+      "Зеувс"
+    ]
+  }
+}

@@ -15,6 +15,7 @@ import {
 import { listRegionalDiasporaZips, loadDistributionMirrors } from "./distribution_and_ooni_client.js";
 import { formatCopyForSurfacePlane, formatEditorialTraditionLabel, formatVaultEditionMetadata } from "./human_labels.js";
 import { DEEP_PROJECTION_SUBKEYS } from "./projection_contract.js";
+import { renderRecycledPagerHtml, sliceRecycledWindow } from "./recycled_list_window.js";
 import {
   IDB_STORE_BOOKS,
   IDB_STORE_FONTS,
@@ -119,6 +120,8 @@ export function renderVaultStorageManagerHtml({
   matrixTier0Url = "",
   matrixTier0Bytes = 7562231,
   filterQuery = "",
+  packPage = 1,
+  packPageSize = 4,
   fontsManifest = null,
   distributionMirrors = null,
   errorByLang = {},
@@ -237,8 +240,8 @@ export function renderVaultStorageManagerHtml({
       `</div>` +
       `<div class="vault-pack-actions">` +
       (!downloaded
-        ? `<button type="button" class="uls-chip vault-download-btn" data-vault-download="${escapeHtml(langCode)}" data-vault-url="${escapeHtml(url)}">⬇️ ${isEn ? "Download" : "Descargar"}</button>`
-        : `<button type="button" class="uls-chip vault-delete-btn" data-vault-delete="${escapeHtml(langCode)}">🗑️ ${isEn ? "Free space" : "Liberar"}</button>`) +
+        ? `<button type="button" class="uls-chip vault-download-btn" data-vault-download="${escapeHtml(langCode)}" data-vault-url="${escapeHtml(url)}" aria-label="${escapeHtml(isEn ? `Download ${langCode}` : `Descargar ${langCode}`)}">⬇️ ${isEn ? "Get" : "Bajar"} ${isMatrix ? "T0" : escapeHtml(langCode.toUpperCase())}</button>`
+        : `<button type="button" class="uls-chip vault-delete-btn" data-vault-delete="${escapeHtml(langCode)}" aria-label="${escapeHtml(isEn ? `Free ${langCode}` : `Liberar ${langCode}`)}">🗑️ ${isEn ? "Free" : "Quitar"} ${isMatrix ? "T0" : escapeHtml(langCode.toUpperCase())}</button>`) +
       `</div>` +
       `</li>`
     );
@@ -247,7 +250,7 @@ export function renderVaultStorageManagerHtml({
   const priorityCodes = Array.from(
     new Set([
       ...(mergedLangs.includes(normActiveLang) ? [normActiveLang] : []),
-      ...mergedLangs.filter((lc) => packMap.has(lc)),
+      ...mergedLangs.filter((lc) => packMap.has(lc) || Boolean(progressByLang?.[lc]) || Boolean(errorByLang?.[lc])),
       "matrix_tier0",
     ]),
   );
@@ -257,6 +260,13 @@ export function renderVaultStorageManagerHtml({
   const filteredRemainingCodes = cleanFilter
     ? remainingCodes.filter((lc) => `${lc} ${resolveVaultPackDisplayTitle(lc, isEn, packMetaMap.get(lc))}`.toLowerCase().includes(cleanFilter))
     : remainingCodes;
+  const packWindow = sliceRecycledWindow(filteredRemainingCodes, { page: packPage, pageSize: packPageSize });
+  const packPagerHtml = renderRecycledPagerHtml({
+    ...packWindow,
+    uiLocale: isEn ? "en" : "es",
+    attrName: "data-vault-page",
+    pagerId: "vaultPacksPagerBar",
+  });
 
   const priorityRowsHtml = priorityCodes
     .map((lc) =>
@@ -265,7 +275,7 @@ export function renderVaultStorageManagerHtml({
       }),
     )
     .join("");
-  const remainingRowsHtml = filteredRemainingCodes.map((lc) => renderPackRow(lc)).join("");
+  const remainingRowsHtml = packWindow.items.map((lc) => renderPackRow(lc)).join("");
   const showQuotaCap = totalQuota > 0 && totalQuota <= 512 * 1024 * 1024;
   const quotaSuffix = showQuotaCap ? ` / ${formatMegabytes(totalQuota)} (${pct}%)` : "";
   const summaryLabel = isEn
@@ -323,6 +333,7 @@ export function renderVaultStorageManagerHtml({
       `<div class="ek-mt-xs">` +
       `<input type="search" id="vaultPacksFilterInput" class="ek-input-compact ek-mb-xs" value="${escapeHtml(filterQuery)}" placeholder="${escapeHtml(isEn ? "Filter language (pt, fr, ar, stp…)" : "Filtrar idioma (pt, fr, ar, stp…)")}" aria-label="${isEn ? "Filter language (pt, fr, ar, stp...)" : "Filtrar idioma (pt, fr, ar, stp...)"}">` +
       `<ul class="vault-pack-list vault-pack-list-compact">${remainingRowsHtml}</ul>` +
+      packPagerHtml +
       `</div>` +
       `</section>`
       : "") +
@@ -398,6 +409,7 @@ export async function hydrateVaultStorageManagerPanel(ctx = {}) {
       matrixTier0Url: state.matrixTier0Url || "data/packs/matrix_tier0.ekpack",
       matrixTier0Bytes: Number(state.matrixTier0Bytes) || 7562231,
       filterQuery: state.vaultFilterQuery || "",
+      packPage: state.vaultPackPage || 1,
       fontsManifest: state.fontsZstManifest || null,
       distributionMirrors: state.distributionMirrors || null,
       uiLocale: state.uiLocale || "es",
@@ -423,6 +435,7 @@ export async function hydrateVaultStorageManagerPanel(ctx = {}) {
       if (e?.target?.id === "vaultPacksFilterInput") {
         const selPos = typeof e.target.selectionStart === "number" ? e.target.selectionStart : null;
         state.vaultFilterQuery = String(e.target.value || "");
+        state.vaultPackPage = 1;
         await renderNow();
         const nextInp = host.querySelector?.("#vaultPacksFilterInput");
         if (nextInp && typeof nextInp.focus === "function") {
@@ -434,6 +447,13 @@ export async function hydrateVaultStorageManagerPanel(ctx = {}) {
       }
     });
     host.addEventListener("click", async (e) => {
+      const pageBtn = e?.target?.closest ? e.target.closest("[data-vault-page]") : e?.target?.getAttribute?.("data-vault-page") ? e.target : null;
+      const targetPage = Number(pageBtn?.getAttribute?.("data-vault-page"));
+      if (pageBtn && !pageBtn.disabled && Number.isInteger(targetPage) && targetPage >= 1) {
+        state.vaultPackPage = targetPage;
+        await renderNow();
+        return;
+      }
       const clrBooks = e?.target?.closest ? e.target.closest("[data-vault-clear-cached-books]") : e?.target?.getAttribute?.("data-vault-clear-cached-books") ? e.target : null;
       if (clrBooks) {
         const rows = await listRecordsFromIndexedDb(IDB_STORE_BOOKS, idbOverride);

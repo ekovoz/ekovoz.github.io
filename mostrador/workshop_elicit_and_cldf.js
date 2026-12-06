@@ -266,11 +266,11 @@ export function renderWorkshopElicitAndCldfSectionHtml({
   const stpProgressHtml = renderStpLedgerProgressHtml(masterCensusSummary, uiLocale);
   const cldfHref = `data:text/csv;charset=utf-8,${encodeURIComponent(cldfBundle.csv || "")}`;
   return (
-    `<section id="workshopElicitCldfSection" class="ek-card-muted ek-mt-xs" data-cascade-works="${cascadeSpec?.works?.length || 0}">` +
-    `<strong class="ek-title-sm">🌱 ${isEn ? "Oral Elicitation, STP Progress & Open CLDF" : "Elicitación Oral, Progreso STP y Glosario CLDF"}</strong>` +
-    `${elicitCardHtml}${stpProgressHtml}` +
+    `<details id="workshopElicitCldfSection" class="r9-stratum-accordion ek-mt-xs" data-cascade-works="${cascadeSpec?.works?.length || 0}">` +
+    `<summary class="ek-title-sm">🌱 ${isEn ? "Oral Elicitation, STP Progress & Open CLDF" : "Elicitación Oral, Progreso STP y Glosario CLDF"}</summary>` +
+    `<div class="ek-mt-xs">${elicitCardHtml}${stpProgressHtml}` +
     `<div class="ek-row-wrap ek-mt-xs"><a class="uls-chip" href="${cldfHref}" download="ekovoz_${esc(lang)}_cldf.csv">📥 ${isEn ? "Download Open Wordlist (CLDF CSV)" : "Descargar Glosario (CLDF CSV)"}</a></div>` +
-    `</section>`
+    `</div></details>`
   );
 }
 

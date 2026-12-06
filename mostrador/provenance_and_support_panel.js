@@ -230,7 +230,13 @@ export function renderMasterCensusBoardSectionHtml(masterCensus = null, uiLocale
   const hrvTopHtml = hrvWf && Array.isArray(hrvWf.top_bottlenecks) && hrvWf.top_bottlenecks.length > 0
     ? `<dt>${isEn ? "Top HRV Bottlenecks (L1 / Cost)" : "Cuellos HRV Accionables (L1 / Costo)"}</dt><dd>${hrvWf.top_bottlenecks
       .slice(0, 3)
-      .map((b) => `${escapeHtml(String(b.lang_code || ""))} (T${Number(b.tier || 0)} · ${escapeHtml(String(b.lane || ""))} · ${(Number(b.l1_speakers || 0) / 1e6).toFixed(1)}M L1)`)
+      .map((b) => {
+        const rawLane = String(b.lane || "").trim();
+        const humanLane = rawLane === "legal_nd_or_no_open_supply"
+          ? (isEn ? "closed license / no open supply" : "licencia cerrada / sin oferta abierta")
+          : rawLane.replace(/_/g, " ");
+        return `${escapeHtml(String(b.lang_code || ""))} (T${Number(b.tier || 0)} · ${escapeHtml(humanLane)} · ${(Number(b.l1_speakers || 0) / 1e6).toFixed(1)}M L1)`;
+      })
       .join(" · ")}</dd>`
     : "";
   return (

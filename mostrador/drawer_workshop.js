@@ -120,14 +120,31 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
     const formHtml = renderImproveDrawerHtml({ lang: activeLang, locale: state.uiLocale || "es", ref: osis, osis, strongId: activeStrongId, currentVerseText, i18n: i18nInstance, t: tFn });
     const container = getEl?.("socraticElicitorContainer", targetDoc) || getEl?.("bibleFieldWorkshopSheet", targetDoc);
     if (container) {
-      const batchInfo = resolveAtomicBatchForPassage(state.book || "GEN", state.chapter || 1, targetVerseNum);
-      container.innerHTML = contextHtml + formHtml;
+      const safeLangCss = String(activeLang || "").replace(/"/g, "");
+      const safeRefCss = String(osis || "").toUpperCase().replace(/"/g, "");
+      const existingDrawer = container.querySelector?.(`.improve-drawer[data-lang="${safeLangCss}"][data-ref="${safeRefCss}"]`);
+      if (!existingDrawer) {
+        const prevNew = getEl?.("improveNewSurfaceInput", targetDoc)?.value;
+        const prevReason = getEl?.("improveReasonSelect", targetDoc)?.value;
+        const prevNote = getEl?.("improveNoteInput", targetDoc)?.value;
+        if (typeof prevNew === "string" || typeof prevNote === "string") {
+          const draftKey = `${activeLang}:${osis}`;
+          const prevMap = (state.workshopDraftByKey && typeof state.workshopDraftByKey === "object") ? state.workshopDraftByKey : {};
+          if (String(prevNew || "").trim() || String(prevNote || "").trim() || (prevReason && prevReason !== "naturalness")) {
+            const nextMap = { ...prevMap, [draftKey]: { newText: String(prevNew || ""), reasonTag: String(prevReason || "naturalness"), note: String(prevNote || "") } };
+            state.workshopDraftByKey = nextMap;
+            try { globalThis.sessionStorage?.setItem("ekovoz_workshop_draft_v1", JSON.stringify(nextMap)); } catch { }
+          }
+        }
+        const batchInfo = resolveAtomicBatchForPassage(state.book || "GEN", state.chapter || 1, targetVerseNum);
+        container.innerHTML = contextHtml + formHtml;
+        if (batchInfo) container.setAttribute?.("data-batch-id", batchInfo.batchId);
+      }
       container.setAttribute?.("data-field-workshop-lang", activeLang);
       container.setAttribute?.("data-active-work", workCtx.activeWork);
       container.setAttribute?.("data-taller-32-packs", String(TALLER_32_ZST_LANGS.size));
       container.setAttribute?.("data-eight-locks", "8");
       container.setAttribute?.("data-celf-ladder", String(ladder250.length || 250));
-      if (batchInfo) container.setAttribute?.("data-batch-id", batchInfo.batchId);
     }
 
     const queueEl = getEl?.("cascadeImpactPreviewList", targetDoc);
@@ -140,6 +157,7 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
           currentRef: osis,
           osis,
           activeRung: state.activeCelfRung || "ALL",
+          limit: 3,
           uiLocale: state.uiLocale || "es",
           topUncertaintyQueue: state.topUncertaintyQueue || [],
         }) +
@@ -208,6 +226,15 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
   if (!state.workshopDraftByKey || typeof state.workshopDraftByKey !== "object") {
     state.workshopDraftByKey = {};
   }
+  try {
+    const rawSavedMap = globalThis.sessionStorage?.getItem?.("ekovoz_workshop_draft_v1");
+    if (rawSavedMap) {
+      const parsedMap = JSON.parse(rawSavedMap);
+      if (parsedMap && typeof parsedMap === "object") {
+        state.workshopDraftByKey = { ...parsedMap, ...state.workshopDraftByKey };
+      }
+    }
+  } catch { }
   const savedDraft = state.workshopDraftByKey[draftKey] || null;
   if (savedDraft) {
     if (newInput && !newInput.value && typeof savedDraft.newText === "string") newInput.value = savedDraft.newText;
@@ -227,11 +254,17 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
     if (String(newInput.value || "").trim() && String(newInput.value || "").trim() !== String(oldInput?.value || "").trim()) syncPreview();
     if (typeof newInput.addEventListener === "function" && !newInput._wshInputBound) {
       newInput._wshInputBound = true;
-      newInput.addEventListener("input", () => { saveDraftState(); syncPreview(); showNotice(""); });
+      const onNewInput = () => { saveDraftState(); syncPreview(); showNotice(""); };
+      newInput.addEventListener("input", onNewInput);
+      newInput.addEventListener("change", onNewInput);
     }
   }
   if (reasonSel && !reasonSel._wshReasonBound && typeof reasonSel.addEventListener === "function") { reasonSel._wshReasonBound = true; reasonSel.addEventListener("change", saveDraftState); }
-  if (noteInput && !noteInput._wshNoteBound && typeof noteInput.addEventListener === "function") { noteInput._wshNoteBound = true; noteInput.addEventListener("input", saveDraftState); }
+  if (noteInput && !noteInput._wshNoteBound && typeof noteInput.addEventListener === "function") {
+    noteInput._wshNoteBound = true;
+    noteInput.addEventListener("input", saveDraftState);
+    noteInput.addEventListener("change", saveDraftState);
+  }
   if (prefillBtn && !prefillBtn._wshPrefillBound && typeof prefillBtn.addEventListener === "function") {
     prefillBtn._wshPrefillBound = true;
     prefillBtn.addEventListener("click", () => { if (newInput && oldInput && !String(newInput.value || "").trim()) newInput.value = oldInput.value || ""; saveDraftState(); if (newInput) syncPreview(); newInput?.focus?.(); });

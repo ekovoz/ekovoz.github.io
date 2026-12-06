@@ -47,13 +47,6 @@ export function projectUnifiedHeaderActions(state = {}, targetDoc = null, getEl 
     workActionsBar.hidden = allowedDoors.size === 0;
     workActionsBar.setAttribute?.("data-active-work", workId);
   }
-
-  const studioBtn = resolve("btnOpenStudioLayer");
-  if (studioBtn) {
-    const isStudioOpen = state.activeLayer === "studio" || state.studioLayerOpen === true;
-    studioBtn.setAttribute?.("aria-expanded", isStudioOpen ? "true" : "false");
-    studioBtn.setAttribute?.("aria-pressed", isStudioOpen ? "true" : "false");
-  }
   return workId;
 }
 
@@ -130,30 +123,58 @@ export function resolveWorkShellRoute({
   });
 }
 
-export function createLazyStudioOpener({ state, store, dataLayer, doc, transitionSheet }) {
+export function createLazyStudioOpener({ state, store, dataLayer: _dataLayer, doc, transitionSheet }) {
   return async ({ activeTab = state?.activeStudioTab || "exegesis" } = {}) => {
-    const mod = await import("./studio_layer_host.js").catch(() => null);
-    if (mod && typeof mod.mountStudioLayer === "function") {
-      return mod.mountStudioLayer({
-        state,
-        store,
-        dataLayer,
-        targetDoc: doc,
-        getEl: (id, d) => (d || doc)?.getElementById?.(id) || null,
-        activeTab,
-      });
+    const raw = String(activeTab || "exegesis").trim().toLowerCase();
+    const normTab = raw === "taller" || raw === "validate" ? "workshop"
+      : raw === "imprenta" ? "print"
+        : raw === "observatorio" ? "observatory"
+          : raw;
+    if (store && typeof store.setState === "function") {
+      store.setState({ surfacePlane: "technical", activeLayer: "studio", activeStudioTab: normTab }, "surface");
+    } else if (state) {
+      state.surfacePlane = "technical";
+      state.activeLayer = "studio";
+      state.activeStudioTab = normTab;
     }
-    const fb = activeTab === "workshop" ? "field" : activeTab === "share" || activeTab === "observatory" ? "share" : activeTab === "print" ? "print" : "study";
-    return transitionSheet(fb, doc, { mode: "open", source: "studio-fallback" });
+    const targetSheet =
+      normTab === "workshop"
+        ? "field"
+        : normTab === "share" || normTab === "observatory"
+          ? "share"
+          : normTab === "print"
+            ? "print"
+            : "study";
+    if (targetSheet === "study") {
+      if (store && typeof store.setState === "function") {
+        const cur = store.getState()?.activeSubtabBySheet || {};
+        store.setState({ activeSubtabBySheet: Object.freeze({ ...cur, study: "calibrate" }) }, "sheet");
+      } else if (state) {
+        state.activeSubtabBySheet = { ...(state.activeSubtabBySheet || {}), study: "calibrate" };
+      }
+    }
+    const res = typeof transitionSheet === "function"
+      ? await transitionSheet(targetSheet, doc, { mode: "open", source: "studio-lens" })
+      : targetSheet;
+    if (normTab === "observatory" && doc) {
+      const verifyBtn = doc.getElementById?.("btnOpenAboutGuidesVerify");
+      if (typeof verifyBtn?.click === "function") {
+        verifyBtn.click();
+      } else {
+        const dlg = doc.getElementById?.("authenticityAuditDialog");
+        if (dlg && typeof dlg.showModal === "function" && !dlg.open) {
+          try { dlg.showModal(); } catch { }
+        }
+      }
+    }
+    return res;
   };
 }
 
-export function bindUnifiedHeaderSheetButtons({ targetDoc, getEl, sheetMap, transitionSheet, shellRouter, state }) {
+export function bindUnifiedHeaderSheetButtons({ targetDoc, getEl, sheetMap, transitionSheet, shellRouter, state: _state }) {
   for (const [sheetKey, cfg] of Object.entries(sheetMap)) {
     const btn = getEl(cfg.buttonId, targetDoc);
     if (!btn || typeof btn.addEventListener !== "function") continue;
     btn.addEventListener("click", () => (sheetKey === "print" ? shellRouter.dispatchPrimaryPrint() : transitionSheet(sheetKey, targetDoc, { fromUser: true })));
   }
-  const btnOpenStudio = getEl("btnOpenStudioLayer", targetDoc);
-  btnOpenStudio?.addEventListener?.("click", () => shellRouter.dispatchStudioOpen(state.activeStudioTab || "exegesis"));
 }

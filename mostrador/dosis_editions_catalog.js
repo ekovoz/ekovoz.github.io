@@ -251,19 +251,27 @@ export function renderBranchAndTypologyInspectorHtml({
     typologies[0] ||
     { id: "es_typology", lang_code: "es", word_order: "Vso", family_subclade: "Indo-European::Romance-Iberian" };
 
+  const clampOptionLabel = (txt, maxLen = 24) => {
+    const clean = String(txt || "").trim();
+    return clean.length > maxLen ? `${clean.slice(0, maxLen - 1).trimEnd()}…` : clean;
+  };
   const branchOptions = branches
     .map((b, idx) => {
       const sel = b.id === matchedBranch.id ? " selected" : "";
-      const name = b.parsed?.name_es || `${isEn ? "Branch" : "Rama"} G_${String(idx + 1).padStart(2, "0")} · ${b.id}`;
-      const order = b.parsed?.word_order || "SVO";
-      return `<option value="${b.id}"${sel}>${name} (${order})</option>`;
+      const rawName = String(b.parsed?.name_es || b.id).replace(/^G_\d+_/i, "").replace(/_/g, " ");
+      const gCode = `G_${String(idx + 1).padStart(2, "0")}`;
+      const shortLabel = clampOptionLabel(`${gCode} · ${rawName}`, 24);
+      return `<option value="${b.id}"${sel}>${shortLabel}</option>`;
     })
     .join("");
 
   const typologyOptions = typologies
     .map((t) => {
       const sel = t.id === matchedTypology.id ? " selected" : "";
-      return `<option value="${t.id}"${sel}>${t.id} (${t.lang_code} · ${t.word_order} · ${t.family_subclade})</option>`;
+      const leaf = String(t.family_subclade || "").split("::").pop() || "";
+      const isoUp = String(t.lang_code || "").toUpperCase();
+      const shortTypo = clampOptionLabel(`${isoUp} · ${t.word_order}${leaf ? ` · ${leaf}` : ""}`, 24);
+      return `<option value="${t.id}"${sel}>${shortTypo}</option>`;
     })
     .join("");
 

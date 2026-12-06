@@ -4,7 +4,7 @@
 // Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 + HIG16 + D14-SEO + OLA-INB1 (v66).
 // ============================================================================
 
-export const CACHE_NAME = "ekovoz-mostrador-v75";
+export const CACHE_NAME = "ekovoz-mostrador-v76";
 export const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 export const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -34,7 +34,6 @@ export const SHELL_CORE_ASSETS = [
   "/datos/index.html",
   "/datos/datos.js",
   "/mostrador.css",
-  "/studio_layer.css",
   "/bible_constants.js",
   "/mostrador.js",
   "/sw.js",
@@ -96,6 +95,7 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/mejorar.js",
   "/mostrador/mejorar_locks_pda.js",
   "/mostrador/mejorar_renderers.js",
+  "/mostrador/mobile_dock_and_overlay_guard.js",
   "/mostrador/mostrador_viewport_dose1.js",
   "/mostrador/ekpack_binary_codec.js",
   "/mostrador/offline_font_bundle.js",
@@ -107,6 +107,7 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/estudio_rosetta_and_realia.js",
   "/mostrador/estudio_schemas.js",
   "/mostrador/quine_and_sneakernet.js",
+  "/mostrador/recycled_list_window.js",
   "/mostrador/cross_work_bridge.js",
   "/mostrador/projection_contract.js",
   "/mostrador/provenance_and_support_panel.js",
@@ -126,7 +127,6 @@ export const SHELL_CORE_ASSETS = [
   "/mostrador/work_shell_router.js",
   "/mostrador/state_store.js",
   "/mostrador/stealth_filename.js",
-  "/mostrador/studio_layer_host.js",
   "/mostrador/study_onomasticon_and_ubs.js",
   "/mostrador/study_verse_viewmodel.js",
   "/mostrador/study_word_pager.js",

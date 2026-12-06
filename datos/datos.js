@@ -182,7 +182,7 @@ function applyDatosPortalLocaleChrome(uiLocale) {
     datosTitle: isEn ? "🌍 Open Data & Linguistic Research (CC0)" : "🌍 Datos Abiertos e Investigación Lingüística (CC0)",
     datosSubtitle: isEn ? "Public-domain field resources for linguists, translators, and researchers." : "Recursos de campo libres para lingüistas, traductores e investigadores.",
     datosUiToggleBtn: isEn ? "Español" : "English",
-    datosStudioObservatoryLink: isEn ? "🛡️ Open Observatory in Studio" : "🛡️ Abrir Observatorio en Estudio",
+    datosStudioObservatoryLink: isEn ? "🔬 Open Philological Study" : "🔬 Abrir estudio filológico",
     datosWorkshopValidatorLink: isEn ? "🌱 Open validator in Workshop" : "🌱 Abrir validador en Taller",
     datosBackLink: isEn ? "← Back to reader" : "← Volver al lector",
     datosCc0Title: isEn

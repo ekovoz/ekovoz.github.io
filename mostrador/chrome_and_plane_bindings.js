@@ -39,6 +39,11 @@ export function syncAppearanceTriggerBadge(targetDoc, getEl, uiLocale = "es") {
       isEn ? "Appearance, typography & reading mode (Aa)" : "Apariencia, tipografía y lectura (Aa)",
     );
   }
+  const moreBtn = getEl("btnMoreWorkActions", targetDoc);
+  if (moreBtn) {
+    const isEnMore = String(uiLocale || "es").toLowerCase().startsWith("en");
+    moreBtn.textContent = isEnMore ? "⋯ More" : "⋯ Más";
+  }
   return badgeText;
 }
 
@@ -138,6 +143,12 @@ export function bindChromeAndPlaneEvents({
       if (!nextHidden) {
         const corpD = getEl("bibleLanguageAndRegisterDrawer", targetDoc);
         if (corpD) corpD.open = false;
+        const morePop = getEl("moreWorkActionsPopover", targetDoc);
+        if (morePop && !morePop.hidden) {
+          morePop.hidden = true;
+          getEl("btnMoreWorkActions", targetDoc)?.setAttribute?.("aria-expanded", "false");
+          targetDoc?.body?.setAttribute?.("data-more-actions-open", "false");
+        }
       }
       appearancePopover.hidden = nextHidden;
       appearanceBtn.setAttribute?.("aria-expanded", nextHidden ? "false" : "true");
@@ -276,6 +287,13 @@ export function bindChromeAndPlaneEvents({
       authAuditInspector.close();
     };
     authAuditDialog.addEventListener?.("close", () => setMainInert(false));
+    targetDoc.addEventListener?.("keydown", (ev) => {
+      if (ev?.key === "Escape" && authAuditDialog.open) {
+        ev.preventDefault?.();
+        ev.stopPropagation?.();
+        closeUnifiedAudit();
+      }
+    });
     const openAuditModal = (opener) => {
       closeAppearancePopover();
       const summaryEl = getEl("authenticityAuditSummaryNote", targetDoc);
@@ -290,8 +308,8 @@ export function bindChromeAndPlaneEvents({
             : "La verificación de integridad corre 100% en tu dispositivo sin rastreadores."}</p>`;
       }
       hydrateShareAndAuditDrawer?.(targetDoc);
-      setMainInert(true);
       authAuditInspector.open(opener);
+      setMainInert(true);
     };
     aboutBtn?.addEventListener?.("click", () => openAuditModal(aboutBtn));
     statusSealBtn?.addEventListener?.("click", () => openAuditModal(statusSealBtn));
