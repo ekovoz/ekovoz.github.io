@@ -18,7 +18,6 @@ import {
   resolvePlateForBibleCoordinate,
   setActivePlateIndex,
   setSlide,
-  shareResource,
   syncFelicesWithCorpusLang,
   updateDownloadLinks,
   updateFocalPlate,
@@ -233,10 +232,6 @@ export function bindFelicesStageEvents(ctx = {}) {
         printActivePlate();
       });
     }
-  }
-  const btnShareW = getEl("btnShareWork", targetDoc);
-  if (btnShareW && typeof btnShareW.addEventListener === "function") {
-    btnShareW.addEventListener("click", () => shareResource(targetDoc, state));
   }
   const foldTrig = getEl("foldGuideTrigger", targetDoc);
   if (foldTrig && typeof foldTrig.addEventListener === "function") {

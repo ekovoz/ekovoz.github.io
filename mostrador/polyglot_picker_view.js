@@ -522,11 +522,6 @@ export function bindCorpusPolyglotAndUiPreferences({
     const targetLang = String(nextLang || "es").trim() || "es";
     const reg = regOverride || (targetLang === "es-1909" ? "clasica" : state.register);
     await navigate({ lang: targetLang, register: reg }, targetDoc);
-    if (corpusDrawer) {
-      corpusDrawer.open = false;
-      corpusDrawer.removeAttribute?.("open");
-    }
-    getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("aria-expanded", "false");
     if (state.activeWork === "evangelios" && typeof hydrateEvangeliosSection === "function") {
       const mounted = await hydrateEvangeliosSection(...resolveEvangeliosRehydrateTarget(state));
       const mountedEnc = mounted?.getState?.()?.activeEncounter?.id || "";
@@ -538,6 +533,11 @@ export function bindCorpusPolyglotAndUiPreferences({
     } else if (state.activeWork === "felices") {
       await syncFelicesWithCorpusLang(targetLang, targetDoc);
     }
+    if (corpusDrawer) {
+      corpusDrawer.open = false;
+      corpusDrawer.removeAttribute?.("open");
+    }
+    getEl("sovereignCorpusLangBtn", targetDoc)?.setAttribute?.("aria-expanded", "false");
   };
 
   if (regionSelect && typeof regionSelect.addEventListener === "function") {

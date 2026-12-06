@@ -364,7 +364,7 @@ const opts = Array.from(String(portalsRawHtml).matchAll(/href="(pdf\/([^"]+)\/in
 .slice(1)
 .map((m) => `<option value="${m[1]}">${m[2]} · PDF</option>`).join("");
 const simplexBtnHtml = directSimplex?.release_url
-  ? `<a class="btn-modal-action" href="${escapeHtml(directSimplex.release_url)}" target="_blank" rel="noopener">⬇ ${isEn ? "Direct Simplex PDF (1-sided)" : "PDF Simplex directo (1 cara)"}</a>`
+  ? `<a class="btn-modal-action" href="${escapeHtml(directSimplex.release_url)}" target="_blank" rel="noopener">⬇ ${isEn ? "Direct 1-sided Printable PDF" : "PDF listo para imprimir (1 cara)"}</a>`
   : "";
 const archiveBtnHtml = directSimplex?.archive_url
   ? `<a class="uls-chip ek-btn-link" href="${escapeHtml(directSimplex.archive_url)}" target="_blank" rel="noopener">🏛️ Archive.org</a>`

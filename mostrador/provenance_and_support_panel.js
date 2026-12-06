@@ -147,6 +147,7 @@ export function renderEditorialAuditAttestationHtml({
 
   const studioAuditDetailsHtml =
     `<details id="observatoryAuditTelemetryDetails${escapeHtml(String(idSuffix || ""))}" class="tech-details ek-mt-xs" data-advanced-audit="true"${isStudioAudit ? " open" : ""}><summary class="tech-details-summary">${isEn ? "🔬 R&D Telemetry & Corpus Metrics" : "🔬 Métricas I+D y Telemetría del Corpus"}</summary>` +
+    pericopeReceiptHtml +
     `<div class="eight-locks-pda-bar" data-eight-locks-bar="true">${eightLocksPillsHtml}</div>` +
     `<div class="ek-row-wrap" data-master-census-7keys="true">` +
     `<span class="uls-badge" data-census-key="living_languages">🌍 ${totalLangs.toLocaleString("en-US")} ${isEn ? "langs" : "lenguas"} · ${macroRegions} ${isEn ? "regions" : "regiones"} · ${subclades} ${isEn ? "subfamilies" : "subfamilias"}</span>` +
@@ -172,7 +173,6 @@ export function renderEditorialAuditAttestationHtml({
     `</div>` +
     `<div class="ek-stack-sm ek-mt-sm" data-audit-breakdown="true"${explicitUserVerification ? "" : " hidden"}>` +
     `<span class="uls-badge" data-ed25519-gate="${ed25519GateAttr}">${ed25519BadgeText} · ${isEn ? "Complete text" : "Texto íntegro"}</span>` +
-    pericopeReceiptHtml +
     studioAuditDetailsHtml +
     `</div>` +
     `</div>`

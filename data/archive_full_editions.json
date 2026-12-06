@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-06T20:38:14Z",
+  "generated_at_utc": "2026-12-06T21:23:04Z",
   "collection_prefix": "ekovoz-bible-",
-  "total_editions": 178,
+  "total_editions": 179,
   "editions": {
     "abc": {
       "lang": "abc",
@@ -3919,6 +3919,28 @@
       "translation_name": "K’iche’ of Totonicapan NT",
       "canonical_portal_url": "https://ekovoz.github.io/pdf/quc/",
       "uploaded_at_utc": "2026-12-06T20:38:13Z"
+    },
+    "reg": {
+      "lang": "reg",
+      "identifier": "ekovoz-bible-reg",
+      "archive_item_url": "https://archive.org/details/ekovoz-bible-reg",
+      "archive_pdf_url": "https://archive.org/download/ekovoz-bible-reg/ekovoz-bible-reg.pdf",
+      "paper": "a4",
+      "bytes": 1115704,
+      "sha256": "527db9edfd13f372f498221624947b303814b7e7198e1ce7ccaed3b42918492a",
+      "total_pages": 115,
+      "books_count": 27,
+      "verses_count": 7949,
+      "scope": "New Testament",
+      "scope_es": "Nuevo Testamento",
+      "script": "Latn",
+      "spdx_license": "CC-BY-SA-4.0",
+      "spdx_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "autonym": "Kara (Tanzania)",
+      "english_name": "Kara (Tanzania)",
+      "translation_name": "Kara (Tanzania) Open Edition",
+      "canonical_portal_url": "https://ekovoz.github.io/pdf/reg/",
+      "uploaded_at_utc": "2026-12-06T20:50:54Z"
     }
   }
 }

@@ -17,6 +17,10 @@ export function resolveWorkShellDescriptor(workId = "biblia", state = {}) {
   return WORK_REGISTRY[safeWork] || WORK_REGISTRY.biblia;
 }
 
+function listRegisteredWorks() {
+  return Object.values(WORK_REGISTRY);
+}
+
 /**
  * Projects unified header toolbar & work tab states into the DOM.
  */
@@ -27,6 +31,8 @@ export function projectUnifiedHeaderActions(state = {}, targetDoc = null, getEl 
   const descriptor = resolveWorkShellDescriptor(state.activeWork, state);
   const workId = descriptor.workId;
   const contract = descriptor.surface || resolveWorkSurfaceContract(workId);
+  const workTabsEl = resolve("sovereignWorkTabs");
+  workTabsEl?.setAttribute?.("data-works-count", String(listRegisteredWorks().length));
 
   for (const [idKey, entry] of Object.entries(WORK_REGISTRY)) {
     const tabBtn = resolve(entry.tabButtonId);
@@ -78,24 +84,6 @@ export function resolveWorkShellRoute({
 
   const dispatchPrimaryPrint = async () => {
     const desc = resolveWorkShellDescriptor(state.activeWork, state);
-    if (desc.workId === "evangelios") {
-      const evToggle = rootDoc?.querySelector?.('#evangeliosV2Host [data-eva-action="toggle-print"]');
-      if (evToggle && typeof evToggle.click === "function") {
-        evToggle.click();
-        return "evangelios-inline-print";
-      }
-    }
-    if (desc.workId === "felices") {
-      const pdfGroup = rootDoc?.querySelector?.('#felicesSovereignSection .felices-pdf-download-group');
-      const linkBooklet = resolve("linkBooklet");
-      pdfGroup?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
-      if (linkBooklet && typeof linkBooklet.focus === "function") {
-        linkBooklet.focus();
-      } else {
-        resolve("btnPrintPlate")?.click?.();
-      }
-      return "felices-print-panel";
-    }
     if (typeof transitionSheet === "function") {
       await transitionSheet("print", rootDoc);
       return `${desc.workId}-print-sheet`;

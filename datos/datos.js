@@ -89,18 +89,18 @@ export function renderCensusCard(censusData, uiLocale = activeDatosUiLocale) {
   const tiers = rawTiers.length > 0
     ? (isEn
       ? [
-        { label: "Tier 0 · Original Sources (HE/GRC)", count: tierMap.get("T0") ?? 2 },
-        { label: "Tier 1 · Complete Human Bible (66/66)", count: tierMap.get("T1") ?? 0 },
-        { label: "Tier 2 · Complete NT (27 books)", count: tierMap.get("T2") ?? 0 },
-        { label: "Tier 3 · Verified Portions", count: tierMap.get("T3") ?? 0 },
-        { label: "Tier 4 · Oral Workshop Ready", count: tierMap.get("T4") ?? 0 },
+        { label: "Level 0 · Original Sources (Hebrew & Greek)", count: tierMap.get("T0") ?? 2 },
+        { label: "Level 1 · Complete Human Bible (66/66)", count: tierMap.get("T1") ?? 0 },
+        { label: "Level 2 · Complete NT (27 books)", count: tierMap.get("T2") ?? 0 },
+        { label: "Level 3 · Verified Portions", count: tierMap.get("T3") ?? 0 },
+        { label: "Level 4 · Community Workshop Ready", count: tierMap.get("T4") ?? 0 },
       ]
       : [
-        { label: "Tier 0 · Fuentes Originales (HE/GRC)", count: tierMap.get("T0") ?? 2 },
-        { label: "Tier 1 · Biblia Humana Completa (66/66)", count: tierMap.get("T1") ?? 0 },
-        { label: "Tier 2 · Nuevo Testamento Completo (27)", count: tierMap.get("T2") ?? 0 },
-        { label: "Tier 3 · Porciones Verificadas", count: tierMap.get("T3") ?? 0 },
-        { label: "Tier 4 · Taller Oral Listo", count: tierMap.get("T4") ?? 0 },
+        { label: "Nivel 0 · Fuentes originales (hebreo y griego)", count: tierMap.get("T0") ?? 2 },
+        { label: "Nivel 1 · Biblia Humana Completa (66/66)", count: tierMap.get("T1") ?? 0 },
+        { label: "Nivel 2 · Nuevo Testamento Completo (27)", count: tierMap.get("T2") ?? 0 },
+        { label: "Nivel 3 · Porciones Verificadas", count: tierMap.get("T3") ?? 0 },
+        { label: "Nivel 4 · Lista para taller comunitario", count: tierMap.get("T4") ?? 0 },
       ])
     : [
       {
@@ -158,7 +158,7 @@ function renderCc0Links(langCode, uiLocale = activeDatosUiLocale) {
   });
   if (TALLER_PACK_ZST_32_LANGS.includes(cleanLang)) {
     baseLinks.unshift(
-      `<a class="uls-chip workshop-chip-btn" href="../packs/taller/${esc(cleanLang)}.json.zst" download="${esc(cleanLang)}.json.zst">📦 ${isEn ? `Workshop pack (${cleanLang.toUpperCase()} · Zstd)` : `Paquete de taller (${cleanLang.toUpperCase()} · Zstd)`}</a>`,
+      `<a class="uls-chip workshop-chip-btn" href="../packs/taller/${esc(cleanLang)}.json.zst" download="${esc(cleanLang)}.json.zst">📦 ${isEn ? `Workshop pack (${cleanLang.toUpperCase()})` : `Paquete de taller (${cleanLang.toUpperCase()})`}</a>`,
     );
   }
   host.innerHTML = baseLinks.join(" ");
@@ -186,10 +186,10 @@ function applyDatosPortalLocaleChrome(uiLocale) {
     datosWorkshopValidatorLink: isEn ? "🌱 Open validator in Workshop" : "🌱 Abrir validador en Taller",
     datosBackLink: isEn ? "← Back to reader" : "← Volver al lector",
     datosCc0Title: isEn
-      ? "📦 Open translation artifacts (CC0-1.0) · 32 field typographic workshop packages (105 Tier 2 verified)"
-      : "📦 Artefactos abiertos de traducción (CC0-1.0) · 32 paquetes con perfil tipográfico de campo (105 Tier 2)",
+      ? "📦 Open translation artifacts (CC0-1.0) · 32 field typographic workshop packages (105 New Testaments verified)"
+      : "📦 Artefactos abiertos de traducción (CC0-1.0) · 32 paquetes con perfil tipográfico de campo (105 Nuevo Testamento)",
     datosLangInputLabel: isEn ? "ISO 639 code:" : "Idioma ISO 639:",
-    datosTallerSelectLabel: isEn ? "Field workshop packs (32 Zstd):" : "Perfiles tipográficos de campo (32 Zstd):",
+    datosTallerSelectLabel: isEn ? "Field workshop packs (32 compressed profiles):" : "Perfiles tipográficos de campo (32 perfiles comprimidos):",
     datosValidatorTitle: isEn ? "🛡️ Local draft validator (.usfm / .txt / .docx · 8 checks)" : "🛡️ Validador local de borradores (.usfm / .txt / .docx · 8 controles)",
     datosValidatorDesc: isEn ? "Run all 8 editorial integrity checks locally in your browser with zero uploads." : "Ejecuta los 8 controles editoriales localmente en tu navegador sin subir archivos a internet.",
     btnRunDatosAudit: isEn ? "🔍 Check 8 editorial gates" : "🔍 Verificar 8 controles",

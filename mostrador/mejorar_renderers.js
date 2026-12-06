@@ -417,7 +417,7 @@ export function renderWorkshopSubmitTrayHtml({
   const downloadBtnHtml = `<button type="button" id="btnDownloadWorkshopBatch" class="${downloadBtnCls}"${langItems.length === 0 ? " disabled" : ""}>${isEn ? "💾 Save file (.json)" : "💾 Guardar archivo (.json)"}</button>`;
 
   return (
-    `<section id="workshopSubmitPanel" class="ek-stack" data-tray-count="${langItems.length}" data-lang="${esc(cleanLang)}">` +
+    `<section id="workshopSubmitPanel" class="ek-stack" data-batch-version="ekovoz-batch-v1" data-tray-count="${langItems.length}" data-lang="${esc(cleanLang)}">` +
     `<header class="ek-stack-xs">` +
     `<strong class="ek-title-sm">${isEn
       ? `Your community submission (${cleanLang.toUpperCase()} · ${langItems.length})`
@@ -434,11 +434,10 @@ export function renderWorkshopSubmitTrayHtml({
     `<button type="button" id="btnClearWorkshopTray" class="uls-chip workshop-chip-btn"${langItems.length === 0 ? " disabled" : ""}>${isEn ? "🗑️ Clear drafts" : "🗑️ Borrar mis borradores"}</button>` +
     `</div>` +
     `<div class="ek-row-wrap ek-divider-top">` +
-    `<a id="linkWorkshopOpenDataPortal" class="ek-meta" href="datos/#validador">${isEn ? "Open local 8-check file validator (.usfm / .txt / .docx) →" : "Validador local 8 controles (.usfm / .txt / .docx) →"}</a>` +
-    ` · <a class="ek-meta" href="datos/#cobertura">${isEn ? "Open coverage & data (CC0)" : "Cobertura y datos abiertos (CC0)"}</a>` +
+    `<a id="linkWorkshopOpenDataPortal" class="ek-meta" href="datos/">${isEn ? "🌍 Open translation data &amp; language census (CC0) →" : "🌍 Datos abiertos y censo de lenguas (CC0) →"}</a>` +
     `</div>` +
     `<section class="tech-details ek-mt-xs">` +
-    `<p class="ek-meta ek-m-0">${isEn ? "Submissions are serialized as zero-PII JSON (ekovoz-batch-v1) validated by 8 structural checks and routed to the anonymous triage-inbox worker for human L1–L5 cascade review." : "Cada envío se serializa como JSON sin datos personales (ekovoz-batch-v1), pasa 8 controles estructurales y entra al buzón anónimo triage-inbox para revisión humana en cascada L1–L5."}</p>` +
+    `<p class="ek-meta ek-m-0">${isEn ? "Your suggestions are saved without personal data, pass 8 automatic quality checks, and go to community human review." : "Tus sugerencias se guardan sin datos personales, pasan 8 controles automáticos de calidad y llegan al buzón comunitario para revisión humana."}</p>` +
     `</section>` +
     `</section>`
   );
