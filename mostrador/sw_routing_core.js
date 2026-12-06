@@ -4,7 +4,7 @@
 // Referencia: D2-V2LD + D10-V2LD / ARB-EKOVOZ-115 + HIG14 + WSH1 + HIG16 + D14-SEO + OLA-INB1 (v66).
 // ============================================================================
 
-export const CACHE_NAME = "ekovoz-mostrador-v78";
+export const CACHE_NAME = "ekovoz-mostrador-v79";
 export const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 export const SUPPORTED_BOOK_NAMES_LANGS = new Set([

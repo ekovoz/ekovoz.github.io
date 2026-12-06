@@ -306,7 +306,7 @@ export function bindSupportContactDialog({
           ? "Strict offline mode — use “Copy report” (1 tap) without losing your message."
           : "Modo sin conexión estricto — usa «Copiar reporte» (1 toque) sin perder tu mensaje.";
       } else {
-        healthEl.textContent = isEn ? "Checking relay status..." : "Verificando estado del relay...";
+        healthEl.textContent = isEn ? "Checking community inbox..." : "Verificando buzón comunitario...";
         probeInboxRelayHealthLazy({ endpoint, fetchImpl }).then((h) => {
           const elNow = resolve("supportRelayHealthStatus");
           if (!elNow) return;

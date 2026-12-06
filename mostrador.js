@@ -273,7 +273,8 @@ export function createMostradorController(options = {}) {
             const corpusBtn = getEl("sovereignCorpusLangBtn", targetDoc);
             if (corpusBtn) { corpusBtn.setAttribute?.("title", rawBadge); corpusBtn.setAttribute?.("aria-label", rawBadge); }
             const winWidth = Number(targetDoc?.defaultView?.innerWidth || globalThis.innerWidth || 0);
-            const shownBadge = (winWidth > 0 && winWidth < 768) ? `${normStateLang.toUpperCase()} · ${packsCount}` : rawBadge;
+            const compactCount = state.activeWork === "felices" ? 18 : (state.activeWork === "evangelios" ? 253 : packsCount);
+            const shownBadge = (winWidth > 0 && winWidth < 768) ? `${normStateLang.toUpperCase()} · ${compactCount}` : rawBadge;
             const sepIdx = shownBadge.indexOf(" · ");
             if (sepIdx > 0 && "innerHTML" in corpusLbl) {
                 corpusLbl.innerHTML = `<bdi dir="auto">${escapeHtml(shownBadge.slice(0, sepIdx))}</bdi>${escapeHtml(shownBadge.slice(sepIdx))}`;

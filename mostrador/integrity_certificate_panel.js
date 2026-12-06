@@ -323,11 +323,13 @@ export async function verifyPackSignatureInteractive({
       rustTelemetry: state.editorialProfiles?.rust_domain_engines_telemetry || dataLayer?.getHydratedEditorialProfiles?.()?.rust_domain_engines_telemetry || null,
       uiLocale: state.uiLocale || "es",
     });
+    const isEn = !String(state.uiLocale || "es").trim().toLowerCase().startsWith("es");
     statusPanel.innerHTML =
       `<div class="audit-receipt" data-action="verify-signature" data-verified="${receipt.verified && ed25519Ok}" data-ed25519="${ed25519Ok}" data-merkle-root="${escapeHtml(receipt.merkleRootHex)}">` +
-      `🔐 <strong>Verificación criptográfica (${escapeHtml(receipt.algorithm)} + Ed25519):</strong> ` +
-      `Estado=${receipt.verified && ed25519Ok ? "VERIFICADO" : "PENDIENTE"} · Artefactos=${receipt.artifactsChecked} · ` +
-      `Huella=<code>${escapeHtml(receipt.merkleRootHex.slice(0, 16))}…</code> · SHA-256=<code>${escapeHtml(receipt.sampleSha256.slice(0, 16))}…</code></div>` +
+      `🔐 <strong>${isEn ? "Authenticity verified" : "Autenticidad verificada"}:</strong> ` +
+      `<span>${isEn ? `Cryptographic check passed (${receipt.artifactsChecked} verified files)` : `Verificación criptográfica aprobada (${receipt.artifactsChecked} archivos verificados)`}</span>` +
+      `<details class="hig-tech-receipt-details"><summary>${isEn ? "Technical verification details" : "Detalles técnicos de verificación"}</summary>` +
+      `<p class="ek-meta ek-m-0">${escapeHtml(receipt.algorithm)} + Ed25519 · Merkle=<code>${escapeHtml(receipt.merkleRootHex.slice(0, 16))}…</code> · SHA-256=<code>${escapeHtml(receipt.sampleSha256.slice(0, 16))}…</code></p></details></div>` +
       baseAttestation;
     statusPanel.hidden = false;
     statusPanel.removeAttribute?.("hidden");

@@ -93,6 +93,9 @@ export function formatActiveCorpusBadgeText(
   if (opts?.activeWork === "felices") {
     return isUiEn ? `${langLabel} · 18 languages` : `${langLabel} · 18 idiomas`;
   }
+  if (opts?.activeWork === "evangelios") {
+    return isUiEn ? `${langLabel} · 253 languages` : `${langLabel} · 253 idiomas`;
+  }
   const count = Number(packsCount) > 0 ? Number(packsCount) : SEED_PACKS_FALLBACK_COUNT;
   if (reg === "bilingue") {
     return isUiEn ? `${langLabel} · Bilingual · ${count} Bibles` : `${langLabel} · Bilingüe · ${count} Biblias`;

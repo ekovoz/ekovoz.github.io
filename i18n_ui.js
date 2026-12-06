@@ -48,7 +48,8 @@ export function updateFocalPlate(d=D(),lO="",n=true,uO="",st=stRef){
       loc.hidden=true;
     }
   }
-  if(id){id.textContent=lb;sA(id,"data-osis-ref",os);}if(vE){vE.textContent=tx;vE.hidden=false;sA(vE,"data-osis-ref",os);sA(vE,"data-overlay-authority",ov?.authorityTier||"");sA(vE,"dir",tDir);sA(vE,"lang",l);}if(cI)cI.src=u;if(cC)cC.textContent=tx;if(wC){wC.hidden=true;wC.innerHTML="";if(!wC.hidden)wC.innerHTML=renderFelicesSocraticWonderCardHtml(pIdx,uL);}
+  const isoRtlRef=(t,d)=>d==="rtl"?String(t||"").replace(/\(([^()]*?\d+:\d+[^()]*?)\)/g,(_,inner)=>`\u2067(${inner.replace(/ /g,"\u00A0").replace(/\d+:\d+[a-z]?/gi,m=>`\u2066${m}\u2069`)})\u2069`):String(t||"");
+  if(id){id.textContent=lb;sA(id,"data-osis-ref",os);}if(vE){vE.textContent=isoRtlRef(tx,tDir);vE.hidden=false;sA(vE,"data-osis-ref",os);sA(vE,"data-overlay-authority",ov?.authorityTier||"");sA(vE,"dir",tDir);sA(vE,"lang",l);}if(cI)cI.src=u;if(cC)cC.textContent=tx;if(wC){wC.hidden=true;wC.innerHTML="";if(!wC.hidden)wC.innerHTML=renderFelicesSocraticWonderCardHtml(pIdx,uL);}
   sIdx=pIdx<=11?0:pIdx<=23?1:2;for(let j=0;j<3;j++)g(`termPill_${j+1}`)?.classList?.toggle("active",j===sIdx);
   for(const[k,v]of[["felicesPlateSelect",`${pIdx}`],["felicesDichaSelect",`${dI}`]]){const e=g(k);if(e&&e.value!==v)e.value=v;}
   for(const o of g("felicesPlateSelect")?.options||[]){const m=S(o.textContent).replace(/(?:\s*·)+/g," ").match(/^(?:Lámina|Lám\.|Plate|Pl\.)?\s*(\d+)\s*\/\s*27\s*(.+)$/i),pn=m?m[1]:S(o.value,"1"),r0=(m?m[2]:S(o.textContent)).replace(/[()]/g,"").trim();sA(o,"data-plate-num",pn);sA(o,"data-plate-ref",r0);o.textContent=`${isEn?"Pl.":"Lám."} ${pn}/27 · ${isEn?r0.replace(/\bSal\b/g,"Ps"):r0.replace(/\bPs\b/g,"Sal")}`;}
