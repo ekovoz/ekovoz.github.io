@@ -7,7 +7,7 @@ const G = globalThis;
 const ls = (k, v) => { try {
  const s = G.localStorage, fk = `evangelios_v2_${k}`;
  return v !== undefined ? s?.setItem?.(fk, JSON.stringify(v)) : JSON.parse(s?.getItem?.(fk) || "null");
-} catch { return null; } };
+} catch {} };
 export async function mountEvangeliosV2Stage({
  rootEl, dataLayer: dL, dispatchWorker: dw = null, lang = "es", uiLocale = "es",
  initialEncounterId: iE = "", initialWeek: iW = "", catalog = null, doc: dA = null,
@@ -18,11 +18,11 @@ export async function mountEvangeliosV2Stage({
  const [plan, gD, lD, arch, bN, rawSvg, lCat] = await Promise.all([
   dL.loadEvangeliosV2Plan(), dL.loadEvangeliosV2Guarda(), q(dL.loadEvangeliosV2ShelfProfiles?.()),
   q(dL.loadEvangeliosV2ArchiveIndex?.()), q(dL.loadBookNames?.(lang)), q(dL.loadEvangeliosV2SymbolDefs?.()),
-  catalog?.packs ? null : q(dL.loadOfflinePacksCatalog?.()),
+  !catalog?.packs && q(dL.loadOfflinePacksCatalog?.()),
  ]);
  const cleanSvg = C.sanitizeInlineSymbolsSvg(rawSvg);
- if (cleanSvg && doc?.body && doc?.createElement && !doc.getElementById?.("evaV2Symbols")) {
-  const sEl = doc.createElement("div"); sEl.id = "evaV2Symbols"; sEl.hidden = true; sEl.innerHTML = cleanSvg; doc.body.appendChild(sEl);
+ if (cleanSvg && doc?.body && !doc.getElementById?.("evaV2Symbols")) {
+  const sEl = doc.createElement?.("div"); if (sEl) { sEl.id = "evaV2Symbols"; sEl.hidden = true; sEl.innerHTML = cleanSvg; doc.body.appendChild(sEl); }
  }
  const lp = C.resolveLangProfileV2(lang, lD), all = (plan?.encounters || []).map(C.expandPlanEncounter), chsMap = {};
  const loadOt = async () => (st.otDoc ??= await q(dL.loadEvangeliosV2OtTitles?.()));
@@ -43,20 +43,21 @@ export async function mountEvangeliosV2Stage({
  const stash = rootEl?._evaStash?.lang === lang ? rootEl._evaStash : null;
  const rqEnc = iE && (!stash || iE !== stash.enc) ? iE : stash?.enc || iE;
  const enc0 = all.find((x) => x.id === rqEnc && findB(x.book)) || wkS.find((x) => x.annualWeek === Math.min(52, wkN)) || wkS[0] || null;
- const last = ls("last"), sCfg = ls("cfg") || {}, qLet = /[?&]format=letter\b/i.test(String(G.location?.search || ""));
+ const last = ls("last"), sCfg = ls("cfg") || {}, sc = stash || sCfg, qLet = /[?&]format=letter\b/i.test(G.location?.search || "");
  const okL = !last?.lang || last.lang === lang ? findB(last?.book) : langs.some(([c]) => c === last.lang);
  const resumeItem = last?.enc && last?.book && okL && all.some((x) => x.id === last.enc) ? last : null;
  const cfg = {
+  ...sc,
   pace: (stash?.pace || last?.pace || sCfg.pace) === "2y" ? "2y" : "1y",
   fontPt: +(stash?.fontPt || last?.fontPt || sCfg.fontPt) >= 13 ? 13 : 11.5,
-  paper: qLet ? "letter" : (stash?.paper || sCfg.paper) === "letter" ? "letter" : "a4",
-  booklet4n: stash ? !!stash.booklet4n : !!sCfg.booklet4n, diglossic: stash ? !!stash.diglossic : !!sCfg.diglossic,
+  paper: qLet ? "letter" : sc.paper === "letter" ? "letter" : "a4",
+  booklet4n: !!sc.booklet4n, diglossic: !!sc.diglossic,
  };
  const pickV = (c) => (c && c !== lang ? c : langs.find(([k]) => k !== lang)?.[0] || (lang === "es" ? "en" : "es"));
  const doneAll = ls("done") || {}, doneSet = new Set(doneAll[lang] || []);
  const fb = shelf.books[0]?.book || "MRK";
  const st = {
-  lang, uiLocale, lp, profilesTable: lD, guardaTable: gD, vehLang: pickV(stash?.vehLang || sCfg.vehLang || lp.br), bN, t, shelf, resumeItem,
+  lang, uiLocale, lp, profilesTable: lD, guardaTable: gD, vehLang: pickV(sc.vehLang || lp.br), bN, t, shelf, resumeItem,
   doneSet, langOptions: langs.length ? langs : [[lang, lang]], screen: enc0 ? "reader" : (stash?.screen || "shelf"),
   activeEncounter: enc0, printBook: stash?.printBook || enc0?.book || fb, printOpen: !!stash?.printOpen,
   optsOpen: !!stash?.optsOpen, activeTip: stash?.activeTip || 0, cfg, pdfLinks: [], onOpenBible: !!onOpenBible,
@@ -136,8 +137,8 @@ export async function mountEvangeliosV2Stage({
    });
   }
   if (rootEl) rootEl._evaStash = {
-   lang, screen: st.screen, enc: st.activeEncounter?.id || "", printBook: st.printBook, printOpen: !!st.printOpen,
-   optsOpen: !!st.optsOpen, activeTip: st.activeTip || 0, vehLang: st.vehLang, ...cfg,
+   ...cfg, lang, screen: st.screen, enc: st.activeEncounter?.id || "", printBook: st.printBook, printOpen: st.printOpen,
+   optsOpen: st.optsOpen, activeTip: st.activeTip, vehLang: st.vehLang,
   };
   const fEl = doc?.activeElement, fk = EK.find((k) => fEl?.getAttribute?.(`data-eva-${k}`)), fv = fk && fEl.getAttribute(`data-eva-${fk}`);
   const wasIn = !!(fv && (!rootEl.contains || rootEl.contains(fEl)));
@@ -151,8 +152,8 @@ export async function mountEvangeliosV2Stage({
   st.activeTip = idx;
   if (rootEl?._evaStash) rootEl._evaStash.activeTip = idx;
   for (let i = 0, c; i < 3; i += 1) if ((c = qs(`[data-eva-chip="${i}"]`))) {
-   c.setAttribute?.("aria-checked", String(i === idx));
-   c.setAttribute?.("tabindex", String(i === idx ? 0 : -1));
+   c.setAttribute?.("aria-checked", `${i === idx}`);
+   c.setAttribute?.("tabindex", `${i === idx ? 0 : -1}`);
   }
  };
  rootEl._evaAc?.abort?.();
@@ -202,8 +203,8 @@ export async function mountEvangeliosV2Stage({
   else if (d.evaSetBook) { st.printBook = d.evaSetBook; clearExport(); } else if (d.evaSet) {
    const [k, v] = d.evaSet.split(":"); clearExport();
    if (k === "pace") cfg.pace = v; else if (k === "fontPt") cfg.fontPt = +v >= 13 ? 13 : 11.5;
-   else if (k === "diglossic") cfg.diglossic = v === "1";
-   else if (k === "binding") { cfg.booklet4n = v.startsWith("4n"); cfg.paper = v.endsWith("letter") ? "letter" : "a4"; }
+   else if (k === "binding") { cfg.booklet4n = v[0] === "4"; cfg.paper = v.endsWith("r") ? "letter" : "a4"; }
+   else cfg[k] = v === "1";
    saveCfg();
    if (k === "pace" || k === "fontPt") ae ? saveEnc(ae) : last && ls("last", { ...last, pace: cfg.pace, fontPt: cfg.fontPt });
   } else if (a === "toggle-done" && ae) {
@@ -215,7 +216,7 @@ export async function mountEvangeliosV2Stage({
    try { st.shareNote = nav?.share ? (await nav.share({ url: u }), 1) : nav?.clipboard?.writeText ? (await nav.clipboard.writeText(u), 1) : 0; }
    catch { st.shareNote = 0; }
   } else if (a === "retry-load" && ae) {
-   for (const b of [ae.book, ...echoBks(ae)]) { delete chsMap[`${lang}:${b}`]; delete chsMap[`${vL()}:${b}`]; }
+   for (const b of [ae.book, ...echoBks(ae)]) for (const l of [lang, vL()]) delete chsMap[`${l}:${b}`];
   } else if (a === "back-shelf") { st.screen = "shelf"; st.activeEncounter = null; st.shareNote = ""; goRoute(""); }
   else if (a === "toggle-print") st.printOpen = !st.printOpen;
   else if (a === "toggle-opts") st.optsOpen = !st.optsOpen;

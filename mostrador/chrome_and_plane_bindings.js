@@ -24,13 +24,19 @@ export function syncAppearanceTriggerBadge(targetDoc, getEl, uiLocale = "es") {
   if (codeEl) {
     codeEl.textContent = badgeText.replace(/^Aa\s*·\s*/, "");
   } else if (btn) {
-    btn.textContent = badgeText;
+    btn.textContent = "Aa";
+  }
+  const ulsBtn = getEl("ulsTriggerBtn", targetDoc);
+  const iso = String(uiLocale || "es").trim().toUpperCase() || "ES";
+  if (ulsBtn) {
+    const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
+    ulsBtn.setAttribute?.("aria-label", isEn ? `App interface language (${iso})` : `Idioma de menús (${iso})`);
   }
   if (btn) {
     const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
     btn.setAttribute?.(
       "aria-label",
-      isEn ? "Appearance, typography & UI language (Aa)" : "Apariencia, tipografía e idioma de menús (Aa)",
+      isEn ? "Appearance, typography & reading mode (Aa)" : "Apariencia, tipografía y lectura (Aa)",
     );
   }
   return badgeText;
@@ -63,7 +69,7 @@ export function filterCorpusLanguageDrawerByWork(activeWork = "biblia", targetDo
     if (el) el.hidden = !isBible;
   }
   const corpusLangBtn = getEl("sovereignCorpusLangBtn", targetDoc);
-  if (corpusLangBtn) corpusLangBtn.hidden = work === "evangelios";
+  if (corpusLangBtn) corpusLangBtn.hidden = false;
   const sisterBar = getEl("corpusWorkLanguagesBar", targetDoc);
   if (sisterBar) {
     sisterBar.hidden = isBible;
@@ -91,6 +97,7 @@ export function bindChromeAndPlaneEvents({
   syncActiveChromeProjection,
   syncBodyWorkAndOverlayAttrs,
   transitionSheet,
+  hydrateShareAndAuditDrawer = null,
   appearances = {},
   onQuickPrintOpen = null,
 } = {}) {
@@ -243,76 +250,52 @@ export function bindChromeAndPlaneEvents({
   }
 
   const aboutBtn = getEl("btnOpenAboutGuidesVerify", targetDoc);
-  const aboutDialog = getEl("aboutGuidesVerifyDialog", targetDoc);
-  const aboutCloseBtn = getEl("btnCloseAboutGuidesDialog", targetDoc);
-  if (aboutDialog) {
-    const aboutCtrl = createNativeDialogController(aboutDialog, {
-      modalId: "support",
-      openerFallback: aboutBtn,
-      targetDoc,
-      store,
-    });
-    const aboutInspector = bindTopLayerDialogInspector(aboutDialog, {
-      triggerEl: aboutBtn,
-      maxOpenDetails: 8,
-      controller: aboutCtrl,
-    });
-    aboutBtn?.addEventListener?.("click", () => {
-      closeAppearancePopover();
-      aboutInspector.open(aboutBtn);
-    });
-    aboutCloseBtn?.addEventListener?.("click", () => aboutInspector.close());
-  }
-
-  const authAuditBtn = getEl("btnOpenAuthenticityAudit", targetDoc);
   const statusSealBtn = getEl("epistemicStatusSeal", targetDoc);
   const authAuditDialog = getEl("authenticityAuditDialog", targetDoc);
   const authAuditCloseBtn = getEl("btnCloseAuthenticityAuditDialog", targetDoc);
   if (authAuditDialog) {
+    const mainStageEl = getEl("bibleSovereignSection", targetDoc);
+    const setMainInert = (locked) => {
+      if (mainStageEl && "inert" in mainStageEl) {
+        mainStageEl.inert = Boolean(locked);
+      }
+    };
     const authAuditCtrl = createNativeDialogController(authAuditDialog, {
       modalId: "authenticity",
-      openerFallback: authAuditBtn || statusSealBtn,
+      openerFallback: aboutBtn || statusSealBtn,
       targetDoc,
       store,
     });
     const authAuditInspector = bindTopLayerDialogInspector(authAuditDialog, {
-      triggerEl: authAuditBtn || statusSealBtn,
+      triggerEl: aboutBtn || statusSealBtn,
       maxOpenDetails: 8,
       controller: authAuditCtrl,
     });
+    const closeUnifiedAudit = () => {
+      setMainInert(false);
+      authAuditInspector.close();
+    };
+    authAuditDialog.addEventListener?.("close", () => setMainInert(false));
     const openAuditModal = (opener) => {
       closeAppearancePopover();
-      const bodyEl = getEl("authenticityAuditDialogBody", targetDoc);
-      const srcStatus = getEl("editorialAuditStatusPanel", targetDoc);
-      const srcProv = getEl("editorialProvenanceCardHost", targetDoc);
-      const hasMeaningfulHtml = (raw) =>
-        String(raw || "")
-          .replace(/<!--[\s\S]*?-->/g, "")
-          .replace(/<[^>]+>/g, "")
-          .trim().length > 0;
-      if (bodyEl) {
-        const chunks = [srcStatus?.innerHTML || "", srcProv?.innerHTML || ""].filter(hasMeaningfulHtml);
-        if (chunks.length > 0) {
-          bodyEl.innerHTML = chunks.join("");
-        } else if (!hasMeaningfulHtml(bodyEl.innerHTML)) {
-          const isEn = String(state.uiLocale || "es").toLowerCase().startsWith("en");
-          const packCount = Number(state.offlinePacksCatalog?.total_packs || state.hydratedPacks24?.length || 262);
-          const curLang = String(state.lang || "es").toUpperCase();
-          bodyEl.innerHTML = `<div class="ek-stack-sm">` +
-            `<p class="ek-meta"><strong>${isEn ? "Local Sovereign Verification Active" : "Verificación Soberana Local Activa"}</strong> · ${curLang} (${packCount} ${isEn ? "editions" : "ediciones"})</p>` +
-            `<p class="ek-meta">${isEn
-              ? "Local Ed25519 + SHA-256 + Merkle verification runs 100% client-side with zero telemetry. Open Share -> Verify for interactive cryptographic pack receipts."
-              : "La verificación local Ed25519 + SHA-256 + Merkle corre 100% en tu dispositivo sin rastreadores. Abre Compartir -> Verificar para inspeccionar recibos criptográficos."}</p>` +
-            `</div>`;
-        }
-        bodyEl.hidden = false;
-        bodyEl.removeAttribute?.("hidden");
+      const summaryEl = getEl("authenticityAuditSummaryNote", targetDoc);
+      if (summaryEl) {
+        const isEn = String(state.uiLocale || "es").toLowerCase().startsWith("en");
+        const packCount = Number(state.offlinePacksCatalog?.total_packs || state.hydratedPacks24?.length || 262);
+        const curLang = String(state.lang || "es").toUpperCase();
+        summaryEl.innerHTML =
+          `<p class="ek-meta"><strong>${isEn ? "Local Authenticity Verification Active" : "Verificación Local de Autenticidad Activa"}</strong> · ${curLang} (${packCount} ${isEn ? "editions" : "ediciones"})</p>` +
+          `<p class="ek-meta">${isEn
+            ? "Cryptographic verification runs 100% on your device with zero trackers."
+            : "La verificación de integridad corre 100% en tu dispositivo sin rastreadores."}</p>`;
       }
+      hydrateShareAndAuditDrawer?.(targetDoc);
+      setMainInert(true);
       authAuditInspector.open(opener);
     };
-    authAuditBtn?.addEventListener?.("click", () => openAuditModal(authAuditBtn));
+    aboutBtn?.addEventListener?.("click", () => openAuditModal(aboutBtn));
     statusSealBtn?.addEventListener?.("click", () => openAuditModal(statusSealBtn));
-    authAuditCloseBtn?.addEventListener?.("click", () => authAuditInspector.close());
+    authAuditCloseBtn?.addEventListener?.("click", closeUnifiedAudit);
   }
 
   return closeAppearancePopover;

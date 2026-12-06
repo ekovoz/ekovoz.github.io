@@ -31,6 +31,7 @@ import { renderScriptureEarthBridgeBannerHtml, syncDraftCorpusOptionsDom } from 
 import { isHostedCorpusLanguage, loadSeBridgeIndexSingleFlight } from "./mostrador/language_capability_core.js";
 import { lookupSeBridgeForIso } from "./mostrador/se_bridge_core.js";
 import { SINGLE_OWNER_CAPABILITY_MAP, projectStoreAttributesToDom, syncStickyDrawerContextHeader } from "./mostrador/projection_contract.js";
+import { createLazyStudioOpener } from "./mostrador/work_shell_router.js";
 import { ROSETTA_66_BOOKS, createReferenceResolver, normalizeBookAliasToken, parseBiblicalCoordinateReference, resolveBookCodeByAliasOrName } from "./mostrador/reference.js";
 import { bindSisterWorksStageEvents, syncSisterWorksTabsDom } from "./mostrador/sister_works_controller.js";
 import { bindStageDomEvents, renderCompassBooksOrChaptersGridHtml } from "./mostrador/stage_dom_bindings.js";
@@ -686,7 +687,7 @@ export function createMostradorController(options = {}) {
             await hydrateImproveDrawer(targetDoc);
         } else if (state.activeSheet === "print") {
             await hydratePrintDrawerPanels(targetDoc);
-        } else if (state.activeSheet === "share") {
+        } else if (state.activeSheet === "share" || state.activeSheet === "offline") {
             hydrateShareAndAuditDrawer(targetDoc);
         }
 
@@ -747,7 +748,14 @@ export function createMostradorController(options = {}) {
             if (fromUser) state.userTouchedSheet = true;
         }
         const callIntentSeq = Number(state.intentSeq || 0);
-        const normalized = rawSheetName === "improve" ? "field" : rawSheetName === "workshop" ? "field" : rawSheetName === "dosis" ? "share" : rawSheetName;
+        const normalized =
+            rawSheetName === "improve" || rawSheetName === "workshop"
+                ? "field"
+                : rawSheetName === "vault" || rawSheetName === "boveda" || rawSheetName === "bóveda"
+                    ? "offline"
+                    : rawSheetName === "dosis"
+                        ? "share"
+                        : rawSheetName;
         if (!normalized || !HAREL_SHEET_MAP[normalized]) {
             closeSheet(store);
             syncActiveChromeProjection(targetDoc);
@@ -770,7 +778,7 @@ export function createMostradorController(options = {}) {
         if (willOpen && nextSheet === "study") await hydrateStudyDrawer(targetDoc);
         else if (willOpen && nextSheet === "field") await hydrateImproveDrawer(targetDoc);
         else if (willOpen && nextSheet === "print") { await updateDoseLinks(targetDoc); await hydratePrintDrawerPanels(targetDoc); }
-        else if (willOpen && nextSheet === "share") hydrateShareAndAuditDrawer(targetDoc);
+        else if (willOpen && (nextSheet === "share" || nextSheet === "offline")) hydrateShareAndAuditDrawer(targetDoc);
 
         if ((source === "boot" && state.userTouchedSheet) || Number(state.intentSeq || 0) !== (source === "boot" && expectedIntentSeq !== undefined ? Number(expectedIntentSeq) : callIntentSeq)) {
             return state.activeSheet || null;
@@ -852,6 +860,7 @@ export function createMostradorController(options = {}) {
             formatPhotocopySimBadgeText,
             projectCrossWorkCoordinate,
             transitionSheet: (...a) => transitionSheet(...a),
+            openStudioLayer: (...a) => state.openStudioLayer?.(...a),
             switchWork: (...a) => state.switchWork?.(...a),
         };
         bindShareDrawerActionEvents(stageCtx);
@@ -868,7 +877,7 @@ export function createMostradorController(options = {}) {
                 if (sheetKey === "study") hydrateStudyDrawer(targetDoc);
                 else if (sheetKey === "field") hydrateImproveDrawer(targetDoc);
                 else if (sheetKey === "print") hydratePrintDrawerPanels(targetDoc);
-                else if (sheetKey === "share") hydrateShareAndAuditDrawer(targetDoc);
+                else if (sheetKey === "share" || sheetKey === "offline") hydrateShareAndAuditDrawer(targetDoc);
             },
         });
         syncLifeTrailsActiveState(targetDoc);
@@ -993,12 +1002,15 @@ export async function bootBrowserMostrador(
         activeIntent: route.intent || options.activeIntent || "read",
         surfaceMode: (
             route.layer === "study" ||
+            route.layer === "studio" ||
             new URLSearchParams(String(win.location?.search || "").replace(/^\?/, "")).get("mode") === "studio"
         )
             ? "studio"
             : (options.surfaceMode || "reader"),
     });
     if (route.layer) controller.state.activeLayer = route.layer;
+    if (route.studioTab) controller.state.activeStudioTab = route.studioTab;
+    controller.state.openStudioLayer = createLazyStudioOpener({ state: controller.state, store: controller.store, dataLayer: controller.dataLayer, doc, transitionSheet: (...a) => controller.transitionSheet(...a) });
 
     controller.state.previewWorks = Array.isArray(route.previewWorks) ? route.previewWorks : [];
     controller.state.previewParam = String(route.previewParam || "");
@@ -1010,10 +1022,10 @@ export async function bootBrowserMostrador(
         controller.state.activeDose = route.dose;
         controller.state.activeDoseScope = String(route.dose);
     }
-    if (route.subtab && route.sheet === "share") {
+    if (route.subtab && route.sheet === "field") {
         controller.state.activeSubtabBySheet = {
             ...(controller.state.activeSubtabBySheet || {}),
-            share: route.subtab,
+            field: route.subtab,
         };
     }
     if (route.bridge) controller.state.bridgeLang = route.bridge;
@@ -1107,7 +1119,12 @@ export async function bootBrowserMostrador(
         controller.state._capabilityOwners = SINGLE_OWNER_CAPABILITY_MAP;
         const intentLayer = resolveCapabilityIntentLayer(controller.state.activeIntent || "read");
         doc?.body?.setAttribute?.("data-capability-intent-hops", String(intentLayer.maxHops));
-        if (bootTargetSheet) {
+        if (route.layer === "studio" && typeof controller.state.openStudioLayer === "function") {
+            await controller.state.openStudioLayer({ activeTab: route.studioTab || "exegesis" });
+        } else if (route.authRequested) {
+            hydrateShareAndAuditDrawer(doc);
+            doc?.getElementById?.("btnOpenAboutGuidesVerify")?.click?.();
+        } else if (bootTargetSheet) {
             await controller.transitionSheet(bootTargetSheet, doc, {
                 mode: "open",
                 source: "boot",

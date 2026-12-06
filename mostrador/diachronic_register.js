@@ -779,7 +779,7 @@ export function summarizeChapterDiachronicTransformations(
 /**
  * Renderiza la lista de testigos diacrónicos por versículo (`1909 ↔ 2026`, `Delta AoA`, `Delta MDD`) del capítulo activo (`D7-B+` / `SLICE-96`).
  */
-export function renderChapterDiachronicWitnessesHtml({
+function renderChapterDiachronicWitnessesHtml({
   verses = [],
   bookCode = "GEN",
   chapter = 1,

@@ -165,7 +165,7 @@
     "felices.footer": "Public domain educational work based on Matthew 5. Free to print, color, and share.",
     "study.subtab.words": "🔬 1. Words",
     "rosetta.filter.all": "All 5 alignment classes (4,036 words)",
-    "rosetta.filter.ketiv": "Ketiv/Qere Masoretic (1,318)",
+    "rosetta.filter.ketiv": "Hebrew textual variants (1,318)",
     "rosetta.filter.versification": "ENG/ORG Versification (1,842)",
     "rosetta.filter.tr": "Byzantine / TR Supplement (512)",
     "rosetta.filter.variant": "Surface Variant (284)",
@@ -176,8 +176,6 @@
     "workshop.subtab.patch": "✏️ 1. Suggest",
     "workshop.subtab.ladder": "🎯 2. To review",
     "workshop.subtab.audit": "📤 3. Send",
-    "share.subtab.mesh": "📦 2. ຄັງອອບໄລນ໌",
-    "share.subtab.graphics": "🔐 3. ຢືນຢັນຄວາມຖືກຕ້ອງ",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -263,7 +261,6 @@
     "corpus.verified.heading": "ພຣະຄຳພີທີ່ຢືນຢັນແລ້ວ",
     "corpus.explorer.heading": "Global SIL Explorer (7,164 languages)",
     "footer.aboutGuidesVerify": "About, Guides & Verification",
-    "share.subtab.card": "🃏 1. ບັດຂໍ້ພຣະຄຳພີ",
     "improve.reason_label": "Reason (optional):",
     "improve.add_to_tray": "➕ Add to my submission",
     "corpus.tier.all": "ທັງໝົດ",
@@ -277,7 +274,7 @@
     "share.packs.details_title": "📦 Offline packages & USB/Bluetooth copy",
     "share.fonts.details_title": "🔤 Offline typography fonts (34 fonts)",
     "footer.open_data": "🌍 ຂໍ້ມູນເປີດສາທາລະນະ (CC0)",
-    "about.guides.summary": "ສະບັບສາທາລະນະ CC0 1.0 · ກວດສອບ SHA-256 ໃນເຄື່ອງ.",
+    "about.guides.summary": "Public domain edition (CC0 1.0) · Local offline authenticity & integrity verification with zero trackers.",
     "about.guides.index": "34 technical guides (llms.txt)",
     "about.guides.full": "Full documentation",
     "about.guides.manifest": "SHA-256 Manifest",
@@ -363,6 +360,10 @@
     "evangelios.prevEncAria": "ບົດຮຽນກ່ອນໜ້າ",
     "evangelios.nextEncAria": "ບົດຮຽນຕໍ່ໄປ",
     "evangelios.noLangMatch": "ບໍ່ພົບພາສາທີ່ກົງກັນ",
-    "evangelios.offlineBookNotice": "ຂໍ້ມູນອອບໄລນ໌ສຳລັບຕອນນີ້ຍັງບໍ່ທັນພ້ອມໃຊ້."
+    "evangelios.offlineBookNotice": "ຂໍ້ມູນອອບໄລນ໌ສຳລັບຕອນນີ້ຍັງບໍ່ທັນພ້ອມໃຊ້.",
+    "evangelios.studyNotes4nBtn": "Back notes (thicker)",
+    "studio.openBtn": "🔬 Studio",
+    "mostrador.door.offline": "📦 Offline",
+    "workshop.subtab.validate": "🛡️ 4. Validate"
   }
 }

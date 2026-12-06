@@ -102,6 +102,8 @@ export function renderEvangeliosPrintSheetHtml(st) {
   + `${p.totalPages ? ` (${nf(p.totalPages)} ${pgU})` : ""}</a>`
   + `<a class="e2b" href="${H(p.url)}" target="_blank" rel="noopener">${vLbl}</a>`).join("");
  const pinBtn = btn("", 'data-eva-action="pin-offline"', `${t("saveOfflineBtn", "Save offline", "Guardar offline")}${st.pinStatus ? ` ${H(st.pinStatus)}` : ""}`);
- return `<div id="evaV2PrintSheet" class="e2bx">${bkS}${fmtRow}${adv}${rcpt}${dup}${tbl}`
+ const studyBtn = c.booklet4n ? btn("", `data-eva-set="studyNotes:${c.studyNotes ? 0 : 1}" aria-pressed="${!!c.studyNotes}"`,
+  t("studyNotes4nBtn", "Back notes", "Notas atrás")) : "";
+ return `<div id="evaV2PrintSheet" class="e2bx">${bkS}${fmtRow}${studyBtn}${adv}${rcpt}${dup}${tbl}`
   + `<div class="e2h">${cta}${singleBtn}${pinBtn}${links}${st.wasmStatus ? `<span class="e2t">${H(st.wasmStatus)}</span>` : ""}</div></div>`;
 }

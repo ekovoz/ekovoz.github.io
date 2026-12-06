@@ -303,9 +303,9 @@ export function renderVaultStorageManagerHtml({
     `</div>`;
 
   return (
-    `<section id="vaultStorageManagerPanel" class="vault-manager-card" data-vault-langs-count="${mergedLangs.length}" data-installed-packs="${packMap.size}" data-installed-fonts="${(storedFonts || []).length}" data-cached-books="${cachedBooksCount}" data-tier0-offline-bundle-bytes="${tier0BundleBytes}" data-total-fonts="${totalFontsCount}" data-deep-projection-keys="${Array.isArray(DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"]) ? DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"].length : 5}" data-tech-key="ekovoz_vault_v2">` +
+    `<section id="vaultStorageManagerPanel" class="vault-manager-card" data-standalone-offline-library="true" data-vault-langs-count="${mergedLangs.length}" data-installed-packs="${packMap.size}" data-installed-fonts="${(storedFonts || []).length}" data-cached-books="${cachedBooksCount}" data-tier0-offline-bundle-bytes="${tier0BundleBytes}" data-total-fonts="${totalFontsCount}" data-deep-projection-keys="${Array.isArray(DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"]) ? DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"].length : 5}" data-tech-key="ekovoz_vault_v2">` +
     `<header class="vault-manager-header">` +
-    `<strong>${isEn ? "🗄️ Offline Device Vault" : "🗄️ Bóveda sin conexión del dispositivo"}</strong>` +
+    `<strong>${isEn ? "📚 Offline Device Library" : "📚 Biblioteca sin conexión del dispositivo"}</strong>` +
     `<span class="uls-badge" data-vault-quota-badge="true">${escapeHtml(summaryLabel)} · ${totalFontsCount} ${isEn ? "fonts" : "fuentes"} (<bdi dir="ltr">${formatMegabytes(tier0BundleBytes)}</bdi>)</span>` +
     `</header>` +
     cachedBooksSummaryHtml +

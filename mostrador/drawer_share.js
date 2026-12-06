@@ -10,7 +10,6 @@
 import { serializeMostradorRouteQuery } from "../i18n_ui.js";
 import { escapeHtml } from "./bridge_and_chapter.js";
 import { canonicalOrdinalOf } from "./canonical_versification.js";
-import { bindSurfaceActions, patchStoreState } from "./dom_patch.js";
 import {
   buildFullCorpusDeflateQuineHtml,
   decodeRfc8878RawZstdFrameJs,
@@ -37,7 +36,7 @@ import {
   verifyPackSignatureInteractive,
 } from "./integrity_certificate_panel.js";
 
-export const HAREL_DOSIS_SUBTABS = ["card", "mesh", "graphics"];
+export const HAREL_DOSIS_SUBTABS = ["card"];
 export { selectBimodalAirgapChannel, verifyManifestAndMerkleAudit };
 export { applyStaticChromeTranslations } from "./chrome_static_i18n.js";
 
@@ -221,13 +220,15 @@ export function hydrateShareAndAuditDrawerPanel(ctx = {}) {
     }
     packsPanel.innerHTML = `${workBannerHtml}<div class="mostrador-offline-packs" data-lang="${escapeHtml(activeLang)}" data-active-work="${escapeHtml(workCtx.activeWork)}" data-pack-mode="${packMode}" data-quine-filename="${escapeHtml(quineFilename)}">${ecoMeshCardHtml}</div>${authCardForDossiers ? "" : proDossiersHtml}`;
 
-    const ensureShareChildHost = (hostId, subtabName = "mesh") => {
+    const ensureShareChildHost = (hostId) => {
       const existing = getEl(hostId, targetDoc);
-      if (existing) { if (subtabName !== "mesh") existing.setAttribute?.("data-dosis-subtab-panel", subtabName); return existing; }
-      if (packsPanel?.parentNode && typeof targetDoc?.createElement === "function") {
+      if (existing) return existing;
+      const ownerSheet = hostId === "shareOpenGraphCardPanel" || hostId === "stationeryCardPanel"
+        ? shareSheetEl
+        : getEl("bibleOfflineLibrarySheet", targetDoc) || packsPanel?.parentNode;
+      if (ownerSheet && typeof targetDoc?.createElement === "function") {
         const el = targetDoc.createElement("div"); el.id = hostId;
-        if (typeof el.setAttribute === "function") el.setAttribute("data-dosis-subtab-panel", subtabName);
-        packsPanel.parentNode.appendChild?.(el);
+        ownerSheet.appendChild?.(el);
         return el;
       }
       return null;
@@ -266,22 +267,6 @@ export function hydrateShareAndAuditDrawerPanel(ctx = {}) {
     });
   }
 
-  for (const [btnId, tabName] of [
-    ["btnDosisSubtabCard", "card"],
-    ["btnDosisSubtabMesh", "mesh"],
-    ["btnDosisSubtabGraphics", "graphics"],
-  ]) {
-    const dBtn = getEl(btnId, targetDoc);
-    if (dBtn) {
-      dBtn.setAttribute?.("data-action", `share-tab-${tabName}`);
-      bindSurfaceActions(dBtn, {
-        [`share-tab-${tabName}`]: () => {
-          patchStoreState(ctx, { activeSubtabBySheet: { ...(state.activeSubtabBySheet || {}), share: tabName } }, "sheet");
-        },
-      }, { scope: `share-tab-${btnId}`, events: ["click"] });
-    }
-  }
-
   hydrateEditorialIntegritySubpanel({ state, dataLayer, targetDoc, getEl, activeLang });
   void hydrateVaultStorageManagerPanel({ state, targetDoc, getEl });
 }
@@ -290,12 +275,30 @@ export function bindShareDrawerActionEvents(ctx = {}) {
   const { state, dataLayer, targetDoc, getEl, hydrateShareAndAuditDrawer } = ctx;
   const executeGaveta4Action = async (shareBtnId) => {
     hydrateShareAndAuditDrawer(targetDoc);
-    const statusPanel = getEl("editorialAuditStatusPanel", targetDoc);
-    if (statusPanel) {
-      statusPanel.removeAttribute?.("hidden");
-      statusPanel.setAttribute?.("data-status-visible", "true");
-    }
     const packLang = String(state.lang || "es").trim() || "es";
+    const ensureInlineReceiptEl = (id, afterId, subtabName) => {
+      let host = getEl(id, targetDoc);
+      if (!host && typeof targetDoc?.createElement === "function") {
+        const anchor = getEl(afterId, targetDoc);
+        const parent = anchor?.parentNode || getEl("offlinePacksCatalogPanel", targetDoc)?.parentNode;
+        if (parent) {
+          host = targetDoc.createElement("div");
+          host.id = id;
+          host.className = "ek-status-panel";
+          host.setAttribute?.("data-dosis-subtab-panel", subtabName);
+          if (anchor?.nextSibling && typeof parent.insertBefore === "function") {
+            parent.insertBefore(host, anchor.nextSibling);
+          } else {
+            parent.appendChild?.(host);
+          }
+        }
+      }
+      if (host) {
+        host.removeAttribute?.("hidden");
+        host.setAttribute?.("data-status-visible", "true");
+      }
+      return host;
+    };
 
     if (shareBtnId === "btnShareQuine") {
       const packBytes = await resolvePackBytesForVault(packLang, dataLayer);
@@ -325,12 +328,13 @@ export function bindShareDrawerActionEvents(ctx = {}) {
         dlLink.download = safeQuineName;
         dlLink.click?.();
       }
-      if (statusPanel) {
+      const quineReceiptEl = ensureInlineReceiptEl("shareQuineReceiptStatus", "btnShareQuine");
+      if (quineReceiptEl) {
         const bookCountMatch = quinePayload.match(/data-(?:book-count|quine-books)="(\d+)"/);
         const quineBookCount = bookCountMatch ? Number(bookCountMatch[1]) : 1;
-        statusPanel.setAttribute("data-audit-action", "share-quine");
-        statusPanel.setAttribute("data-book-count", String(quineBookCount));
-        statusPanel.innerHTML =
+        quineReceiptEl.setAttribute("data-audit-action", "share-quine");
+        quineReceiptEl.setAttribute("data-book-count", String(quineBookCount));
+        quineReceiptEl.innerHTML =
           `<div class="audit-receipt" data-action="share-quine" data-quine-lang="${escapeHtml(packLang)}" data-quine-bytes="${quinePayload.length}" data-book-count="${quineBookCount}" data-kleene-quine="true">` +
           `✅ <strong>Paquete Offline Listo (${escapeHtml(packLang.toUpperCase())}):</strong> ` +
           `<a href="${escapeHtml(quineUrl)}" download="${escapeHtml(safeQuineName)}">Descargar ${escapeHtml(safeQuineName)}</a> ` +
@@ -338,12 +342,18 @@ export function bindShareDrawerActionEvents(ctx = {}) {
       }
     } else if (shareBtnId === "btnCopyDirectShareLink") {
       const shareUrl = serializeMostradorRouteQuery(state);
-      navigator?.clipboard?.writeText?.(shareUrl).catch(() => { });
-      if (statusPanel) {
-        statusPanel.setAttribute("data-audit-action", "copy-link");
-        statusPanel.innerHTML = `<div class="audit-receipt" data-action="copy-link" data-share-url="${escapeHtml(shareUrl)}">🔗 <strong>Enlace directo copiado:</strong> <code>${escapeHtml(shareUrl)}</code></div>`;
+      globalThis.navigator?.clipboard?.writeText?.(shareUrl)?.catch?.(() => { });
+      const linkReceiptEl = ensureInlineReceiptEl("shareCardDirectLinkReceipt", "btnCopyDirectShareLink");
+      if (linkReceiptEl) {
+        linkReceiptEl.setAttribute("data-audit-action", "copy-link");
+        linkReceiptEl.innerHTML = `<div class="audit-receipt" data-action="copy-link" data-share-url="${escapeHtml(shareUrl)}">🔗 <strong>Enlace directo copiado:</strong> <code>${escapeHtml(shareUrl)}</code></div>`;
       }
     } else if (shareBtnId === "btnVerifyEd25519Signature") {
+      const statusPanel = getEl("editorialAuditStatusPanel", targetDoc);
+      if (statusPanel) {
+        statusPanel.removeAttribute?.("hidden");
+        statusPanel.setAttribute?.("data-status-visible", "true");
+      }
       await verifyPackSignatureInteractive({
         state,
         dataLayer,

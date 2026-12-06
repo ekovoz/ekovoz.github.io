@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { escapeHtml } from "./bridge_and_chapter.js";
+import { packEditionRenderSpecExtFlags } from "./print_page_contour_preview.js";
 import { resolveSelectableBridgeLang } from "./diglossic_chapter_renderer.js";
 import {
   CANONICAL_12_BRANCH_PROFILES,
@@ -492,6 +493,10 @@ export async function applyGrambankTypologyToPrint(ctx = {}, branchId, typologyI
           columns: preset.columns,
           fontTenthsPt: Math.round(preset.fontSizePt * 10),
           paperCode: encodePaperFormatCode(state.paperFormat || "a4", preset.orientation),
+          extFlags: packEditionRenderSpecExtFlags({
+            outlineBookmarks: Boolean(state.printOutlineBookmarks),
+            knuthPlassStrict: Boolean(state.printKnuthPlassStrict),
+          }),
         })
         : null;
     jobResult = await dispatchTandaWorkerJob({

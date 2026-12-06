@@ -242,7 +242,7 @@ export function renderEditorialGraphicsAndPrintSpecsCard({
 
 const RTL_OG_LANGS = new Set(["ar", "fa", "ur", "he"]);
 
-export function resolveOpenGraphCardSpec({
+function resolveOpenGraphCardSpec({
   book = "GEN",
   chapter = 1,
   verse = 1,
@@ -368,7 +368,7 @@ export function renderOpenGraphSocialCardPng1200x630(opts = {}, targetDoc = null
   };
 }
 
-export function renderSocialCardFramingPresetSelectorHtml({
+function renderSocialCardFramingPresetSelectorHtml({
   framingPreset = "balanced",
   uiLocale = "es",
 } = {}) {

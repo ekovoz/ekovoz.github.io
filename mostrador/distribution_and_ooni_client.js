@@ -4,6 +4,8 @@
 // y `data/ooni_reachability_snapshot.json` (estado empírico OONI) sin usar Node.
 // ============================================================================
 
+import { SE_DIRECT_VALUE_MASK, resolveCountryOoniBridgePolicy } from "./se_bridge_core.js";
+
 const memCache = new Map();
 
 async function fetchJsonLazy(relPath, { baseUrl = "", fetchImpl = globalThis.fetch, force = false } = {}) {
@@ -38,6 +40,7 @@ export function findDirectSimplexForLang(mirrorsDoc = null, langCode = "es") {
   const base = clean.split(/[-_]/)[0];
   const list = Array.isArray(mirrorsDoc?.direct_simplex_pdfs) ? mirrorsDoc.direct_simplex_pdfs : [];
   return (
+    list.find((item) => String(item?.lang || "").trim().toLowerCase() === clean && (Number(item?.mask ?? SE_DIRECT_VALUE_MASK) & SE_DIRECT_VALUE_MASK) !== 0) ||
     list.find((item) => String(item?.lang || "").trim().toLowerCase() === clean) ||
     list.find((item) => String(item?.lang || "").trim().toLowerCase() === base) ||
     null
@@ -49,23 +52,30 @@ export function listRegionalDiasporaZips(mirrorsDoc = null) {
 }
 
 export function hydrateOoniStateFromSnapshot(state = {}, snapshotDoc = null, countryCode = "") {
-  if (!state || typeof state !== "object" || !snapshotDoc || typeof snapshotDoc !== "object") {
-    return { regime: state?.empiricalRegime || "R1", ooniSeStatus: state?.ooniSeStatus || "ok" };
+  const iso2 = String(countryCode || state?.countryIso2 || "").trim().toUpperCase().slice(0, 2);
+  if (!state || typeof state !== "object" || !snapshotDoc || typeof snapshotDoc !== "object" || String(snapshotDoc.status || "").toLowerCase() === "no_sample") {
+    const out = { regime: state?.empiricalRegime || "R1", ooniSeStatus: "uncertain_no_sample", preferLocalMirror: true };
+    if (state && typeof state === "object") {
+      state.empiricalRegime = out.regime;
+      state.ooniSeStatus = out.ooniSeStatus;
+      state.preferLocalMirror = true;
+    }
+    return out;
   }
-  const iso2 = String(countryCode || state.countryIso2 || "").trim().toUpperCase().slice(0, 2);
   const countries = snapshotDoc.countries && typeof snapshotDoc.countries === "object" ? snapshotDoc.countries : {};
-  const countryEntry = iso2 ? countries[iso2] || null : null;
+  const hasExplicitCountry = Boolean(iso2 && countries[iso2]);
   const blockedList = Array.isArray(snapshotDoc.blocked_countries)
     ? snapshotDoc.blocked_countries.map((c) => String(c || "").toUpperCase())
     : [];
-  const regime = String(countryEntry?.regime || snapshotDoc.default_regime || state.empiricalRegime || "R1");
-  const seStatus = countryEntry?.se_status
-    ? String(countryEntry.se_status)
-    : iso2 && blockedList.includes(iso2)
-      ? "blocked"
-      : String(snapshotDoc.default_se_status || state.ooniSeStatus || "ok");
-  state.empiricalRegime = regime;
+  const isBlocked = Boolean(iso2 && blockedList.includes(iso2));
+  const policy = resolveCountryOoniBridgePolicy(snapshotDoc, iso2);
+  const seStatus = !hasExplicitCountry && !isBlocked && (!iso2 || policy.ooniSeStatus === "ok" && !snapshotDoc.countries?.[iso2])
+    ? (snapshotDoc.countries && Object.keys(snapshotDoc.countries).length > 0 && !iso2 ? "uncertain_no_sample" : !hasExplicitCountry && iso2 ? "uncertain_no_sample" : policy.ooniSeStatus)
+    : policy.ooniSeStatus;
+  const preferLocalMirror = seStatus !== "ok";
+  state.empiricalRegime = policy.regime;
   state.ooniSeStatus = seStatus;
+  state.preferLocalMirror = preferLocalMirror;
   state.ooniReachabilitySnapshot = snapshotDoc;
-  return { regime, ooniSeStatus: seStatus };
+  return { regime: policy.regime, ooniSeStatus: seStatus, preferLocalMirror };
 }

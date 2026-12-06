@@ -58,17 +58,18 @@ export const VALID_ACTIVE_INTENTS = Object.freeze([
   "study",
   "print",
   "share",
+  "offline",
   "workshop",
 ]);
 
 /**
- * Canónica 3-Intenciones (`D1-HIG8`): colapsa las 5 sub-rutas del store en
- * 3 intenciones de primer nivel con dueño único (`read` | `print` | `studio`).
+ * Canónica de intenciones con dueño único por hoja (`read` | `print` | `study` | `share` | `offline` | `workshop`).
  */
 const PRIMARY_INTENT_GROUPS = Object.freeze({
   read: "read",
   print: "print",
   share: "share",
+  offline: "offline",
   study: "study",
   workshop: "workshop",
 });
@@ -84,6 +85,7 @@ export const VALID_ACTIVE_MODALS = Object.freeze([
   "preview",
   "plate",
   "appearance",
+  "authenticity",
   "spotlight",
   "support",
 ]);
@@ -167,6 +169,13 @@ export function createEkovozStore(initialState = {}, options = {}) {
     workshopDraftByKey: {},
     corpusLang: initialState.lang || state.lang || "es",
     uiLocale: initialState.uiLocale || state.uiLocale || "en",
+    studioLayerOpen: false,
+    verifiedOverlaysByOsis: null,
+    overlayRevision: 0,
+    lastWorkshopSubmitMessage: "",
+    lastProsodyAlignment: null,
+    sessionApprovedVerses: [],
+    i18nDict: null,
   };
   for (const [k, v] of Object.entries(defaults)) {
     if (state[k] === undefined) state[k] = v;
@@ -373,13 +382,14 @@ function normalizeSheetId(rawSheetName) {
   const clean = String(rawSheetName).trim().toLowerCase();
   if (clean === "improve" || clean === "workshop") return "field";
   if (clean === "dosis") return "share";
-  if (["study", "print", "field", "share"].includes(clean)) return clean;
+  if (clean === "vault" || clean === "boveda" || clean === "bóveda") return "offline";
+  if (["study", "print", "field", "share", "offline"].includes(clean)) return clean;
   return null;
 }
 
 function sheetToIntentId(sheetId) {
   if (sheetId === "field" || sheetId === "improve") return "workshop";
-  if (sheetId === "study" || sheetId === "print" || sheetId === "share") return sheetId;
+  if (sheetId === "study" || sheetId === "print" || sheetId === "share" || sheetId === "offline") return sheetId;
   return "read";
 }
 
@@ -387,7 +397,7 @@ function normalizeIntentId(rawIntent) {
   if (!rawIntent) return "read";
   const clean = String(rawIntent).trim().toLowerCase();
   if (clean === "field" || clean === "improve" || clean === "workshop") return "workshop";
-  if (clean === "vault") return "print";
+  if (clean === "vault" || clean === "offline" || clean === "boveda" || clean === "bóveda") return "offline";
   if (clean === "dosis" || clean === "share") return "share";
   if (clean === "study" || clean === "print" || clean === "read") return clean;
   return "read";

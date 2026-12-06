@@ -21,11 +21,17 @@ import { hydrateFieldWorkshopStpLexicon } from "./mejorar_locks_pda.js";
 import { resolveActiveWorkDrawerContext } from "./projection_contract.js";
 import { extractVerseKeyWords, resolveDefaultStrongForPassage } from "./study_verse_viewmodel.js";
 import { projectSurfaceLayoutFromState } from "./surface_compositor.js";
+import {
+  bindElicitAndModernizeControls,
+  bindWorkshopDraftValidatorControls,
+  renderWorkshopDraftValidatorHtml,
+  renderWorkshopElicitAndCldfSectionHtml,
+} from "./workshop_elicit_and_cldf.js";
 import { projectLiveChapterWithOverlays, resolveLiveOverlayEntryForOsis, resolveLiveVerseWithOverlay } from "./workshop_live_overlay.js";
 
 const workshopSlotRunner = createLatestSlotRunner();
 const TALLER_32_ZST_LANGS = new Set(["adn", "ahr", "alw", "amo", "asj", "bdv", "bfz", "bgc", "bwo", "cug", "dhn", "dso", "ekk", "ena", "fin", "hau", "hrv", "hun", "jid", "kan", "mni", "ndg", "nob", "pol", "pon", "quc", "reg", "sbk", "slk", "stp", "wbi", "yao"]);
-export const HAREL_WORKSHOP_SUBTABS = ["patch", "ladder", "audit"];
+export const HAREL_WORKSHOP_SUBTABS = ["patch", "ladder", "audit", "validate"];
 export function resolveOverlayEntryForOsis(state, lang = "es", osis = "") { return resolveLiveOverlayEntryForOsis(state, lang, osis); }
 export function resolveVerseWithOverlay(state, lang = "es", osis = "", base = "") { return resolveLiveVerseWithOverlay(state, lang, osis, base); }
 export function resolveAtomicBatchForPassage(book, chapter, verse) {
@@ -80,42 +86,21 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
       hasTallerPack && typeof dataLayer?.loadFieldWorkshopData === "function" ? dataLayer.loadFieldWorkshopData(activeLang) : Promise.resolve(null),
       activeLang === "stp" && typeof dataLayer?.loadFieldWorkshopStpLexicon === "function" ? dataLayer.loadFieldWorkshopStpLexicon() : Promise.resolve(null),
     ]);
-
     if (matSettled.status === "fulfilled" && matSettled.value) {
       const matRes = matSettled.value;
       const rows = Array.isArray(matRes?.rows) ? matRes.rows : Array.isArray(matRes?.data?.rows) ? matRes.data.rows : null;
-      if (rows && rows.length > 0) {
-        if (!state.lastNavResult) state.lastNavResult = {};
-        state.lastNavResult.matrix = { rows };
-      }
+      if (rows && rows.length > 0) { if (!state.lastNavResult) state.lastNavResult = {}; state.lastNavResult.matrix = { rows }; }
     }
     const rawPrimaryStrong = primaryStrongSettled.status === "fulfilled" ? primaryStrongSettled.value : "";
     const targetVerseNum = Number(state.verse || 1);
-    const rawVerseMatrix = Array.isArray(state.lastNavResult?.matrix?.rows)
-      ? state.lastNavResult.matrix.rows
-      : [];
-    const { contentRows, verseStrongs, firstContentStrong, keyWords } = extractVerseKeyWords(
-      rawVerseMatrix,
-      targetVerseNum,
-      isClosedClassFunctionTag,
-      state.uiLocale || "es",
-    );
+    const rawVerseMatrix = Array.isArray(state.lastNavResult?.matrix?.rows) ? state.lastNavResult.matrix.rows : [];
+    const { contentRows, verseStrongs, firstContentStrong, keyWords } = extractVerseKeyWords(rawVerseMatrix, targetVerseNum, isClosedClassFunctionTag, state.uiLocale || "es");
     const existingStrong = String(state.activeStrongId || "").trim().toUpperCase();
-    const activeStrongId =
-      (existingStrong && (verseStrongs.size === 0 || verseStrongs.has(existingStrong)) ? existingStrong : "") ||
-      (firstContentStrong && firstContentStrong !== "∅" ? firstContentStrong : "") ||
-      rawPrimaryStrong ||
-      resolveDefaultStrongForPassage(state.book, contentRows, "");
+    const activeStrongId = (existingStrong && (verseStrongs.size === 0 || verseStrongs.has(existingStrong)) ? existingStrong : "") || (firstContentStrong && firstContentStrong !== "∅" ? firstContentStrong : "") || rawPrimaryStrong || resolveDefaultStrongForPassage(state.book, contentRows, "");
     state.activeStrongId = activeStrongId;
-
     const rawLadder250 = ladderSettled.status === "fulfilled" ? ladderSettled.value : [];
-    const ladder250 = Array.isArray(rawLadder250)
-      ? rawLadder250
-      : Array.isArray(rawLadder250?.items)
-        ? rawLadder250.items
-        : [];
+    const ladder250 = Array.isArray(rawLadder250) ? rawLadder250 : Array.isArray(rawLadder250?.items) ? rawLadder250.items : [];
     state.celfLadder250 = ladder250;
-
     const fwData = fwSettled.status === "fulfilled" ? fwSettled.value : null;
     if (fwData) {
       hydrateFieldWorkshopData(fwData, ladder250);
@@ -127,76 +112,70 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
       hydrateFieldWorkshopStpLexicon(stpLexSettled.value);
     }
     if (!isCurrent()) return "";
-
     const trayItems = loadWorkshopTray();
     const i18nInstance = typeof getI18n === "function" ? getI18n() : null;
     const tFn = i18nInstance ? (k, p) => i18nInstance.t(k, p) : undefined;
     const workCtx = resolveActiveWorkDrawerContext(state);
-
-    const contextHtml = buildWorkshopReviewContextCardForState({
-      state,
-      osis,
-      targetVerseNum,
-      keyWords,
-      activeStrongId,
-      trayItems,
-    });
-    const formHtml = renderImproveDrawerHtml({
-      lang: activeLang,
-      locale: state.uiLocale || "es",
-      ref: osis,
-      osis,
-      strongId: activeStrongId,
-      currentVerseText,
-      i18n: i18nInstance,
-      t: tFn,
-    });
-
-    const container =
-      getEl?.("socraticElicitorContainer", targetDoc) ||
-      getEl?.("bibleFieldWorkshopSheet", targetDoc);
+    const contextHtml = buildWorkshopReviewContextCardForState({ state, osis, targetVerseNum, keyWords, activeStrongId, trayItems });
+    const formHtml = renderImproveDrawerHtml({ lang: activeLang, locale: state.uiLocale || "es", ref: osis, osis, strongId: activeStrongId, currentVerseText, i18n: i18nInstance, t: tFn });
+    const container = getEl?.("socraticElicitorContainer", targetDoc) || getEl?.("bibleFieldWorkshopSheet", targetDoc);
     if (container) {
       const batchInfo = resolveAtomicBatchForPassage(state.book || "GEN", state.chapter || 1, targetVerseNum);
       container.innerHTML = contextHtml + formHtml;
       container.setAttribute?.("data-field-workshop-lang", activeLang);
       container.setAttribute?.("data-active-work", workCtx.activeWork);
+      container.setAttribute?.("data-taller-32-packs", String(TALLER_32_ZST_LANGS.size));
+      container.setAttribute?.("data-eight-locks", "8");
+      container.setAttribute?.("data-celf-ladder", String(ladder250.length || 250));
       if (batchInfo) container.setAttribute?.("data-batch-id", batchInfo.batchId);
     }
 
     const queueEl = getEl?.("cascadeImpactPreviewList", targetDoc);
     if (queueEl) {
-      queueEl.innerHTML = renderCascadeAndLadderHtml({
-        ladderItems: isTier2WorkshopLang || fwData ? ladder250 : [],
-        lang: activeLang,
-        currentRef: osis,
-        osis,
-        activeRung: state.activeCelfRung || "ALL",
-        uiLocale: state.uiLocale || "es",
-        topUncertaintyQueue: state.topUncertaintyQueue || [],
-      });
+      const ladderSrc = state.celfLadder250 || [];
+      queueEl.innerHTML =
+        renderCascadeAndLadderHtml({
+          ladderItems: isTier2WorkshopLang || fwData ? ladderSrc : [],
+          lang: activeLang,
+          currentRef: osis,
+          osis,
+          activeRung: state.activeCelfRung || "ALL",
+          uiLocale: state.uiLocale || "es",
+          topUncertaintyQueue: state.topUncertaintyQueue || [],
+        }) +
+        renderWorkshopElicitAndCldfSectionHtml({
+          lang: activeLang,
+          book: state.book || "GEN",
+          chapter: Number(state.chapter || 1),
+          ladderItems: ladderSrc,
+          masterCensusSummary: state.masterCensusSummary || null,
+          elicitSessionIndex: state.elicitSessionIndex || 0,
+          previewWorks: state.previewWorks || [],
+          activeStrongId: state.activeStrongId || "H0430",
+          osis,
+          uiLocale: state.uiLocale || "es",
+        });
+      bindElicitAndModernizeControls({ hostId: "cascadeImpactPreviewList", state, targetDoc, getEl, refreshFn: () => hydrateImproveDrawerPanel(ctx), switchToPatchFn: () => switchSubtab?.("patch") });
     }
 
     const renderSubmitTray = (statusMsg = "") => {
       const itemsNow = loadWorkshopTray();
       syncWorkshopTabBadgeCounts(state, targetDoc, getEl, itemsNow);
-      const submitHost =
-        getEl?.("tallerArtifactsDynamicList", targetDoc) ||
-        getEl?.("tallerArtifactsCatalog", targetDoc);
+      const submitHost = getEl?.("tallerArtifactsDynamicList", targetDoc) || getEl?.("tallerArtifactsCatalog", targetDoc);
       if (submitHost) {
-        submitHost.innerHTML = renderWorkshopSubmitTrayHtml({
-          lang: activeLang,
-          uiLocale: state.uiLocale || "es",
-          trayItems: itemsNow,
-          endpointConfigured: Boolean(WORKSHOP_INBOX_DEFAULT_ENDPOINT),
-          submitStatusMessage: statusMsg,
-        });
+        submitHost.innerHTML = renderWorkshopSubmitTrayHtml({ lang: activeLang, uiLocale: state.uiLocale || "es", trayItems: itemsNow, endpointConfigured: Boolean(WORKSHOP_INBOX_DEFAULT_ENDPOINT), submitStatusMessage: statusMsg });
       }
     };
     state.refreshWorkshopSubmitTray = renderSubmitTray;
     renderSubmitTray(state.lastWorkshopSubmitMessage || "");
+    const validatorHost = getEl?.("workshopDraftValidatorHost", targetDoc);
+    if (validatorHost) {
+      validatorHost.innerHTML = renderWorkshopDraftValidatorHtml(state.uiLocale || "es");
+      bindWorkshopDraftValidatorControls({ hostEl: validatorHost, uiLocale: state.uiLocale || "es", targetDoc });
+    }
 
     bindImproveFormControlsInDrawer(null, ctx);
-    getEl?.("bibleFieldWorkshopSheet", targetDoc)?.setAttribute?.("data-workshop-tasks", "3");
+    getEl?.("bibleFieldWorkshopSheet", targetDoc)?.setAttribute?.("data-workshop-tasks", "4");
     projectSurfaceLayoutFromState(state, targetDoc, getEl);
     return contextHtml + formHtml;
   });

@@ -225,10 +225,7 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
       uiLocale: state.uiLocale || "es",
     });
     const printIsEn = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
-    const isStudioPrint = resolveSurfacePlane(state) === "technical";
-    const inspectorHtml = isStudioPrint
-      ? `<details id="printTypologyDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">📐 ${printIsEn ? "Editorial typology & script adaptation (12 × 16)" : "Tipología editorial y maquetación por escritura (12 × 16)"}</summary><div class="ek-mt-xs">${renderBranchAndTypologyInspectorHtml({ lang: state.effectiveCorpusLang || state.lang || "es", activeBranchId, activeTypologyId: activeTypoId, uiLocale: state.uiLocale || "es" })}</div></details>`
-      : "";
+    const inspectorHtml = `<details id="printTypologyDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">📐 ${printIsEn ? "Advanced options · Typology & Script Adaptation (12 × 16)" : "Opciones avanzadas · Tipología y maquetación por escritura (12 × 16)"}</summary><div class="ek-mt-xs">${renderBranchAndTypologyInspectorHtml({ lang: state.effectiveCorpusLang || state.lang || "es", activeBranchId, activeTypologyId: activeTypoId, uiLocale: state.uiLocale || "es" })}</div></details>`;
     const contourPreviewHtml = renderPrintContourPreviewSectionHtml({
       uiLocale: state.uiLocale || "es",
       outlineBookmarks: Boolean(state.printOutlineBookmarks),
@@ -236,7 +233,7 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
       fontPt: Number(state.fontSizePt) || 10.5,
       columns: Number(state.columns) || 2,
     });
-    mountSlotView(typologyHost, { html: `${isStudioPrint ? compactTypoHtml : ""}${inspectorHtml}${contourPreviewHtml}`, ownerId: "drawer_print:imposition:typology", orderIndex: 1 });
+    mountSlotView(typologyHost, { html: `${compactTypoHtml}${inspectorHtml}${contourPreviewHtml}`, ownerId: "drawer_print:imposition:typology", orderIndex: 1 });
     bindPrintContourPreviewEvents({ state, targetDoc, getEl });
     const branchSel = getEl("printBranchProfileSelect", targetDoc);
     const typoSel = getEl("printTypologyProfileSelect", targetDoc);

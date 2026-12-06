@@ -3,12 +3,12 @@
 // Decisiones D6-INB..D11-INB · 0 deps · Micro-PoW FIPS 180-4 · Timeout 10 s
 // ============================================================================
 
-export const EKOVOZ_INBOX_DEFAULT_ENDPOINT = "https://ekovoz-inbox-relay.ekovoz-relay.workers.dev";
-export const DEFAULT_POW_DIFFICULTY_BITS = 12;
-export const DEFAULT_RELAY_TIMEOUT_MS = 10000;
-export const MAX_URLS_PER_SUBMISSION = 3;
+const EKOVOZ_INBOX_DEFAULT_ENDPOINT = "https://ekovoz-inbox-relay.ekovoz-relay.workers.dev";
+const DEFAULT_POW_DIFFICULTY_BITS = 12;
+const DEFAULT_RELAY_TIMEOUT_MS = 10000;
+const MAX_URLS_PER_SUBMISSION = 3;
 
-export const ECOSYSTEM_ALLOWED_HOSTS = Object.freeze([
+const ECOSYSTEM_ALLOWED_HOSTS = Object.freeze([
   "ekovoz.github.io",
   "scriptureearth.org",
   "ebible.org",
@@ -144,7 +144,7 @@ function countLeadingZeroBits(hex) {
   return zeros;
 }
 
-export async function computeClientPowDigest(payload) {
+async function computeClientPowDigest(payload) {
   const ver = String(payload?.version || "").trim();
   if (ver === "ekovoz-contact-v1") {
     const topic = String(payload?.topic || "").trim().toLowerCase();
@@ -157,7 +157,7 @@ export async function computeClientPowDigest(payload) {
   return sha256HexClient(`${ver}:${lang}:${count}:${firstRef}`);
 }
 
-export async function solveClientMicroPow(
+async function solveClientMicroPow(
   payload,
   { nowMs = Date.now(), difficultyBits = DEFAULT_POW_DIFFICULTY_BITS, maxIterations = 250000 } = {},
 ) {

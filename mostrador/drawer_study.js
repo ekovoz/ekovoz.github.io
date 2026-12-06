@@ -3,6 +3,7 @@
 // Decisiones D1-R41, D2-R41, D3-R41, D8-R41 · Costura Limpia ∂(C)=0
 // ============================================================================
 
+import { CANONICAL_TOTAL_VERSES } from "./canonical_versification.js";
 import {
   getAll156DiachronicSubstitutionsCatalog,
   hydrateDiachronicRegister,
@@ -39,9 +40,10 @@ function escHtml(val) {
 
 function renderProBovedaStudyAccordionHtml(uiLocale = "es") {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const vvFmt = CANONICAL_TOTAL_VERSES.toLocaleString("en-US");
   return (
-    `<details id="proBovedaCalibrationDetails" class="r9-stratum-accordion ek-mt-sm" data-pro-boveda="true" data-contextual-details="true">` +
-    `<summary>🔬 ${isEn ? "Vault & Verification · Quality & Corpus Metrics" : "Bóveda y verificación · Métricas y auditoría del corpus"}</summary>` +
+    `<details id="proBovedaCalibrationDetails" class="r9-stratum-accordion ek-mt-sm" data-pro-boveda="true" data-contextual-details="true" data-canonical-total-verses="${CANONICAL_TOTAL_VERSES}">` +
+    `<summary>🔬 ${isEn ? `Advanced options · Reference Quality & Corpus Overview (${vvFmt} vv.)` : `Opciones avanzadas · Calidad textual y resumen del corpus (${vvFmt} vv.)`}</summary>` +
     `<div id="proBovedaStudyCalibSlot" class="ek-mt-xs"><p class="ek-meta">${isEn ? "Open to load reference quality metrics (text fidelity, readability & census)." : "Abre para cargar métricas editoriales de fidelidad textual, legibilidad y censo bajo demanda."}</p></div>` +
     `</details>`
   );
@@ -680,34 +682,44 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
 
   // Bóveda Pro Lazy (SLICE-EKO-HIG13-16 · DEB-HIG13-07): WFST ortográfico arriba; métricas I+D promovidas fuera de acordeón anidado.
   const wfstHost = getEl("wfstAndScriptioContinuaHost", targetDoc);
+  // SLICE-HIG4-B02 (ERG-EKOVOZ-007): strict single active stratum at a time (scroll <= 2.5x)
   const strataChipsBar = getEl("studyStrataChipsBar", targetDoc);
+  const stratumTargets = [
+    "studyTskFormulaicAccordion",
+    "studyOnomasticonAccordion",
+    "studyUbsAccordion",
+    "studyRealiaAccordion",
+  ];
+  const applySingleActiveStratum = (activeId) => {
+    const chosenId = stratumTargets.includes(activeId) ? activeId : stratumTargets[0];
+    state.activeStudyStratum = chosenId;
+    if (container) container.setAttribute?.("data-single-active-stratum", chosenId);
+    for (const sId of stratumTargets) {
+      const panel = getEl(sId, targetDoc);
+      if (!panel) continue;
+      const openThis = sId === chosenId;
+      panel.hidden = !openThis;
+      if ("open" in panel) panel.open = openThis;
+      panel.setAttribute?.("data-active-stratum", openThis ? "true" : "false");
+    }
+    if (strataChipsBar) {
+      for (const btn of Array.from(strataChipsBar.querySelectorAll?.("[data-stratum-target]") || [])) {
+        const isSel = btn.getAttribute?.("data-stratum-target") === chosenId;
+        btn.classList?.toggle?.("is-active", isSel);
+        btn.setAttribute?.("aria-selected", isSel ? "true" : "false");
+      }
+    }
+  };
+  applySingleActiveStratum(state.activeStudyStratum || stratumTargets[0]);
   if (strataChipsBar) {
     attachRovingTabindex(strataChipsBar, '[role="tab"]', { activateOnArrow: true });
     if (typeof strataChipsBar.addEventListener === "function" && !strataChipsBar._strataChipsBound) {
       strataChipsBar._strataChipsBound = true;
-      const stratumTargets = [
-        "studyTskFormulaicAccordion",
-        "studyOnomasticonAccordion",
-        "studyUbsAccordion",
-        "studyRealiaAccordion",
-      ];
       strataChipsBar.addEventListener("click", (ev) => {
         const chip = ev?.target?.closest?.("[data-stratum-target]");
         const targetId = chip?.getAttribute?.("data-stratum-target");
         if (!targetId) return;
-        for (const btn of Array.from(strataChipsBar.querySelectorAll?.("[data-stratum-target]") || [])) {
-          const isSel = btn === chip;
-          btn.classList?.toggle?.("is-active", isSel);
-          btn.setAttribute?.("aria-selected", isSel ? "true" : "false");
-        }
-        for (const sId of stratumTargets) {
-          const panel = getEl(sId, targetDoc);
-          if (!panel) continue;
-          const openThis = sId === targetId;
-          panel.hidden = !openThis;
-          if ("open" in panel) panel.open = openThis;
-          panel.setAttribute?.("data-active-stratum", openThis ? "true" : "false");
-        }
+        applySingleActiveStratum(targetId);
         getEl(targetId, targetDoc)?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
       });
     }

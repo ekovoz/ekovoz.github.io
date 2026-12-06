@@ -85,53 +85,50 @@
                     aria-controls="bibleSovereignSection" data-work-tab="biblia" data-i18n="mostrador.tab.bible">📖
                     Bible (66)</button>
                 <button type="button" id="tabWorkFelices" class="uls-chip" role="tab" aria-selected="false"
-                    aria-controls="felicesSovereignSection" data-work-tab="felices" data-i18n="mostrador.tab.felices">🎨
+                    aria-controls="felicesSovereignSection" data-work-tab="felices"
+                    data-capability="felices_color_booklet_27" data-i18n="mostrador.tab.felices">🎨
                     Beatitudes</button>
                 <button type="button" id="tabWorkEvangelios" class="uls-chip" role="tab" aria-selected="false"
                     aria-controls="evangeliosSovereignSection" data-work-tab="evangelios" data-work-i18n="evangelios"
-                    data-i18n="mostrador.tab.evangelios">🌅 Gospels</button>
+                    data-capability="evangelios_52_weeks" data-i18n="mostrador.tab.evangelios">🌅 Gospels</button>
+            </nav>
+            <nav id="sovereignWorkActions" class="inspector-doors-grid" data-capability="print_first_stage_ribbon"
+                role="toolbar" aria-label="Biblical Tools Drawers">
+                <button type="button" id="btnOpenPrintEditionsSheet" class="uls-chip" data-open="false"
+                    data-ergos-primary-action="true" data-capability="print_dosis_drawer" aria-expanded="false"
+                    aria-controls="biblePrintEditionsSheet"><strong data-i18n="mostrador.door.print">🖨️
+                        Imprimir</strong></button>
+                <button type="button" id="bibleEasyDrawer" class="uls-chip" data-open="false"
+                    data-ergos-primary-action="true" data-capability="study_14col_drawer" aria-expanded="false"
+                    aria-controls="bibleEasyDrawerPanel"><strong data-i18n="mostrador.door.study">🔬
+                        Estudiar</strong></button>
+                <button type="button" id="btnOpenShareAndAuditSheet" class="uls-chip" data-open="false"
+                    data-ergos-primary-action="true" data-capability="share_airgap_drawer" aria-expanded="false"
+                    aria-controls="bibleShareAndAuditSheet"><strong data-i18n="mostrador.door.share">📲
+                        Compartir</strong></button>
+                <button type="button" id="btnOpenOfflineLibrarySheet" class="uls-chip" data-open="false"
+                    data-capability="offline_library_drawer" aria-expanded="false"
+                    aria-controls="bibleOfflineLibrarySheet"><strong data-i18n="mostrador.door.offline">📦
+                        Sin conexión</strong></button>
+                <button type="button" id="btnOpenFieldWorkshopSheet" class="uls-chip" data-open="false"
+                    data-ergos-primary-action="true" data-capability="workshop_patch_drawer" aria-expanded="false"
+                    aria-controls="bibleFieldWorkshopSheet"><strong data-i18n="mostrador.door.improve">🌱
+                        Taller</strong></button>
+                <button type="button" id="btnOpenStudioLayer" class="uls-chip" data-open="false"
+                    data-capability="open-studio-layer" aria-expanded="false" aria-pressed="false"
+                    aria-label="Open Studio Layer (L2)"><strong data-i18n="studio.openBtn">🔬 Estudio</strong></button>
             </nav>
             <div class="language-region-pill-group" role="group" aria-label="Language and Appearance">
                 <button type="button" class="uls-chip" id="sovereignCorpusLangBtn" data-i18n-autonym="true"
-                    aria-expanded="false" aria-controls="bibleLanguageAndRegisterDrawer">
+                    data-capability="corpus_262_catalog" aria-expanded="false"
+                    aria-controls="bibleLanguageAndRegisterDrawer">
                     🌍 <span id="sovereignActiveCorpusLabel">Español · 262 ediciones</span>
                 </button>
-                <button type="button" class="uls-chip" id="btnAppearanceMenu" data-i18n-autonym="true"
-                    aria-expanded="false" aria-controls="appearancePopover"
-                    aria-label="Appearance, Typography &amp; UI Language">Aa · <span
-                        id="appearanceUiLocaleCode">ES</span></button>
-            </div>
-        </div>
-        <div id="appearancePopover" hidden role="region" aria-label="Typography, Theme, Scroll and Menu Language">
-            <div class="appearance-group" role="group" aria-label="Theme">
-                <button type="button" id="btnThemeLight" class="uls-chip" data-i18n="top.theme.light"
-                    aria-pressed="true">☀️
-                    Día</button>
-                <button type="button" id="btnThemeSepia" class="uls-chip" data-i18n="top.theme.sepia"
-                    aria-pressed="false">📜 Sepia</button>
-                <button type="button" id="btnThemeDark" class="uls-chip" data-i18n="top.theme.dark"
-                    aria-pressed="false">🌙
-                    Noche</button>
-            </div>
-            <div class="appearance-group" role="group" aria-label="Font and Text Size">
-                <button type="button" id="btnFontSerif" class="uls-chip" data-i18n-autonym="true"
-                    aria-pressed="true">Serif</button>
-                <button type="button" id="btnFontSans" class="uls-chip" data-i18n-autonym="true"
-                    aria-pressed="false">Sans</button>
-                <button type="button" id="btnScaleDown" class="uls-chip" data-i18n-autonym="true"
-                    aria-label="Decrease text size">A-</button>
-                <button type="button" id="btnScaleUp" class="uls-chip" data-i18n-autonym="true"
-                    aria-label="Increase text size">A+</button>
-            </div>
-            <div class="appearance-group" role="group" aria-label="Reading Mode">
-                <button type="button" id="toggleRollMode" class="uls-chip" data-i18n="mostrador.register.roll_toggle"
-                    aria-pressed="false">📄 Page view ↔ Continuous scroll</button>
-            </div>
-            <div class="appearance-group" role="group" aria-label="Menu Language">
                 <button type="button" class="uls-chip uls-trigger-btn" id="ulsTriggerBtn" data-i18n-autonym="true"
-                    aria-haspopup="listbox" aria-expanded="false" aria-controls="langSelect">
+                    aria-haspopup="listbox" aria-expanded="false" aria-controls="langSelect"
+                    aria-label="App interface language (24)">
                     <span id="ulsCurrentLang">Español</span>
-                    <span class="uls-badge" id="ulsUiCountBadge">Idioma de la app · 24</span>
+                    <span class="uls-badge" id="ulsUiCountBadge">24</span>
                 </button>
                 <select id="langSelect" hidden aria-label="Menu language / Idioma de menús">
                     <option value="en">English</option>
@@ -159,6 +156,35 @@
                     <option value="sw">Kiswahili</option>
                     <option value="hau">Hausa</option>
                 </select>
+                <button type="button" class="uls-chip" id="btnAppearanceMenu" data-i18n-autonym="true"
+                    data-capability="accessibility_ui_controls" aria-expanded="false" aria-controls="appearancePopover"
+                    aria-label="Appearance, Typography &amp; Reading Mode">Aa</button>
+            </div>
+        </div>
+        <div id="appearancePopover" hidden role="region" aria-label="Typography, Theme and Reading Mode">
+            <div class="appearance-group" role="group" aria-label="Theme">
+                <button type="button" id="btnThemeLight" class="uls-chip" data-i18n="top.theme.light"
+                    aria-pressed="true">☀️
+                    Día</button>
+                <button type="button" id="btnThemeSepia" class="uls-chip" data-i18n="top.theme.sepia"
+                    aria-pressed="false">📜 Sepia</button>
+                <button type="button" id="btnThemeDark" class="uls-chip" data-i18n="top.theme.dark"
+                    aria-pressed="false">🌙
+                    Noche</button>
+            </div>
+            <div class="appearance-group" role="group" aria-label="Font and Text Size">
+                <button type="button" id="btnFontSerif" class="uls-chip" data-i18n-autonym="true"
+                    aria-pressed="true">Serif</button>
+                <button type="button" id="btnFontSans" class="uls-chip" data-i18n-autonym="true"
+                    aria-pressed="false">Sans</button>
+                <button type="button" id="btnScaleDown" class="uls-chip" data-i18n-autonym="true"
+                    aria-label="Decrease text size">A-</button>
+                <button type="button" id="btnScaleUp" class="uls-chip" data-i18n-autonym="true"
+                    aria-label="Increase text size">A+</button>
+            </div>
+            <div class="appearance-group" role="group" aria-label="Reading Mode">
+                <button type="button" id="toggleRollMode" class="uls-chip" data-i18n="mostrador.register.roll_toggle"
+                    aria-pressed="false">📄 Page view ↔ Continuous scroll</button>
             </div>
         </div>
         <!-- Global Orthogonal Corpus Language Funnel (Single-Purpose Language Picker: 262 Packs + SIL 7,164) -->
@@ -256,7 +282,7 @@
                                 data-corpus-lang="he"><span class="ek-iso-tag">HE</span> עברית WLC+Delitzsch
                                 (66)</button>
                             <button type="button" id="quickLangGrc" class="uls-chip" data-i18n-autonym="true"
-                                data-corpus-lang="grc"><span class="ek-iso-tag">GRC</span> Ἑλληνική LXX+SRGNT
+                                data-corpus-lang="grc"><span class="ek-iso-tag">GRC</span> Ἑλληνική Griego bíblico (AT+NT)
                                 (66)</button>
                             <button type="button" id="quickLangStp" class="uls-chip" data-i18n-autonym="true"
                                 data-corpus-lang="stp"><span class="ek-iso-tag">STP</span> O'dam Tepehuano (27 NT +
@@ -355,37 +381,7 @@
                                 aria-label="Corpus Language Selector">
                                 <select id="bibleSelectRegion" aria-label="Macro-region"></select>
                                 <select id="bibleSelectCountry" aria-label="Country"></select>
-                                <select id="bibleSelectLang" aria-label="Reading Language">
-                                    <option value="es" selected>Español Siglo XXI (es)</option>
-                                    <option value="es-1909">Español Clásica 1909 (es-1909)</option>
-                                    <option value="en">English KJV (en)</option>
-                                    <option value="pt">Português (pt)</option>
-                                    <option value="fr">Français (fr)</option>
-                                    <option value="de">Deutsch (de)</option>
-                                    <option value="it">Italiano (it)</option>
-                                    <option value="stp">O'dam · Tepehuano del Sur (stp · NT verificado / AT taller)
-                                    </option>
-                                    <option value="he">עברית (he · WLC + Delitzsch)</option>
-                                    <option value="grc">Ἑλληνική (grc · LXX + SRGNT)</option>
-                                    <option value="ar">العربية (ar)</option>
-                                    <option value="fa">فارسی (fa)</option>
-                                    <option value="ur">اردو (ur)</option>
-                                    <option value="hi">हिन्दी (hi)</option>
-                                    <option value="bn">বাংলা (bn)</option>
-                                    <option value="bn-BD">বাংলা — বাংলাদেশ (bn-BD · ঈসা মসীহ)</option>
-                                    <option value="bn-IN">বাংলা — ভারত/প্রচলিত (bn-IN · প্রভু যীশু)</option>
-                                    <option value="id">Bahasa Indonesia (id)</option>
-                                    <option value="sw">Kiswahili (sw)</option>
-                                    <option value="tr">Türkçe (tr)</option>
-                                    <option value="ru">Русский (ru)</option>
-                                    <option value="zh-Hans">简体中文 (zh-Hans)</option>
-                                    <option value="ja">日本語 (ja)</option>
-                                    <option value="ko">한국어 (ko)</option>
-                                    <option value="quc">K'iche' (quc)</option>
-                                    <option value="arp">Hinónoʼeitíít · Arapaho (arp · Porciones)</option>
-                                    <option value="bre">Brezhoneg · Breton (bre · Porciones)</option>
-                                    <option value="cha">Finuʼ Chamorro (cha · Porciones)</option>
-                                </select>
+                                <select id="bibleSelectLang" aria-label="Reading Language" hidden aria-hidden="true"></select>
                             </div>
                         </section>
                     </div>
@@ -393,21 +389,6 @@
             </div>
         </details>
     </header>
-    <!-- Single Unified Foveal Progressive Toolbar (A-03 / HIG-16) -->
-    <nav id="bibleProgressiveSheetDoors" class="inspector-doors-grid" aria-label="Biblical Tools Drawers">
-        <button type="button" id="btnOpenPrintEditionsSheet" class="uls-chip" data-open="false"
-            data-ergos-primary-action="true" aria-expanded="false" aria-controls="biblePrintEditionsSheet"><strong
-                data-i18n="mostrador.door.print">🖨️ Imprimir</strong></button>
-        <button type="button" id="bibleEasyDrawer" class="uls-chip" data-open="false" data-ergos-primary-action="true"
-            aria-expanded="false" aria-controls="bibleEasyDrawerPanel"><strong data-i18n="mostrador.door.study">🔬
-                Estudiar</strong></button>
-        <button type="button" id="btnOpenShareAndAuditSheet" class="uls-chip" data-open="false"
-            data-ergos-primary-action="true" aria-expanded="false" aria-controls="bibleShareAndAuditSheet"><strong
-                data-i18n="mostrador.door.share">📲 Compartir</strong></button>
-        <button type="button" id="btnOpenFieldWorkshopSheet" class="uls-chip" data-open="false"
-            data-ergos-primary-action="true" aria-expanded="false" aria-controls="bibleFieldWorkshopSheet"><strong
-                data-i18n="mostrador.door.improve">🌱 Taller</strong></button>
-    </nav>
     <main id="bibleSovereignSection" class="bible-stage-card" data-active-work="true" data-roll-mode="chapter"
         data-cowan-focal-groups="4" data-audio-bytes="0" data-jpg-bytes="0">
         <div class="stage-heading-row">
@@ -681,7 +662,7 @@
                     aria-pressed="false">🏛️ 2. Strata &amp; Glosses</button>
                 <button type="button" id="btnStudySubtabCalibrate" class="uls-chip" role="tab"
                     data-study-subtab-btn="calibrate" data-i18n="study.subtab.calibrate" aria-selected="false"
-                    aria-pressed="false">📐 3. Rosetta, WFST &amp; Diachronic</button>
+                    aria-pressed="false">📐 3. Ortografía y época</button>
             </nav>
             <div data-study-subtab-panel="words">
                 <div id="leipzig14ColStratumAction"></div>
@@ -735,7 +716,7 @@
                     </option>
                     <option value="roots" data-i18n="rosetta.filter.roots">1. Semitic Consonantal Roots</option>
                     <option value="cognates" data-i18n="rosetta.filter.cognates">2. LXX ↔ MT Cognate Bridge</option>
-                    <option value="ketiv_qere" data-i18n="rosetta.filter.ketiv">Ketiv/Qere Masoretic (1,318)</option>
+                    <option value="ketiv_qere" data-i18n="rosetta.filter.ketiv">Variantes de lectura hebrea (1,318)</option>
                     <option value="versification" data-i18n="rosetta.filter.versification">ENG/ORG Versification (1,842)
                     </option>
                     <option value="tr_supplement" data-i18n="rosetta.filter.tr">Byzantine / TR Supplement (512)</option>
@@ -879,7 +860,7 @@
                 data-print-subtab-panel="stationery">
                 <h4 class="sr-only" data-i18n="print.btn.photocopy3gen">🔬 Test Photocopy Legibility (3rd Gen)</h4>
                 <span id="biblePhotocopySimBadge" class="uls-badge" data-euler-delta="0" data-min-stroke-pt="0.75"
-                    hidden>3ª Gen · Sauvola k=0.25 · ≥0.75 pt · Δχ=0</span>
+                    hidden>3ª fotocopia · trazo legible ≥0.75 pt · sin letras rotas</span>
                 <div id="editorialGraphicsPhotocopyHost" data-print-subtab-panel="stationery"></div>
             </section>
         </section>
@@ -895,62 +876,46 @@
                 <button type="button" id="btnWorkshopSubtabAudit" class="uls-chip" role="tab"
                     data-workshop-subtab-btn="audit" data-i18n="workshop.subtab.audit" aria-selected="false"
                     aria-pressed="false">📤 3. Enviar</button>
+                <button type="button" id="btnWorkshopSubtabValidate" class="uls-chip" role="tab"
+                    data-workshop-subtab-btn="validate" data-i18n="workshop.subtab.validate" aria-selected="false"
+                    aria-pressed="false">🛡️ 4. Validar</button>
             </nav>
             <div id="socraticElicitorContainer" data-workshop-subtab-panel="patch"></div>
             <div id="cascadeImpactPreviewList" data-workshop-subtab-panel="ladder"></div>
             <div id="tallerArtifactsCatalog" class="taller-artifacts-grid" data-workshop-subtab-panel="audit">
                 <div id="tallerArtifactsDynamicList" class="taller-artifacts-dynamic-list"></div>
             </div>
+            <div id="workshopDraftValidatorHost" data-workshop-subtab-panel="validate" hidden></div>
         </section>
-        <!-- Drawer 4: Card, Offline Vault & Cryptographic Verification -->
+        <!-- Drawer 4: Dedicated Passage Sharing Only (Pure Domain Isolation) -->
         <section id="bibleShareAndAuditSheet" class="apple-sheet" data-sheet="share" hidden>
-            <h3 class="sr-only" data-i18n="mostrador.door.share">📲 4. Compartir y Verificar</h3>
-            <nav id="dosisHarelSubtabsBar" class="subtabs-bar" role="tablist"
-                aria-label="Subpestañas de Compartir y Verificación">
-                <button type="button" id="btnDosisSubtabCard" class="uls-chip" role="tab" data-dosis-subtab-btn="card"
-                    data-i18n="share.subtab.card" aria-selected="true" aria-pressed="true">🃏 1. Tarjeta</button>
-                <button type="button" id="btnDosisSubtabMesh" class="uls-chip" role="tab" data-dosis-subtab-btn="mesh"
-                    data-i18n="share.subtab.mesh" aria-selected="false" aria-pressed="false">📦 2. Bóveda</button>
-                <button type="button" id="btnDosisSubtabGraphics" class="uls-chip" role="tab"
-                    data-dosis-subtab-btn="graphics" data-i18n="share.subtab.graphics" aria-selected="false"
-                    aria-pressed="false">🔐 3. Verificar</button>
-            </nav>
-            <div data-dosis-subtab-panel="card">
-                <button type="button" id="btnCopyDirectShareLink" class="uls-chip" data-dosis-subtab-panel="card"
+            <h3 class="sr-only" data-i18n="mostrador.door.share">📲 Compartir</h3>
+            <div>
+                <button type="button" id="btnCopyDirectShareLink" class="uls-chip"
                     data-i18n="share.btn.copyLink">🔗
                     Copy direct link to this passage</button>
             </div>
-            <div id="shareOpenGraphCardPanel" data-dosis-subtab-panel="card" data-slot-order="0"></div>
-            <div id="stationeryCardPanel" class="ek-card ek-mt-sm" data-dosis-subtab-panel="card" data-slot-order="1">
+            <div id="shareOpenGraphCardPanel" data-slot-order="0"></div>
+            <div id="stationeryCardPanel" class="ek-card ek-mt-sm" data-slot-order="1">
             </div>
-            <div id="vaultStorageManagerHost" data-dosis-subtab-panel="mesh"></div>
-            <div data-dosis-subtab-panel="mesh">
-                <button type="button" id="btnShareQuine" class="uls-chip" data-dosis-subtab-panel="mesh"
+        </section>
+        <!-- Drawer 5: Dedicated Offline Library, Portable HTML & Fonts Vault -->
+        <section id="bibleOfflineLibrarySheet" class="apple-sheet" data-sheet="offline" hidden>
+            <h3 class="sr-only" data-i18n="mostrador.door.offline">📦 Sin conexión</h3>
+            <div id="vaultStorageManagerHost"></div>
+            <div>
+                <button type="button" id="btnShareQuine" class="uls-chip"
                     data-i18n="mostrador.offline.save_cta">Export portable HTML copy (USB / Bluetooth)</button>
             </div>
-            <section id="shareOfflinePacksDetails" class="r9-stratum-accordion" data-dosis-subtab-panel="mesh">
+            <section id="shareOfflinePacksDetails" class="r9-stratum-accordion">
                 <strong class="ek-title-sm" data-i18n="share.packs.details_title">📦 Paquetes offline y copia
                     USB/Bluetooth</strong>
                 <div id="offlinePacksCatalogPanel"></div>
             </section>
-            <section id="shareFontVaultDetails" class="r9-stratum-accordion" data-dosis-subtab-panel="mesh">
+            <section id="shareFontVaultDetails" class="r9-stratum-accordion">
                 <strong class="ek-title-sm" data-i18n="share.fonts.details_title">🔤 Fuentes tipográficas sin conexión
                     (34 fuentes)</strong>
                 <div id="editorialFontPackVaultPanel"></div>
-            </section>
-            <section id="shareAuthenticityUnifiedCard" class="ek-card" data-dosis-subtab-panel="graphics"
-                data-slot-order="1" data-unified-authenticity-card="true">
-                <div class="ek-row-between ek-mb-sm">
-                    <strong data-i18n="share.auth.unifiedTitle">Verifiable Editorial Certificate</strong>
-                    <div class="ek-row-wrap">
-                        <button type="button" id="btnVerifyEd25519Signature" class="btn-modal-action"
-                            data-dosis-subtab-panel="graphics" data-i18n="share.btn.verifySig">🔐 Verify
-                            Authentic Editorial Signature</button>
-                    </div>
-                </div>
-                <div id="editorialAuditStatusPanel" data-dosis-subtab-panel="graphics" class="ek-status-panel">
-                </div>
-                <div id="editorialProvenanceCardHost" data-dosis-subtab-panel="graphics"></div>
             </section>
         </section>
     </section>
@@ -1000,10 +965,8 @@
         <span class="site-footer-note" data-i18n="footer.open_license">CC0 1.0 Public Domain · Zero trackers ·
             Offline-capable</span>
         <div class="ek-row-wrap">
-            <button type="button" id="btnOpenAuthenticityAudit" class="uls-chip footer-about-btn"
-                data-i18n="share.auth.unifiedTitle">🔐 Certificado Editorial Verificable</button>
             <button type="button" id="btnOpenAboutGuidesVerify" class="uls-chip footer-about-btn"
-                data-i18n="footer.aboutGuidesVerify">Acerca de, Guías y Verificación</button>
+                data-i18n="footer.aboutGuidesVerify">🔐 Autenticidad, Guías y Verificación</button>
             <button type="button" id="footerContactBtn" class="uls-chip footer-contact-btn"
                 data-i18n="felices.contactBtn">Contact, Collaboration &amp; Support</button>
             <a id="linkOpenDataPortal" class="uls-chip footer-about-btn" href="datos/" data-i18n="footer.open_data">🌍
@@ -1011,33 +974,32 @@
             <a id="linkOpenPdfPortalFooter" class="uls-chip footer-about-btn" href="pdf/">📄 PDFs (262)</a>
         </div>
     </footer>
-    <dialog id="authenticityAuditDialog" aria-label="Verifiable Editorial Certificate">
+    <dialog id="authenticityAuditDialog" role="dialog" aria-modal="true" aria-label="Certificado Editorial, Guías y Verificación">
         <div class="modal-header">
-            <h3 class="modal-title" id="authenticityAuditDialogTitle" data-i18n="share.auth.unifiedTitle">Verifiable Editorial Certificate</h3>
+            <h3 class="modal-title" id="authenticityAuditDialogTitle" data-i18n="share.auth.unifiedTitle">Certificado Editorial, Guías y Verificación</h3>
             <button type="button" class="modal-close" id="btnCloseAuthenticityAuditDialog" data-i18n-autonym="true" aria-label="Cerrar">✕</button>
         </div>
-        <div id="authenticityAuditDialogBody" class="support-dialog-body"></div>
-    </dialog>
-    <dialog id="aboutGuidesVerifyDialog" aria-label="Acerca de, Guías y Verificación">
-        <div class="modal-header">
-            <h3 class="modal-title" id="aboutGuidesDialogTitle" data-i18n="footer.aboutGuidesVerify">Acerca de, Guías y
-                Verificación</h3>
-            <button type="button" class="modal-close" id="btnCloseAboutGuidesDialog" data-i18n-autonym="true"
-                aria-label="Cerrar">✕</button>
-        </div>
-        <div id="aboutGuidesVerifyBody" class="support-dialog-body">
-            <p class="ek-meta" data-i18n="about.guides.summary">Edición pública CC0 1.0 (Convenio de Berna 15.3) ·
-                Verificación criptográfica local
-                Ed25519 + Merkle SHA-256.</p>
+        <div id="authenticityAuditGuidesBlock" class="support-dialog-body ek-stack-sm">
+            <p class="ek-meta" data-i18n="about.guides.summary">Edición de dominio público (CC0 1.0) · Verificación local de autenticidad e integridad sin rastreadores.</p>
             <div class="ek-row-wrap ek-mt-xs">
-                <a class="uls-chip" href="llms.txt" target="_blank" rel="noopener" data-i18n="about.guides.index">Índice
-                    de 34 guías (llms.txt)</a>
-                <a class="uls-chip" href="llms-full.txt" target="_blank" rel="noopener"
-                    data-i18n="about.guides.full">Documentación completa</a>
-                <a class="uls-chip" href="downloads_manifest.json" target="_blank" rel="noopener"
-                    data-i18n="about.guides.manifest">Manifiesto SHA-256</a>
+                <a class="uls-chip" href="llms.txt" target="_blank" rel="noopener" data-i18n="about.guides.index">Índice de guías (llms.txt)</a>
+                <a class="uls-chip" href="llms-full.txt" target="_blank" rel="noopener" data-i18n="about.guides.full">Documentación completa</a>
+                <a class="uls-chip" href="downloads_manifest.json" target="_blank" rel="noopener" data-i18n="about.guides.manifest">Manifiesto de archivos</a>
             </div>
-            <div id="aboutGuidesVerifyDynamicHost" class="ek-mt-sm"></div>
+        </div>
+        <div id="authenticityAuditDialogBody" class="support-dialog-body">
+            <div id="authenticityAuditSummaryNote" class="ek-stack-xs"></div>
+            <section id="shareAuthenticityUnifiedCard" class="ek-card" data-slot-order="1" data-unified-authenticity-card="true">
+                <div class="ek-row-between ek-mb-sm">
+                    <strong data-i18n="share.auth.unifiedTitle">Verifiable Editorial Certificate</strong>
+                    <div class="ek-row-wrap">
+                        <button type="button" id="btnVerifyEd25519Signature" class="btn-modal-action"
+                            data-i18n="share.btn.verifySig">🔐 Verify Authentic Editorial Signature</button>
+                    </div>
+                </div>
+                <div id="editorialAuditStatusPanel" class="ek-status-panel"></div>
+                <div id="editorialProvenanceCardHost"></div>
+            </section>
         </div>
     </dialog>
     <dialog id="supportContactDialog" aria-label="Report an Issue or Feedback">

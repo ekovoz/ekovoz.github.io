@@ -4,47 +4,38 @@
 // ============================================================================
 
 import { parseBiblicalCoordinateReference } from "./reference.js";
-import { WORK_DRAWER_ADAPTERS } from "./projection_contract.js";
+import { WORK_REGISTRY, resolveWorkSurfaceContract } from "./projection_contract.js";
+import { projectUnifiedHeaderActions } from "./work_shell_router.js";
 
 /**
  * Sincroniza la visibilidad Harel XOR entre las 3 obras hermanas (`biblia`, `felices`, `evangelios`) (`D8-R37`).
  */
 export function syncSisterWorksTabsDom(cleanWork = "biblia", getElFn) {
   if (typeof getElFn !== "function") return cleanWork;
-  const bibSec = getElFn("bibleSovereignSection");
-  const felSec = getElFn("felicesSovereignSection");
+  const contract = resolveWorkSurfaceContract(cleanWork);
+  const workEntry = WORK_REGISTRY[contract.workId] || WORK_REGISTRY.biblia;
   const evaSec = getElFn("evangeliosSovereignSection");
   const drawersHost = getElFn("sovereignGlobalDrawersHost");
-  const tabBib = getElFn("tabWorkBiblia");
-  const tabFel = getElFn("tabWorkFelices");
-  const tabEva = getElFn("tabWorkEvangelios");
 
-  const applySec = (sec, active) => {
-    if (!sec) return;
-    sec.hidden = !active;
-    if (typeof sec.setAttribute === "function") {
-      sec.setAttribute("data-active-work", active ? "true" : "false");
-    }
-  };
-  applySec(bibSec, cleanWork === "biblia");
-  applySec(felSec, cleanWork === "felices");
-  applySec(evaSec, cleanWork === "evangelios");
-  const isEv = cleanWork === "evangelios";
+  projectUnifiedHeaderActions({ activeWork: workEntry.workId }, globalThis.document || null, getElFn);
+
+  const isEv = workEntry.workId === "evangelios";
   for (const ctrlId of ["btnFontSerif", "btnFontSans", "btnScaleDown", "btnScaleUp", "toggleRollMode"]) {
     const ctrlEl = getElFn(ctrlId);
     if (ctrlEl) ctrlEl.hidden = isEv;
   }
-  if (cleanWork !== "evangelios" && typeof evaSec?._evaUnmount === "function") {
+  if (!isEv && typeof evaSec?._evaUnmount === "function") {
     evaSec._evaUnmount();
   }
-  const hasDrawerAdapter = Boolean(WORK_DRAWER_ADAPTERS[cleanWork]) && cleanWork !== "felices" && !isEv;
-  const showGlobalDrawers = !isEv && (hasDrawerAdapter || Boolean(drawersHost?.getAttribute?.("data-inspector-open") === "true"));
-  applySec(drawersHost, showGlobalDrawers);
-
-  if (tabBib) tabBib.setAttribute("aria-selected", cleanWork === "biblia" ? "true" : "false");
-  if (tabFel) tabFel.setAttribute("aria-selected", cleanWork === "felices" ? "true" : "false");
-  if (tabEva) tabEva.setAttribute("aria-selected", cleanWork === "evangelios" ? "true" : "false");
-  return cleanWork;
+  const hasDrawerAdapter = Array.isArray(contract.availableDoors) && contract.availableDoors.length > 0;
+  const isBiblia = workEntry.workId === "biblia";
+  const showGlobalDrawers =
+    (isBiblia && hasDrawerAdapter) || Boolean(drawersHost?.getAttribute?.("data-inspector-open") === "true");
+  if (drawersHost) {
+    drawersHost.hidden = !showGlobalDrawers;
+    drawersHost.setAttribute?.("data-active-work", showGlobalDrawers ? "true" : "false");
+  }
+  return workEntry.workId;
 }
 
 /**

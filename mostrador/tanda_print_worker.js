@@ -29,12 +29,20 @@ import {
   resolveScriptIso15924ForLang,
   resolveTier0AssetFontFilename,
 } from "./tanda_font_loader.js";
+import {
+  dispatchGlyphContoursWorkerRpc,
+  extractGlyphContoursFromWasmF32,
+  handleExtractGlyphContoursRpc,
+} from "./tanda_worker_wasm_exec.js";
 
 const MAX_WORKER_RAM_CEILING_BYTES = 14 * 1024 * 1024;
 
 export {
   createFontLoadingHarelFsm,
+  dispatchGlyphContoursWorkerRpc,
+  extractGlyphContoursFromWasmF32,
   extractGlyphContoursWithWorkerWasm,
+  handleExtractGlyphContoursRpc,
   resolveFontFileForLangOrScript,
   resolveScriptIso15924ForLang,
   resolveTier0AssetFontFilename,
@@ -1286,10 +1294,14 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function" &
     try {
       const result = data.type === "RENDER_EVANGELIOS_V2"
         ? await runEvangeliosV2WorkerJob(data, (prog) => self.postMessage(prog))
-        : await runWorkerTandaJob(data, (prog) => self.postMessage(prog));
+        : data.type === "EXTRACT_GLYPH_CONTOURS"
+          ? await handleExtractGlyphContoursRpc(data, ensureWorkerWasmExports)
+          : await runWorkerTandaJob(data, (prog) => self.postMessage(prog));
       const transferables = result?.type === "evangelios-v2-complete"
         ? (result.parts || []).map((p) => p?.pdfBytes?.buffer).filter(Boolean)
-        : [];
+        : result?.type === "glyph-contours-ready" && result?.f32Buffer instanceof ArrayBuffer
+          ? [result.f32Buffer]
+          : [];
       self.postMessage(result, transferables);
     } catch (err) {
       self.postMessage({

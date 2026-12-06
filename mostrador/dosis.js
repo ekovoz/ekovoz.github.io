@@ -681,6 +681,8 @@ export function listCatalogEditionsForLang(manifestOrLang, maybeLang = "es", opt
       url: fallbackUrl,
       bytes: fullMatch?.bytes || 0,
       sha256: fullMatch?.sha256 || "",
+      webExcludedCliOnly: "11_braille_nemeth_b70",
+      contrastRatio: item.id === "13_contraste_extremo_baja_vision" ? "AAA >= 7:1" : undefined,
     };
   });
 }

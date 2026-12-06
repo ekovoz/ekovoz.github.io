@@ -72,6 +72,7 @@ export function renderEditorialAuditAttestationHtml({
   pericopeReceipt = null,
   ledgerBlake3Root = "",
   uiLocale = "es",
+  idSuffix = "",
 } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const normalizedSurface = String(verseSurface || "").normalize("NFC");
@@ -139,28 +140,29 @@ export function renderEditorialAuditAttestationHtml({
       : (isEn ? "⛔ Unverified signature" : "⛔ Firma no verificada");
 
   const pericopeReceiptHtml = pericopeReceipt
-    ? `<div class="ek-meta" data-pericope-constructive-receipt="true"${isStudioAudit ? "" : " hidden"}>` +
+    ? `<div class="ek-meta" data-pericope-constructive-receipt="true">` +
       `🧾 ${isEn ? "Constructive Pericope Receipt" : "Recibo Constructivo de Perícopa"}: <code>${escapeHtml(String(pericopeReceipt.batchId || ""))}</code> · MATTR=${Number(pericopeReceipt.mattr || 0).toFixed(3)} · SHA-256=<code>${escapeHtml(String(pericopeReceipt.sha256Prefix || ""))}</code>${ledgerBlake3Root ? ` · BLAKE3=<code>${escapeHtml(String(ledgerBlake3Root).slice(0, 12))}</code>` : ""}` +
       `</div>`
     : "";
 
-  const studioAuditDetailsHtml = isStudioAudit
-    ? `<div class="tech-details ek-mt-xs" data-advanced-audit="true" data-technical-plane="true"><strong class="tech-details-summary">${isEn ? "🔬 R&D Telemetry & Corpus Metrics" : "🔬 Métricas I+D y Telemetría del Corpus"}</strong>` +
+  const studioAuditDetailsHtml =
+    `<details id="observatoryAuditTelemetryDetails${escapeHtml(String(idSuffix || ""))}" class="tech-details ek-mt-xs" data-advanced-audit="true"${isStudioAudit ? " open" : ""}><summary class="tech-details-summary">${isEn ? "🔬 R&D Telemetry & Corpus Metrics" : "🔬 Métricas I+D y Telemetría del Corpus"}</summary>` +
     `<div class="eight-locks-pda-bar" data-eight-locks-bar="true">${eightLocksPillsHtml}</div>` +
     `<div class="ek-row-wrap" data-master-census-7keys="true">` +
     `<span class="uls-badge" data-census-key="living_languages">🌍 ${totalLangs.toLocaleString("en-US")} ${isEn ? "langs" : "lenguas"} · ${macroRegions} ${isEn ? "regions" : "regiones"} · ${subclades} ${isEn ? "subfamilies" : "subfamilias"}</span>` +
     `<span class="uls-badge" data-census-key="canonical_canon">📖 ${books}B / ${chapters.toLocaleString("en-US")}C / ${verses.toLocaleString("en-US")}V / ${blocks} ${isEn ? "blocks" : "bloques"}</span>` +
-    `<span class="uls-badge" data-census-key="crdt_wal">🔄 CRDT WAL: ${walFolded} ${isEn ? "patches" : "parches"}</span>` +
-    `<span class="uls-badge" data-census-key="formulaic_entropy">🧬 ${uniqueTemplates.toLocaleString("en-US")} templates (−${reductionPct}% / ${dedupVerses.toLocaleString("en-US")} vv.)</span>` +
+    `<span class="uls-badge" data-census-key="crdt_wal">${isStudioAudit ? `🔄 CRDT WAL: ${walFolded} ${isEn ? "patches" : "parches"}` : `🔄 ${isEn ? "Improvements history:" : "Historial de mejoras:"} ${walFolded}`}</span>` +
+    `<span class="uls-badge" data-census-key="formulaic_entropy">🧬 ${uniqueTemplates.toLocaleString("en-US")} ${isStudioAudit ? "templates" : (isEn ? "shared patterns" : "patrones comunes")} (−${reductionPct}% / ${dedupVerses.toLocaleString("en-US")} vv.)</span>` +
     `<span class="uls-badge" data-census-key="sovereign_tiers_4">📊 ${escapeHtml(tiersSummary)} · ${escapeHtml(spdxZeroNdLabel)}</span>` +
     `<span class="uls-badge" data-census-key="stp_ledger_progress">🧱 STP ${escapeHtml(batchRange)} (${batchesDone}/1245)</span>` +
     `<span class="uls-badge" data-census-key="verified_disk_corpora">💿 ${diskCorpora} ${isEn ? "disk corpora" : "corpus en disco"}</span>` +
     `</div>` +
     `<div class="ek-meta" data-rust-engines-telemetry="true">` +
-    `🦀 Rust Engines: CoreScore=${surfaceScore} · Fonts28=${fonts28Ok ? "OK" : "WARN"} · WFST=${wfstLen} · Bilateral=${escapeHtml(bilateralDims)} · OpticalABI=${nyquistMs}ms` +
+    (isStudioAudit
+      ? `🦀 Rust Engines: CoreScore=${surfaceScore} · Fonts28=${fonts28Ok ? "OK" : "WARN"} · WFST=${wfstLen} · Bilateral=${escapeHtml(bilateralDims)} · OpticalABI=${nyquistMs}ms`
+      : `⚙️ ${isEn ? "Local verification engine ready" : "Motor local de verificación activo"} · ${surfaceScore} · ${fonts28Ok ? (isEn ? "Fonts verified" : "Fuentes verificadas") : "WARN"}`) +
     `</div>` +
-    `</div>`
-    : "";
+    `</details>`;
 
   return (
     `<div class="editorial-attestation-receipt ek-stack-sm ek-mt-xs" data-ed25519-verified="${ed25519GateAttr}" data-ed25519-pending="${String(!explicitUserVerification)}" data-eight-locks-status="${escapeHtml(eightLocksReport.status)}" data-zero-truncation="${zeroTrunc}" data-living-languages="${totalLangs}" data-rust-surface-score="${surfaceScore}">` +
@@ -247,7 +249,8 @@ export function renderMasterCensusBoardSectionHtml(masterCensus = null, uiLocale
   );
 }
 
-export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = "es", { masterCensus = null, includeBerneForm = false } = {}) {
+export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = "es", { masterCensus = null, includeBerneForm = false, idSuffix = "" } = {}) {
+  const sfx = escapeHtml(String(idSuffix || ""));
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const p = provenance && typeof provenance === "object" ? { ...DEFAULT_PROVENANCE, ...provenance } : DEFAULT_PROVENANCE;
   const berne = p.berne_article_15_3 || DEFAULT_PROVENANCE.berne_article_15_3;
@@ -274,7 +277,7 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
   const bibliaLlms = ["ar", "bn", "en", "es", "fa", "fr", "hi", "id", "it", "ja", "ko", "pt", "ru", "spa", "stp", "tr", "ur", "zh-Hans"];
   const felicesLlms = ["ar", "bn", "en", "es", "fa", "fr", "hi", "id", "it", "ja", "ko", "pt", "ru", "tr", "ur", "zh-Hans"];
   const llmsNavHtml =
-    `<div id="provenanceLlmsGroupedIndex" class="ek-mt-xs ek-stack-xs">` +
+    `<div id="provenanceLlmsGroupedIndex${sfx}" class="ek-mt-xs ek-stack-xs">` +
     `<div><strong>${isEn ? "Bible guides (18):" : "Guías Biblia (18):"}</strong> ${bibliaLlms.map((l) => `<a class="uls-chip ek-badge-compact" href="llms/biblia/${l}.md">${l}</a>`).join(" ")}</div>` +
     `<div><strong>${isEn ? "Beatitudes guides (16):" : "Guías Los Felices (16):"}</strong> ${felicesLlms.map((l) => `<a class="uls-chip ek-badge-compact" href="llms/felices/${l}.md">${l}</a>`).join(" ")}</div>` +
     `<a class="uls-chip ek-badge-compact" href="llms.txt">llms.txt</a>` +
@@ -290,39 +293,39 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
     .join("");
 
   const berneControlsHtml = includeBerneForm
-    ? `<input type="text" id="bernePreimageInput" class="ek-input-compact" placeholder="${isEn ? "Authorship phrase" : "Frase de autoría"}" aria-label="${isEn ? "Authorship verification phrase" : "Frase de verificación de autoría"}">` +
-      `<button type="button" id="btnVerifyBerneCommitment" class="uls-chip">🔐 ${isEn ? "Verify authorship phrase" : "Comprobar frase de autoría"}</button>`
-    : `<a id="linkBerneVerifyPortal" class="uls-chip ek-btn-link" href="datos/#berneVerifyHost">🔐 ${isEn ? "Verify authorship (Berne 15.3) in Data Portal →" : "Comprobar autoría (Berna 15.3) en Datos →"}</a>`;
+    ? `<input type="text" id="bernePreimageInput${sfx}" class="ek-input-compact" placeholder="${isEn ? "Authorship phrase" : "Frase de autoría"}" aria-label="${isEn ? "Authorship verification phrase" : "Frase de verificación de autoría"}">` +
+      `<button type="button" id="btnVerifyBerneCommitment${sfx}" class="uls-chip">🔐 ${isEn ? "Verify authorship phrase" : "Comprobar frase de autoría"}</button>`
+    : `<a id="linkBerneVerifyPortal${sfx}" class="uls-chip ek-btn-link" href="datos/#berneVerifyHost">🔐 ${isEn ? "Verify authorship & authenticity in Data Portal →" : "Comprobar autoría y autenticidad en Datos →"}</a>`;
 
   return (
-    `<div id="editorialProvenanceIntegrityCard" class="editorial-provenance-card ek-stack-sm" data-berne-commitment="${escapeHtml(berne.creator_commitment_hash)}" data-manifest-version="${escapeHtml(manifestVersion)}" data-cli-bridge-kind="${escapeHtml(cliBridgeMeta.kind)}">` +
+    `<div id="editorialProvenanceIntegrityCard${sfx}" class="editorial-provenance-card ek-stack-sm" data-berne-commitment="${escapeHtml(berne.creator_commitment_hash)}" data-manifest-version="${escapeHtml(manifestVersion)}" data-cli-bridge-kind="${escapeHtml(cliBridgeMeta.kind)}">` +
     `<div class="ek-row-between">` +
     `<span class="ek-meta">${escapeHtml(privacyText)}</span>` +
     `<span class="uls-badge">${escapeHtml(p.license_primary)} · v${escapeHtml(manifestVersion)}</span>` +
     `</div>` +
-    `<div id="berneCommitmentVerifierCard" class="ek-stack-sm ek-mt-xs">` +
+    `<div id="berneCommitmentVerifierCard${sfx}" class="ek-stack-sm ek-mt-xs">` +
     `<div class="ek-row-wrap">` +
     berneControlsHtml +
-    `<label for="inputVerifyLocalEkpack" class="uls-chip ek-file-picker-btn">📦 ${isEn ? "Check downloaded package" : "Comprobar paquete descargado"}<input type="file" id="inputVerifyLocalEkpack" class="sr-only-file-input" accept=".ekpack" aria-label="${isEn ? "Select local package file to verify" : "Seleccionar paquete local para verificar"}"></label>` +
+    `<label for="inputVerifyLocalEkpack${sfx}" class="uls-chip ek-file-picker-btn">📦 ${isEn ? "Check downloaded package" : "Comprobar paquete descargado"}<input type="file" id="inputVerifyLocalEkpack${sfx}" class="sr-only-file-input" accept=".ekpack" aria-label="${isEn ? "Select local package file to verify" : "Seleccionar paquete local para verificar"}"></label>` +
     `</div>` +
-    `<output id="berneVerifyStatus" class="ek-meta" aria-live="polite"></output>` +
-    `<output id="localEkpackVerifyStatus" class="ek-meta" aria-live="polite"></output>` +
+    `<output id="berneVerifyStatus${sfx}" class="ek-meta" aria-live="polite"></output>` +
+    `<output id="localEkpackVerifyStatus${sfx}" class="ek-meta" aria-live="polite"></output>` +
     `</div>` +
     `<details class="tech-details ek-mt-xs" data-advanced-audit="true"><summary class="tech-details-summary">${isEn ? "🔍 Cryptographic verification fingerprints & 34 guides" : "🔍 Huellas de verificación y 34 guías abiertas"}</summary>` +
     `<dl class="provenance-meta-list">` +
-    `<dt>${isEn ? "Authorship Commitment (Berne Art. 15.3)" : "Compromiso de Autoría (Berna Art. 15.3)"}</dt>` +
+    `<dt>${isEn ? "Authorship Commitment" : "Compromiso de Autoría"}</dt>` +
     `<dd><code>${escapeHtml(berneAlgo)}</code> · <code>${escapeHtml(String(berne.creator_commitment_hash || "").slice(0, 24))}…</code></dd>` +
     `<dt>${isEn ? "Archival Verification Scheme" : "Esquema de Verificación Abierta"}</dt>` +
     `<dd>${escapeHtml(archiveLabel)} (v${escapeHtml(manifestVersion)})</dd>` +
-    `<dt>${isEn ? "Compressed Onomasticon Pack" : "Paquete Onomasticon Zstd"}</dt>` +
+    `<dt>${isEn ? "Compressed Proper Names Pack" : "Paquete de Nombres Propios"}</dt>` +
     `<dd><a class="uls-chip ek-btn-link" href="${escapeHtml(String(ono?.path || "data/onomasticon_3657.json.zst"))}" download="onomasticon_3657.json.zst">📦 ${Number(ono?.entries_count || 3657).toLocaleString("en-US")} (${onoKb} KB Zstd)</a></dd>` +
-    `<dt>${isEn ? "Timestamp & Merkle Ledger" : "Sellado Temporal y Raíz Merkle"}</dt>` +
+    `<dt>${isEn ? "Timestamp & Integrity Hash" : "Sellado Temporal e Integridad"}</dt>` +
     `<dd>${escapeHtml(otsText)} (<code>${escapeHtml(otsReceiptExt)}</code>) · <code>${escapeHtml(merkle.slice(0, 20))}…</code></dd>` +
     `</dl>` +
     llmsNavHtml +
-    `<table id="distMerkleRootsTable" class="ek-table-compact ek-mt-xs"><thead><tr><th>${isEn ? "Surface" : "Superficie"}</th><th>Merkle Root</th></tr></thead><tbody>${merkleRowsHtml}</tbody></table>` +
+    `<table id="distMerkleRootsTable${sfx}" class="ek-table-compact ek-mt-xs"><thead><tr><th>${isEn ? "Surface" : "Superficie"}</th><th>${isEn ? "Integrity fingerprint" : "Huella de integridad"}</th></tr></thead><tbody>${merkleRowsHtml}</tbody></table>` +
     renderMasterCensusBoardSectionHtml(masterCensus, uiLocale) +
-    `<section id="cliCiOnlyCommandsReference" class="ek-subcard ek-mt-xs" data-cli-ci-count="7">` +
+    `<section id="cliCiOnlyCommandsReference${sfx}" class="ek-subcard ek-mt-xs" data-cli-ci-count="7">` +
     `<strong>⌨️ ${isEn ? "Maintainer CLI/CI Commands (Reproducible Build)" : "Comandos CLI/CI de Mantenedor (Compilación Reproducible)"}</strong>` +
     `<ul class="ek-list-compact ek-mt-xs">` +
     `<li><code>FetchSources</code> · <code>ekovoz-cli fetch-sources</code></li>` +
@@ -380,11 +383,5 @@ export function bindProvenanceVerifierEvents(containerEl, provenance = null, uiL
 }
 
 export {
-  CONTACT_VERSION,
-  SUPPORT_TOPICS,
   bindSupportContactDialog,
-  buildNonPiiSupportContext,
-  buildStructuredSupportReport,
-  resolveSupportCopy,
-  submitSupportContact,
 } from "./support_contact_modal.js";

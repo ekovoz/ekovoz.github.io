@@ -4,9 +4,10 @@
 // ============================================================================
 
 import { postToInboxRelay, resolveInboxEndpoint, validateClientUrlPolicy } from "./inbox_relay_transport.js";
+import { probeInboxRelayHealthLazy } from "./workshop_inbox_client.js";
 
-export const CONTACT_VERSION = "ekovoz-contact-v1";
-export const SUPPORT_TOPICS = Object.freeze(["bug", "translation", "language_request", "offline", "general"]);
+const CONTACT_VERSION = "ekovoz-contact-v1";
+const SUPPORT_TOPICS = Object.freeze(["bug", "translation", "language_request", "offline", "general"]);
 
 function escapeHtml(raw) {
   return String(raw ?? "")
@@ -20,7 +21,7 @@ function normalizeContactLocale(rawLocale) {
   return String(rawLocale || "en").trim().toLowerCase();
 }
 
-export function resolveSupportCopy(uiLocale = "en", i18nDict = null) {
+function resolveSupportCopy(uiLocale = "en", i18nDict = null) {
   const isEs = normalizeContactLocale(uiLocale).startsWith("es");
   const defaults = isEs
     ? {
@@ -100,7 +101,7 @@ export function resolveSupportCopy(uiLocale = "en", i18nDict = null) {
   };
 }
 
-export function buildNonPiiSupportContext(state = {}) {
+function buildNonPiiSupportContext(state = {}) {
   const work = String(state?.activeWork || state?.work || "biblia").trim().toLowerCase() || "biblia";
   const lang = String(state?.lang || "es").trim().toLowerCase() || "es";
   const uiLocale = String(state?.uiLocale || "en").trim().toLowerCase() || "en";
@@ -121,7 +122,7 @@ export function buildNonPiiSupportContext(state = {}) {
   return { work, lang, ref, ui_locale: uiLocale, route, protocol };
 }
 
-export function buildStructuredSupportReport({
+function buildStructuredSupportReport({
   topic = "general",
   message = "",
   replyContact = "",
@@ -147,7 +148,7 @@ export function buildStructuredSupportReport({
   );
 }
 
-export async function submitSupportContact({
+async function submitSupportContact({
   endpoint = "",
   topic = "general",
   message = "",
@@ -207,6 +208,32 @@ export async function submitSupportContact({
   });
 }
 
+function isEndpointPermittedByDocumentCsp(endpoint = "", doc = null) {
+  const targetDoc = doc || globalThis.document || null;
+  if (!targetDoc || typeof targetDoc.querySelector !== "function") return true;
+  const metaContent = String(
+    targetDoc.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute?.("content") || "",
+  ).trim();
+  if (!metaContent) return true;
+  const connectDirective = metaContent
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => /^connect-src(?:\s|$)/i.test(part));
+  if (!connectDirective) return true;
+  const tokens = connectDirective.split(/\s+/).slice(1).filter(Boolean);
+  if (tokens.includes("*")) return true;
+  let targetOrigin = "";
+  try {
+    targetOrigin = new URL(resolveInboxEndpoint(endpoint)).origin;
+  } catch {
+    targetOrigin = "";
+  }
+  if (!targetOrigin) return false;
+  if (tokens.includes(targetOrigin)) return true;
+  if (tokens.includes("'self'") && String(targetDoc.location?.origin || "") === targetOrigin) return true;
+  return false;
+}
+
 export function bindSupportContactDialog({
   state = {},
   store = null,
@@ -219,7 +246,7 @@ export function bindSupportContactDialog({
   clipboardImpl = null,
 } = {}) {
   const resolve = typeof getEl === "function" ? (id) => getEl(id, doc) : (id) => doc?.getElementById?.(id) || null;
-  const activeCopy = () => resolveSupportCopy(state.uiLocale, state.i18nDict || globalThis?.EKOVOZ_I18N_STRINGS);
+  const activeCopy = () => resolveSupportCopy(state.uiLocale, state.i18nDict);
 
   const aboutHost = resolve("aboutGuidesVerifyDynamicHost");
   if (aboutHost) {
@@ -263,12 +290,33 @@ export function bindSupportContactDialog({
       `<button type="submit" id="btnSubmitSupportReport" class="btn-modal-action">${escapeHtml(copy.submitBtn)}</button>` +
       `<button type="button" id="supportCopyReportBtn" class="uls-chip">${escapeHtml(copy.copyBtn)}</button>` +
       `</div>` +
+      `<div id="supportRelayHealthStatus" class="ek-meta" role="status" aria-live="polite"></div>` +
       `<div id="supportReportStatus" role="status" aria-live="polite"></div>` +
       `</form>`;
   };
 
   const openModal = () => {
     renderForm();
+    const healthEl = resolve("supportRelayHealthStatus");
+    if (healthEl && typeof fetchImpl === "function") {
+      const isEn = !normalizeContactLocale(state.uiLocale).startsWith("es");
+      if (!isEndpointPermittedByDocumentCsp(endpoint, doc)) {
+        healthEl.setAttribute?.("data-relay-reachable", "false");
+        healthEl.textContent = isEn
+          ? "Strict offline mode — use “Copy report” (1 tap) without losing your message."
+          : "Modo sin conexión estricto — usa «Copiar reporte» (1 toque) sin perder tu mensaje.";
+      } else {
+        healthEl.textContent = isEn ? "Checking relay status..." : "Verificando estado del relay...";
+        probeInboxRelayHealthLazy({ endpoint, fetchImpl }).then((h) => {
+          const elNow = resolve("supportRelayHealthStatus");
+          if (!elNow) return;
+          elNow.setAttribute?.("data-relay-reachable", h.reachable ? "true" : "false");
+          elNow.textContent = h.reachable
+            ? (isEn ? "Direct relay online (SHA-256 PoW active)." : "Relay directo en línea (PoW SHA-256 activo).")
+            : (isEn ? "Relay offline — use “Copy report” (1 tap) for offline sharing." : "Relay sin conexión — usa «Copiar reporte» (1 toque) sin perder tu mensaje.");
+        }).catch(() => {});
+      }
+    }
     state.activeModal = "support";
     store?.setState?.({ activeModal: "support" }, "modal");
     if (typeof dialog.showModal === "function") {
@@ -354,6 +402,12 @@ export function bindSupportContactDialog({
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = copy.sendingBtn;
+      }
+      if (status) {
+        const isEn = !normalizeContactLocale(state.uiLocale).startsWith("es");
+        status.textContent = isEn
+          ? "Computing anti-spam SHA-256 PoW digest..."
+          : "Calculando sello anti-spam SHA-256 (PoW)...";
       }
 
       const dwellMs = Math.max(0, getNow() - openedAtMs);

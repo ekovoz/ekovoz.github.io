@@ -172,14 +172,17 @@ export function renderAndBindContextualTypographyAndFontsVault({
     vaultHost.innerHTML =
       `<div class="ek-row-between ek-card-muted ek-mt-xs">` +
       `<span class="ek-meta">🔤 ${isEn ? `${countFonts} scripts ready for offline PDF` : `${countFonts} escrituras listas para impresión PDF`}</span>` +
-      `<button type="button" id="btnPrintFontsOpenVault" class="uls-chip" data-open-vault-tab="mesh">🗄️ ${isEn ? "Vault" : "Bóveda"}</button>` +
+      `<button type="button" id="btnPrintFontsOpenVault" class="uls-chip" data-open-vault-tab="offline">📦 ${isEn ? "Offline Library" : "Biblioteca sin conexión"}</button>` +
       `</div>`;
     const vaultBtn = typeof getEl === "function" ? getEl("btnPrintFontsOpenVault", targetDoc) : null;
     if (vaultBtn && typeof vaultBtn.addEventListener === "function" && !vaultBtn._vaultLinkBound) {
       vaultBtn._vaultLinkBound = true;
       vaultBtn.addEventListener("click", () => {
-        getEl("btnOpenShareAndAuditSheet", targetDoc)?.click?.();
-        getEl("btnDosisSubtabMesh", targetDoc)?.click?.();
+        if (typeof ctx?.transitionSheet === "function") {
+          ctx.transitionSheet("offline", targetDoc, { fromUser: true, mode: "open" });
+        } else {
+          getEl("btnOpenOfflineLibrarySheet", targetDoc)?.click?.();
+        }
       });
     }
   }

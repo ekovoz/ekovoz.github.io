@@ -182,6 +182,8 @@ function applyDatosPortalLocaleChrome(uiLocale) {
     datosTitle: isEn ? "🌍 Open Data & Linguistic Research (CC0)" : "🌍 Datos Abiertos e Investigación Lingüística (CC0)",
     datosSubtitle: isEn ? "Public-domain field resources for linguists, translators, and researchers." : "Recursos de campo libres para lingüistas, traductores e investigadores.",
     datosUiToggleBtn: isEn ? "Español" : "English",
+    datosStudioObservatoryLink: isEn ? "🛡️ Open Observatory in Studio" : "🛡️ Abrir Observatorio en Estudio",
+    datosWorkshopValidatorLink: isEn ? "🌱 Open validator in Workshop" : "🌱 Abrir validador en Taller",
     datosBackLink: isEn ? "← Back to reader" : "← Volver al lector",
     datosCc0Title: isEn
       ? "📦 Open translation artifacts (CC0-1.0) · 32 field typographic workshop packages (105 Tier 2 verified)"
@@ -193,7 +195,7 @@ function applyDatosPortalLocaleChrome(uiLocale) {
     btnRunDatosAudit: isEn ? "🔍 Check 8 editorial gates" : "🔍 Verificar 8 controles",
     datosProBovedaTitle: isEn ? "🔬 Pro Vault · Linguistic Calibration & Annotation Matrix" : "🔬 Bóveda Pro · Calibración Lingüística y Matriz de Anotación",
     datosProBovedaDesc: isEn ? "Reference metrics (textual fidelity, readability & balance) for researchers." : "Métricas de referencia (fidelidad textual, legibilidad y equilibrio) para investigadores.",
-    datosBerneTitle: isEn ? "🔐 Authenticity & Authorship Commitment (Berne Art. 15.3)" : "🔐 Verificación de Autenticidad y Autoría (Berna Art. 15.3)",
+    datosBerneTitle: isEn ? "🔐 Authenticity & Authorship Commitment" : "🔐 Verificación de Autenticidad y Autoría",
   };
   for (const [id, text] of Object.entries(mapText)) {
     const el = document.getElementById(id);

@@ -189,22 +189,32 @@ export function formatCopyForSurfacePlane(editorialCopy = "", technicalCopy = ""
   return isTech ? String(technicalCopy ?? editorialCopy ?? "") : String(editorialCopy ?? technicalCopy ?? "");
 }
 
-export function humanizeTechnicalCode(rawCode, uiLocale = "es") {
+export function resolveRegisterCopy({ human = "", scientific = "", register = "human" } = {}) {
+  return String(register || "human").toLowerCase() === "scientific"
+    ? String(scientific || human || "")
+    : String(human || scientific || "");
+}
+
+export function humanizeTechnicalCode(rawCode, uiLocale = "es", { register = "human" } = {}) {
   const clean = String(rawCode || "").trim();
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   if (!clean) return isEn ? "Manuscript note" : "Nota textual";
   const upper = clean.toUpperCase();
   const direct = HUMAN_PHILOLOGY_LABELS[upper] || HUMAN_PHILOLOGY_LABELS[clean];
-  if (direct) return isEn ? direct.en : direct.es;
-  return isEn ? "Manuscript variant note" : "Nota de tradición textual";
+  const humanText = direct ? (isEn ? direct.en : direct.es) : (isEn ? "Manuscript variant note" : "Nota de tradición textual");
+  if (String(register || "human").toLowerCase() === "scientific") {
+    return direct ? `${clean} — ${humanText}` : clean;
+  }
+  return humanText;
 }
 
 /**
- * Normaliza etiquetas visibles en DOM para erradicar fugas técnicas INV-ERG-20 en los renderizadores.
+ * Normaliza etiquetas visibles en DOM para erradicar fugas técnicas INV-ERG-20 en los renderizadores
+ * y respeta registro dual (`human` en L1 vs `scientific` en Estudio L2).
  */
-export function humanizeUiCopy(rawText, uiLocale = "es", { allowExpert = false } = {}) {
+export function humanizeUiCopy(rawText, uiLocale = "es", { allowExpert = false, register = "human" } = {}) {
   const src = String(rawText ?? "");
-  if (!src || allowExpert) return src;
+  if (!src || allowExpert || String(register || "human").toLowerCase() === "scientific") return src;
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const replacements = [
     [/\bPrimitivos Semánticos Universales NSM-65\b/gi, isEn ? "Universal Core Meanings" : "Sentido básico universal"],
@@ -214,6 +224,10 @@ export function humanizeUiCopy(rawText, uiLocale = "es", { allowExpert = false }
     [/\bP1\.\.P8\b/g, isEn ? "8 quality checks" : "8 controles de calidad"],
     [/\bMATTR(?:50)?\b/g, isEn ? "Vocabulary richness" : "Riqueza de vocabulario"],
     [/\bchrF\+\+/gi, isEn ? "Translation fidelity" : "Fidelidad textual"],
+    [/\bCRDT\s+WAL\b/gi, isEn ? "Revision log" : "Registro de revisiones"],
+    [/\bSRGNT\b/gi, isEn ? "Greek source text" : "Texto griego fuente"],
+    [/\b4N\b/g, isEn ? "Folded booklet" : "Cuadernillo doblado"],
+    [/\bE2E\b/g, isEn ? "Verified flow" : "Flujo verificado"],
     [/\bext=0\b/gi, isEn ? "Offline ready" : "Listo sin red"],
     [/\b12\s*[×x]\s*16\b/g, isEn ? "Script layouts" : "Estilos de página"],
     [/\bCELF-250\b/gi, isEn ? "250-step community guide" : "Guía comunitaria (250 pasos)"],

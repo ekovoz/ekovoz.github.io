@@ -24,6 +24,7 @@ import { attachRovingTabindex } from "./roving_and_master_detail.js";
 import { syncSisterWorksTabsDom } from "./sister_works_controller.js";
 import { APPEARANCE_FONT_BINDINGS, APPEARANCE_SCALE_BINDINGS, APPEARANCE_THEME_BINDINGS, ORTHO_PROFILE_BINDINGS, ROVING_TABLIST_SELECTORS, SISTER_WORK_TAB_BINDINGS } from "./stage_bindings_schema.js";
 import { createNativeDialogController, setActiveWork } from "./state_store.js";
+import { bindUnifiedHeaderSheetButtons, resolveWorkShellRoute } from "./work_shell_router.js";
 
 /**
  * Renderiza el paso actual de la Brújula dentro de `#bibleCoordinateCompassGrid`:
@@ -451,6 +452,7 @@ export function bindStageDomEvents(ctx = {}) {
     syncActiveChromeProjection: ctx.syncActiveChromeProjection,
     syncBodyWorkAndOverlayAttrs,
     transitionSheet,
+    hydrateShareAndAuditDrawer,
     appearances: {
       themes: APPEARANCE_THEME_BINDINGS,
       fonts: APPEARANCE_FONT_BINDINGS,
@@ -622,12 +624,8 @@ export function bindStageDomEvents(ctx = {}) {
     });
   }
 
-  for (const [sheetKey, cfg] of Object.entries(HAREL_SHEET_MAP)) {
-    const btn = getEl(cfg.buttonId, targetDoc);
-    if (btn && typeof btn.addEventListener === "function") {
-      btn.addEventListener("click", () => transitionSheet(sheetKey, targetDoc, { fromUser: true }));
-    }
-  }
+  const shellRouter = resolveWorkShellRoute({ state, targetDoc, getEl, switchWork: (...args) => state.switchWork?.(...args), transitionSheet, openStudioLayer: ctx.openStudioLayer || state.openStudioLayer });
+  bindUnifiedHeaderSheetButtons({ targetDoc, getEl, sheetMap: HAREL_SHEET_MAP, transitionSheet, shellRouter, state });
 
   const handleDose1Trigger = async () => {
     const pkg = await dispenseDose1();
@@ -805,11 +803,12 @@ export function bindStageDomEvents(ctx = {}) {
     syncLifeTrailsActiveState(docRef);
     syncI18nUiFromState(state, docRef);
     syncUrlFromState(docRef, { push: Boolean(pushHistory) && prevWork !== cleanWork });
+    shellRouter.projectHeader();
 
     if (state.activeSheet === "study") await hydrateStudyDrawer(docRef);
     else if (state.activeSheet === "field") await hydrateImproveDrawer(docRef);
     else if (state.activeSheet === "print") hydratePrintDrawerPanels(docRef);
-    else if (state.activeSheet === "share") hydrateShareAndAuditDrawer(docRef);
+    else if (state.activeSheet === "share" || state.activeSheet === "offline") hydrateShareAndAuditDrawer(docRef);
     return cleanWork;
   };
 

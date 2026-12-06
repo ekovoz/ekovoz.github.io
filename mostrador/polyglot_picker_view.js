@@ -155,7 +155,7 @@ const VERIFIED_BIBLE_AUTONYMS = Object.freeze({
   yor: "Èdè Yorùbá",
 });
 
-export function resolveVerifiedPackLabel(pack = {}) {
+function resolveVerifiedPackLabel(pack = {}) {
   const code = String(pack?.lang || "").trim();
   const explicitName =
     String(pack?.autonym || "").trim() ||
@@ -168,7 +168,7 @@ export function resolveVerifiedPackLabel(pack = {}) {
   return { code, label, hasHumanName };
 }
 
-export function resolveCorpusPackTier(pack = {}) {
+function resolveCorpusPackTier(pack = {}) {
   const explicitTier = Number(pack?.tier ?? NaN);
   if (explicitTier === 0 || explicitTier === 1 || explicitTier === 2 || explicitTier === 3) {
     return explicitTier === 0 ? "1" : String(explicitTier);
@@ -274,6 +274,7 @@ export function bindCorpusPolyglotAndUiPreferences({
   syncUrlFromState,
   hydratePrintDrawerPanels,
 } = {}) {
+  let hydratedPacksCache = [];
   const regionSelect = getEl("bibleSelectRegion", targetDoc);
   const countrySelect = getEl("bibleSelectCountry", targetDoc);
   const langSelect = getEl("bibleSelectLang", targetDoc);
@@ -305,6 +306,9 @@ export function bindCorpusPolyglotAndUiPreferences({
     tabExplorerBtn?.setAttribute?.("aria-selected", isExplorer ? "true" : "false");
     state.activeCorpusTab = isExplorer ? "explorer" : "bibles";
   };
+  if (state.activeCorpusTab === "explorer") {
+    setCorpusPickerTab("explorer");
+  }
   if (tabBiblesBtn && typeof tabBiblesBtn.addEventListener === "function") {
     tabBiblesBtn.addEventListener("click", () => setCorpusPickerTab("bibles"));
   }
@@ -597,6 +601,31 @@ export function bindCorpusPolyglotAndUiPreferences({
     const bar = getEl("corpusWorkLanguagesBar", targetDoc);
     if (!bar) return;
     const w = String(state.activeWork || "biblia").toLowerCase();
+    const isSisterWork = w === "felices" || w === "evangelios";
+    if (isSisterWork && typeof targetDoc?.createElement === "function") {
+      const existing = new Set(
+        Array.from(bar.querySelectorAll?.(`[data-work-scope="${w}"]`) || [])
+          .map((el) => String(el.getAttribute?.("data-corpus-lang") || "").trim())
+          .filter(Boolean),
+      );
+      if (existing.size === 0) {
+        const dynamicLangs = Array.isArray(hydratedPacksCache) && hydratedPacksCache.length > 0
+          ? hydratedPacksCache.slice(0, w === "evangelios" ? 24 : 18).map((p) => [p.lang, resolveVerifiedPackLabel(p).label])
+          : [["es", "Español"], ["en", "English"], ["fr", "Français"], ["pt", "Português"]];
+        for (const [code, label] of dynamicLangs) {
+          if (!code || existing.has(code)) continue;
+          existing.add(code);
+          const btn = targetDoc.createElement("button");
+          btn.type = "button";
+          btn.className = "uls-chip";
+          btn.setAttribute("data-corpus-lang", code);
+          btn.setAttribute("data-work-scope", w);
+          btn.setAttribute("data-i18n-autonym", "true");
+          btn.innerHTML = `<span class="ek-iso-tag">${String(code).toUpperCase()}</span> ${label}`;
+          bar.appendChild?.(btn);
+        }
+      }
+    }
     let anyVisible = false;
     for (const pill of Array.from(bar.querySelectorAll?.("[data-work-scope]") || [])) {
       const sc = pill.getAttribute?.("data-work-scope");
@@ -691,7 +720,6 @@ export function bindCorpusPolyglotAndUiPreferences({
   const verifiedHeading = getEl("corpusVerifiedSectionTitle", targetDoc);
   let activeVerifiedTier = "all";
   let verifiedFilterQuery = "";
-  let hydratedPacksCache = [];
 
   const renderVerifiedPills = () => {
     if (!pillsHost || hydratedPacksCache.length === 0) return;
@@ -821,7 +849,6 @@ export function bindCorpusPolyglotAndUiPreferences({
           state.availablePackLangs24 = hydrated.langs;
           syncCorpusCountLabels(hydrated.totalPacks);
           renderVerifiedPills();
-          state._syncActiveCorpusLabelDom?.(targetDoc);
           langSelect?.setAttribute?.("data-hydrated-packs-count", String(hydrated.totalPacks));
           if (bridgeSelect && Array.isArray(hydrated.packs) && typeof targetDoc?.createElement === "function") {
             const seenBridge = new Set(Array.from(bridgeSelect.options || []).map((o) => String(o?.value || "").trim()));

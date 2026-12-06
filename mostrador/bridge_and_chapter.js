@@ -45,6 +45,10 @@ export const HAREL_SHEET_MAP = {
     panelId: "bibleShareAndAuditSheet",
     buttonId: "btnOpenShareAndAuditSheet",
   },
+  offline: {
+    panelId: "bibleOfflineLibrarySheet",
+    buttonId: "btnOpenOfflineLibrarySheet",
+  },
 };
 
 export const LIFE_TRAILS_ANCHORS = {

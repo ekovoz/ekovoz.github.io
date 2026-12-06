@@ -4,7 +4,7 @@
 // bilingual bridge pair, print profile, and R11 draft preview gate (`GOLD-634`).
 // ============================================================================
 
-import { isWorkVisible, parsePreviewWorksParam, WORK_LIFECYCLE } from "./projection_contract.js";
+import { isWorkVisible, parsePreviewWorksParam, resolveStudioTabFromSearch, WORK_LIFECYCLE } from "./projection_contract.js";
 
 const FELICES_N = 27;
 const REGISTERED_WORK_IDS = Object.freeze(Object.keys(WORK_LIFECYCLE));
@@ -75,13 +75,20 @@ const DEFAULT_CORPUS_LANG_BY_UI_MAP = Object.freeze({
   ha: "hau",
 });
 
-export function normalizeRouteIntent(rawIntent = "", rawMode = "", rawLayer = "") {
+export function normalizeRouteIntent(rawIntent = "", rawMode = "", rawLayer = "", rawStudioTab = "") {
   const clean = trimStr(rawIntent).toLowerCase();
   if (clean === "improve" || clean === "field" || clean === "workshop") return "workshop";
-  if (clean === "vault" || clean === "boveda" || clean === "bóveda" || clean === "dosis" || clean === "share") return "share";
+  if (clean === "vault" || clean === "offline" || clean === "boveda" || clean === "bóveda") return "offline";
+  if (clean === "dosis" || clean === "share") return "share";
   if (clean === "study" || clean === "print" || clean === "read") return clean;
   const layerClean = trimStr(rawLayer).toLowerCase();
   if (layerClean === "study" || layerClean === "workshop") return layerClean;
+  if (layerClean === "studio") {
+    const tabClean = trimStr(rawStudioTab).toLowerCase();
+    if (tabClean === "workshop" || tabClean === "print") return tabClean;
+    if (tabClean === "share" || tabClean === "observatory") return "share";
+    return "study";
+  }
   const modeClean = trimStr(rawMode).toLowerCase();
   if (modeClean === "studio" || modeClean === "lab") return "study";
   return "";
@@ -90,7 +97,7 @@ export function normalizeRouteIntent(rawIntent = "", rawMode = "", rawLayer = ""
 export function resolvePrimaryUiIntent(rawIntent = "", rawMode = "") {
   const normalized = normalizeRouteIntent(rawIntent, rawMode);
   if (normalized === "print") return "print";
-  if (normalized === "study" || normalized === "workshop" || normalized === "share") {
+  if (normalized === "study" || normalized === "workshop" || normalized === "share" || normalized === "offline") {
     return "study-workshop-vault";
   }
   return "read";
@@ -104,7 +111,8 @@ export function normalizeRouteDose(rawDose = "") {
 export function intentToSheetId(intent = "") {
   const clean = trimStr(intent).toLowerCase();
   if (clean === "workshop" || clean === "field" || clean === "improve") return "field";
-  if (clean === "vault" || clean === "boveda" || clean === "bóveda" || clean === "dosis" || clean === "share") return "share";
+  if (clean === "vault" || clean === "offline" || clean === "boveda" || clean === "bóveda") return "offline";
+  if (clean === "dosis" || clean === "share") return "share";
   if (clean === "study" || clean === "print") return clean;
   return null;
 }
@@ -177,16 +185,25 @@ export function parseInitialRouteAndLocale({
   const rawIntentParam = g("intent").toLowerCase();
   const rawLayerParam = g("layer").toLowerCase();
   const rawModeParam = g("mode").toLowerCase();
-  const rawIntent = normalizeRouteIntent(rawIntentParam, rawModeParam, rawLayerParam);
+  const studioTab = g("tab").toLowerCase() || (rawLayerParam === "studio" ? resolveStudioTabFromSearch(search) : "");
+  const rawIntent = normalizeRouteIntent(rawIntentParam, rawModeParam, rawLayerParam, studioTab);
   const explicitSheet = g("sheet").toLowerCase();
-  const sheet = explicitSheet
-    ? (explicitSheet === "improve" || explicitSheet === "workshop" ? "field" : explicitSheet === "dosis" ? "share" : explicitSheet)
-    : intentToSheetId(rawIntent);
   const explicitSubtab = g("subtab").toLowerCase();
-  const subtab = explicitSubtab || (["vault", "boveda", "bóveda", "dosis"].includes(rawIntentParam) ? "mesh" : null);
+  const mappedSheet = explicitSheet
+    ? (explicitSheet === "improve" || explicitSheet === "workshop"
+      ? "field"
+      : explicitSheet === "vault" || explicitSheet === "boveda" || explicitSheet === "bóveda"
+        ? "offline"
+        : explicitSheet === "dosis"
+          ? "share"
+          : explicitSheet)
+    : intentToSheetId(rawIntent);
+  const sheet = mappedSheet === "share" && explicitSubtab === "mesh" ? "offline" : mappedSheet;
+  const authRequested = mappedSheet === "share" && explicitSubtab === "graphics";
+  const subtab = explicitSubtab || null;
   const intent = rawIntent || (sheet === "field" ? "workshop" : sheet || "read");
   const layer =
-    rawLayerParam === "study" || rawLayerParam === "workshop"
+    rawLayerParam === "studio" || rawLayerParam === "study" || rawLayerParam === "workshop"
       ? rawLayerParam
       : rawModeParam === "studio" || intent === "study"
         ? "study"
@@ -219,8 +236,10 @@ export function parseInitialRouteAndLocale({
     ortho: g("ortho") || (!isPrintEditionId(rawProfile) && rawProfile ? rawProfile : null),
     sheet,
     subtab,
+    authRequested,
     intent,
     layer,
+    studioTab: studioTab || null,
     dose,
     bridge,
     edition,
@@ -259,9 +278,10 @@ export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
     if (encSlug) q.set("enc", encSlug);
   }
   const sheetVal = trimStr(st.sheet || st.activeSheet).toLowerCase();
-  const intentVal = normalizeRouteIntent(st.intent || st.activeIntent, "", st.layer || st.activeLayer);
+  const studioTabVal = trimStr(st.studioTab || st.activeStudioTab).toLowerCase();
   const rawLayerVal = trimStr(st.layer || st.activeLayer).toLowerCase();
-  const layerVal = rawLayerVal === "study" || rawLayerVal === "workshop" ? rawLayerVal : "";
+  const layerVal = rawLayerVal === "studio" || rawLayerVal === "study" || rawLayerVal === "workshop" ? rawLayerVal : "";
+  const intentVal = normalizeRouteIntent(st.intent || st.activeIntent, "", layerVal, studioTabVal);
   if (st && typeof st === "object" && "primaryIntentGroup" in st) {
     st.primaryIntentGroup = resolvePrimaryUiIntent(intentVal);
   }
@@ -274,9 +294,10 @@ export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
     ["reg", trimStr(st.reg || st.register).toLowerCase()],
     ["ortho", trimStr(st.ortho || st.orthographyProfile)],
     ["sheet", sheetVal],
-    ["subtab", sheetVal === "share" && subtabVal === "mesh" ? "mesh" : ""],
+    ["subtab", sheetVal === "field" && subtabVal ? subtabVal : ""],
     ["intent", intentVal && intentVal !== "read" ? intentVal : ""],
     ["layer", layerVal],
+    ["tab", layerVal === "studio" && studioTabVal && studioTabVal !== "exegesis" ? studioTabVal : ""],
     ["dose", doseVal ? String(doseVal) : ""],
     ["bridge", bridgeVal],
     ["edition", editionVal && editionVal !== "02_2col_pastoral" ? editionVal : ""],

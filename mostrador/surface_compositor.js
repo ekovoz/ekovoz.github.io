@@ -7,6 +7,7 @@
 import { HAREL_SHEET_MAP } from "./bridge_and_chapter.js";
 import { verifyArtifactProjectionClosure } from "./dom_projection_contracts.js";
 import {
+  EXCLUSIVE_VISIBILITY_SLOTS,
   SURFACE_SLOT_MANIFEST,
   WORK_LIFECYCLE,
   isWorkVisible,
@@ -51,12 +52,24 @@ export function mountSlotView(containerEl, { html = "", ownerId = "", orderIndex
  * gobernando orden, dueno de ranura y adaptador de obra sin acumular duplicados (`D1-R10`, `D11-R10`).
  */
 export function enforceSubtractiveSlotOwnership(state = {}, resolveEl) {
-  const normalizedSheet = state.activeSheet === "improve" ? "field" : state.activeSheet || null;
+  const normalizedSheet =
+    state.activeSheet === "improve"
+      ? "field"
+      : state.activeSheet === "vault" || state.activeSheet === "offline"
+        ? "offline"
+        : state.activeSheet || null;
   const activeSubtabs = state.activeSubtabBySheet || DEFAULT_SUBTABS_BY_SHEET;
   const activeSubtab = normalizedSheet
-    ? activeSubtabs[normalizedSheet] || DEFAULT_SUBTABS_BY_SHEET[normalizedSheet] || ""
+    ? activeSubtabs[normalizedSheet] || DEFAULT_SUBTABS_BY_SHEET[normalizedSheet] || (normalizedSheet === "share" || normalizedSheet === "offline" ? "main" : "")
     : "";
-  const slotKey = normalizedSheet && activeSubtab ? `${normalizedSheet}:${activeSubtab}` : "";
+  const slotKey =
+    normalizedSheet === "share"
+      ? "share:main"
+      : normalizedSheet === "offline"
+        ? "offline:main"
+        : normalizedSheet && activeSubtab
+          ? `${normalizedSheet}:${activeSubtab}`
+          : "";
   const spec = slotKey ? SURFACE_SLOT_MANIFEST[slotKey] || null : null;
   const workCtx = resolveActiveWorkDrawerContext(state);
   const workAdapter = resolveWorkDrawerAdapter(state);
@@ -67,6 +80,7 @@ export function enforceSubtractiveSlotOwnership(state = {}, resolveEl) {
       drawersHost.setAttribute("data-primary-slot", spec ? spec.primary : "");
       drawersHost.setAttribute("data-work-print-mode", workAdapter.printMode);
       drawersHost.setAttribute("data-work-share-target", workAdapter.shareTarget);
+      drawersHost.setAttribute("data-visibility-slots", String(Object.keys(EXCLUSIVE_VISIBILITY_SLOTS).length));
     }
     if (spec && spec.primary) {
       const primaryEl = resolveEl(spec.primary);
@@ -96,14 +110,12 @@ const SUBTAB_GROUP_TO_SHEET = Object.freeze({
   study: "study",
   print: "print",
   workshop: "field",
-  dosis: "share",
 });
 
 const SHEET_TO_SUBTAB_GROUP = Object.freeze({
   study: "study",
   print: "print",
   field: "workshop",
-  share: "dosis",
 });
 
 /**
@@ -116,9 +128,6 @@ function resolveSubtabPanelVisibility(groupName, panel, activeSubtab) {
   const isIdleProgress =
     panel.id === "tandaWorkerProgressWrap" && panel.getAttribute?.("data-worker-active") !== "true";
   if (isIdleProgress) return false;
-  if (groupName === "dosis" && panel.id === "shareOpenGraphCardPanel") {
-    return activeSubtab === "card";
-  }
   return val === activeSubtab || hasPinnedStatus;
 }
 
@@ -172,10 +181,6 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
 
   projectStoreAttributesToDom(state, rootDoc);
   projectAllSubtabsFromState(state, rootDoc);
-  const dosisSubtabsBar = resolveEl("dosisHarelSubtabsBar");
-  if (dosisSubtabsBar) {
-    dosisSubtabsBar.hidden = false;
-  }
   const printStationeryBtn = resolveEl("btnPrintSubtabStationery");
   if (printStationeryBtn) {
     printStationeryBtn.hidden = false;
@@ -192,7 +197,7 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
   const rawSearch = String(rootDoc?.location?.search || "");
   const autoOpenDetails =
     Boolean(state?.autoOpenDetailsFromUrl) ||
-    /[?&](?:layer=(?:study|workshop)|mode=studio|plane=technical|debug=1|mode=lab)\b/i.test(rawSearch);
+    /[?&](?:layer=(?:study|workshop|studio)|mode=studio|plane=technical|debug=1|mode=lab)\b/i.test(rawSearch);
   const syncDetailsPlane = (selector) => {
     for (const det of Array.from(rootDoc.querySelectorAll(selector))) {
       if (det.tagName !== "DETAILS") continue;
@@ -230,7 +235,12 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
     tabEvEl.setAttribute?.("aria-hidden", showEvangelios ? "false" : "true");
   }
 
-  const normalizedSheet = state.activeSheet === "improve" ? "field" : state.activeSheet || null;
+  const normalizedSheet =
+    state.activeSheet === "improve"
+      ? "field"
+      : state.activeSheet === "vault" || state.activeSheet === "offline"
+        ? "offline"
+        : state.activeSheet || null;
   const hasOpenSheet = Boolean(normalizedSheet && HAREL_SHEET_MAP[normalizedSheet]);
   const vp = resolveEl("bibleVerseViewport");
   if (vp) {
@@ -264,6 +274,7 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
 
   for (const bgId of [
     "sovereignTopBar",
+    "sovereignWorkActions",
     "bibleProgressiveSheetDoors",
     "bibleSovereignSection",
     "felicesSovereignSection",
@@ -290,9 +301,15 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
     }
   }
 
-  const doorsBar = resolveEl("bibleProgressiveSheetDoors");
+  const doorsBar = resolveEl("sovereignWorkActions") || resolveEl("bibleProgressiveSheetDoors");
   if (doorsBar) {
     doorsBar.hidden = allowedDoors.size === 0;
+  }
+  const studioBtn = resolveEl("btnOpenStudioLayer");
+  if (studioBtn) {
+    const isStudioLayerOpen = state.activeLayer === "studio" || state.studioLayerOpen === true;
+    studioBtn.setAttribute?.("aria-expanded", isStudioLayerOpen ? "true" : "false");
+    studioBtn.setAttribute?.("aria-pressed", isStudioLayerOpen ? "true" : "false");
   }
 
   for (const [sheetKey, cfg] of Object.entries(HAREL_SHEET_MAP)) {
@@ -465,30 +482,43 @@ export function applyInitialSurfaceModeFromUrl({ store, state, search = "", doc,
   const params = new URLSearchParams(String(search || "").replace(/^\?/, ""));
   const intentParam = params.get("intent");
   const modeParam = params.get("mode");
-  const layerParam = String(params.get("layer") || "").trim().toLowerCase();
+  const rawLayerParam = String(params.get("layer") || "").trim().toLowerCase();
+  const rawTabParam = String(params.get("tab") || "").trim().toLowerCase();
+  const layerParam = rawLayerParam;
   const sheetParam = params.get("sheet");
-  const isStudio = modeParam === "studio" || modeParam === "lab";
-  const isAdditiveLayer = layerParam === "study" || layerParam === "workshop";
+  const isStudio = modeParam === "studio" || modeParam === "lab" || rawLayerParam === "studio";
+  const isAdditiveLayer = layerParam === "study" || layerParam === "workshop" || layerParam === "studio";
   if (!intentParam && !isStudio && !isAdditiveLayer && !sheetParam) return null;
 
+  const normSheetParam =
+    sheetParam === "improve" || sheetParam === "workshop"
+      ? "field"
+      : sheetParam === "vault" || sheetParam === "boveda" || sheetParam === "bóveda" || sheetParam === "offline"
+        ? "offline"
+        : sheetParam;
+  const subtabParam = String(params.get("subtab") || "").trim().toLowerCase();
   const targetSheet =
-    sheetParam && HAREL_SHEET_MAP[sheetParam === "improve" || sheetParam === "workshop" ? "field" : sheetParam]
-      ? sheetParam === "improve" || sheetParam === "workshop"
-        ? "field"
-        : sheetParam
-      : intentParam === "workshop" || intentParam === "field" || intentParam === "improve" || layerParam === "workshop"
-        ? "field"
-        : intentParam === "vault"
-          ? "share"
-          : ["study", "print", "share"].includes(intentParam)
-            ? intentParam
-            : isStudio || layerParam === "study"
-              ? "study"
-              : null;
+    normSheetParam === "share" && subtabParam === "mesh"
+      ? "offline"
+      : normSheetParam && HAREL_SHEET_MAP[normSheetParam]
+        ? normSheetParam
+        : intentParam === "workshop" || intentParam === "field" || intentParam === "improve" || layerParam === "workshop" || (rawLayerParam === "studio" && rawTabParam === "workshop")
+          ? "field"
+          : intentParam === "vault" || intentParam === "offline"
+            ? "offline"
+            : rawLayerParam === "studio" && (rawTabParam === "share" || rawTabParam === "observatory")
+              ? "share"
+              : ["study", "print", "share", "offline"].includes(intentParam)
+                ? intentParam
+                : rawLayerParam === "studio" && rawTabParam === "print"
+                  ? "print"
+                  : isStudio || layerParam === "study"
+                    ? "study"
+                    : null;
   const resolvedIntent =
     targetSheet === "field"
       ? "workshop"
-      : ["study", "print", "share"].includes(targetSheet)
+      : ["study", "print", "share", "offline"].includes(targetSheet)
         ? targetSheet
         : intentParam === "read"
           ? "read"
@@ -498,7 +528,7 @@ export function applyInitialSurfaceModeFromUrl({ store, state, search = "", doc,
   const resolvedLayer = isAdditiveLayer ? layerParam : isStudio ? "study" : null;
 
   const mobileOpen = isMobileSheetViewport(doc?.defaultView);
-  const vaultRequested = intentParam === "vault";
+  const vaultRequested = intentParam === "vault" || intentParam === "offline" || targetSheet === "offline";
   if (store && typeof store.setState === "function") {
     if (resolvedLayer) {
       store.setState({ activeLayer: resolvedLayer }, "surface");
@@ -507,7 +537,6 @@ export function applyInitialSurfaceModeFromUrl({ store, state, search = "", doc,
       store.setState({ autoOpenDetailsFromUrl: true }, "url-studio");
       setSurfacePlane(store, "technical");
     }
-    if (vaultRequested) setSheetSubtab(store, "share", "mesh");
     setActiveIntent(store, resolvedIntent, { mobileSheetOpen: mobileOpen });
   } else if (state && typeof state === "object") {
     if (resolvedLayer) {
@@ -519,7 +548,6 @@ export function applyInitialSurfaceModeFromUrl({ store, state, search = "", doc,
       state.autoOpenDetailsFromUrl = true;
     }
     if (vaultRequested) {
-      state.activeSubtabBySheet = Object.freeze({ ...(state.activeSubtabBySheet || DEFAULT_SUBTABS_BY_SHEET), share: "mesh" });
       state.vaultRequested = true;
     }
     state.activeIntent = resolvedIntent;

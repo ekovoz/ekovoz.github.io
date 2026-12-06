@@ -7,12 +7,9 @@
 export const SEED_PACKS_FALLBACK_COUNT = 262;
 export const SEED_FONTS_FALLBACK_COUNT = 34;
 export const SEED_FONTS_FALLBACK_BYTES = 5716563;
-export const SEED_TOTAL_ASSETS_FALLBACK_MB = "18.4";
-export const SEED_FULL_BIBLES_COUNT = 82;
-export const SEED_NEW_TESTAMENTS_COUNT = 105;
-export const SEED_PORTIONS_COUNT = 74;
+const SEED_TOTAL_ASSETS_FALLBACK_MB = "18.4";
 
-export function formatBytesHuman(rawBytes = 0) {
+function formatBytesHuman(rawBytes = 0) {
   const n = Number(rawBytes) || 0;
   if (n >= 1024 * 1024) {
     return `${(n / (1024 * 1024)).toFixed(1)} MB`;

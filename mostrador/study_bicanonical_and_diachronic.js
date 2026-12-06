@@ -25,7 +25,7 @@ function extractDiachronicWordHits(verseText = "") {
   return hits;
 }
 
-export function buildBicanonicalLxxMtCardHtml({
+function buildBicanonicalLxxMtCardHtml({
   book = "GEN",
   chapter = 1,
   verse = 1,
@@ -58,7 +58,7 @@ export function buildBicanonicalLxxMtCardHtml({
   );
 }
 
-export function buildDiachronic1909VsActualCardHtml({
+function buildDiachronic1909VsActualCardHtml({
   verseText = "",
   book = "GEN",
   chapter = 1,

@@ -230,11 +230,7 @@ export function bindFelicesStageEvents(ctx = {}) {
             : "Modo web autónomo: abriendo vista local de impresión";
           toastEl.classList?.add?.("show");
         }
-        if (typeof transitionSheet === "function") {
-          await transitionSheet("print", targetDoc);
-        } else {
-          printActivePlate();
-        }
+        printActivePlate();
       });
     }
   }

@@ -325,14 +325,11 @@ export async function verifyPackSignatureInteractive({
     });
     statusPanel.innerHTML =
       `<div class="audit-receipt" data-action="verify-signature" data-verified="${receipt.verified && ed25519Ok}" data-ed25519="${ed25519Ok}" data-merkle-root="${escapeHtml(receipt.merkleRootHex)}">` +
-      `🔐 <strong>Auditoría Criptográfica (${escapeHtml(receipt.algorithm)} + Ed25519):</strong> ` +
+      `🔐 <strong>Verificación criptográfica (${escapeHtml(receipt.algorithm)} + Ed25519):</strong> ` +
       `Estado=${receipt.verified && ed25519Ok ? "VERIFICADO" : "PENDIENTE"} · Artefactos=${receipt.artifactsChecked} · ` +
-      `Merkle Root=<code>${escapeHtml(receipt.merkleRootHex.slice(0, 16))}…</code> · SHA-256=<code>${escapeHtml(receipt.sampleSha256.slice(0, 16))}…</code></div>` +
+      `Huella=<code>${escapeHtml(receipt.merkleRootHex.slice(0, 16))}…</code> · SHA-256=<code>${escapeHtml(receipt.sampleSha256.slice(0, 16))}…</code></div>` +
       baseAttestation;
-    const dialogBody = getEl("authenticityAuditDialogBody", targetDoc);
-    if (dialogBody) {
-      const provHtml = getEl("editorialProvenanceCardHost", targetDoc)?.innerHTML || "";
-      dialogBody.innerHTML = (statusPanel.innerHTML + provHtml).replace(/\sid="([^"]+)"/g, ' data-audit-ref-id="$1"');
-    }
+    statusPanel.hidden = false;
+    statusPanel.removeAttribute?.("hidden");
   }
 }

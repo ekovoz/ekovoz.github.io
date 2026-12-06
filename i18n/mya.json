@@ -165,7 +165,7 @@
     "felices.footer": "Public domain educational work based on Matthew 5. Free to print, color, and share.",
     "study.subtab.words": "🔬 1. Words",
     "rosetta.filter.all": "All 5 alignment classes (4,036 words)",
-    "rosetta.filter.ketiv": "Ketiv/Qere Masoretic (1,318)",
+    "rosetta.filter.ketiv": "Hebrew textual variants (1,318)",
     "rosetta.filter.versification": "ENG/ORG Versification (1,842)",
     "rosetta.filter.tr": "Byzantine / TR Supplement (512)",
     "rosetta.filter.variant": "Surface Variant (284)",
@@ -176,8 +176,6 @@
     "workshop.subtab.patch": "✏️ 1. Suggest",
     "workshop.subtab.ladder": "🎯 2. To review",
     "workshop.subtab.audit": "📤 3. Send",
-    "share.subtab.mesh": "📦 ၂။ အော့ဖ်လိုင်း",
-    "share.subtab.graphics": "🔐 ၃။ စစ်ဆေးရန်",
     "improve.subtitle": "Anonymous community contribution · No account required",
     "improve.kind_label": "Target:",
     "improve.kind_verse": "Biblical verse / Strong root",
@@ -263,7 +261,6 @@
     "corpus.verified.heading": "စစ်ဆေးပြီး သမ္မာကျမ်းစာများ",
     "corpus.explorer.heading": "Global SIL Explorer (7,164 languages)",
     "footer.aboutGuidesVerify": "About, Guides & Verification",
-    "share.subtab.card": "🃏 ၁။ ကျမ်းပိုဒ်ကတ်",
     "improve.reason_label": "Reason (optional):",
     "improve.add_to_tray": "➕ Add to my submission",
     "corpus.tier.all": "အားလုံး",
@@ -277,7 +274,7 @@
     "share.packs.details_title": "📦 Offline packages & USB/Bluetooth copy",
     "share.fonts.details_title": "🔤 Offline typography fonts (34 fonts)",
     "footer.open_data": "🌍 အခမဲ့ အများသုံးဒေတာ (CC0)",
-    "about.guides.summary": "အများသုံး CC0 1.0 ထုတ်ဝေမှု · စက်တွင်း SHA-256 စစ်မှန်ကြောင်း စစ်ဆေးမှု။",
+    "about.guides.summary": "Public domain edition (CC0 1.0) · Local offline authenticity & integrity verification with zero trackers.",
     "about.guides.index": "34 technical guides (llms.txt)",
     "about.guides.full": "Full documentation",
     "about.guides.manifest": "SHA-256 Manifest",
@@ -363,6 +360,10 @@
     "evangelios.prevEncAria": "ယခင်သင်ခန်းစာ",
     "evangelios.nextEncAria": "နောက်သင်ခန်းစာ",
     "evangelios.noLangMatch": "ကိုက်ညီသောဘာသာစကားမရှိပါ",
-    "evangelios.offlineBookNotice": "ဤအပိုင်းအတွက် အော့ဖ်လိုင်းဒေတာ မရရှိနိုင်သေးပါ။"
+    "evangelios.offlineBookNotice": "ဤအပိုင်းအတွက် အော့ဖ်လိုင်းဒေတာ မရရှိနိုင်သေးပါ။",
+    "evangelios.studyNotes4nBtn": "Back notes (thicker)",
+    "studio.openBtn": "🔬 Studio",
+    "mostrador.door.offline": "📦 Offline",
+    "workshop.subtab.validate": "🛡️ 4. Validate"
   }
 }

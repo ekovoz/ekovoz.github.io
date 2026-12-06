@@ -702,7 +702,7 @@ export function renderPhilologyRosettaExplorerHtml({
   const hgPairsTotal = Number(idx?.empirical_hg_pairs_total || 31102);
   const strongSeedTotal = Number(idx?.strong_lexicon_seed_total || 14298);
   return (
-    `<div id="philologyRosettaExplorerPanel" data-rosetta-explorer="true" data-rosetta-category="${escapeHtml(cleanCat)}" data-active-ref="${escapeHtml(activeRef)}" data-hg-pairs-total="${hgPairsTotal}" data-strong-seed-total="${strongSeedTotal}">` +
+    `<div id="philologyRosettaExplorerPanel" data-rosetta-explorer="true" data-single-active-stratum="true" data-rosetta-category="${escapeHtml(cleanCat)}" data-active-ref="${escapeHtml(activeRef)}" data-hg-pairs-total="${hgPairsTotal}" data-strong-seed-total="${strongSeedTotal}">` +
     `<div class="ek-row-wrap ek-mb-sm">` +
     `<select id="rosettaFilterCategorySelect" class="ek-select-pill" aria-label="${isEn ? "Philological Rosetta Index Category" : "Categoría del Índice Rosetta Filológico"}">${catOptions}</select>` +
     `<input type="search" id="rosettaSearchInput" class="ek-search-pill" value="${escapeHtml(cleanQuery)}" aria-label="${isEn ? "Search in Philological Rosetta Index" : "Buscar en Índice Rosetta Filológico"}" placeholder="${isEn ? "Search root (ברא), Strong (H7225/G3056), reading notes or passage..." : "Buscar raíz (ברא), Strong (H7225/G3056), notas de lectura o pasaje..."}">` +

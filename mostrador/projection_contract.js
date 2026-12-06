@@ -131,45 +131,41 @@ export const SURFACE_SLOT_MANIFEST = Object.freeze({
     collapsibles: Object.freeze(["tallerArtifactsCatalog"]),
     slotOrder: Object.freeze(["externalAudit8LocksPanel", "tallerArtifactsCatalog"]),
   }),
-  "share:card": Object.freeze({
+  "share:main": Object.freeze({
     primary: "shareOpenGraphCardPanel",
     collapsibles: Object.freeze(["stationeryCardPanel"]),
     slotOrder: Object.freeze(["shareOpenGraphCardPanel", "stationeryCardPanel"]),
   }),
-  "share:mesh": Object.freeze({
+  "offline:main": Object.freeze({
     primary: "vaultStorageManagerHost",
     collapsibles: Object.freeze(["shareOfflinePacksDetails", "shareFontVaultDetails"]),
     slotOrder: Object.freeze(["vaultStorageManagerHost", "shareOfflinePacksDetails", "shareFontVaultDetails"]),
   }),
-  "share:graphics": Object.freeze({
-    primary: "shareAuthenticityUnifiedCard",
-    collapsibles: Object.freeze([]),
-    slotOrder: Object.freeze(["shareAuthenticityUnifiedCard"]),
-  }),
 });
 
 /**
- * Contrato declarativo por obra (`D9-HIG14`) escalable de 2 a N obras sin lógica dispersa.
+ * Declarative multi-work capability contract (`D9-HIG14` + `HIG4-C01`).
+ * Bible exposes full study & workshop suites; sister works expose contextual Print, Share & Offline Library.
  */
-export const WORK_SURFACE_CONTRACT = Object.freeze({
+const WORK_SURFACE_CONTRACT = Object.freeze({
   biblia: Object.freeze({
     workId: "biblia",
     releaseStage: "public",
-    availableDoors: Object.freeze(["print", "share", "field", "study"]),
+    availableDoors: Object.freeze(["print", "share", "offline", "field", "study"]),
     showBibleCorpusTabs: true,
     showBibleRegisterSelector: true,
   }),
   felices: Object.freeze({
     workId: "felices",
     releaseStage: "public",
-    availableDoors: Object.freeze(["print", "share", "field", "study"]),
+    availableDoors: Object.freeze(["print", "share", "offline"]),
     showBibleCorpusTabs: false,
     showBibleRegisterSelector: false,
   }),
   evangelios: Object.freeze({
     workId: "evangelios",
     releaseStage: "public",
-    availableDoors: Object.freeze(["print", "share", "field", "study"]),
+    availableDoors: Object.freeze(["print", "share", "offline"]),
     showBibleCorpusTabs: false,
     showBibleRegisterSelector: false,
   }),
@@ -201,7 +197,66 @@ export const WORK_DRAWER_ADAPTERS = Object.freeze({
     shareTarget: "plate-card",
     llmsManifestPrefix: "llms/felices",
   }),
+  evangelios: Object.freeze({
+    workId: "evangelios",
+    studyPriority: "gospel-encounter",
+    printMode: "booklet-4n",
+    workshopTarget: "encounter-verse",
+    shareTarget: "encounter-pack",
+    llmsManifestPrefix: "llms/evangelios",
+  }),
 });
+
+export const WORK_REGISTRY = Object.freeze({
+  biblia: Object.freeze({
+    workId: "biblia",
+    sectionId: "bibleSovereignSection",
+    tabButtonId: "tabWorkBiblia",
+    langCatalogKey: "biblia",
+    surface: WORK_SURFACE_CONTRACT.biblia,
+    drawerAdapter: WORK_DRAWER_ADAPTERS.biblia,
+  }),
+  felices: Object.freeze({
+    workId: "felices",
+    sectionId: "felicesSovereignSection",
+    tabButtonId: "tabWorkFelices",
+    langCatalogKey: "felices",
+    surface: WORK_SURFACE_CONTRACT.felices,
+    drawerAdapter: WORK_DRAWER_ADAPTERS.felices,
+  }),
+  evangelios: Object.freeze({
+    workId: "evangelios",
+    sectionId: "evangeliosSovereignSection",
+    tabButtonId: "tabWorkEvangelios",
+    langCatalogKey: "evangelios",
+    surface: WORK_SURFACE_CONTRACT.evangelios,
+    drawerAdapter: WORK_DRAWER_ADAPTERS.evangelios,
+  }),
+});
+
+const SEMANTIC_CAPABILITY_SELECTORS = Object.freeze([
+  '[data-capability="print_first_stage_ribbon"]',
+  '[data-capability="print_dosis_drawer"]',
+  '[data-capability="print_kindle_format"]',
+  '[data-capability="print_14_editions_cards"]',
+  '[data-capability="print_32_taller_packs"]',
+  '[data-capability="share_airgap_drawer"]',
+  '[data-capability="study_14col_drawer"]',
+  '[data-capability="study_lexical_panel"]',
+  '[data-capability="study_orthography_variants"]',
+  '[data-capability="study_parallel_registers"]',
+  '[data-capability="workshop_patch_drawer"]',
+  '[data-capability="workshop_submit_tray"]',
+  '[data-capability="felices_color_booklet_27"]',
+  '[data-capability="felices_open_in_bible_pivot"]',
+  '[data-capability="evangelios_52_weeks"]',
+  '[data-capability="persecution_stealth_exports"]',
+  '[data-capability="spatial_reference_compass"]',
+  '[data-capability="accessibility_ui_controls"]',
+  '[data-capability="corpus_262_catalog"]',
+  '[data-capability="open-studio-layer"]',
+  '[data-capability="braille_nemeth_b70"]',
+]);
 
 export function resolveWorkDrawerAdapter(state = {}) {
   const workId = WORK_DRAWER_ADAPTERS[state?.activeWork] ? state.activeWork : "biblia";
@@ -325,7 +380,7 @@ export function syncStickyDrawerContextHeader(state = {}, getEl, targetDoc) {
 function resolveExplicitSurfaceIntent(state = {}) {
   if (VALID_ACTIVE_INTENTS.includes(state.activeIntent)) return state.activeIntent;
   if (state.activeSheet === "field" || state.activeSheet === "improve") return "workshop";
-  if (["study", "print", "share"].includes(state.activeSheet)) return state.activeSheet;
+  if (["study", "print", "share", "offline"].includes(state.activeSheet)) return state.activeSheet;
   return state.surfaceMode === "studio" ? "study" : "read";
 }
 
@@ -533,7 +588,8 @@ export const INTENT_LAYER_CONTRACT = Object.freeze({
     study: Object.freeze({ primaryOwner: "bibleEasyDrawerPanel", inspectorDrawer: "studyDeepCorpusMetricsDetails", singlePrimaryCta: true }),
     print: Object.freeze({ primaryOwner: "biblePrintEditionsSheet", inspectorDrawer: "printEditorialPreviewsDetails", singlePrimaryCta: true }),
     workshop: Object.freeze({ primaryOwner: "bibleFieldWorkshopSheet", inspectorDrawer: "tallerCc0DownloadsDetails", singlePrimaryCta: true }),
-    share: Object.freeze({ primaryOwner: "bibleShareAndAuditSheet", inspectorDrawer: "shareProBovedaDossiersDetails", singlePrimaryCta: true }),
+    share: Object.freeze({ primaryOwner: "bibleShareAndAuditSheet", inspectorDrawer: null, singlePrimaryCta: true }),
+    offline: Object.freeze({ primaryOwner: "bibleOfflineLibrarySheet", inspectorDrawer: "offlinePacksCatalogPanel", singlePrimaryCta: true }),
   }),
 });
 
@@ -548,9 +604,10 @@ export function validateTwoLayerContract(detailsCount = 0, contract = INTENT_LAY
  * Garantiza una única barra editorial (`#bibleProgressiveSheetDoors`), jerarquía `<main>` para La Biblia
  * y aislamiento estricto de herramientas técnicas y obras en borrador (`?preview=1`).
  */
-export const SURFACE_AUDIENCE_CONTRACT = Object.freeze({
+const SURFACE_AUDIENCE_CONTRACT = Object.freeze({
   primaryStage: Object.freeze({ selector: "#bibleSovereignSection", tag: "MAIN", audience: "all" }),
-  progressiveDoors: Object.freeze({ selector: "#bibleProgressiveSheetDoors", singleToolbar: true, audience: "all" }),
+  progressiveDoors: Object.freeze({ selector: '[data-capability="print_first_stage_ribbon"]', singleToolbar: true, audience: "all" }),
+  studioLayerTrigger: Object.freeze({ selector: "#btnOpenStudioLayer", audience: "studio" }),
   drawersHost: Object.freeze({ selector: "#sovereignGlobalDrawersHost", audience: "all" }),
   appearancePopover: Object.freeze({ selector: "#appearancePopover", audience: "all" }),
   evangeliosTab: Object.freeze({ selector: "#tabWorkEvangelios", audience: "public" }),
@@ -573,6 +630,7 @@ export const SINGLE_OWNER_CAPABILITY_MAP = Object.freeze({
   printSheetPrimary: Object.freeze({ owner: "#btnOpenPrintEditionsSheet", storeKey: "activeSheet", plane: "editorial" }),
   workshopSheetPrimary: Object.freeze({ owner: "#btnOpenFieldWorkshopSheet", storeKey: "activeSheet", plane: "editorial" }),
   shareSheetPrimary: Object.freeze({ owner: "#btnOpenShareAndAuditSheet", storeKey: "activeSheet", plane: "editorial" }),
+  offlineSheetPrimary: Object.freeze({ owner: "#btnOpenOfflineLibrarySheet", storeKey: "activeSheet", plane: "editorial" }),
 });
 
 /**
@@ -584,37 +642,56 @@ export const EXCLUSIVE_VISIBILITY_SLOTS = Object.freeze({
   biblePrintEditionsSheet: Object.freeze({ owner: "surface_compositor", stateKey: "activeSheet" }),
   bibleFieldWorkshopSheet: Object.freeze({ owner: "surface_compositor", stateKey: "activeSheet" }),
   bibleShareAndAuditSheet: Object.freeze({ owner: "surface_compositor", stateKey: "activeSheet" }),
+  bibleOfflineLibrarySheet: Object.freeze({ owner: "surface_compositor", stateKey: "activeSheet" }),
   stickyDrawerContextHeader: Object.freeze({ owner: "surface_compositor", stateKey: "activeSheet" }),
   mobileSheetBackdrop: Object.freeze({ owner: "surface_compositor", stateKey: "mobileSheetOpen" }),
   tabWorkEvangelios: Object.freeze({ owner: "surface_compositor", stateKey: "activeWork" }),
-  shareOpenGraphCardPanel: Object.freeze({ owner: "surface_compositor", stateKey: "activeSubtabBySheet.share" }),
-  shareAuthenticityUnifiedCard: Object.freeze({ owner: "surface_compositor", stateKey: "activeSubtabBySheet.share" }),
-  vaultStorageManagerHost: Object.freeze({ owner: "surface_compositor", stateKey: "activeSubtabBySheet.share" }),
   externalAuditLiveResult: Object.freeze({ owner: "surface_compositor", stateKey: "activeSubtabBySheet.field" }),
   stpLexiconExplorerHost: Object.freeze({ owner: "surface_compositor", stateKey: "lang" }),
 });
 
 /**
- * Resuelve el espacio de trabajo explícito (`reader` | `studio`) (`D1-HIG12`).
+ * Resuelve el espacio de trabajo explícito (`reader` | `studio`) (`D1-HIG12` / `L1+L2`).
  */
-export function resolveWorkspaceMode(state = {}, search = "") {
-  if (state?.workspaceMode === "studio" || state?.surfacePlane === "technical") return "studio";
-  if (state?.workspaceMode === "reader" && state?.surfacePlane !== "technical") return "reader";
+function resolveWorkspaceMode(state = {}, search = "") {
+  if (state?.workspaceMode === "studio" || state?.surfacePlane === "technical" || state?.activeLayer === "studio") return "studio";
+  if (state?.workspaceMode === "reader" && state?.surfacePlane !== "technical" && state?.activeLayer !== "studio") return "reader";
   return resolveSurfacePlane(state, search) === "technical" ? "studio" : "reader";
 }
 
 /**
- * Resuelve el plano de superficie activo (`editorial` por defecto, `technical` bajo `?mode=studio` para auto-expandir detalles contextuales sin ocultar funciones).
+ * Resuelve el plano de superficie activo (`editorial` por defecto, `technical` bajo `?layer=studio` o alias `?mode=studio`).
  */
 export function resolveSurfacePlane(state = {}, search = "") {
-  if (state?.surfacePlane === "technical" || state?.workspaceMode === "studio") return "technical";
+  if (state?.surfacePlane === "technical" || state?.workspaceMode === "studio" || state?.activeLayer === "studio") return "technical";
   if (state?.surfacePlane === "editorial") return "editorial";
   const rawSearch = String(search || state?.search || globalThis?.location?.search || "");
   if (rawSearch) {
     const params = new URLSearchParams(rawSearch.replace(/^\?/, ""));
-    if (params.get("mode") === "studio") return "technical";
+    const layer = String(params.get("layer") || "").trim().toLowerCase();
+    if (layer === "studio" || layer === "study" || layer === "workshop" || params.get("mode") === "studio") {
+      return "technical";
+    }
   }
   return "editorial";
+}
+
+export function normalizeStudioTab(rawTab = "") {
+  const clean = String(rawTab || "").trim().toLowerCase();
+  if (clean === "print" || clean === "impresion") return "print";
+  if (clean === "workshop" || clean === "taller" || clean === "field") return "workshop";
+  if (clean === "observatory" || clean === "share" || clean === "observatorio") return "observatory";
+  return "exegesis";
+}
+
+export function resolveStudioTabFromSearch(search = "") {
+  const rawSearch = String(search || globalThis?.location?.search || "");
+  if (!rawSearch) return "exegesis";
+  const tab = String(new URLSearchParams(rawSearch.replace(/^\?/, "")).get("tab") || "").trim().toLowerCase();
+  if (["exegesis", "calibrate", "words", "workshop", "share", "observatory", "print"].includes(tab)) {
+    return normalizeStudioTab(tab);
+  }
+  return "exegesis";
 }
 
 

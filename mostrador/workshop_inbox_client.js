@@ -10,7 +10,7 @@ import {
 } from "./inbox_relay_transport.js";
 
 export const COMMUNITY_REVIEW_BATCH_VERSION = "ekovoz-batch-v1";
-export const WORKSHOP_TRAY_STORAGE_KEY = "ekovoz_workshop_tray_v1";
+const WORKSHOP_TRAY_STORAGE_KEY = "ekovoz_workshop_tray_v1";
 export const WORKSHOP_INBOX_DEFAULT_ENDPOINT = resolveInboxEndpoint();
 
 export const WORKSHOP_REASON_TAGS = [
@@ -181,7 +181,7 @@ export function loadWorkshopTray(storage = null) {
   }
 }
 
-export function saveWorkshopTray(items = [], storage = null) {
+function saveWorkshopTray(items = [], storage = null) {
   const store = getEphemeralSessionStorage(storage);
   const clean = (Array.isArray(items) ? items : [])
     .map(normalizeTrayEntry)
@@ -367,6 +367,40 @@ export function buildDirectGithubBatchIssueUrl(batch, repo = "ekovoz/ekovoz") {
  * Envía el lote al Relay anónimo de Cloudflare hacia `ekovoz/ekovoz-inbox`.
  * Limpia `sessionStorage` al recibir 200/201; preserva la bandeja intacta ante fallo/offline.
  */
+/**
+ * Sondea `/health` del relay comunitario de manera perezosa (solo bajo demanda, 0 B en boot).
+ */
+export async function probeInboxRelayHealthLazy({
+  endpoint = "",
+  fetchImpl = typeof fetch === "function" ? fetch : null,
+  timeoutMs = 4000,
+} = {}) {
+  const cleanEndpoint = resolveInboxEndpoint(endpoint).replace(/\/+$/, "");
+  if (typeof fetchImpl !== "function") {
+    return { ok: false, reachable: false, status: 0, error: "FETCH_UNAVAILABLE" };
+  }
+  const ac = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), timeoutMs) : null;
+  try {
+    const res = await fetchImpl(`${cleanEndpoint}/health`, {
+      method: "GET",
+      signal: ac?.signal,
+    });
+    const ok = Boolean(res?.ok || (res?.status >= 200 && res?.status < 300));
+    let data = null;
+    try {
+      data = typeof res?.json === "function" ? await res.json() : null;
+    } catch {
+      data = null;
+    }
+    return { ok, reachable: ok, status: Number(res?.status || 0), data };
+  } catch (err) {
+    return { ok: false, reachable: false, status: 0, error: String(err?.message || err || "NETWORK_ERROR") };
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+  }
+}
+
 export async function submitWorkshopBatch({
   endpoint = "",
   batch = null,

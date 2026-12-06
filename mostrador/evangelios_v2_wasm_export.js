@@ -46,7 +46,7 @@ export async function runEvangeliosWasmExport(x) {
    type: "RENDER_EVANGELIOS_V2", langCode: lang, vehicularLangCode: v, bookCode: bk, bookTitle: bkLabel(bk, lang),
    rangeSubtitle: rng, isPortion: por, portionLabel: por ? `${pct}% · ${pSet.size || packedEncs.length}/${bkAll.length}` : "", script: g.sc,
    marksMode: st.lp?.marks, editionId: c.diglossic ? 18 : 17, booklet4n: !single && c.booklet4n, letter: c.paper === "letter",
-   largePrint13pt: c.fontPt >= 13,
+   largePrint13pt: c.fontPt >= 13, studyLayerV21: Boolean(!single && c.booklet4n && c.studyNotes),
    guarda: { marks: g.marks, retell: g.r, shine: g.sh, question: g.q, step: g.st, isRtl: g.rtl, textIsRtl: g.textRtl },
    encounters: packedEncs, vehicularEncounters: vC ? await pack(vC, v) : undefined,
   }, (p) => { if (p?.totalParts) { st.wasmStatus = `${p.partIndex}/${p.totalParts}`; paint(); } });
