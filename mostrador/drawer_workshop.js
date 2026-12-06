@@ -17,6 +17,7 @@ import {
   serializeWorkshopBatchJson,
   submitWorkshopBatch, syncWorkshopBeforeAfterPreview, validateWorkshopProposalInput,
 } from "./mejorar.js";
+import { hydrateFieldWorkshopStpLexicon } from "./mejorar_locks_pda.js";
 import { resolveActiveWorkDrawerContext } from "./projection_contract.js";
 import { extractVerseKeyWords, resolveDefaultStrongForPassage } from "./study_verse_viewmodel.js";
 import { projectSurfaceLayoutFromState } from "./surface_compositor.js";
@@ -72,26 +73,17 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
     const isTier2WorkshopLang = activeLang === "stp" || knownTier2List.includes(activeLang);
     const hasTallerPack = isTier2WorkshopLang || TALLER_32_ZST_LANGS.has(activeLang);
 
-    const [matSettled, primaryStrongSettled, ladderSettled, fwSettled] = await Promise.allSettled([
-      !state.lastNavResult?.matrix?.rows && loadMatFn
-        ? loadMatFn(state.book || "GEN", state.chapter || 1)
-        : Promise.resolve(null),
+    const [matSettled, primaryStrongSettled, ladderSettled, fwSettled, stpLexSettled] = await Promise.allSettled([
+      !state.lastNavResult?.matrix?.rows && loadMatFn ? loadMatFn(state.book || "GEN", state.chapter || 1) : Promise.resolve(null),
       resolvePrimaryStrongForVerse(state, dataLayer),
-      isTier2WorkshopLang && typeof dataLayer?.loadElicitationLadder250 === "function"
-        ? dataLayer.loadElicitationLadder250()
-        : Promise.resolve([]),
-      hasTallerPack && typeof dataLayer?.loadFieldWorkshopData === "function"
-        ? dataLayer.loadFieldWorkshopData(activeLang)
-        : Promise.resolve(null),
+      isTier2WorkshopLang && typeof dataLayer?.loadElicitationLadder250 === "function" ? dataLayer.loadElicitationLadder250() : Promise.resolve([]),
+      hasTallerPack && typeof dataLayer?.loadFieldWorkshopData === "function" ? dataLayer.loadFieldWorkshopData(activeLang) : Promise.resolve(null),
+      activeLang === "stp" && typeof dataLayer?.loadFieldWorkshopStpLexicon === "function" ? dataLayer.loadFieldWorkshopStpLexicon() : Promise.resolve(null),
     ]);
 
     if (matSettled.status === "fulfilled" && matSettled.value) {
       const matRes = matSettled.value;
-      const rows = Array.isArray(matRes?.rows)
-        ? matRes.rows
-        : Array.isArray(matRes?.data?.rows)
-          ? matRes.data.rows
-          : null;
+      const rows = Array.isArray(matRes?.rows) ? matRes.rows : Array.isArray(matRes?.data?.rows) ? matRes.data.rows : null;
       if (rows && rows.length > 0) {
         if (!state.lastNavResult) state.lastNavResult = {};
         state.lastNavResult.matrix = { rows };
@@ -127,11 +119,12 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
     const fwData = fwSettled.status === "fulfilled" ? fwSettled.value : null;
     if (fwData) {
       hydrateFieldWorkshopData(fwData, ladder250);
-      state.topUncertaintyQueue = Array.isArray(fwData.top_uncertainty_queue)
-        ? fwData.top_uncertainty_queue
-        : [];
+      state.topUncertaintyQueue = Array.isArray(fwData.top_uncertainty_queue) ? fwData.top_uncertainty_queue : [];
     } else {
       state.topUncertaintyQueue = [];
+    }
+    if (stpLexSettled.status === "fulfilled" && Array.isArray(stpLexSettled.value) && stpLexSettled.value.length > 0) {
+      hydrateFieldWorkshopStpLexicon(stpLexSettled.value);
     }
     if (!isCurrent()) return "";
 
@@ -232,48 +225,49 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
     else noticeEl.setAttribute?.("hidden", "");
   };
 
+  const draftKey = `${activeLang}:${osis}`;
+  if (!state.workshopDraftByKey || typeof state.workshopDraftByKey !== "object") {
+    state.workshopDraftByKey = {};
+  }
+  const savedDraft = state.workshopDraftByKey[draftKey] || null;
+  if (savedDraft) {
+    if (newInput && !newInput.value && typeof savedDraft.newText === "string") newInput.value = savedDraft.newText;
+    if (reasonSel && typeof savedDraft.reasonTag === "string" && savedDraft.reasonTag) reasonSel.value = savedDraft.reasonTag;
+    if (noteInput && !noteInput.value && typeof savedDraft.note === "string") noteInput.value = savedDraft.note;
+  }
+  const saveDraftState = () => {
+    const nextDraft = { newText: String(newInput?.value || ""), reasonTag: String(reasonSel?.value || "naturalness"), note: String(noteInput?.value || "") };
+    const nextMap = { ...(state.workshopDraftByKey || {}), [draftKey]: nextDraft };
+    if (typeof state.store?.setState === "function") state.store.setState({ workshopDraftByKey: nextMap }, "workshop");
+    else state.workshopDraftByKey = nextMap;
+    try { globalThis.sessionStorage?.setItem("ekovoz_workshop_draft_v1", JSON.stringify(nextMap)); } catch { }
+  };
+
   const syncPreview = () => syncWorkshopBeforeAfterPreview(targetDoc, getEl, oldInput?.value || "", newInput?.value || "", state?.uiLocale || "es");
   if (newInput) {
     if (String(newInput.value || "").trim() && String(newInput.value || "").trim() !== String(oldInput?.value || "").trim()) syncPreview();
     if (typeof newInput.addEventListener === "function" && !newInput._wshInputBound) {
       newInput._wshInputBound = true;
-      newInput.addEventListener("input", () => { syncPreview(); showNotice(""); });
+      newInput.addEventListener("input", () => { saveDraftState(); syncPreview(); showNotice(""); });
     }
   }
-  if (prefillBtn && typeof prefillBtn.addEventListener === "function" && !prefillBtn._wshPrefillBound) {
+  if (reasonSel && !reasonSel._wshReasonBound && typeof reasonSel.addEventListener === "function") { reasonSel._wshReasonBound = true; reasonSel.addEventListener("change", saveDraftState); }
+  if (noteInput && !noteInput._wshNoteBound && typeof noteInput.addEventListener === "function") { noteInput._wshNoteBound = true; noteInput.addEventListener("input", saveDraftState); }
+  if (prefillBtn && !prefillBtn._wshPrefillBound && typeof prefillBtn.addEventListener === "function") {
     prefillBtn._wshPrefillBound = true;
-    prefillBtn.addEventListener("click", () => {
-      if (newInput && oldInput && !String(newInput.value || "").trim()) newInput.value = oldInput.value || "";
-      if (newInput) syncPreview();
-      newInput?.focus?.();
-    });
+    prefillBtn.addEventListener("click", () => { if (newInput && oldInput && !String(newInput.value || "").trim()) newInput.value = oldInput.value || ""; saveDraftState(); if (newInput) syncPreview(); newInput?.focus?.(); });
   }
-
-  if (contextCard && typeof contextCard.addEventListener === "function" && !contextCard._wshCtxBound) {
+  if (contextCard && !contextCard._wshCtxBound && typeof contextCard.addEventListener === "function") {
     contextCard._wshCtxBound = true;
-    contextCard.addEventListener("click", (ev) => {
-      const chip = ev?.target?.closest?.("[data-review-keyword-strong]");
-      if (chip) {
-        const sId = chip.getAttribute?.("data-review-keyword-strong");
-        if (sId) state.activeStrongId = String(sId).toUpperCase();
-      }
-    });
+    contextCard.addEventListener("click", (ev) => { const sId = ev?.target?.closest?.("[data-review-keyword-strong]")?.getAttribute?.("data-review-keyword-strong"); if (sId) state.activeStrongId = String(sId).toUpperCase(); });
   }
-
-  if (approveBtn && typeof approveBtn.addEventListener === "function" && !approveBtn._wshApproveBound) {
+  if (approveBtn && !approveBtn._wshApproveBound && typeof approveBtn.addEventListener === "function") {
     approveBtn._wshApproveBound = true;
     approveBtn.addEventListener("click", () => {
-      const nextItems = enqueueWorkshopApproval({
-        lang: activeLang,
-        ref: osis,
-        strongId: state.activeStrongId || "",
-        oldText: oldInput?.value || "",
-      });
+      const nextItems = enqueueWorkshopApproval({ lang: activeLang, ref: osis, strongId: state.activeStrongId || "", oldText: oldInput?.value || "" });
       approveBtn.setAttribute?.("aria-pressed", "true");
       approveBtn.textContent = isEn ? "✅ Added: Sounds clear" : "✅ Agregado: Se entiende claro";
-      state.refreshWorkshopSubmitTray?.(
-        isEn ? `Added confirmation for ${osis}. Open «3. Send» when finished.` : `Confirmación de ${osis} agregada. Abre «3. Enviar» cuando termines.`,
-      );
+      state.refreshWorkshopSubmitTray?.(isEn ? `Added confirmation for ${osis}. Open «3. Send» when finished.` : `Confirmación de ${osis} agregada. Abre «3. Enviar» cuando termines.`);
       syncWorkshopTabBadgeCounts(state, targetDoc, getEl, nextItems);
     });
   }

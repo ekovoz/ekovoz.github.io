@@ -77,7 +77,7 @@ export function createMostradorController(options = {}) {
         mobileSheetOpen: false,
         userTouchedSheet: false,
         intentSeq: 0,
-        activeIntent: options.activeIntent || (options.surfaceMode === "studio" ? "study" : "read"),
+        activeIntent: options.activeIntent || (options.surfaceMode === "studio" || options.activeLayer === "study" ? "study" : options.activeLayer === "workshop" ? "workshop" : "read"),
         surfaceMode: options.surfaceMode || "reader",
         appearanceTheme: options.appearanceTheme || "light",
         fontFamily: options.fontFamily || "serif",
@@ -991,8 +991,14 @@ export async function bootBrowserMostrador(
         edition: route.profile || "02_2col_pastoral",
         paperFormat: route.format || "a4",
         activeIntent: route.intent || options.activeIntent || "read",
-        surfaceMode: new URLSearchParams(String(win.location?.search || "").replace(/^\?/, "")).get("mode") === "studio" ? "studio" : (options.surfaceMode || "reader"),
+        surfaceMode: (
+            route.layer === "study" ||
+            new URLSearchParams(String(win.location?.search || "").replace(/^\?/, "")).get("mode") === "studio"
+        )
+            ? "studio"
+            : (options.surfaceMode || "reader"),
     });
+    if (route.layer) controller.state.activeLayer = route.layer;
 
     controller.state.previewWorks = Array.isArray(route.previewWorks) ? route.previewWorks : [];
     controller.state.previewParam = String(route.previewParam || "");
@@ -1101,7 +1107,7 @@ export async function bootBrowserMostrador(
         controller.state._capabilityOwners = SINGLE_OWNER_CAPABILITY_MAP;
         const intentLayer = resolveCapabilityIntentLayer(controller.state.activeIntent || "read");
         doc?.body?.setAttribute?.("data-capability-intent-hops", String(intentLayer.maxHops));
-        if (bootTargetSheet && controller.state.activeWork === "biblia") {
+        if (bootTargetSheet) {
             await controller.transitionSheet(bootTargetSheet, doc, {
                 mode: "open",
                 source: "boot",

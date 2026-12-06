@@ -120,7 +120,7 @@ export function renderEvangeliosReaderHtml(st) {
   vv = `<p class="e2t" data-eva-notice="diglossic-fallback">${t("diglossicFallbackNotice", "—")}`
    + `</p>${pb(st.verses, st.lang, sc)}`;
  } else if (dG) {
-  const ms = st.verses || [], vs = st.vehVerses || [], sz = ms.length <= 6 ? ms.length : 5, blks = [];
+  const ms = st.verses, vs = st.vehVerses || [], sz = ms.length <= 6 ? ms.length : 5, blks = [];
   const cv = (x) => (x ? x.chapter * 1e3 + x.verse : 0), lb = (l) => `<b class="e2t">${H(lNm(st, l))}</b>`;
   for (let i = 0, pMax = -1; i < ms.length; i += sz) {
    const mS = ms.slice(i, i + sz), min = i === 0 ? 0 : pMax + 1, max = i + sz >= ms.length ? Infinity : (cv(mS.at(-1)) || Infinity);
@@ -149,7 +149,7 @@ export function renderEvangeliosReaderHtml(st) {
  const hdr = `<header class="e2h e2rh">${btn("", 'data-eva-action="back-shelf"',
   `${arw[2]} ${t("booksBack", "‹")}`)}${selHtml("encounter", encList, e.id, r("bookLabel", "Evangelio"))}`
   + `${btn("", `data-eva-action="toggle-opts" aria-expanded="${!!st.optsOpen}" `
-   + `aria-label="${t("optsAria", "Opciones de lectura")}"`, "Aa")}</header>`;
+   + `aria-label="${t("optsAria", "Opciones de lectura")}"`, "...")}</header>`;
  const eL3 = st.echo?.level === 3, eL = eL3 ? vL : st.lang, eSc = eL3 ? (g.vehSc || "Latn") : sc;
  const eBody = st.echo?.verses?.length
   ? st.echo.verses.map((v) => `${vn(F(v.verse, eL))}${myWbr(eSc, H(v.text))}`).join(" ")

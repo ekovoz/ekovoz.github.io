@@ -43,6 +43,16 @@ function detectDatosUiLocale() {
   }
 }
 
+export function resolveDatosContextFromSearch(search = "", uiLocale = "es") {
+  const q = new URLSearchParams(String(search || "").replace(/^\?/, ""));
+  const lang = String(q.get("lang") || "").trim().toLowerCase();
+  const territory = String(q.get("territory") || q.get("country") || "").trim().toUpperCase();
+  const cleanUi = String(uiLocale || "es").toLowerCase().startsWith("en") ? "en" : "es";
+  const backParams = new URLSearchParams({ ui: cleanUi });
+  if (lang) backParams.set("lang", lang);
+  return { lang, territory, backHref: `../?${backParams}` };
+}
+
 let activeDatosUiLocale = detectDatosUiLocale();
 
 function buildArtifactDownloadSpec(langCode, art) {
@@ -214,14 +224,30 @@ async function bootDatosPortal() {
 
   const langInput = document.getElementById("datosLangInput");
   const tallerSel = document.getElementById("datosTallerLangSelect");
+  const backLink = document.getElementById("datosBackLink");
+  const initialCtx = resolveDatosContextFromSearch(globalThis.location?.search || "", activeDatosUiLocale);
+  if (langInput && initialCtx.lang) {
+    langInput.value = initialCtx.lang;
+  }
+  const syncBackLinkHref = () => {
+    if (!backLink) return;
+    const activeLang = String(langInput?.value || initialCtx.lang || "").trim().toLowerCase();
+    const q = new URLSearchParams({ ui: activeDatosUiLocale });
+    if (activeLang) q.set("lang", activeLang);
+    backLink.href = `../?${q}`;
+  };
   if (tallerSel && tallerSel.options.length === 0) {
     tallerSel.innerHTML =
       `<option value="">— ${activeDatosUiLocale === "en" ? "Select workshop pack (32)" : "Elegir paquete de taller (32)"} —</option>` +
-      TALLER_PACK_ZST_32_LANGS.map((lc) => `<option value="${lc}">${lc.toUpperCase()} · ${isEn ? "Workshop pack" : "Paquete de taller"}</option>`).join("");
+      TALLER_PACK_ZST_32_LANGS.map((lc) => `<option value="${lc}">${lc.toUpperCase()} · ${activeDatosUiLocale === "en" ? "Workshop pack" : "Paquete de taller"}</option>`).join("");
+    if (initialCtx.lang && TALLER_PACK_ZST_32_LANGS.includes(initialCtx.lang)) {
+      tallerSel.value = initialCtx.lang;
+    }
   }
 
   const renderAllLocalizedSections = () => {
     applyDatosPortalLocaleChrome(activeDatosUiLocale);
+    syncBackLinkHref();
     if (censusHost) censusHost.innerHTML = renderCensusCard(censusJson, activeDatosUiLocale);
     renderCc0Links(langInput?.value || "es", activeDatosUiLocale);
     renderRelatedLanguages(activeDatosUiLocale);
@@ -249,9 +275,13 @@ async function bootDatosPortal() {
     if (tallerSel.value && langInput) {
       langInput.value = tallerSel.value;
       renderCc0Links(langInput.value, activeDatosUiLocale);
+      syncBackLinkHref();
     }
   });
-  langInput?.addEventListener("input", () => renderCc0Links(langInput.value, activeDatosUiLocale));
+  langInput?.addEventListener("input", () => {
+    renderCc0Links(langInput.value, activeDatosUiLocale);
+    syncBackLinkHref();
+  });
 
   const fileInput = document.getElementById("datosDraftFileInput");
   const draftInput = document.getElementById("datosDraftInput");
@@ -346,6 +376,20 @@ async function bootDatosPortal() {
       const headLabel = activeDatosUiLocale === "en"
         ? `Total legal -ND / no open supply: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`
         : `Barrera -ND / sin oferta abierta: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`;
+      const ctxFilterBanner = initialCtx.lang || initialCtx.territory
+        ? `<p class="ek-meta ek-m-0" data-datos-context-filter="true">${activeDatosUiLocale === "en" ? "Filtered context" : "Contexto activo"}: <code>${esc([initialCtx.lang && `lang=${initialCtx.lang}`, initialCtx.territory && `territory=${initialCtx.territory}`].filter(Boolean).join(" · "))}</code> · <a href="${esc(initialCtx.backHref)}">← ${activeDatosUiLocale === "en" ? "Open in reader" : "Abrir en lector"}</a></p>`
+        : "";
+      const allGapCandidates = Array.isArray(countriesDoc?.top_priority_gaps) ? countriesDoc.top_priority_gaps : [];
+      const territoryFilteredGaps = initialCtx.territory
+        ? allGapCandidates.filter((c) => String(c.iso2 || "").toUpperCase() === initialCtx.territory)
+        : initialCtx.lang
+          ? allGapCandidates.filter(
+            (c) =>
+              String(c.matched_bridge_iso3 || "").toLowerCase() === initialCtx.lang ||
+              (c.primary_l1_iso3 || []).some((x) => String(x).toLowerCase() === initialCtx.lang),
+          )
+          : [];
+      const shownGapRows = territoryFilteredGaps.length > 0 ? territoryFilteredGaps : allGapCandidates;
       let countryBlockHtml = "";
       if (countriesDoc && Number(countriesDoc.total_countries) > 0) {
         const isEn = activeDatosUiLocale === "en";
@@ -386,7 +430,7 @@ async function bootDatosPortal() {
         const gcBar = (Array.isArray(countriesDoc.gap_cause_buckets) ? countriesDoc.gap_cause_buckets : [])
           .map((gb) => `<span class="workshop-info-badge"><strong>${esc(causeLabel(gb.gap_cause))}:</strong> ${Number(gb.country_count)} (${Number(gb.pct_population || 0).toFixed(1)}%)</span>`)
           .join(" ");
-        const gapRows = (Array.isArray(countriesDoc.top_priority_gaps) ? countriesDoc.top_priority_gaps : [])
+        const gapRows = shownGapRows
           .slice(0, 15)
           .map((c) => {
             const cName = isEn ? c.name_en : c.name_es;
@@ -406,7 +450,7 @@ async function bootDatosPortal() {
             return `<tr><td><code>${esc(c.iso2)}</code></td><td>${esc(cName)}</td><td>${popM}M</td><td>${esc(stLabel + bridgeNote)}</td><td>${causeCell}</td><td><code>${esc((c.primary_l1_iso3 || []).join(", "))}</code></td></tr>`;
           })
           .join("");
-        countryBlockHtml = `<section class="ek-mt-md"><h3 class="ek-h3">${esc(cTitle)}</h3><p class="ek-meta ek-m-0">${esc(cSummary)} · <a href="../data/country_noahs_ark.json" download>${isEn ? "Country coverage data (JSON)" : "Datos de cobertura por país (JSON)"}</a></p>${bridgeBadgeHtml}${gcBar ? `<div class="ek-row-wrap ek-mt-xs">${gcBar}</div>` : ""}${regTableHtml}<table class="ek-table"><thead><tr><th>ISO2</th><th>${isEn ? "Country" : "País"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Status" : "Estado"}</th><th>${isEn ? "HRV Root Cause" : "Causa Raíz (HRV)"}</th><th>L1</th></tr></thead><tbody>${gapRows}</tbody></table></section>`;
+        countryBlockHtml = `<section class="ek-mt-md"><h3 class="ek-h3">${esc(cTitle)}</h3><p class="ek-meta ek-m-0">${esc(cSummary)} · <a href="../data/country_noahs_ark.json" download>${isEn ? "Country coverage data (JSON)" : "Datos de cobertura por país (JSON)"}</a></p>${ctxFilterBanner}${bridgeBadgeHtml}${gcBar ? `<div class="ek-row-wrap ek-mt-xs">${gcBar}</div>` : ""}${regTableHtml}<table class="ek-table"><thead><tr><th>ISO2</th><th>${isEn ? "Country" : "País"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Status" : "Estado"}</th><th>${isEn ? "HRV Root Cause" : "Causa Raíz (HRV)"}</th><th>L1</th></tr></thead><tbody>${gapRows}</tbody></table></section>`;
       }
       ndRadarSlot.innerHTML = `<p class="ek-meta ek-m-0">${esc(headLabel)}</p><table class="ek-table"><thead><tr><th>#</th><th>ISO</th><th>L1</th><th>Puente T1</th></tr></thead><tbody>${rows}</tbody></table>${countryBlockHtml}`;
     } catch {

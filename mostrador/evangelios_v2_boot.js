@@ -57,7 +57,7 @@ function renderEvangeliosReaderHtml(st){const e=st.activeEncounter,g=st.guarda||
 + `${tag}${renderProseBlocks(v, l, s)}</div>`;let vv;if(st.offlineMissing||!st.verses?.length){vv= `<aside class="e2bx" data-eva-empty="offline"><p>${t("offlineNotice", "—")}</p>`
 + `<div class="e2h">${btn("e2p", 'data-eva-action="retry-load"', t("retryBtn", "↻"))}`
 + `${btn("", 'data-eva-action="back-shelf"', t("booksBack", "‹"))}</div></aside>`;} else if(dG&&st.diglossicFallback){vv= `<p class="e2t" data-eva-notice="diglossic-fallback">${t("diglossicFallbackNotice", "—")}`
-+ `</p>${pb(st.verses, st.lang, sc)}`;} else if(dG){const ms=st.verses||[],vs=st.vehVerses||[],sz=ms.length<=6?ms.length:5,blks=[];const cv=(x)=>(x?x.chapter*1e3+x.verse:0),lb=(l)=> `<b class="e2t">${H(lNm(st, l))}</b>`;for(let i=0,pMax=-1;i<ms.length;i+=sz){const mS=ms.slice(i,i+sz),min=i===0?0:pMax+1,max=i+sz>=ms.length?Infinity:(cv(mS.at(-1))||Infinity);pMax=max;const vS=ms.length<=6?vs:vs.filter((x)=>cv(x)>=min&&cv(x)<=max);blks.push(`<div class="e2dgb">${pb(mS, st.lang, sc, lb(st.lang))}${pb(vS, vL, g.vehSc || "Latn", lb(vL))}</div>`);}
++ `</p>${pb(st.verses, st.lang, sc)}`;} else if(dG){const ms=st.verses,vs=st.vehVerses||[],sz=ms.length<=6?ms.length:5,blks=[];const cv=(x)=>(x?x.chapter*1e3+x.verse:0),lb=(l)=> `<b class="e2t">${H(lNm(st, l))}</b>`;for(let i=0,pMax=-1;i<ms.length;i+=sz){const mS=ms.slice(i,i+sz),min=i===0?0:pMax+1,max=i+sz>=ms.length?Infinity:(cv(mS.at(-1))||Infinity);pMax=max;const vS=ms.length<=6?vs:vs.filter((x)=>cv(x)>=min&&cv(x)<=max);blks.push(`<div class="e2dgb">${pb(mS, st.lang, sc, lb(st.lang))}${pb(vS, vL, g.vehSc || "Latn", lb(vL))}</div>`);}
 vv= `<div class="e2dg">${blks.join("")}</div>`;} else vv=pb(st.verses,st.lang,sc);const tipI=st.activeTip??0,done=isD(e),ret=g.r||r("retellFallback", "Recontar");const chips= `<span role="radiogroup" aria-label="${H(ret)}" class="e2h">${ic.map((m, i) => btn("e2k",
   `role="radio" aria-checked="${i === tipI}" tabindex="${i === tipI ? 0 : -1}" data-eva-chip="${i}"`,
   `${m} ${H(msgs[i] || "")}`)).join("")}</span>`;const gd=dirA(g.textRtl),arw=uiR(st)?["›", "‹", "→"]:["‹", "›", "←"];const nav=(id,ch,lb,dir)=>(id?btn("", `data-eva-nav="${dir}" data-eva-open-enc="${H(id)}" aria-label="${lb}"`,ch): "");const tip= `<aside class="e2bx ph-mark-tip" data-eva-mark-tip="1" dir="${gd}"><div class="e2h"><span class="e2t">`
@@ -66,7 +66,7 @@ vv= `<div class="e2dg">${blks.join("")}</div>`;} else vv=pb(st.verses,st.lang,sc
 + `<div class="e2h e2f2">${printBtn(st)}${shrB}${bib}${note}</div>`;const hdr= `<header class="e2h e2rh">${btn("", 'data-eva-action="back-shelf"',
   `${arw[2]} ${t("booksBack", "‹")}`)}${selHtml("encounter", encList, e.id, r("bookLabel", "Evangelio"))}`
 + `${btn("", `data-eva-action="toggle-opts" aria-expanded="${!!st.optsOpen}" `
-   + `aria-label="${t("optsAria", "Opciones de lectura")}"`, "Aa")}</header>`;const eL3=st.echo?.level===3,eL=eL3?vL:st.lang,eSc=eL3?(g.vehSc|| "Latn"):sc;const eBody=st.echo?.verses?.length
+   + `aria-label="${t("optsAria", "Opciones de lectura")}"`, "...")}</header>`;const eL3=st.echo?.level===3,eL=eL3?vL:st.lang,eSc=eL3?(g.vehSc|| "Latn"):sc;const eBody=st.echo?.verses?.length
 ?st.echo.verses.map((v)=> `${vn(F(v.verse, eL))}${myWbr(eSc, H(v.text))}`).join(" ")
 :myWbr(eSc,H(st.echo?.text|| "")); return wrap(st, "reader", `${hdr}<div class="e2h e2aa"${st.optsOpen ? "" : " hidden"}>${paceBar}${ptBar}${digBar}${vehSel}</div>`
 + `<div class="e2h">${ico(e.symbolId, 22)}<strong>${H(rngL(st, e, bkT(st, e.book)))}</strong>${cmp}</div>`

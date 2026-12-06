@@ -346,3 +346,80 @@ function mountMasterDetailController(hostEl, words = [], initialIndex = 0, optio
     destroy: () => hostEl.removeEventListener?.("click", onClick),
   };
 }
+
+/**
+ * Limita el número de `<details open>` simultáneos dentro de una vista inspectora (`<= 8` por defecto).
+ */
+export function enforceAccordionDisclosureBudget(containerEl, maxOpen = 8) {
+  if (!containerEl || typeof containerEl.querySelectorAll !== "function") return 0;
+  const budget = Math.max(1, Number(maxOpen) || 8);
+  const details = Array.from(containerEl.querySelectorAll("details") || []).filter(
+    (el) => el && el.tagName === "DETAILS" && !el.hidden,
+  );
+  let openCount = 0;
+  for (const det of details) {
+    if (det.open) {
+      openCount += 1;
+      if (openCount > budget) det.open = false;
+    }
+  }
+  return Math.min(openCount, budget);
+}
+
+/**
+ * Enlaza un inspector modal unificado sobre `<dialog>` nativo con cierre Escape/backdrop y tope de `<details>`.
+ */
+export function bindTopLayerDialogInspector(
+  dialogEl,
+  { triggerEl = null, maxOpenDetails = 8, onToggle = null, controller = null } = {},
+) {
+  if (!dialogEl) return null;
+  let lastFocused = triggerEl || null;
+  const open = (opener = triggerEl) => {
+    lastFocused = opener || lastFocused;
+    enforceAccordionDisclosureBudget(dialogEl, maxOpenDetails);
+    if (controller && typeof controller.open === "function") {
+      controller.open(lastFocused);
+    } else if (typeof dialogEl.showModal === "function" && !dialogEl.open) {
+      dialogEl.showModal();
+    } else {
+      dialogEl.open = true;
+    }
+    dialogEl.setAttribute?.("data-top-layer-inspector", "open");
+    onToggle?.(true);
+  };
+  const close = () => {
+    if (controller && typeof controller.close === "function") {
+      controller.close();
+    } else if (typeof dialogEl.close === "function" && dialogEl.open) {
+      dialogEl.close();
+    } else {
+      dialogEl.open = false;
+    }
+    dialogEl.removeAttribute?.("data-top-layer-inspector");
+    onToggle?.(false);
+    if (!controller) lastFocused?.focus?.();
+  };
+  const onCancel = (ev) => {
+    ev?.preventDefault?.();
+    close();
+  };
+  const onBackdropClick = (ev) => {
+    if (ev?.target === dialogEl) close();
+  };
+  if (!controller) {
+    dialogEl.addEventListener?.("cancel", onCancel);
+    dialogEl.addEventListener?.("click", onBackdropClick);
+  }
+  return {
+    isOpen: () => Boolean(dialogEl.open),
+    open,
+    close,
+    destroy: () => {
+      if (!controller) {
+        dialogEl.removeEventListener?.("cancel", onCancel);
+        dialogEl.removeEventListener?.("click", onBackdropClick);
+      }
+    },
+  };
+}

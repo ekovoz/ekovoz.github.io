@@ -178,7 +178,7 @@ export function hydrateEditorialProfiles(artifact) {
       CANONICAL_12_BRANCH_PROFILES.push({
         ...prev,
         ...bp,
-        tomlPath: bp.tomlPath || bp.toml_path || prev.tomlPath || `obras/biblia/perfiles_ramas/${bp.id}.toml`,
+        tomlPath: (bp.tomlPath || bp.toml_path || "").replace("obras/biblia/profiles/G_", "obras/biblia/perfiles_ramas/G_") || prev.tomlPath || `obras/biblia/perfiles_ramas/${bp.id}.toml`,
       });
     }
   }
@@ -243,7 +243,7 @@ export function renderBranchAndTypologyInspectorHtml({
     branches.find((b) => b.id === activeBranchId) ||
     branches.find((b) => Array.isArray(b.parsed?.anchor_languages) && b.parsed.anchor_languages.includes(cleanLang)) ||
     branches[0] ||
-    { id: "G_01_latin_extended", tomlPath: "obras/biblia/profiles/G_01_latin_extended.toml" };
+    { id: "G_01_latin_extended", tomlPath: "obras/biblia/perfiles_ramas/G_01_latin_extended.toml" };
 
   const matchedTypology =
     typologies.find((t) => t.id === activeTypologyId) ||

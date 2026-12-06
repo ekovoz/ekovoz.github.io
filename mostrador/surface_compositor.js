@@ -190,7 +190,9 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
     }
   }
   const rawSearch = String(rootDoc?.location?.search || "");
-  const autoOpenDetails = Boolean(state?.autoOpenDetailsFromUrl) || /[?&](?:mode=studio|plane=technical|debug=1|mode=lab)\b/i.test(rawSearch);
+  const autoOpenDetails =
+    Boolean(state?.autoOpenDetailsFromUrl) ||
+    /[?&](?:layer=(?:study|workshop)|mode=studio|plane=technical|debug=1|mode=lab)\b/i.test(rawSearch);
   const syncDetailsPlane = (selector) => {
     for (const det of Array.from(rootDoc.querySelectorAll(selector))) {
       if (det.tagName !== "DETAILS") continue;
@@ -242,7 +244,7 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
   const surfaceContract = resolveWorkSurfaceContract(activeWork);
   const allowedDoors = new Set(surfaceContract.availableDoors || []);
   const allowAnySheet = allowedDoors.size > 0;
-  const effectiveOpenSheet = hasOpenSheet && (allowAnySheet || activeWork !== "evangelios");
+  const effectiveOpenSheet = hasOpenSheet;
 
   const drawersHost = resolveEl("sovereignGlobalDrawersHost");
   if (drawersHost) {
@@ -457,28 +459,30 @@ function bindEarlySubtabDelegation({ store, state, doc, onSubtabChange } = {}) {
 }
 
 /**
- * Handles `?intent=` and `?mode=studio` alias startup synchronously above the fold (`D4-R6A`).
+ * Handles `?layer=` / `?intent=` and legacy `?mode=studio` alias startup synchronously (`L1+L2`).
  */
 export function applyInitialSurfaceModeFromUrl({ store, state, search = "", doc, getEl } = {}) {
   const params = new URLSearchParams(String(search || "").replace(/^\?/, ""));
   const intentParam = params.get("intent");
   const modeParam = params.get("mode");
+  const layerParam = String(params.get("layer") || "").trim().toLowerCase();
   const sheetParam = params.get("sheet");
-  const isStudio = modeParam === "studio";
-  if (!intentParam && !isStudio && !sheetParam) return null;
+  const isStudio = modeParam === "studio" || modeParam === "lab";
+  const isAdditiveLayer = layerParam === "study" || layerParam === "workshop";
+  if (!intentParam && !isStudio && !isAdditiveLayer && !sheetParam) return null;
 
   const targetSheet =
     sheetParam && HAREL_SHEET_MAP[sheetParam === "improve" || sheetParam === "workshop" ? "field" : sheetParam]
       ? sheetParam === "improve" || sheetParam === "workshop"
         ? "field"
         : sheetParam
-      : intentParam === "workshop" || intentParam === "field" || intentParam === "improve"
+      : intentParam === "workshop" || intentParam === "field" || intentParam === "improve" || layerParam === "workshop"
         ? "field"
         : intentParam === "vault"
           ? "share"
           : ["study", "print", "share"].includes(intentParam)
             ? intentParam
-            : isStudio
+            : isStudio || layerParam === "study"
               ? "study"
               : null;
   const resolvedIntent =
@@ -488,23 +492,30 @@ export function applyInitialSurfaceModeFromUrl({ store, state, search = "", doc,
         ? targetSheet
         : intentParam === "read"
           ? "read"
-          : isStudio
+          : isStudio || layerParam === "study"
             ? "study"
             : "read";
+  const resolvedLayer = isAdditiveLayer ? layerParam : isStudio ? "study" : null;
 
   const mobileOpen = isMobileSheetViewport(doc?.defaultView);
   const vaultRequested = intentParam === "vault";
   if (store && typeof store.setState === "function") {
-    if (isStudio) {
+    if (resolvedLayer) {
+      store.setState({ activeLayer: resolvedLayer }, "surface");
+    }
+    if (isStudio || isAdditiveLayer) {
       store.setState({ autoOpenDetailsFromUrl: true }, "url-studio");
       setSurfacePlane(store, "technical");
     }
     if (vaultRequested) setSheetSubtab(store, "share", "mesh");
     setActiveIntent(store, resolvedIntent, { mobileSheetOpen: mobileOpen });
   } else if (state && typeof state === "object") {
-    if (isStudio) {
+    if (resolvedLayer) {
+      state.activeLayer = resolvedLayer;
+    }
+    if (isStudio || isAdditiveLayer) {
       state.surfacePlane = "technical";
-      state.workspaceMode = "studio";
+      if (isStudio) state.workspaceMode = "studio";
       state.autoOpenDetailsFromUrl = true;
     }
     if (vaultRequested) {
@@ -517,7 +528,12 @@ export function applyInitialSurfaceModeFromUrl({ store, state, search = "", doc,
   }
   const snap = store?.getState?.() || state || {};
   projectSurfaceLayoutFromState(snap, doc, getEl);
-  return { activeIntent: snap.activeIntent || resolvedIntent, activeSheet: snap.activeSheet, vaultRequested };
+  return {
+    activeIntent: snap.activeIntent || resolvedIntent,
+    activeSheet: snap.activeSheet,
+    activeLayer: snap.activeLayer || resolvedLayer,
+    vaultRequested,
+  };
 }
 
 /**

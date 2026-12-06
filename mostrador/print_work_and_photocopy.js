@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { escapeHtml } from "./bridge_and_chapter.js";
+import { SEED_PACKS_FALLBACK_COUNT } from "./catalog_counts_ssot.js";
 import { isRtlLocale } from "./i18n.js";
 import {
   auditFoldedPageOrder,
@@ -368,8 +369,8 @@ const simplexBtnHtml = directSimplex?.release_url
 const archiveBtnHtml = directSimplex?.archive_url
   ? `<a class="uls-chip ek-btn-link" href="${escapeHtml(directSimplex.archive_url)}" target="_blank" rel="noopener">🏛️ Archive.org</a>`
   : "";
-return `<div class="ek-subcard ek-row-wrap"><strong class="ek-title-sm">🌐 ${isEn ? "Direct PDFs & 263-Language Library" : "PDFs Directos y Biblioteca (263 idiomas)"}</strong><a class="btn-modal-secondary" href="${primaryLinkMatch[1]}">${primaryLinkMatch[2]}</a>${simplexBtnHtml}${archiveBtnHtml}` +
-`<a class="uls-chip ek-btn-link" href="pdf/">📚 ${isEn ? "All 263 languages" : "Ver 263 idiomas"}</a>` +
+return `<div class="ek-subcard ek-row-wrap"><strong class="ek-title-sm">🌐 ${isEn ? `Direct PDFs & ${SEED_PACKS_FALLBACK_COUNT}-Language Library` : `PDFs Directos y Biblioteca (${SEED_PACKS_FALLBACK_COUNT} idiomas)`}</strong><a class="btn-modal-secondary" href="${primaryLinkMatch[1]}">${primaryLinkMatch[2]}</a>${simplexBtnHtml}${archiveBtnHtml}` +
+`<a class="uls-chip ek-btn-link" href="pdf/">📚 ${isEn ? `All ${SEED_PACKS_FALLBACK_COUNT} languages` : `Ver ${SEED_PACKS_FALLBACK_COUNT} idiomas`}</a>` +
 `<select id="printPdfPortalSelect" class="ek-select-compact" aria-label="${isEn ? "Open PDF portal in another language" : "Abrir portada PDF en otro idioma"}"><option value="">${isEn ? "Switch quick portal…" : "Cambiar portada rápida…"}</option>${opts}</select></div>`;
 }
 

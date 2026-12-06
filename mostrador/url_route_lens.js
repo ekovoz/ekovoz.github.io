@@ -75,12 +75,15 @@ const DEFAULT_CORPUS_LANG_BY_UI_MAP = Object.freeze({
   ha: "hau",
 });
 
-export function normalizeRouteIntent(rawIntent = "", rawMode = "") {
+export function normalizeRouteIntent(rawIntent = "", rawMode = "", rawLayer = "") {
   const clean = trimStr(rawIntent).toLowerCase();
   if (clean === "improve" || clean === "field" || clean === "workshop") return "workshop";
   if (clean === "vault" || clean === "boveda" || clean === "bóveda" || clean === "dosis" || clean === "share") return "share";
   if (clean === "study" || clean === "print" || clean === "read") return clean;
-  if (trimStr(rawMode).toLowerCase() === "studio") return "study";
+  const layerClean = trimStr(rawLayer).toLowerCase();
+  if (layerClean === "study" || layerClean === "workshop") return layerClean;
+  const modeClean = trimStr(rawMode).toLowerCase();
+  if (modeClean === "studio" || modeClean === "lab") return "study";
   return "";
 }
 
@@ -172,7 +175,9 @@ export function parseInitialRouteAndLocale({
   const ui = g("ui") || defaultUi || "en";
   const lang = g("lang") || defaultLang || resolveDefaultCorpusLangForUi(ui);
   const rawIntentParam = g("intent").toLowerCase();
-  const rawIntent = normalizeRouteIntent(rawIntentParam, g("mode"));
+  const rawLayerParam = g("layer").toLowerCase();
+  const rawModeParam = g("mode").toLowerCase();
+  const rawIntent = normalizeRouteIntent(rawIntentParam, rawModeParam, rawLayerParam);
   const explicitSheet = g("sheet").toLowerCase();
   const sheet = explicitSheet
     ? (explicitSheet === "improve" || explicitSheet === "workshop" ? "field" : explicitSheet === "dosis" ? "share" : explicitSheet)
@@ -180,6 +185,14 @@ export function parseInitialRouteAndLocale({
   const explicitSubtab = g("subtab").toLowerCase();
   const subtab = explicitSubtab || (["vault", "boveda", "bóveda", "dosis"].includes(rawIntentParam) ? "mesh" : null);
   const intent = rawIntent || (sheet === "field" ? "workshop" : sheet || "read");
+  const layer =
+    rawLayerParam === "study" || rawLayerParam === "workshop"
+      ? rawLayerParam
+      : rawModeParam === "studio" || intent === "study"
+        ? "study"
+        : intent === "workshop"
+          ? "workshop"
+          : null;
   const dose = normalizeRouteDose(g("dose"));
   const bridge = g("bridge") || g("bridgeLang") || null;
   const rawEdition = g("edition");
@@ -207,6 +220,7 @@ export function parseInitialRouteAndLocale({
     sheet,
     subtab,
     intent,
+    layer,
     dose,
     bridge,
     edition,
@@ -245,7 +259,9 @@ export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
     if (encSlug) q.set("enc", encSlug);
   }
   const sheetVal = trimStr(st.sheet || st.activeSheet).toLowerCase();
-  const intentVal = normalizeRouteIntent(st.intent || st.activeIntent);
+  const intentVal = normalizeRouteIntent(st.intent || st.activeIntent, "", st.layer || st.activeLayer);
+  const rawLayerVal = trimStr(st.layer || st.activeLayer).toLowerCase();
+  const layerVal = rawLayerVal === "study" || rawLayerVal === "workshop" ? rawLayerVal : "";
   if (st && typeof st === "object" && "primaryIntentGroup" in st) {
     st.primaryIntentGroup = resolvePrimaryUiIntent(intentVal);
   }
@@ -260,6 +276,7 @@ export function serializeMostradorRouteQuery(st = {}, fallbackPlate = 24) {
     ["sheet", sheetVal],
     ["subtab", sheetVal === "share" && subtabVal === "mesh" ? "mesh" : ""],
     ["intent", intentVal && intentVal !== "read" ? intentVal : ""],
+    ["layer", layerVal],
     ["dose", doseVal ? String(doseVal) : ""],
     ["bridge", bridgeVal],
     ["edition", editionVal && editionVal !== "02_2col_pastoral" ? editionVal : ""],

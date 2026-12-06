@@ -231,3 +231,42 @@ export function bindPrintContourPreviewEvents({ state, targetDoc, getEl } = {}) 
     });
   }
 }
+
+export function renderArchiveFullEditionsSummaryHtml(archiveDoc = null, activeLang = "es", uiLocale = "es") {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const cleanLang = String(activeLang || "es").trim().toLowerCase() || "es";
+  const allEditions = Array.isArray(archiveDoc?.editions)
+    ? archiveDoc.editions
+    : Array.isArray(archiveDoc?.full_editions)
+      ? archiveDoc.full_editions
+      : Object.values(archiveDoc?.languages?.[cleanLang]?.editions || archiveDoc?.by_lang?.[cleanLang] || {});
+  const langMatches = allEditions.filter(
+    (e) => !e?.lang || String(e.lang).toLowerCase() === cleanLang,
+  );
+  const shown = (langMatches.length > 0 ? langMatches : allEditions).slice(0, 6);
+  const linksHtml = shown.length > 0
+    ? `<ul class="ek-list ek-mt-xs">${shown
+        .map((ed) => {
+          const title = escapeHtml(ed?.title || ed?.edition_name || ed?.edition || ed?.id || cleanLang.toUpperCase());
+          const url = String(ed?.url || ed?.pdf_url || ed?.href || "").trim();
+          return url && /^https?:|^\/|^pdf\//i.test(url)
+            ? `<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener">${title}</a></li>`
+            : `<li>${title}</li>`;
+        })
+        .join("")}</ul>`
+    : "";
+  const portalUrl = `pdf/${encodeURIComponent(cleanLang)}/`;
+  const summaryTitle = isEn
+    ? "Archive Full Editions & Offline Print Bundle"
+    : "Ediciones Completas en Archivo y Paquetes PDF";
+  const portalLabel = isEn
+    ? `Open ${cleanLang.toUpperCase()} PDF archive (${archiveDoc ? `${allEditions.length || shown.length || 1} catalog entries` : "portal"})`
+    : `Abrir archivo PDF de ${cleanLang.toUpperCase()} (${archiveDoc ? `${allEditions.length || shown.length || 1} entradas` : "portal"})`;
+  return (
+    `<details id="printArchiveFullEditionsDetails" class="r9-stratum-accordion ek-mt-xs">` +
+    `<summary class="ek-title-sm">🗄️ ${summaryTitle}</summary>` +
+    `<div id="printArchiveFullEditionsHost" class="ek-mt-xs">` +
+    `<a class="ek-btn-link" href="${portalUrl}">${escapeHtml(portalLabel)}</a>${linksHtml}` +
+    `</div></details>`
+  );
+}

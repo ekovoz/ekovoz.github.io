@@ -4,7 +4,7 @@
 // Costura pura L0 (`LCOM4 = 1`, `out_deg = 0`) sin dependencias DOM.
 // ============================================================================
 
-export const SEED_PACKS_FALLBACK_COUNT = 263;
+export const SEED_PACKS_FALLBACK_COUNT = 262;
 export const SEED_FONTS_FALLBACK_COUNT = 34;
 export const SEED_FONTS_FALLBACK_BYTES = 5716563;
 export const SEED_TOTAL_ASSETS_FALLBACK_MB = "18.4";

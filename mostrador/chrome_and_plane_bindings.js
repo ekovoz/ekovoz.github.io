@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { resolveWorkSurfaceContract } from "./projection_contract.js";
+import { bindTopLayerDialogInspector } from "./roving_and_master_detail.js";
 import { createNativeDialogController } from "./state_store.js";
 
 /**
@@ -251,11 +252,16 @@ export function bindChromeAndPlaneEvents({
       targetDoc,
       store,
     });
+    const aboutInspector = bindTopLayerDialogInspector(aboutDialog, {
+      triggerEl: aboutBtn,
+      maxOpenDetails: 8,
+      controller: aboutCtrl,
+    });
     aboutBtn?.addEventListener?.("click", () => {
       closeAppearancePopover();
-      aboutCtrl.open(aboutBtn);
+      aboutInspector.open(aboutBtn);
     });
-    aboutCloseBtn?.addEventListener?.("click", () => aboutCtrl.close());
+    aboutCloseBtn?.addEventListener?.("click", () => aboutInspector.close());
   }
 
   const authAuditBtn = getEl("btnOpenAuthenticityAudit", targetDoc);
@@ -269,27 +275,44 @@ export function bindChromeAndPlaneEvents({
       targetDoc,
       store,
     });
+    const authAuditInspector = bindTopLayerDialogInspector(authAuditDialog, {
+      triggerEl: authAuditBtn || statusSealBtn,
+      maxOpenDetails: 8,
+      controller: authAuditCtrl,
+    });
     const openAuditModal = (opener) => {
       closeAppearancePopover();
       const bodyEl = getEl("authenticityAuditDialogBody", targetDoc);
       const srcStatus = getEl("editorialAuditStatusPanel", targetDoc);
       const srcProv = getEl("editorialProvenanceCardHost", targetDoc);
+      const hasMeaningfulHtml = (raw) =>
+        String(raw || "")
+          .replace(/<!--[\s\S]*?-->/g, "")
+          .replace(/<[^>]+>/g, "")
+          .trim().length > 0;
       if (bodyEl) {
-        const chunks = [srcStatus?.innerHTML || "", srcProv?.innerHTML || ""].filter(Boolean);
+        const chunks = [srcStatus?.innerHTML || "", srcProv?.innerHTML || ""].filter(hasMeaningfulHtml);
         if (chunks.length > 0) {
           bodyEl.innerHTML = chunks.join("");
-        } else if (!bodyEl.innerHTML?.trim()) {
+        } else if (!hasMeaningfulHtml(bodyEl.innerHTML)) {
           const isEn = String(state.uiLocale || "es").toLowerCase().startsWith("en");
-          bodyEl.innerHTML = `<p class="ek-meta">${isEn
-            ? "Local Ed25519 + SHA-256 + Merkle verification runs client-side with zero telemetry. Use Share -> Verify to inspect signed pack receipts."
-            : "La verificación local Ed25519 + SHA-256 + Merkle corre 100% en tu dispositivo sin rastreadores. Usa Compartir -> Verificar para inspeccionar el recibo firmado."}</p>`;
+          const packCount = Number(state.offlinePacksCatalog?.total_packs || state.hydratedPacks24?.length || 262);
+          const curLang = String(state.lang || "es").toUpperCase();
+          bodyEl.innerHTML = `<div class="ek-stack-sm">` +
+            `<p class="ek-meta"><strong>${isEn ? "Local Sovereign Verification Active" : "Verificación Soberana Local Activa"}</strong> · ${curLang} (${packCount} ${isEn ? "editions" : "ediciones"})</p>` +
+            `<p class="ek-meta">${isEn
+              ? "Local Ed25519 + SHA-256 + Merkle verification runs 100% client-side with zero telemetry. Open Share -> Verify for interactive cryptographic pack receipts."
+              : "La verificación local Ed25519 + SHA-256 + Merkle corre 100% en tu dispositivo sin rastreadores. Abre Compartir -> Verificar para inspeccionar recibos criptográficos."}</p>` +
+            `</div>`;
         }
+        bodyEl.hidden = false;
+        bodyEl.removeAttribute?.("hidden");
       }
-      authAuditCtrl.open(opener);
+      authAuditInspector.open(opener);
     };
     authAuditBtn?.addEventListener?.("click", () => openAuditModal(authAuditBtn));
     statusSealBtn?.addEventListener?.("click", () => openAuditModal(statusSealBtn));
-    authAuditCloseBtn?.addEventListener?.("click", () => authAuditCtrl.close());
+    authAuditCloseBtn?.addEventListener?.("click", () => authAuditInspector.close());
   }
 
   return closeAppearancePopover;

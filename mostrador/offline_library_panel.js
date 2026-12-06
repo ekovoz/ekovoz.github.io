@@ -1,0 +1,314 @@
+// ============================================================================
+// web/mostrador/offline_library_panel.js — Subpanel de Bóveda Offline,
+// Fuentes Zstd, IndexedDB .ekpack, Opt-In SW y Quine/Sneakernet (`SLICE-H17A-12`).
+// ============================================================================
+
+import { formatFontsSummaryLabel } from "./catalog_counts_ssot.js";
+import { escapeHtml } from "./bridge_and_chapter.js";
+import { mountOfflineFontNoticeWithLocalImporter, summarizeOfflineFontsVaultCatalog } from "./offline_font_bundle.js";
+import {
+  SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
+  commitVerifiedPackToIndexedDb,
+  exportBundleAsFile,
+  importBundleFromFile,
+  listPacksFromIndexedDbAsync,
+  loadPackFromIndexedDb,
+  parseEkpackPreamble32Js,
+  savePackToIndexedDb,
+  triggerOptInOfflinePackDownload,
+} from "./offline_mesh.js";
+
+export function selectBimodalAirgapChannel(payloadByteLength) {
+  const bytes = Math.max(0, Number(payloadByteLength) || 0);
+  return {
+    mode: "file-or-quine-html",
+    opticalProfile: "file-or-quine-html",
+    payloadBytes: bytes,
+    transferSeconds: Number((bytes / 50000).toFixed(2)),
+  };
+}
+
+export function mountOfflineFontVaultSubpanel({
+  ensureShareChildHost,
+  state,
+  dataLayer,
+  packsPanel,
+  targetDoc,
+  getEl,
+  isEn,
+  hydrateShareAndAuditDrawer,
+} = {}) {
+  if (!state._fontsZstManifestRequested && typeof dataLayer?.loadJson === "function") {
+    state._fontsZstManifestRequested = true;
+    Promise.resolve(dataLayer.loadJson("data/fonts_zst_manifest.json"))
+      .then((fontsManifest) => {
+        if (fontsManifest) {
+          state.fontsZstManifest = fontsManifest;
+          if (typeof hydrateShareAndAuditDrawer === "function" && packsPanel.isConnected !== false) {
+            hydrateShareAndAuditDrawer(targetDoc);
+          }
+        }
+      })
+      .catch(() => { });
+  }
+
+  const fontVaultHost = ensureShareChildHost("editorialFontPackVaultPanel");
+  if (!fontVaultHost) return;
+  const fm = state.fontsZstManifest || null;
+  const fontSummary = summarizeOfflineFontsVaultCatalog(fm);
+  const rawFontMb = ((Number(fm?.total_raw_bytes) || 12175164) / (1024 * 1024)).toFixed(2);
+  const zstFontMb = ((Number(fm?.total_zst_bytes) || 5543056) / (1024 * 1024)).toFixed(2);
+  const zstSavedPct = Math.max(
+    1,
+    Math.round((1 - (Number(fm?.total_zst_bytes) || 5543056) / (Number(fm?.total_raw_bytes) || 12175164)) * 100),
+  );
+  const fontsHeadingLabel = formatFontsSummaryLabel(
+    { fontsCount: fontSummary.totalFonts || 34, fontsBytes: Number(fm?.total_zst_bytes) || 5543056 },
+    state.uiLocale || "es",
+  );
+  fontVaultHost.innerHTML =
+    `<div id="ekfontsVaultSummaryCard" class="ekfonts-vault-summary-card" data-ekfonts-bundle="${escapeHtml(fontSummary.bundleFile)}" data-fonts-count="${fontSummary.totalFonts}" data-zst-saved-pct="${zstSavedPct}">` +
+    `<div class="photocopy-header-row">` +
+    `<strong>🔤 ${isEn ? "Offline Typography Pack" : "Paquete tipográfico sin conexión"} (${escapeHtml(fontsHeadingLabel)})</strong>` +
+    `<span class="uls-badge" data-zst-savings-badge="true">Zstd −${zstSavedPct}% (${rawFontMb} → ${zstFontMb} MB)</span>` +
+    `<a class="uls-chip ekfonts-download-chip" href="${escapeHtml(fontSummary.bundleUrl)}" download="${escapeHtml(fontSummary.bundleFile)}" data-tech-key="${escapeHtml(fontSummary.bundleFile)}" data-ekfonts-bundle-url="${escapeHtml(fontSummary.bundleUrl)}">📦 ${isEn ? "Download typography pack" : "Descargar paquete tipográfico"} (${fontSummary.totalFonts || 34})</a>` +
+    `</div>` +
+    `<div id="shareOfflineFontImporterHost"></div>` +
+    `</div>`;
+  const importerHost = getEl("shareOfflineFontImporterHost", targetDoc);
+  if (importerHost) {
+    mountOfflineFontNoticeWithLocalImporter(
+      importerHost,
+      {
+        targetFontFile: "CharisSIL-Regular.ttf",
+        fontsManifest: fontSummary.fonts,
+      },
+      {
+        targetDoc,
+        onImported: () => hydrateShareAndAuditDrawer?.(targetDoc),
+      },
+    );
+  }
+}
+
+export function bindOfflineVaultAndSneakernetControls({
+  ctx,
+  state,
+  dataLayer,
+  targetDoc,
+  getEl,
+  packLang,
+  resolvePackBytesForVault,
+  resolveSignedPackReceipt,
+  hydrateShareAndAuditDrawer,
+} = {}) {
+  const installEcoBtn = getEl("btnInstallEcoPackOffline", targetDoc);
+  if (installEcoBtn && typeof installEcoBtn.addEventListener === "function" && !installEcoBtn._ecoInstallBound) {
+    installEcoBtn._ecoInstallBound = true;
+    installEcoBtn.addEventListener("click", async () => {
+      const packBytes = await resolvePackBytesForVault(packLang, dataLayer);
+      if (packBytes && packBytes.byteLength >= 32) {
+        const playerWasm = dataLayer?.getHydratedWasmModule?.("ekovoz_player_wasm") || null;
+        const packReceipt = resolveSignedPackReceipt(packLang, state, dataLayer);
+        await commitVerifiedPackToIndexedDb(
+          {
+            lang: packLang,
+            packBytes,
+            expectedCrc32: packReceipt?.crc32Hex || "",
+            expectedSha256: packReceipt?.ekpackSha256 || packReceipt?.sha256 || "",
+          },
+          SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
+          playerWasm,
+        );
+      }
+      hydrateShareAndAuditDrawer?.(targetDoc);
+    });
+  }
+
+  const optInSwBtn = getEl("btnOfflineOptInSwDownload", targetDoc);
+  if (optInSwBtn && typeof optInSwBtn.addEventListener === "function" && !optInSwBtn._optInSwBound) {
+    optInSwBtn._optInSwBound = true;
+    optInSwBtn.addEventListener("click", async () => {
+      const swRes = await triggerOptInOfflinePackDownload({
+        uiLocale: state.uiLocale || "es",
+        lang: packLang,
+        books: [state.book || "GEN", "PSA", "MAT", "JHN", "ROM"],
+      });
+      const packBytes = await resolvePackBytesForVault(packLang, dataLayer);
+      let saved = await loadPackFromIndexedDb(packLang);
+      if (packBytes && packBytes.byteLength >= 32) {
+        const packReceipt = resolveSignedPackReceipt(packLang, state, dataLayer);
+        saved = await savePackToIndexedDb(packLang, {
+          packBytes,
+          expectedCrc32: packReceipt?.crc32Hex || "",
+          expectedSha256: packReceipt?.ekpackSha256 || packReceipt?.sha256 || "",
+        });
+      }
+      const allPacks = await listPacksFromIndexedDbAsync({ force: true });
+      state._hydratedVaultPacks = Array.isArray(allPacks) ? allPacks : [];
+      state._vaultShareHydratedOnce = true;
+      const vaultEl = getEl("offlineIndexedDbVaultStatus", targetDoc);
+      if (vaultEl) {
+        vaultEl.setAttribute("data-vault-packs-count", String(allPacks.length));
+        vaultEl.textContent = `🗄️ IndexedDB (${allPacks.length} packs): ${allPacks.map((p) => p.lang).join(", ")}`;
+      }
+      const statusPanel = getEl("editorialAuditStatusPanel", targetDoc);
+      if (statusPanel) {
+        statusPanel.classList?.add("is-visible");
+        statusPanel.setAttribute?.("data-status-visible", "true");
+        statusPanel.textContent = `✅ Opt-In SW (${swRes.cacheName}) + IndexedDB (${saved?.file || `${packLang}.ekpack`} · CRC32 ${saved?.crc32Hex || "OK"})`;
+      }
+    });
+  }
+
+  const listVaultBtn = getEl("btnOfflineListIndexedDbPacks", targetDoc);
+  if (listVaultBtn && typeof listVaultBtn.addEventListener === "function" && !listVaultBtn._listVaultBound) {
+    listVaultBtn._listVaultBound = true;
+    listVaultBtn.addEventListener("click", async () => {
+      let loaded = await loadPackFromIndexedDb(packLang);
+      if (!loaded) {
+        const packBytes = await resolvePackBytesForVault(packLang, dataLayer);
+        if (packBytes && packBytes.byteLength >= 32) {
+          const packReceipt = resolveSignedPackReceipt(packLang, state, dataLayer);
+          loaded = await commitVerifiedPackToIndexedDb({
+            lang: packLang,
+            packBytes,
+            expectedCrc32: packReceipt?.crc32Hex || "",
+            expectedSha256: packReceipt?.ekpackSha256 || packReceipt?.sha256 || "",
+          });
+        }
+      }
+      const allPacks = await listPacksFromIndexedDbAsync({ force: true });
+      state._hydratedVaultPacks = Array.isArray(allPacks) ? allPacks : [];
+      state._vaultShareHydratedOnce = true;
+      const vaultEl = getEl("offlineIndexedDbVaultStatus", targetDoc);
+      if (vaultEl) {
+        vaultEl.setAttribute("data-vault-packs-count", String(allPacks.length));
+        vaultEl.textContent = `🗄️ IndexedDB (${allPacks.length} packs): ${allPacks.map((p) => p.lang).join(", ")} · ${loaded?.file || "vault"}`;
+      }
+      const statusPanel = getEl("editorialAuditStatusPanel", targetDoc);
+      if (statusPanel) {
+        statusPanel.classList?.add("is-visible");
+        statusPanel.setAttribute?.("data-status-visible", "true");
+        statusPanel.textContent = `🗄️ IndexedDB Vault (${allPacks.length}): ${loaded?.file || `${packLang}.ekpack`} (${loaded?.crc32Hex || "empty"})`;
+      }
+    });
+  }
+
+  const exportSneakernetBtn = getEl("btnExportSneakernetBundle", targetDoc);
+  if (exportSneakernetBtn && typeof exportSneakernetBtn.addEventListener === "function" && !exportSneakernetBtn._sneakernetExpBound) {
+    exportSneakernetBtn._sneakernetExpBound = true;
+    exportSneakernetBtn.addEventListener("click", async () => {
+      const packBytes = await resolvePackBytesForVault(packLang, dataLayer);
+      if (!(packBytes instanceof Uint8Array) || packBytes.byteLength < 32) {
+        exportSneakernetBtn.setAttribute("data-sneakernet-error", "missing-pack-bytes");
+        const statusPanel = getEl("editorialAuditStatusPanel", targetDoc);
+        if (statusPanel) {
+          statusPanel.classList?.add("is-visible");
+          statusPanel.setAttribute?.("data-status-visible", "true");
+          statusPanel.textContent = `⛔ No hay contenedor binario ${packLang}.ekpack descargado en bóveda para exportar.`;
+        }
+        return;
+      }
+      const channel = selectBimodalAirgapChannel(packBytes.byteLength);
+      const jsonBundle = exportBundleAsFile({ lang: packLang, packBytes });
+      state.lastExportedSneakernetBundle = jsonBundle;
+      exportSneakernetBtn.setAttribute("data-exported-bytes", String(jsonBundle.length));
+      exportSneakernetBtn.setAttribute("data-airgap-channel", channel.mode);
+      let sharedViaOs = false;
+      if (
+        packBytes &&
+        typeof navigator !== "undefined" &&
+        typeof navigator.share === "function" &&
+        typeof File === "function"
+      ) {
+        const shareFile = new File([packBytes], `${packLang}.ekpack`, {
+          type: "application/octet-stream",
+        });
+        if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
+          sharedViaOs = true;
+          navigator.share({ files: [shareFile], title: `Ekovoz ${packLang}.ekpack` }).catch(() => { });
+        }
+      }
+      if (
+        !sharedViaOs &&
+        typeof targetDoc?.createElement === "function" &&
+        typeof Blob === "function" &&
+        typeof URL !== "undefined" &&
+        typeof URL.createObjectURL === "function"
+      ) {
+        const dlBlob = new Blob([jsonBundle], { type: "application/json;charset=utf-8" });
+        const dlUrl = URL.createObjectURL(dlBlob);
+        const anchor = targetDoc.createElement("a");
+        anchor.href = dlUrl;
+        anchor.download = `${packLang}.sneakernet.json`;
+        if (typeof anchor.click === "function") anchor.click();
+        if (typeof URL.revokeObjectURL === "function") {
+          setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
+        }
+      }
+    });
+  }
+
+  const importSneakernetInput = getEl("inputImportSneakernetBundle", targetDoc);
+  if (importSneakernetInput && typeof importSneakernetInput.addEventListener === "function" && !importSneakernetInput._sneakernetImpBound) {
+    importSneakernetInput._sneakernetImpBound = true;
+    importSneakernetInput.addEventListener("change", async (evt) => {
+      const commitBundleText = async (rawText) => {
+        const imported = importBundleFromFile(rawText);
+        const candidateBin =
+          imported.payloadBytes instanceof Uint8Array && imported.payloadBytes.byteLength >= 32
+            ? imported.payloadBytes
+            : null;
+        if (!imported.valid || !candidateBin || !parseEkpackPreamble32Js(candidateBin)) return null;
+        const playerWasm = dataLayer?.getHydratedWasmModule?.("ekovoz_player_wasm") || null;
+        return commitVerifiedPackToIndexedDb(
+          {
+            lang: imported.lang || packLang,
+            packBytes: candidateBin,
+            expectedCrc32: imported.crc32Hex || "",
+            expectedSha256: imported.sha256 || "",
+          },
+          SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
+          playerWasm,
+        );
+      };
+      const selectedFile = evt?.target?.files?.[0] || importSneakernetInput.files?.[0] || null;
+      if (selectedFile && typeof selectedFile.arrayBuffer === "function") {
+        const fileBytes = new Uint8Array(await selectedFile.arrayBuffer());
+        if (parseEkpackPreamble32Js(fileBytes)) {
+          const nameStem = String(selectedFile.name || `${packLang}.ekpack`).replace(/\.ekpack$/i, "").trim() || packLang;
+          const playerWasm = dataLayer?.getHydratedWasmModule?.("ekovoz_player_wasm") || null;
+          const fileReceipt = resolveSignedPackReceipt(nameStem, state, dataLayer);
+          const committed = await commitVerifiedPackToIndexedDb(
+            {
+              lang: nameStem,
+              packBytes: fileBytes,
+              expectedCrc32: fileReceipt?.crc32Hex || "",
+              expectedSha256: fileReceipt?.ekpackSha256 || fileReceipt?.sha256 || "",
+            },
+            SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
+            playerWasm,
+          );
+          importSneakernetInput.setAttribute("data-imported-valid", String(Boolean(committed.verified)));
+          importSneakernetInput.setAttribute("data-imported-lang", committed.lang);
+          await ctx.navigate?.({ lang: committed.lang }, targetDoc);
+          return;
+        }
+        const committed = await commitBundleText(new TextDecoder("utf-8").decode(fileBytes));
+        const verifiedOk = Boolean(committed?.verified);
+        importSneakernetInput.setAttribute("data-imported-valid", String(verifiedOk));
+        if (verifiedOk) await ctx.navigate?.({ lang: committed.lang || packLang }, targetDoc);
+        return;
+      }
+      if (state.lastExportedSneakernetBundle) {
+        const committed = await commitBundleText(state.lastExportedSneakernetBundle);
+        if (committed) {
+          importSneakernetInput.setAttribute("data-imported-valid", String(Boolean(committed.verified)));
+          return;
+        }
+      }
+      importSneakernetInput.setAttribute("data-imported-valid", "false");
+    });
+  }
+}

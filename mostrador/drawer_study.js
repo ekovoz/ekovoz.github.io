@@ -41,8 +41,8 @@ function renderProBovedaStudyAccordionHtml(uiLocale = "es") {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   return (
     `<details id="proBovedaCalibrationDetails" class="r9-stratum-accordion ek-mt-sm" data-pro-boveda="true" data-contextual-details="true">` +
-    `<summary>🔬 ${isEn ? "Vault & Verification · Quality & Corpus Metrics" : "Bóveda y verificación · Calibración y métricas editoriales"}</summary>` +
-    `<div id="proBovedaStudyCalibSlot" class="ek-mt-xs"><p class="ek-meta">${isEn ? "Open to load linguistic benchmark matrices on demand (chrF++, AoA, MDD)." : "Abre para cargar matrices de calibración I+D bajo demanda (chrF++, AoA, MDD)."}</p></div>` +
+    `<summary>🔬 ${isEn ? "Vault & Verification · Quality & Corpus Metrics" : "Bóveda y verificación · Métricas y auditoría del corpus"}</summary>` +
+    `<div id="proBovedaStudyCalibSlot" class="ek-mt-xs"><p class="ek-meta">${isEn ? "Open to load reference quality metrics (text fidelity, readability & census)." : "Abre para cargar métricas editoriales de fidelidad textual, legibilidad y censo bajo demanda."}</p></div>` +
     `</details>`
   );
 }
@@ -727,7 +727,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
   }
 
   const proAccSlot = getEl("proBovedaStudyAccordionSlot", targetDoc);
-  const isStudioPlane = resolveSurfacePlane(state) === "technical";
+  resolveSurfacePlane(state);
   if (wfstHost || proAccSlot) {
     const profilesForLang = listOrthographyProfilesForLang(state.lang);
     const activeVerseText =
@@ -744,7 +744,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
         uiLocale: state.uiLocale || "es",
       })
       : "";
-    const proAccHtml = isStudioPlane ? renderProBovedaStudyAccordionHtml(state.uiLocale || "es") : "";
+    const proAccHtml = renderProBovedaStudyAccordionHtml(state.uiLocale || "es");
     if (proAccSlot) {
       if (wfstHost) wfstHost.innerHTML = wfstHtml;
       proAccSlot.innerHTML = proAccHtml;
@@ -758,7 +758,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
       const { hydrateProBovedaStudyCalibration } = await import("./drawer_pro_boveda.js");
       await hydrateProBovedaStudyCalibration({ slotEl, state, dataLayer, sampleRow: firstRowObj });
     };
-    if (isStudioPlane && calibDetails && typeof calibDetails.addEventListener === "function" && !calibDetails._proCalibBound) {
+    if (calibDetails && typeof calibDetails.addEventListener === "function" && !calibDetails._proCalibBound) {
       calibDetails._proCalibBound = true;
       calibDetails.addEventListener("toggle", async () => {
         if (!calibDetails.open) return;

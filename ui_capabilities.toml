@@ -943,8 +943,46 @@ handler         = "handleCatalogEditionCardClick"
 test_file       = "tests/web/hig12_containment_rtl_and_modals.test.mjs"
 test_name       = "SLICE_EKO_HIG12_01_04: C5 print click stealth safety, orthogonal RTL, CSS <60KB & previewModal, vault visible, single Brujula & Felices Carta/A4 proximity"
 
+[capability.field_workshop_stp_lexicon_lazy]
+surface         = "public-ui"
+exposure_tier   = "drawer-secondary"
+release_stage   = "public"
+intent          = "workshop"
+canonical_owner = "#bibleFieldWorkshopSheet"
+selector        = "#socraticElicitorContainer"
+module          = "mostrador/mejorar_locks_pda.js"
+handler         = "hydrateFieldWorkshopStpLexicon"
+test_file       = "tests/web/workshop_multilang_v2ld.test.mjs"
+test_name       = "SLICE_H17B_01: lazy field_workshop_stp lexicon loader hydrates FIELD_WORKSHOP_STP_LEXICON on demand"
+
+[capability.archive_full_editions_summary]
+surface         = "public-ui"
+exposure_tier   = "drawer-secondary"
+release_stage   = "public"
+intent          = "print"
+canonical_owner = "#biblePrintEditionsSheet"
+template_module = "mostrador/print_page_contour_preview.js"
+selector        = "#printArchiveFullEditionsDetails"
+module          = "mostrador/print_page_contour_preview.js"
+handler         = "renderArchiveFullEditionsSummaryHtml"
+test_file       = "tests/web/print_first_stage_r13.test.mjs"
+test_name       = "SLICE_H17B_02: archive_full_editions y contorno vectorial se exponen limpiamente en Impresion"
+
+[capability.pro_boveda_study_accordion]
+surface         = "public-ui"
+exposure_tier   = "drawer-secondary"
+release_stage   = "public"
+intent          = "study"
+canonical_owner = "#bibleEasyDrawerPanel"
+selector        = "#proBovedaStudyAccordionSlot"
+module          = "mostrador/drawer_pro_boveda.js"
+handler         = "hydrateProBovedaStudyCalibration"
+test_file       = "tests/web/estudio.test.mjs"
+test_name       = "SLICE-H17B-03: capa aditiva L2 expone Boveda Pro colapsada sin ?mode=studio"
+
 [intent_contracts]
-primary_intents          = ["read", "print", "study-workshop-vault"]
+primary_intents          = ["read", "print", "study", "workshop", "share"]
+semantic_attrs           = ["data-capability", "data-intent"]
 max_hops                 = 2
 max_prod_details         = 18
 require_interactive_flow = true
@@ -985,13 +1023,13 @@ workshop_collaborator = [
   "workshop_anonymous_inbox_v1",
   "open_research_data_portal",
 ]
-draft_work_gate = "evangelios"
+draft_work_gate = ""
 
 [hig_rc_parity]
 editorial_audit_unblocked = "#editorialAuditStatusPanel"
 felices_compiled_languages = 18
 workshop_scope_toggle = "#btnWorkshopSubtabLadder"
-sw_cache_version = "ekovoz-mostrador-v69"
+sw_cache_version = "ekovoz-mostrador-v75"
 pro_boveda_study_accordion_slot = "#proBovedaStudyAccordionSlot"
 master_census_board_helper = "renderCensusCard"
 declarative_visibility_slots = "EXCLUSIVE_VISIBILITY_SLOTS"

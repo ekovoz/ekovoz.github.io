@@ -268,6 +268,18 @@ export const CANONICAL_5_OT_TRANSLATION_WAVES = [
 ];
 
 export const FIELD_WORKSHOP_STP_LEXICON = [];
+
+export function hydrateFieldWorkshopStpLexicon(entriesOrDoc = null) {
+  const list = Array.isArray(entriesOrDoc)
+    ? entriesOrDoc
+    : entriesOrDoc?.stp_ot_lexicon_600 || entriesOrDoc?.stp_lexicon_600 || entriesOrDoc?.stp_lexicon || [];
+  if (!Array.isArray(list) || list.length === 0) return FIELD_WORKSHOP_STP_LEXICON.length;
+  FIELD_WORKSHOP_STP_LEXICON.length = 0;
+  for (const item of list) {
+    if (item && typeof item === "object") FIELD_WORKSHOP_STP_LEXICON.push(item);
+  }
+  return FIELD_WORKSHOP_STP_LEXICON.length;
+}
 export const STRONG_CONCORDANCE_COUNTS = {
   H0430: { biblia_occurrences: 2576, evangelios_occurrences: 18, felices_occurrences: 6, sample_refs: ["GEN.1.1", "GEN.1.2", "PSA.23.1", "ISA.40.1"] },
   H3068: { biblia_occurrences: 6828, evangelios_occurrences: 24, felices_occurrences: 8, sample_refs: ["GEN.2.4", "PSA.23.1", "ISA.53.1", "MAL.3.6"] },

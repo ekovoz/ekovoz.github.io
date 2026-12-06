@@ -261,7 +261,7 @@ export function renderImproveDrawerHtml({
     `</label>` +
     `<label class="ek-label">` +
     `<span data-i18n="improve.note">${esc(t("improve.note"))}</span>` +
-    `<input id="improveNoteInput" class="ek-input" type="text" maxlength="400" value="${esc(note)}" placeholder="${isEn ? "Optional note (never include your name or location)" : "Nota breve opcional (no pongas tu nombre ni ubicación)"}">` +
+    `<input id="improveNoteInput" class="ek-input" type="text" maxlength="400" value="${esc(note)}" placeholder="${isEn ? "Optional note (anonymous)" : "Nota opcional (anónima)"}">` +
     `</label>` +
     `<div id="workshopBeforeAfterPreview" class="ek-card-muted ek-stack-xs" hidden></div>` +
     `<div id="workshopValidationNotice" class="workshop-validation-notice" role="status" hidden></div>` +

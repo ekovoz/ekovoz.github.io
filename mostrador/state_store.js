@@ -50,6 +50,7 @@ export const STORE_DOMAIN_OWNERS = Object.freeze({
   activeBranchId: "print",
   activeTypologyId: "print",
   activeStrongId: "study",
+  workshopDraftByKey: "workshop",
 });
 
 export const VALID_ACTIVE_INTENTS = Object.freeze([
@@ -163,6 +164,7 @@ export function createEkovozStore(initialState = {}, options = {}) {
     printConfig: DEFAULT_PRINT_CONFIG,
     activeBranchId: null,
     activeTypologyId: null,
+    workshopDraftByKey: {},
     corpusLang: initialState.lang || state.lang || "es",
     uiLocale: initialState.uiLocale || state.uiLocale || "en",
   };

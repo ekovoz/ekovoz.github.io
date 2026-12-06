@@ -66,6 +66,7 @@ import {
 import { computeSaddleStitchImpositionPlan } from "./print_imposition_and_duplex_svg.js";
 import {
   bindPrintContourPreviewEvents,
+  renderArchiveFullEditionsSummaryHtml,
   renderPrintContourPreviewSectionHtml,
 } from "./print_page_contour_preview.js";
 import {
@@ -279,8 +280,9 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
       ? "🏕️ Emergency field kits & 6 print specimens"
       : "🏕️ Kits de campo (Refugio / 80 bloques) y 6 muestras";
     const fieldKitsInnerHtml = `${renderFieldRefugeAndChecklistHtml(state.editorialProfiles || null, state.uiLocale || "es", { surfacePlane: resolveSurfacePlane(state) })}${renderEditorialPreviewsAndEngineTelemetryHtml({ editorialProfiles: state.editorialProfiles || null, uiLocale: state.uiLocale || "es" })}`;
+    const archiveSummaryHtml = renderArchiveFullEditionsSummaryHtml(state.archiveFullEditions || null, activeCorpusCode, state.uiLocale || "es");
     const kitsDisclosureHtml = `<details id="printFieldKitsAndSamplesDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${kitsAndSamplesSummary}</summary>${fieldKitsInnerHtml}</details>`;
-    mountSlotView(fieldPdfsHost, { html: `${portalsCleanHtml}${kitsDisclosureHtml}`, ownerId: "drawer_print:doses:field_pdfs", orderIndex: 2 });
+    mountSlotView(fieldPdfsHost, { html: `${portalsCleanHtml}${archiveSummaryHtml}${kitsDisclosureHtml}`, ownerId: "drawer_print:doses:field_pdfs", orderIndex: 2 });
     const portalSel = getEl("printPdfPortalSelect", targetDoc);
     if (portalSel && typeof portalSel.addEventListener === "function" && !portalSel._portalSelBound) {
       portalSel._portalSelBound = true;
@@ -479,6 +481,17 @@ export async function hydratePrintDrawerPanelsInDrawer(ctx = {}) {
       const ep = await dataLayer.loadEditorialProfiles();
       if (ep) {
         hydrateEditorialProfiles(ep);
+        renderPrintDrawerPanelsSyncInDrawer(ctx);
+      }
+    } catch {
+      // Non-fatal
+    }
+  }
+  if (!state.archiveFullEditions && typeof dataLayer?.loadArchiveFullEditions === "function") {
+    try {
+      const af = await dataLayer.loadArchiveFullEditions();
+      if (af) {
+        state.archiveFullEditions = af;
         renderPrintDrawerPanelsSyncInDrawer(ctx);
       }
     } catch {

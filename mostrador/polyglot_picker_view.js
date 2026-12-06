@@ -8,10 +8,12 @@ import { escapeHtml } from "./bridge_and_chapter.js";
 import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_route_tiny.js";
 import { syncAppearanceTriggerBadge } from "./chrome_and_plane_bindings.js";
 import {
+  GEOGRAPHIC_MACRO_REGIONS,
   indexRegionShards,
   listCountriesInRegion,
   listLanguagesInCountry,
   listLanguagesWindow,
+  resolveMacroRegionId,
   searchLanguages,
 } from "./lang_funnel.js";
 import {
@@ -309,12 +311,42 @@ export function bindCorpusPolyglotAndUiPreferences({
   if (tabExplorerBtn && typeof tabExplorerBtn.addEventListener === "function") {
     tabExplorerBtn.addEventListener("click", () => {
       setCorpusPickerTab("explorer");
+      hydrateRegionAndCountrySelectors().catch(() => { });
       setTimeout(() => { try { langFilterInput?.focus?.({ preventScroll: true }); } catch { } }, 0);
     });
   }
   if (bridgeSelect) {
     localizeBridgeLangSelectLabels(bridgeSelect, state.uiLocale || "es");
   }
+
+  const MACRO_REGION_LABELS_ES = {
+    1: "Américas · Mesoamérica y Andes",
+    2: "América del Norte y Caribe",
+    3: "Europa Occidental y Atlántica",
+    4: "Europa Oriental y Balcanes",
+    5: "Anatolia, Cáucaso y Asia Central",
+    6: "Oriente Medio y Norte de África",
+    7: "África del Norte, Sahel y Cuerno",
+    8: "África Subsahariana",
+    9: "Asia del Sur (Subcontinente Indio)",
+    10: "Asia Oriental",
+    11: "Sudeste Asiático",
+    12: "Oceanía y Pacífico",
+  };
+  const MACRO_REGION_LABELS_EN = {
+    1: "Americas · Mesoamerica & Andes",
+    2: "North America & Caribbean",
+    3: "Western & Atlantic Europe",
+    4: "Eastern Europe & Balkans",
+    5: "Anatolia, Caucasus & Central Asia",
+    6: "Middle East & North Africa",
+    7: "North Africa, Sahel & Horn",
+    8: "Sub-Saharan Africa",
+    9: "South Asia",
+    10: "East Asia",
+    11: "Southeast Asia",
+    12: "Oceania & Pacific",
+  };
 
   const ensureRegionIndexLoaded = async () => {
     if (state.regionIndex) return state.regionIndex;
@@ -324,6 +356,59 @@ export function bindCorpusPolyglotAndUiPreferences({
     state.regionIndex = indexRegionShards(shards, catalog || { languages: [] });
     return state.regionIndex;
   };
+
+  const populateGeoRegionSelect = () => {
+    if (!regionSelect || (regionSelect.options && regionSelect.options.length > 0)) return;
+    const isEnUi = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
+    const labels = isEnUi ? MACRO_REGION_LABELS_EN : MACRO_REGION_LABELS_ES;
+    const activeReg = resolveMacroRegionId(state.regionCode || 1);
+    const html = GEOGRAPHIC_MACRO_REGIONS.map((reg) => {
+      const sel = reg.id === activeReg ? " selected" : "";
+      return `<option value="${reg.id}"${sel}>${escapeHtml(labels[reg.id] || reg.key)}</option>`;
+    }).join("");
+    if (typeof regionSelect.innerHTML === "string" || typeof targetDoc?.createElement !== "function") {
+      regionSelect.innerHTML = html;
+    } else if (typeof regionSelect.appendChild === "function") {
+      for (const reg of GEOGRAPHIC_MACRO_REGIONS) {
+        const opt = targetDoc.createElement("option");
+        opt.value = String(reg.id);
+        opt.textContent = labels[reg.id] || reg.key;
+        opt.selected = reg.id === activeReg;
+        regionSelect.appendChild(opt);
+      }
+    }
+    regionSelect.value = String(activeReg);
+  };
+
+  const populateCountrySelectForRegion = (idx, regCode) => {
+    if (!countrySelect || !idx) return;
+    const subregions = listCountriesInRegion(idx, regCode);
+    if (!Array.isArray(subregions) || subregions.length === 0) return;
+    if (typeof countrySelect.innerHTML === "string" || typeof targetDoc?.createElement !== "function") {
+      countrySelect.innerHTML = subregions
+        .map((c) => `<option value="${escapeHtml(c.code || c.name)}">${escapeHtml(c.label || c.name)}</option>`)
+        .join("");
+    }
+    if (!countrySelect.value && subregions[0]) {
+      countrySelect.value = subregions[0].code || subregions[0].name || "";
+    }
+  };
+
+  const hydrateRegionAndCountrySelectors = async () => {
+    populateGeoRegionSelect();
+    if (!dataLayer || (!regionSelect && !countrySelect)) return null;
+    const idx = await ensureRegionIndexLoaded().catch(() => null);
+    if (idx) {
+      populateCountrySelectForRegion(idx, state.regionCode || regionSelect?.value || 1);
+    }
+    return idx;
+  };
+  if (regionSelect || countrySelect) {
+    populateGeoRegionSelect();
+    if (dataLayer && (regionSelect?.options?.length === 0 || countrySelect?.options?.length === 0)) {
+      Promise.resolve().then(() => hydrateRegionAndCountrySelectors()).catch(() => { });
+    }
+  }
 
   const getCapSources = () => ({
     hydratedPacks: state.hydratedPacks24,
@@ -526,6 +611,7 @@ export function bindCorpusPolyglotAndUiPreferences({
     corpusDrawer.addEventListener("toggle", () => {
       if (!corpusDrawer.open) return;
       syncWorkLanguagesBarScope();
+      hydrateRegionAndCountrySelectors().catch(() => { });
       projectOnDemandSilWindow(langFilterInput?.value || "").catch(() => { });
       if (langFilterInput && typeof langFilterInput.focus === "function") {
         setTimeout(() => { try { langFilterInput.focus({ preventScroll: true }); } catch { } }, 0);

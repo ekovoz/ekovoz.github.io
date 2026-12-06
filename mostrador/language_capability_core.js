@@ -148,7 +148,7 @@ export function isHostedCorpusLanguage(code, sources = {}) {
   return SEED_HOSTED_ISO_SET.has(norm);
 }
 
-export function getHostedCorpusCount(sources = {}, fallbackCount = 263) {
+export function getHostedCorpusCount(sources = {}, fallbackCount = 262) {
   const packsLen = Array.isArray(sources?.hydratedPacks) && sources.hydratedPacks.length > 0
     ? sources.hydratedPacks.length
     : Array.isArray(sources?.availablePackLangs) && sources.availablePackLangs.length > 0
