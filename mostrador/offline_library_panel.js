@@ -3,8 +3,9 @@
 // Fuentes Zstd, IndexedDB .ekpack, Opt-In SW y Quine/Sneakernet (`SLICE-H17A-12`).
 // ============================================================================
 
-import { formatFontsSummaryLabel } from "./catalog_counts_ssot.js";
 import { escapeHtml } from "./bridge_and_chapter.js";
+import { findDirectSimplexForLang } from "./distribution_and_ooni_client.js";
+import { formatFontsSummaryLabel } from "./catalog_counts_ssot.js";
 import { mountOfflineFontNoticeWithLocalImporter, summarizeOfflineFontsVaultCatalog } from "./offline_font_bundle.js";
 import {
   SOVEREIGN_ED25519_PUBLIC_KEY_HEX,
@@ -71,10 +72,25 @@ export function mountOfflineFontVaultSubpanel({
     `<div class="photocopy-header-row">` +
     `<strong>🔤 ${isEn ? "Offline Typography Pack" : "Paquete tipográfico sin conexión"} (${escapeHtml(fontsHeadingLabel)})</strong>` +
     `<span class="uls-badge" data-zst-savings-badge="true">Zstd −${zstSavedPct}% (${rawFontMb} → ${zstFontMb} MB)</span>` +
+    `<span class="uls-badge" data-license-clarity="true">${isEn ? "Engine: CC0 · Editions: per-pack SPDX (e.g. CC-BY-SA-4.0)" : "Motor: CC0 · Textos: licencia por edición (ej. CC-BY-SA-4.0)"}</span>` +
     `<a class="uls-chip ekfonts-download-chip" href="${escapeHtml(fontSummary.bundleUrl)}" download="${escapeHtml(fontSummary.bundleFile)}" data-tech-key="${escapeHtml(fontSummary.bundleFile)}" data-ekfonts-bundle-url="${escapeHtml(fontSummary.bundleUrl)}">📦 ${isEn ? "Download typography pack" : "Descargar paquete tipográfico"} (${fontSummary.totalFonts || 34})</a>` +
     `</div>` +
     `<div id="shareOfflineFontImporterHost"></div>` +
-    `</div>`;
+    `</div>` +
+    `<section id="offlineSimplexAndDiasporaZipsSummary" class="ek-card-muted ek-mt-xs" data-offline-package-tiers="true">` +
+    `<strong class="ek-title-sm">📦 ${isEn ? "Ready packages (≤ 2 hops)" : "Paquetes listos (≤ 2 saltos)"}</strong>` +
+    `<p class="ek-meta ek-m-0">${isEn
+      ? `Juan Simplex ≤ 2.5 MB (${escapeHtml(String(state?.lang || "es").toUpperCase())}) · 7 diaspora ZIP bundles · ${fontSummary.totalFonts || 34} Zstd fonts`
+      : `Juan Simplex ≤ 2.5 MB (${escapeHtml(String(state?.lang || "es").toUpperCase())}) · 7 ZIPs diáspora · ${fontSummary.totalFonts || 34} fuentes Zstd`}</p>` +
+    (state?.distributionMirrors?.direct_simplex_pdfs
+      ? (() => {
+        const sHit = findDirectSimplexForLang(state.distributionMirrors, state.lang || "es");
+        return sHit?.release_url
+          ? `<a class="uls-chip ek-mt-xs" href="${escapeHtml(sHit.release_url)}" target="_blank" rel="noopener">⬇ ${isEn ? "Download Juan Simplex (≤ 2.5 MB)" : "Descargar Juan Simplex (≤ 2.5 MB)"}</a>`
+          : "";
+      })()
+      : "") +
+    `</section>`;
   const importerHost = getEl("shareOfflineFontImporterHost", targetDoc);
   if (importerHost) {
     mountOfflineFontNoticeWithLocalImporter(

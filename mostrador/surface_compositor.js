@@ -6,6 +6,7 @@
 
 import { HAREL_SHEET_MAP } from "./bridge_and_chapter.js";
 import { verifyArtifactProjectionClosure } from "./dom_projection_contracts.js";
+import { acquireInertRegion, releaseInertRegion } from "./mobile_dock_and_overlay_guard.js";
 import {
   EXCLUSIVE_VISIBILITY_SLOTS,
   SURFACE_SLOT_MANIFEST,
@@ -283,13 +284,14 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
   ]) {
     const bgEl = resolveEl(bgId);
     if (!bgEl) continue;
+    const isHeldBySheet = bgEl.getAttribute?.("data-inert-by-sheet") === "true";
     if (isMobileModalOpen && effectiveOpenSheet) {
-      bgEl.inert = true;
-      bgEl.setAttribute?.("aria-hidden", "true");
-      bgEl.setAttribute?.("data-inert-by-sheet", "true");
-    } else if (bgEl.getAttribute?.("data-inert-by-sheet") === "true" || (!state.activeModal && bgEl.inert === true)) {
-      bgEl.inert = false;
-      bgEl.removeAttribute?.("aria-hidden");
+      if (!isHeldBySheet) {
+        acquireInertRegion(bgEl);
+        bgEl.setAttribute?.("data-inert-by-sheet", "true");
+      }
+    } else if (isHeldBySheet) {
+      releaseInertRegion(bgEl);
       bgEl.removeAttribute?.("data-inert-by-sheet");
     }
   }
@@ -496,19 +498,17 @@ export function applyInitialSurfaceModeFromUrl({ store, state, search = "", doc,
       ? "offline"
       : normSheetParam && HAREL_SHEET_MAP[normSheetParam]
         ? normSheetParam
-        : intentParam === "workshop" || intentParam === "field" || intentParam === "improve" || layerParam === "workshop" || (rawLayerParam === "studio" && rawTabParam === "workshop")
-          ? "field"
-          : intentParam === "vault" || intentParam === "offline"
-            ? "offline"
-            : rawLayerParam === "studio" && (rawTabParam === "share" || rawTabParam === "observatory")
-              ? "share"
+        : rawLayerParam === "studio"
+          ? null
+          : intentParam === "workshop" || intentParam === "field" || intentParam === "improve" || layerParam === "workshop"
+            ? "field"
+            : intentParam === "vault" || intentParam === "offline"
+              ? "offline"
               : ["study", "print", "share", "offline"].includes(intentParam)
                 ? intentParam
-                : rawLayerParam === "studio" && rawTabParam === "print"
-                  ? "print"
-                  : isStudio || layerParam === "study"
-                    ? "study"
-                    : null;
+                : isStudio || layerParam === "study"
+                  ? "study"
+                  : null;
   const resolvedIntent =
     targetSheet === "field"
       ? "workshop"
@@ -516,25 +516,34 @@ export function applyInitialSurfaceModeFromUrl({ store, state, search = "", doc,
         ? targetSheet
         : intentParam === "read"
           ? "read"
-          : isStudio || layerParam === "study"
-            ? "study"
-            : "read";
+          : rawLayerParam === "studio"
+            ? rawTabParam === "observatory" || rawTabParam === "share"
+              ? "share"
+              : rawTabParam === "workshop"
+                ? "workshop"
+                : rawTabParam === "print"
+                  ? "print"
+                  : "study"
+            : isStudio || layerParam === "study"
+              ? "study"
+              : "read";
   const resolvedLayer = isAdditiveLayer ? layerParam : isStudio ? "study" : null;
 
   const mobileOpen = isMobileSheetViewport(doc?.defaultView);
   const vaultRequested = intentParam === "vault" || intentParam === "offline" || targetSheet === "offline";
   if (store && typeof store.setState === "function") {
     if (resolvedLayer) {
-      store.setState({ activeLayer: resolvedLayer }, "surface");
+      store.setState({ activeLayer: resolvedLayer, ...(rawTabParam ? { activeStudioTab: rawTabParam } : {}) }, "surface");
     }
     if (isStudio || isAdditiveLayer) {
       store.setState({ autoOpenDetailsFromUrl: true }, "url-studio");
       setSurfacePlane(store, "technical");
     }
-    setActiveIntent(store, resolvedIntent, { mobileSheetOpen: mobileOpen });
+    setActiveIntent(store, resolvedIntent, { mobileSheetOpen: Boolean(targetSheet && mobileOpen) });
   } else if (state && typeof state === "object") {
     if (resolvedLayer) {
       state.activeLayer = resolvedLayer;
+      if (rawTabParam) state.activeStudioTab = rawTabParam;
     }
     if (isStudio || isAdditiveLayer) {
       state.surfacePlane = "technical";

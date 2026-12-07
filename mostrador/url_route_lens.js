@@ -32,7 +32,7 @@ export const FELICES_PLATE_TO_BIBLE_COORDINATE = Object.fromEntries(
       ? {
         book: "MAT",
         chapter: 5,
-        verse: i < 2 ? 1 : i < 4 ? 3 : Math.min(12, (i >> 1) + 2),
+        verse: i < 2 ? 1 : i < 4 ? 3 : i === 11 ? 6 : Math.min(12, (i >> 1) + 2),
         beatitudeIndex: Math.min(10, i >> 1),
       }
       : i < 26

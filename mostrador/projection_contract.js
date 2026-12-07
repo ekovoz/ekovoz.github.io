@@ -158,14 +158,14 @@ const WORK_SURFACE_CONTRACT = Object.freeze({
   felices: Object.freeze({
     workId: "felices",
     releaseStage: "public",
-    availableDoors: Object.freeze(["print", "share", "offline", "field"]),
+    availableDoors: Object.freeze(["print", "study", "share", "offline", "field"]),
     showBibleCorpusTabs: false,
     showBibleRegisterSelector: false,
   }),
   evangelios: Object.freeze({
     workId: "evangelios",
     releaseStage: "public",
-    availableDoors: Object.freeze(["print", "share", "offline", "field"]),
+    availableDoors: Object.freeze(["print", "study", "share", "offline", "field"]),
     showBibleCorpusTabs: false,
     showBibleRegisterSelector: false,
   }),

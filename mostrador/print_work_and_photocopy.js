@@ -71,12 +71,30 @@ workCtx.activeWork === "felices"
 : isEn
 ? "Prints continuous Gospel manuals (1..N or 4N booklet) in the active paper format."
 : "Imprime los manuales continuos de Evangelios (libro 1..N o cuadernillo 4N) en el papel activo.";
+const paperNow = normalizeStandardPaperFormat(state?.paperFormat || "a4");
+const workQuickHtml = workCtx.activeWork === "felices"
+? `<div class="ek-row-wrap ek-mt-xs" data-work-print-controls="felices">` +
+`<button type="button" class="uls-chip" data-work-print-paper="letter" aria-pressed="${paperNow === "letter"}">${isEn ? "Letter (Carta)" : "Tamaño Carta"}</button>` +
+`<button type="button" class="uls-chip" data-work-print-paper="a4" aria-pressed="${paperNow === "a4"}">ISO A4</button>` +
+`<button type="button" class="uls-chip" data-work-print-action="felices-sheets">${isEn ? "Loose Sheets (PDF)" : "Hojas sueltas (PDF)"}</button>` +
+`<button type="button" class="uls-chip" data-work-print-action="felices-booklet">${isEn ? "Folded Booklet (PDF)" : "Cuadernillo (PDF)"}</button>` +
+`</div>`
+: `<div class="ek-row-wrap ek-mt-xs" data-work-print-controls="evangelios">` +
+`<button type="button" class="uls-chip" data-work-print-action="evangelios-1n">${isEn ? "Manual 1..N" : "Libro 1..N"}</button>` +
+`<button type="button" class="uls-chip" data-work-print-action="evangelios-4n">${isEn ? "Folded 4N" : "Cuadernillo 4N"}</button>` +
+`</div>`;
 return (
 `<aside id="printActiveWorkBanner" class="work-context-drawer-banner" data-active-work="${escapeHtml(workCtx.activeWork)}">` +
 `<strong>${escapeHtml(workCtx.bannerText)}</strong>` +
-`<span class="ek-meta"> · ${escapeHtml(scopeCopy)}</span>` +
+`<span class="ek-meta"> · ${escapeHtml(scopeCopy)}</span>${workQuickHtml}` +
 `</aside>`
 );
+}
+
+export function formatPhotocopyPassageScopeNote({ book = "GEN", chapter = 1, verse = 1, uiLocale = "es" } = {}) {
+const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+const ref = `${String(book || "GEN").toUpperCase()} ${Number(chapter) || 1}:${Number(verse) || 1}`;
+return isEn ? `Evaluated on active passage: ${ref}` : `Evaluado sobre el pasaje activo: ${ref}`;
 }
 
 export function mountOrUpdatePrintActiveWorkBanner(sheetEl, targetDoc, state = {}) {

@@ -21,9 +21,11 @@ import { hydrateFieldWorkshopStpLexicon } from "./mejorar_locks_pda.js";
 import { resolveActiveWorkDrawerContext } from "./projection_contract.js";
 import { extractVerseKeyWords, resolveDefaultStrongForPassage } from "./study_verse_viewmodel.js";
 import { projectSurfaceLayoutFromState } from "./surface_compositor.js";
+import { renderStorageAndRelayBoundaryHtml } from "./research_studio_panel.js";
 import {
   bindElicitAndModernizeControls,
   bindWorkshopDraftValidatorControls,
+  filterElicitationItemsByCorpus,
   renderWorkshopDraftValidatorHtml,
   renderWorkshopElicitAndCldfSectionHtml,
 } from "./workshop_elicit_and_cldf.js";
@@ -149,7 +151,8 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
 
     const queueEl = getEl?.("cascadeImpactPreviewList", targetDoc);
     if (queueEl) {
-      const ladderSrc = state.celfLadder250 || [];
+      const ladderSrc = filterElicitationItemsByCorpus(state.celfLadder250 || [], { lang: activeLang });
+      const effectiveBook = activeLang === "stp" && (!state.book || state.book === "GEN") ? "MAT" : (state.book || "GEN");
       queueEl.innerHTML =
         renderCascadeAndLadderHtml({
           ladderItems: isTier2WorkshopLang || fwData ? ladderSrc : [],
@@ -159,11 +162,11 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
           activeRung: state.activeCelfRung || "ALL",
           limit: 3,
           uiLocale: state.uiLocale || "es",
-          topUncertaintyQueue: state.topUncertaintyQueue || [],
+          topUncertaintyQueue: filterElicitationItemsByCorpus(state.topUncertaintyQueue || [], { lang: activeLang }),
         }) +
         renderWorkshopElicitAndCldfSectionHtml({
           lang: activeLang,
-          book: state.book || "GEN",
+          book: effectiveBook,
           chapter: Number(state.chapter || 1),
           ladderItems: ladderSrc,
           masterCensusSummary: state.masterCensusSummary || null,
@@ -181,7 +184,18 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
       syncWorkshopTabBadgeCounts(state, targetDoc, getEl, itemsNow);
       const submitHost = getEl?.("tallerArtifactsDynamicList", targetDoc) || getEl?.("tallerArtifactsCatalog", targetDoc);
       if (submitHost) {
-        submitHost.innerHTML = renderWorkshopSubmitTrayHtml({ lang: activeLang, uiLocale: state.uiLocale || "es", trayItems: itemsNow, endpointConfigured: Boolean(WORKSHOP_INBOX_DEFAULT_ENDPOINT), submitStatusMessage: statusMsg });
+        submitHost.innerHTML =
+          renderStorageAndRelayBoundaryHtml({
+            uiLocale: state.uiLocale || "es",
+            empiricalRegime: state.empiricalRegime || "R1",
+          }) +
+          renderWorkshopSubmitTrayHtml({
+            lang: activeLang,
+            uiLocale: state.uiLocale || "es",
+            trayItems: itemsNow,
+            endpointConfigured: Boolean(WORKSHOP_INBOX_DEFAULT_ENDPOINT),
+            submitStatusMessage: statusMsg,
+          });
       }
     };
     state.refreshWorkshopSubmitTray = renderSubmitTray;
@@ -354,15 +368,13 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
       }
       if (btn.id === "btnCopyWorkshopBatch") {
         const summary = formatWorkshopBatchHumanText(batch, state.uiLocale || "es");
-        if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(summary).catch(() => { });
-        }
+        await navigator?.clipboard?.writeText?.(summary).catch(() => { });
         state.refreshWorkshopSubmitTray?.(isEn ? "Summary copied. Paste it in your preferred channel." : "Resumen copiado. Pégalo en tu canal seguro preferido.");
         return;
       }
       if (btn.id === "btnDownloadWorkshopBatch") {
         const jsonText = serializeWorkshopBatchJson(batch);
-        if (typeof Blob !== "undefined" && typeof URL !== "undefined" && URL.createObjectURL && targetDoc?.createElement) {
+        if (typeof Blob !== "undefined" && URL?.createObjectURL && targetDoc?.createElement) {
           const a = targetDoc.createElement("a");
           a.href = URL.createObjectURL(new Blob([jsonText], { type: "application/json" }));
           a.download = `ekovoz-review-${batch.lang}.json`;
@@ -373,17 +385,9 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
       }
       if (btn.id === "btnSubmitWorkshopBatch") {
         const res = await submitWorkshopBatch({ endpoint: WORKSHOP_INBOX_DEFAULT_ENDPOINT, batch });
-        if (res.ok) {
-          state.refreshWorkshopSubmitTray?.(
-            isEn ? "✅ Received anonymously for community triage. Thank you!" : "✅ Enviado de forma anónima a revisión comunitaria. ¡Gracias!",
-          );
-        } else {
-          state.refreshWorkshopSubmitTray?.(
-            isEn
-              ? "Direct relay unavailable offline. Use «Copy summary» or «Save file (.json)» above; your drafts were kept."
-              : "El buzón directo no está disponible sin red aquí. Usa «Copiar resumen» o «Guardar archivo (.json)»; tus aportes siguen a salvo.",
-          );
-        }
+        state.refreshWorkshopSubmitTray?.(res.ok
+          ? (isEn ? "✅ Received anonymously for community triage. Thank you!" : "✅ Enviado de forma anónima a revisión comunitaria. ¡Gracias!")
+          : (isEn ? "Direct relay unavailable offline. Use «Copy summary» or «Save file (.json)» above; your drafts were kept." : "El buzón directo no está disponible sin red aquí. Usa «Copiar resumen» o «Guardar archivo (.json)»; tus aportes siguen a salvo."));
       }
     });
   }

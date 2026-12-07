@@ -374,5 +374,12 @@ export function bindShareDrawerActionEvents(ctx = {}) {
     });
   }
 
+  const jumpOfflineBtn = getEl("btnJumpToOfflineFromShare", targetDoc);
+  if (jumpOfflineBtn && typeof jumpOfflineBtn.addEventListener === "function" && !jumpOfflineBtn._jumpOffBound) {
+    jumpOfflineBtn._jumpOffBound = true;
+    jumpOfflineBtn.addEventListener("click", () => {
+      ctx?.transitionSheet?.("offline", targetDoc, { fromUser: true, mode: "open" });
+    });
+  }
   return executeGaveta4Action;
 }

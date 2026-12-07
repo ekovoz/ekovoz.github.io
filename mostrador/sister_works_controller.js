@@ -22,15 +22,14 @@ export function syncSisterWorksTabsDom(cleanWork = "biblia", getElFn) {
   const isEv = workEntry.workId === "evangelios";
   for (const ctrlId of ["btnFontSerif", "btnFontSans", "btnScaleDown", "btnScaleUp", "toggleRollMode"]) {
     const ctrlEl = getElFn(ctrlId);
-    if (ctrlEl) ctrlEl.hidden = isEv;
+    if (ctrlEl) ctrlEl.hidden = false;
   }
   if (!isEv && typeof evaSec?._evaUnmount === "function") {
     evaSec._evaUnmount();
   }
   const hasDrawerAdapter = Array.isArray(contract.availableDoors) && contract.availableDoors.length > 0;
-  const isBiblia = workEntry.workId === "biblia";
   const showGlobalDrawers =
-    (isBiblia && hasDrawerAdapter) || Boolean(drawersHost?.getAttribute?.("data-inspector-open") === "true");
+    hasDrawerAdapter || Boolean(drawersHost?.getAttribute?.("data-inspector-open") === "true");
   if (drawersHost) {
     drawersHost.hidden = !showGlobalDrawers;
     drawersHost.setAttribute?.("data-active-work", showGlobalDrawers ? "true" : "false");
@@ -179,17 +178,30 @@ export function bindSisterWorksStageEvents(ctx = {}) {
       dispatchWorker: dispatchEvangeliosWorker,
       lang: activeEvLang,
       uiLocale: state.uiLocale || "es",
+      hostedShell: true,
+      fontPt: Number(state.fontSizePt) >= 13 ? 13 : 11.5,
       initialEncounterId: state.evangeliosEncounterId || (/^(mrk|mat|luk|jhn)-/i.test(initialWeekExplicit) ? initialWeekExplicit : ""),
       initialWeek: initialWeekExplicit,
       catalog: resolvedCatalog,
       t: typeof t === "function" ? t : null,
-      onRouteChange: ({ lang: rLang, encounterId = "", weekId = "", push = true } = {}) => {
+      onRouteChange: ({ lang: rLang, encounterId = "", weekId = "", startRef = "", otRef = "", echoLabel = "", echoText = "", push = true } = {}) => {
         if (rLang) {
           state.lang = String(rLang);
           state.evangeliosLang = String(rLang);
         }
         state.evangeliosEncounterId = String(encounterId || "");
         state.evangeliosWeekId = String(weekId || "");
+        if (startRef) {
+          state.evangeliosAnchorRef = String(startRef);
+          const parsedStart = parseBiblicalCoordinateReference(startRef);
+          if (parsedStart?.bookCode) {
+            state.book = parsedStart.bookCode;
+            state.chapter = parsedStart.chapter || 1;
+            state.verse = parsedStart.verse || 1;
+          }
+        }
+        state.evangeliosEchoRef = String(otRef || "");
+        state.evangeliosEchoLabel = String(echoLabel || "");
         syncUrlFromState?.(targetDoc, { push: Boolean(push) });
       },
       onChangeLang: async (newLang, targetEnc = "") => {

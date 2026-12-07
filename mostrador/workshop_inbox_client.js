@@ -374,7 +374,12 @@ export async function probeInboxRelayHealthLazy({
   endpoint = "",
   fetchImpl = typeof fetch === "function" ? fetch : null,
   timeoutMs = 4000,
+  regime = "R1",
 } = {}) {
+  const normRegime = String(regime || "R1").trim().toUpperCase();
+  if (/^R[345]$/.test(normRegime)) {
+    return { ok: false, reachable: false, skippedByRegime: true, regime: normRegime, status: 0 };
+  }
   const cleanEndpoint = resolveInboxEndpoint(endpoint).replace(/\/+$/, "");
   if (typeof fetchImpl !== "function") {
     return { ok: false, reachable: false, status: 0, error: "FETCH_UNAVAILABLE" };

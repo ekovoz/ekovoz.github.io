@@ -10,29 +10,52 @@ const DEFAULT_INERT_REGIONS = Object.freeze([
   "siteGlobalFooter",
 ]);
 
-function saveAndSetInert(el, savedMap) {
-  if (!el) return;
-  if (!savedMap.has(el)) {
-    savedMap.set(el, {
-      inert: Boolean(el.inert),
-      ariaHidden: typeof el.getAttribute === "function" ? el.getAttribute("aria-hidden") : null,
-    });
+const INERT_REGION_LOCKS = new WeakMap();
+
+export function acquireInertRegion(el) {
+  if (!el) return 0;
+  const entry = INERT_REGION_LOCKS.get(el);
+  if (entry) {
+    entry.count += 1;
+    el.inert = true;
+    el.setAttribute?.("aria-hidden", "true");
+    return entry.count;
   }
+  INERT_REGION_LOCKS.set(el, {
+    count: 1,
+    inert: Boolean(el.inert),
+    ariaHidden: typeof el.getAttribute === "function" ? el.getAttribute("aria-hidden") : null,
+  });
   el.inert = true;
   el.setAttribute?.("aria-hidden", "true");
+  return 1;
 }
 
-function restoreSavedAttributes(savedMap) {
-  for (const [el, prev] of savedMap.entries()) {
-    if (!el) continue;
-    el.inert = Boolean(prev.inert);
-    if (prev.ariaHidden === null || prev.ariaHidden === undefined) {
-      el.removeAttribute?.("aria-hidden");
-    } else {
-      el.setAttribute?.("aria-hidden", prev.ariaHidden);
-    }
+export function releaseInertRegion(el) {
+  if (!el) return 0;
+  const entry = INERT_REGION_LOCKS.get(el);
+  if (!entry) return 0;
+  entry.count -= 1;
+  if (entry.count > 0) return entry.count;
+  INERT_REGION_LOCKS.delete(el);
+  el.inert = Boolean(entry.inert);
+  if (entry.ariaHidden === null || entry.ariaHidden === undefined) {
+    el.removeAttribute?.("aria-hidden");
+  } else {
+    el.setAttribute?.("aria-hidden", entry.ariaHidden);
   }
-  savedMap.clear();
+  return 0;
+}
+
+export function getInertRegionRefCount(el) {
+  return el ? INERT_REGION_LOCKS.get(el)?.count || 0 : 0;
+}
+
+function releaseAllTrackedRegions(heldSet) {
+  for (const el of heldSet) {
+    releaseInertRegion(el);
+  }
+  heldSet.clear();
 }
 
 export function bindMobileDockAndOverlayGuard({
@@ -48,7 +71,7 @@ export function bindMobileDockAndOverlayGuard({
   doc._mobileDockOverlayAc?.abort?.();
   const ac = new AbortController();
   doc._mobileDockOverlayAc = ac;
-  const savedAttrs = new Map();
+  const heldRegions = new Set();
 
   const moreBtn = getEl("btnMoreWorkActions", doc);
   const morePop = getEl("moreWorkActionsPopover", doc);
@@ -63,12 +86,15 @@ export function bindMobileDockAndOverlayGuard({
 
   const applyBackgroundInert = (active) => {
     if (!active) {
-      restoreSavedAttributes(savedAttrs);
+      releaseAllTrackedRegions(heldRegions);
       return;
     }
     for (const id of regionIds) {
       const el = getEl(id, doc);
-      if (el && el.hidden !== true) saveAndSetInert(el, savedAttrs);
+      if (el && el.hidden !== true && !heldRegions.has(el)) {
+        heldRegions.add(el);
+        acquireInertRegion(el);
+      }
     }
   };
 
@@ -135,7 +161,7 @@ export function bindMobileDockAndOverlayGuard({
 
   return () => {
     closeMorePopover({ restoreFocus: false });
-    restoreSavedAttributes(savedAttrs);
+    releaseAllTrackedRegions(heldRegions);
     ac.abort();
   };
 }

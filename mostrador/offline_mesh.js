@@ -1010,7 +1010,7 @@ export function renderOfflineMeshEcoCardHtml({
     `data-eco-decoder-ready="true" ` +
     `data-eco-unicode-rebase="${rebaseHex}" ` +
     `data-ekpack-seekable="0x8F92EAB1">` +
-    `<div class="ek-row-between ek-mb-sm">` +
+    `<div class="ek-row-between ek-row-wrap ek-mb-sm">` +
     `<strong>📡 ${isEn ? "Offline Reading Packs" : "Paquetes de Lectura sin Internet"}</strong>` +
     `<span class="uls-badge">` +
     `${storedRecord ? (isEn ? "✅ Verified offline pack" : "✅ Paquete verificado sin conexión") : (isEn ? `⚡ ${packs.length} offline languages ready` : `⚡ ${packs.length} idiomas listos sin conexión`)}` +

@@ -1118,7 +1118,14 @@ cli_ci_only = [
   "SyncJsConstants",
   "TriageInbox",
   "ExportArchivePdf",
+  "ExportEvangeliosV2",
 ]
+
+[surface_tiers]
+# Partición formal de Parnas (1972) + Feature Fatigue (Thompson et al., JMR 2005)
+ui_surface = ["ui_locale_switcher", "reading_language_selector", "reference_resolver", "async_chapter_viewport", "print_dosis_drawer", "study_14col_drawer", "share_airgap_drawer", "offline_library_drawer", "felices_color_booklet_27", "evangelios_52_weeks", "accessibility_ui_controls"]
+research_surface = ["workshop_patch_drawer", "open_research_data_portal", "blind_calibration_vault", "annotation_index_audit", "master_census_board", "elicitation_ladder_250"]
+engine_internal = ["VerifyCanon", "BuildMatrix", "SyncJsConstants", "FetchSources", "CompleteBible", "NewLang", "NewWork", "TriageInbox", "ExportArchivePdf", "ExportEvangeliosV2"]
 language_picker = ["reading_language_selector", "polyglot_picker_window_36"]
 study_context = ["study_14col_drawer"]
 workshop_collaborator = [

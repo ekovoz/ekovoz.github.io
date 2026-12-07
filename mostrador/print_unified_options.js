@@ -3,10 +3,15 @@
 // Fotocopia legible (3ª generación) y Entrega Segura (Sigilo) (`SLICE-V3HIG-05`).
 // ============================================================================
 
+import { escapeHtml } from "./bridge_and_chapter.js";
 import { bindSurfaceActions, patchStoreState } from "./dom_patch.js";
-import { simulateThirdGenPhotocopySauvola } from "./dosis.js";
+import { CANONICAL_14_PLUS_2_EDITIONS_CATALOG, simulateThirdGenPhotocopySauvola } from "./dosis.js";
 import { summarizeOfflineFontsVaultCatalog } from "./offline_font_bundle.js";
-import { bindPagedMediaPrintButton, resolveUnifiedSauvolaState } from "./print_work_and_photocopy.js";
+import {
+  bindPagedMediaPrintButton,
+  formatPhotocopyPassageScopeNote,
+  resolveUnifiedSauvolaState,
+} from "./print_work_and_photocopy.js";
 import {
   formatPhotocopySimBadgeText,
   renderPhotocopyResilienceAndSocialCardHtml,
@@ -188,6 +193,91 @@ export function renderAndBindContextualTypographyAndFontsVault({
   }
 }
 
+export function renderUnified13Plus2SelectorHtml({
+  state = {},
+  activeProfileId = "02_2col_pastoral",
+  archiveFullEditions = null,
+  uiLocale = "es",
+} = {}) {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const curId = String(activeProfileId || state?.activePrintProfileId || "02_2col_pastoral");
+  const items = Array.isArray(CANONICAL_14_PLUS_2_EDITIONS_CATALOG)
+    ? CANONICAL_14_PLUS_2_EDITIONS_CATALOG.filter((e) => e && e.id !== "11_braille_nemeth_b70")
+    : [];
+  const opts = items.map((ed) => {
+    const sel = ed.id === curId ? " selected" : "";
+    const title = isEn ? (ed.labelEn || ed.label || ed.id) : (ed.label || ed.id);
+    return `<option value="${escapeHtml(ed.id)}"${sel}>${escapeHtml(title)}</option>`;
+  }).join("");
+  const archiveCount = Number(archiveFullEditions?.total_editions || archiveFullEditions?.items?.length || 0);
+  const archiveNote = archiveCount > 0
+    ? ` · Archive.org (${archiveCount})`
+    : " · Archive.org";
+  return (
+    `<div id="printUnified13Plus2Card" class="ek-stack-xs ek-mt-xs" data-print-catalog-unified="13+2">` +
+    `<label class="ek-label-sm" for="printEdition13Plus2Select">📐 ${isEn ? "Edition format (13 web + 2 field kits · Interlinear)" : "Formato editorial (13 web + 2 campo · Interlineal)"}</label>` +
+    `<select id="printEdition13Plus2Select" class="ek-select-compact">${opts}</select>` +
+    `<p id="printBrailleWebFallbackNote" class="ek-meta ek-m-0" data-braille-redirect="13_contraste_extremo_baja_vision">` +
+    `${isEn
+      ? `Braille (11_braille_nemeth_b70 CLI/archive) → Web uses 13_baja_vision_18pt high-contrast${archiveNote}`
+      : `Braille (11_braille_nemeth_b70 CLI/archivo) → En web: 13_baja_vision_18pt alto contraste${archiveNote}`}</p>` +
+    `</div>`
+  );
+}
+
+export function mountUnified13Plus2ControlsInDrawer({
+  state,
+  targetDoc,
+  getEl,
+  hydratePrintDrawerPanels,
+  onConfigChanged,
+} = {}) {
+  const host = typeof getEl === "function" ? getEl("printUnified13Plus2Host", targetDoc) : null;
+  if (host) {
+    host.innerHTML = renderUnified13Plus2SelectorHtml({
+      state,
+      activeProfileId: state?.activePrintProfileId || "02_2col_pastoral",
+      archiveFullEditions: state?.archiveFullEditions || null,
+      uiLocale: state?.uiLocale || "es",
+    });
+    const sel = getEl("printEdition13Plus2Select", targetDoc);
+    if (sel && typeof sel.addEventListener === "function" && !sel._unified13Bound) {
+      sel._unified13Bound = true;
+      sel.addEventListener("change", async (e) => {
+        const nextId = String(e?.target?.value || sel.value || "02_2col_pastoral");
+        if (state) state.activePrintProfileId = nextId;
+        await hydratePrintDrawerPanels?.(targetDoc);
+        onConfigChanged?.();
+      });
+    }
+  }
+  const bannerEl = typeof getEl === "function" ? getEl("printActiveWorkBanner", targetDoc) : null;
+  if (bannerEl && typeof bannerEl.addEventListener === "function" && !bannerEl._workPrintBound) {
+    bannerEl._workPrintBound = true;
+    bannerEl.addEventListener("click", (ev) => {
+      const pBtn = ev?.target?.closest?.("[data-work-print-paper]");
+      if (pBtn) {
+        const paper = pBtn.getAttribute?.("data-work-print-paper");
+        if (paper === "letter" || paper === "a4") {
+          if (state) state.paperFormat = paper;
+          getEl(paper === "letter" ? "toggleCarta" : "toggleA4", targetDoc)?.click?.();
+          onConfigChanged?.();
+        }
+        return;
+      }
+      const actBtn = ev?.target?.closest?.("[data-work-print-action]");
+      const act = actBtn?.getAttribute?.("data-work-print-action");
+      if (act === "felices-sheets") getEl("linkSheets", targetDoc)?.click?.();
+      else if (act === "felices-booklet") getEl("linkBooklet", targetDoc)?.click?.();
+      else if (act === "evangelios-1n" || act === "evangelios-4n") {
+        const evaRoot = getEl("evangeliosV2Host", targetDoc);
+        const btnPrint = evaRoot?.querySelector?.('[data-eva-action="toggle-print"]');
+        btnPrint?.click?.();
+      }
+    });
+  }
+}
+
 /**
  * Renderiza y conecta la simulación de fotocopia legible (hasta 3ª generación) (`SLICE-V3HIG-05`).
  */
@@ -229,7 +319,13 @@ export function renderAndBindPhotocopyPanel({
     photocopyBadge.setAttribute("data-contrast-ratio", String(simLive.contrastLabel));
   }
   if (!graphicsHost) return;
-  graphicsHost.innerHTML = renderPhotocopyResilienceAndSocialCardHtml({
+  const scopeNote = formatPhotocopyPassageScopeNote({
+    book: state.book,
+    chapter: state.chapter,
+    verse: state.verse,
+    uiLocale: state.uiLocale || "es",
+  });
+  graphicsHost.innerHTML = `<p id="photocopyActivePassageBadge" class="ek-meta ek-m-0">${escapeHtml(scopeNote)}</p>` + renderPhotocopyResilienceAndSocialCardHtml({
     book: state.book,
     chapter: state.chapter,
     verse: state.verse,

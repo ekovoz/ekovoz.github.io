@@ -375,35 +375,34 @@ export function formatFormulaicTemplateCopy(template = {}, uiLocale = "es") {
   const rawSkeleton = String(template?.parameterized_skeleton || "").trim();
   const slotMap = isEn
     ? {
-        ANCESTOR: "ancestor",
-        DESCENDANT: "descendant",
-        CITY_NAME: "city",
-        KING: "king",
-        PREDECESSOR: "predecessor",
-        MOTHER: "mother",
-        TRIBE: "tribe",
-        NATION: "nation",
-        OFFERING: "offering",
-        DAY: "day",
+        ANCESTOR: "a patriarch",
+        DESCENDANT: "a descendant",
+        CITY_NAME: "a city",
+        KING: "a king",
+        PREDECESSOR: "a predecessor",
+        MOTHER: "a mother",
+        TRIBE: "a tribe",
+        NATION: "a people",
+        OFFERING: "an offering",
+        DAY: "a day",
       }
     : {
-        ANCESTOR: "antepasado",
-        DESCENDANT: "descendiente",
-        CITY_NAME: "ciudad",
-        KING: "rey",
-        PREDECESSOR: "antecesor",
-        MOTHER: "madre",
-        TRIBE: "tribu",
-        NATION: "nación",
-        OFFERING: "ofrenda",
-        DAY: "día",
+        ANCESTOR: "un patriarca",
+        DESCENDANT: "su descendiente",
+        CITY_NAME: "una ciudad",
+        KING: "un rey",
+        PREDECESSOR: "su antecesor",
+        MOTHER: "su madre",
+        TRIBE: "una tribu",
+        NATION: "un pueblo",
+        OFFERING: "una ofrenda",
+        DAY: "un día",
       };
   const cleanSkeleton = rawSkeleton
-    .replace(/\{YEARS(?:_\d+)?\}/gi, "[N]")
+    .replace(/\{YEARS(?:_\d+)?\}/gi, isEn ? "several years" : "ciertos años")
     .replace(/\{([A-Z0-9_]+)\}/g, (_, tok) => {
       const upper = String(tok || "").toUpperCase();
-      const mapped = slotMap[upper] || upper.replace(/_/g, " ").toLowerCase();
-      return `[${mapped}]`;
+      return slotMap[upper] || upper.replace(/_/g, " ").toLowerCase();
     })
     .replace(/\s{2,}/g, " ")
     .trim();

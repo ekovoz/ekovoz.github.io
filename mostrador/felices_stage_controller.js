@@ -155,6 +155,12 @@ export function bindFelicesStageEvents(ctx = {}) {
   if (felicesSec) {
     felicesSec.setAttribute?.("data-desktop-fold-compact", "true");
     felicesSec.setAttribute?.("data-pdf-above-fold", "true");
+    felicesSec.setAttribute?.("data-pdf-routed-to-print", "true");
+  }
+  const pdfGrp = felicesSec?.querySelector?.(".felices-pdf-download-group");
+  if (pdfGrp) {
+    pdfGrp.hidden = true;
+    pdfGrp.setAttribute?.("data-routed-to-print", "true");
   }
   syncFelicesCoverAndCtaContext(state.activePlateIndex);
 

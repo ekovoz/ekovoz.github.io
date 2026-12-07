@@ -307,7 +307,11 @@ export function bindSupportContactDialog({
           : "Modo sin conexión estricto — usa «Copiar reporte» (1 toque) sin perder tu mensaje.";
       } else {
         healthEl.textContent = isEn ? "Checking community inbox..." : "Verificando buzón comunitario...";
-        probeInboxRelayHealthLazy({ endpoint, fetchImpl }).then((h) => {
+        probeInboxRelayHealthLazy({
+          endpoint,
+          fetchImpl,
+          regime: state?.empiricalRegime || (state?.stealthMode ? "R4" : "R1"),
+        }).then((h) => {
           const elNow = resolve("supportRelayHealthStatus");
           if (!elNow) return;
           elNow.setAttribute?.("data-relay-reachable", h.reachable ? "true" : "false");

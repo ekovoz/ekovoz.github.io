@@ -323,7 +323,7 @@ export function renderVaultStorageManagerHtml({
     `<ul class="vault-pack-list vault-pack-priority-list">${priorityRowsHtml}</ul>` +
     `<section id="vaultStandaloneOfflineReadersCard" class="ek-card ek-stack-xs ek-mt-xs" data-standalone-readers="5" data-quine-scope-packs="${mergedLangs.length}">` +
     `<strong>📖 ${isEn ? "Single-file HTML readers (open offline without installing)" : "Lectores HTML de un archivo (abren sin internet ni app)"}</strong>` +
-    `<p class="ek-meta ek-m-0">${isEn ? `5 readers ready · Export packages <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} editions):` : `5 lectores listos · Exportar empaqueta <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} ediciones):`}</p>` +
+    `<p class="ek-meta ek-m-0">${isEn ? `5 readers ready · Export package <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} editions):` : `5 lectores listos · Exportar paquete <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} ediciones):`}</p>` +
     `<div class="ek-row-wrap">${standaloneReadersHtml}</div>` +
     `</section>` +
     regionalZipsHtml +

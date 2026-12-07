@@ -247,18 +247,34 @@ export function renderVerifiedCorpusPillsHtml(
  * Conecta el navegador políglota de corpus (7,164 lenguas SIL + catálogo SSOT), el selector de lengua
  * puente libre (`62/38`) y el selector de idioma de interfaz (`uiLocale`) dentro de Preferencias `Aa`.
  */
-export function renderScriptureEarthBridgeBannerHtml(seMatch, { uiLocale = "es", langLabel = "" } = {}) {
+export function renderScriptureEarthBridgeBannerHtml(
+  seMatch,
+  { uiLocale = "es", langLabel = "", ooniSeStatus = "ok", regime = "R1", hasVehicularBridges = true } = {},
+) {
   if (!seMatch || !seMatch.url) return "";
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const title = langLabel ? `${escapeHtml(langLabel)} · ` : "";
   const badges = Array.isArray(seMatch.badges) && seMatch.badges.length > 0
     ? ` (${escapeHtml(seMatch.badges.join(" · "))})`
     : "";
+  const ooniLabel = ooniSeStatus === "blocked"
+    ? (isEn ? "OONI: mirror fallback" : "OONI: espejo local recomendado")
+    : ooniSeStatus === "uncertain_no_sample"
+      ? (isEn ? "OONI: offline fallback ready" : "OONI: respaldo local listo")
+      : (isEn ? "OONI: direct link OK" : "OONI: acceso directo OK");
+  const bridgeTag = hasVehicularBridges
+    ? (isEn ? "vehicular_bridges: active (ES/EN/FR/AR)" : "vehicular_bridges: activo (ES/EN/FR/AR)")
+    : (isEn ? "vehicular_bridges: offline" : "vehicular_bridges: offline");
   const lead = isEn
     ? "Partner catalog link (copyrighted by local partners):"
     : "Catálogo aliado con derechos de socios locales:";
   const cta = isEn ? "Open on ScriptureEarth.org" : "Abrir en ScriptureEarth.org";
-  return `<div class="ek-se-bridge-card" data-se-iso="${escapeHtml(seMatch.iso)}">${title}${lead} <a href="${escapeHtml(seMatch.url)}" target="_blank" rel="noopener noreferrer">${cta}</a>${badges}</div>`;
+  return (
+    `<div class="ek-se-bridge-card" data-se-iso="${escapeHtml(seMatch.iso)}" data-ooni-status="${escapeHtml(ooniSeStatus)}" data-regime="${escapeHtml(regime)}" data-vehicular-bridges="${hasVehicularBridges ? "true" : "false"}">` +
+    `${title}${lead} <a href="${escapeHtml(seMatch.url)}" target="_blank" rel="noopener noreferrer">${cta}</a>${badges} ` +
+    `<div class="ek-row-wrap ek-mt-xs"><span class="uls-badge">${escapeHtml(ooniLabel)}</span><span class="uls-badge">${escapeHtml(bridgeTag)}</span></div>` +
+    `</div>`
+  );
 }
 
 export function bindCorpusPolyglotAndUiPreferences({
@@ -452,11 +468,12 @@ export function bindCorpusPolyglotAndUiPreferences({
     const bridgeHtml = renderScriptureEarthBridgeBannerHtml(match, {
       uiLocale: state.uiLocale || "es",
       langLabel: candidateEntry.displayLabel || rawCode,
+      ooniSeStatus: state.ooniSeStatus || "ok",
+      regime: state.empiricalRegime || "R1",
+      hasVehicularBridges: true,
     });
     const covStatus = candidateEntry.openStatusReason || candidateEntry.coverageStatus || (match ? (isEnUi ? "External open bridge available" : "Puente abierto externo disponible") : (isEnUi ? "No open 0-ND pack yet (structural gap)" : "Sin pack abierto 0-ND aún (brecha estructural)"));
-    const covLink = `<div class="ek-mt-xs ek-meta"><span>${escapeHtml(covStatus)}</span> · <a href="datos/#cobertura">${isEnUi ? "Coverage & open-licensing status →" : "Estado de cobertura y licenciamiento →"}</a></div>`;
-    const html = `${bridgeHtml}${covLink}`;
-    slot.innerHTML = html;
+    slot.innerHTML = `${bridgeHtml}<div class="ek-mt-xs ek-meta"><span>${escapeHtml(covStatus)}</span></div>`;
     slot.hidden = false;
   };
 

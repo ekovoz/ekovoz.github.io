@@ -64,6 +64,7 @@ import {
   executeDose2And3WorkerDispatch,
 } from "./print_guide_and_progress.js";
 import { computeSaddleStitchImpositionPlan } from "./print_imposition_and_duplex_svg.js";
+import { createLazyPrintContourWorkerBridge } from "./print_contour_worker_bridge.js";
 import {
   bindPrintContourPreviewEvents,
   renderArchiveFullEditionsSummaryHtml,
@@ -71,6 +72,7 @@ import {
 } from "./print_page_contour_preview.js";
 import {
   bindStealthAndPagedMediaControls,
+  mountUnified13Plus2ControlsInDrawer,
   renderAndBindPhotocopyPanel,
 } from "./print_unified_options.js";
 import {
@@ -196,6 +198,7 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
     ...ctx,
     onConfigChanged: () => renderPrintDrawerPanelsSyncInDrawer(ctx),
   });
+  mountUnified13Plus2ControlsInDrawer({ ...ctx, onConfigChanged: () => renderPrintDrawerPanelsSyncInDrawer(ctx) });
 
   const flipEdgeInfo = resolveDuplexFlipEdge(
     activeOrientation,
@@ -234,7 +237,12 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
     });
     const inspectorHtml = `<details id="printTypologyDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">📐 ${printIsEn ? "Advanced options · Typology & Script Adaptation (12 × 16)" : "Opciones avanzadas · Tipología y maquetación por escritura (12 × 16)"}</summary><div class="ek-mt-xs">${compactTypoHtml}${renderBranchAndTypologyInspectorHtml({ lang: state.effectiveCorpusLang || state.lang || "es", activeBranchId, activeTypologyId: activeTypoId, uiLocale: state.uiLocale || "es" })}${contourPreviewHtml}</div></details>`;
     mountSlotView(typologyHost, { html: inspectorHtml, ownerId: "drawer_print:imposition:typology", orderIndex: 1 });
-    bindPrintContourPreviewEvents({ state, targetDoc, getEl });
+    bindPrintContourPreviewEvents({
+      state,
+      targetDoc,
+      getEl,
+      dispatchContoursRpc: createLazyPrintContourWorkerBridge({ state }),
+    });
     const advBtn = getEl("btnToggleImpositionAdvanced", targetDoc);
     if (advBtn && typeof advBtn.addEventListener === "function" && !advBtn._impAdvBound) {
       advBtn._impAdvBound = true;
@@ -286,12 +294,11 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
     const directSimplex = findDirectSimplexForLang(state.distributionMirrors || null, activeCorpusCode);
     const portalsCleanHtml = renderCompactPdfPortalsSelectHtml(renderStaticPdfPortalsHtml(activeCorpusCode, state.uiLocale || "es"), state.uiLocale || "es", { directSimplex });
     const kitsAndSamplesSummary = isEn
-      ? "🏕️ Emergency field kits & 6 print specimens"
-      : "🏕️ Kits de campo (Refugio / 80 bloques) y 6 muestras";
-    const fieldKitsInnerHtml = `${renderFieldRefugeAndChecklistHtml(state.editorialProfiles || null, state.uiLocale || "es", { surfacePlane: resolveSurfacePlane(state) })}${renderEditorialPreviewsAndEngineTelemetryHtml({ editorialProfiles: state.editorialProfiles || null, uiLocale: state.uiLocale || "es" })}`;
-    const archiveSummaryHtml = renderArchiveFullEditionsSummaryHtml(state.archiveFullEditions || null, activeCorpusCode, state.uiLocale || "es");
+      ? "🏕️ Direct PDFs (262 langs), Archive.org, Field Kits & 6 specimens"
+      : "🏕️ PDFs directos (262 idiomas), Archive.org, Kits de campo y 6 muestras";
+    const fieldKitsInnerHtml = `${portalsCleanHtml}${renderArchiveFullEditionsSummaryHtml(state.archiveFullEditions || null, activeCorpusCode, state.uiLocale || "es")}${renderFieldRefugeAndChecklistHtml(state.editorialProfiles || null, state.uiLocale || "es", { surfacePlane: resolveSurfacePlane(state) })}${renderEditorialPreviewsAndEngineTelemetryHtml({ editorialProfiles: state.editorialProfiles || null, uiLocale: state.uiLocale || "es" })}`;
     const kitsDisclosureHtml = `<details id="printFieldKitsAndSamplesDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${kitsAndSamplesSummary}</summary>${fieldKitsInnerHtml}</details>`;
-    mountSlotView(fieldPdfsHost, { html: `${portalsCleanHtml}${archiveSummaryHtml}${kitsDisclosureHtml}`, ownerId: "drawer_print:doses:field_pdfs", orderIndex: 2 });
+    mountSlotView(fieldPdfsHost, { html: kitsDisclosureHtml, ownerId: "drawer_print:doses:field_pdfs", orderIndex: 2 });
     const portalSel = getEl("printPdfPortalSelect", targetDoc);
     if (portalSel && typeof portalSel.addEventListener === "function" && !portalSel._portalSelBound) {
       portalSel._portalSelBound = true;

@@ -967,6 +967,7 @@ export async function bootBrowserMostrador(
         pathname: win.location?.pathname || "",
         defaultUi: negotiatedUi,
     });
+    const initialCompassTab = String(new URLSearchParams(String(win.location?.search || "").replace(/^\?/, "")).get("compass") || "").trim().toLowerCase();
     let effectiveRefStr = route.ref;
     if (!route.refExplicit && (route.work === "evangelios" || route.blockedDraftWork === "evangelios")) {
         const bridgeWeek = route.week || route.degradedWeek;
@@ -1120,6 +1121,12 @@ export async function bootBrowserMostrador(
         } else if (route.authRequested) {
             hydrateShareAndAuditDrawer(doc);
             doc?.getElementById?.("btnOpenAboutGuidesVerify")?.click?.();
+        } else if (initialCompassTab) {
+            if (!doc?.getElementById?.("bibleCoordinateCompassModal")?.open) {
+                doc?.getElementById?.("btnOpenCompass")?.click?.();
+            }
+            if (initialCompassTab === "concordance") doc?.getElementById?.("btnCompassTabConcordance")?.click?.();
+            else if (initialCompassTab === "trails") doc?.getElementById?.("btnCompassTabTrails")?.click?.();
         } else if (bootTargetSheet) {
             await controller.transitionSheet(bootTargetSheet, doc, {
                 mode: "open",

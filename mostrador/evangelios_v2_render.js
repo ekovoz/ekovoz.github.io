@@ -14,8 +14,8 @@ const bkT = (st, bk, l = st.lang) => C.resolveBookLabel(
 );
 const lNm = (st, c) => st.langOptions?.find(([k]) => k === c)?.[1] || c;
 const rngL = (st, e, pre = "") => C.formatHumanRange(pre, e, st.lang, F);
-const printBtn = (st) => btn("e2p", `id="evaV2PrintBtn" data-eva-action="toggle-print"`
- + ` aria-expanded="${!!st.printOpen}" aria-controls="evaV2PrintSheet"`, H(tr(st, "printBtn", "PDF")));
+const printBtn = (st) => (st.hs ? "" : btn("e2p", `id="evaV2PrintBtn" data-eva-action="toggle-print"`
+ + ` aria-expanded="${!!st.printOpen}" aria-controls="evaV2PrintSheet"`, H(tr(st, "printBtn", "PDF"))));
 const selHtml = (c, list, cur, lb = "") => `<select class="e2s" data-eva-control="${c}"`
  + `${lb ? ` aria-label="${H(lb)}"` : ""}>${(list?.length ? list : [[cur, cur]])
   .map(([v, t]) => `<option value="${H(v)}"${v === cur ? " selected" : ""}>${H(t)}</option>`).join("")}</select>`;
@@ -75,11 +75,11 @@ export function renderEvangeliosShelfHtml(st) {
    + `${t("versesAbbr", "vv.")}${dn ? ` · ✓ ${nf(dn)}/${nf(b.encounterCount)}` : ""} →</span>`));
  }).join("");
  const body = excl ? box(`<p>${t("excludedNotice", "—")}</p>`, ' data-eva-empty="excluded"')
-  : `<div class="e2g">${cards}</div><div class="e2h">${printBtn(st)}</div>`;
+  : `<div class="e2g">${cards}</div>${st.hs ? "" : `<div class="e2h">${printBtn(st)}</div>`}`;
  const ph = tr(st, "langFilterPlaceholder", "Idioma");
  const flt = `<input type="search" class="e2s" data-eva-filter="lang" aria-label="${H(ph)}" placeholder="${H(ph)}" value="${H(st.langFilter || "")}">`;
  const hdr = `<header class="e2h"><div><h2>${h2}</h2><p class="e2t">${cad}</p></div>`
-  + `<div class="e2h">${flt}${selHtml("lang", st.langOptions, st.lang, ph)}</div></header>`;
+  + `${st.hs ? "" : `<div class="e2h">${flt}${selHtml("lang", st.langOptions, st.lang, ph)}</div>`}</header>`;
  return wrap(st, "shelf", `${hdr}${res}${body}`);
 }
 
@@ -148,8 +148,8 @@ export function renderEvangeliosReaderHtml(st) {
   + `<div class="e2h e2f2">${printBtn(st)}${shrB}${bib}${note}</div>`;
  const hdr = `<header class="e2h e2rh">${btn("", 'data-eva-action="back-shelf"',
   `${arw[2]} ${t("booksBack", "‹")}`)}${selHtml("encounter", encList, e.id, r("bookLabel", "Evangelio"))}`
-  + `${btn("", `data-eva-action="toggle-opts" aria-expanded="${!!st.optsOpen}" `
-   + `aria-label="${t("optsAria", "Opciones de lectura")}"`, "...")}</header>`;
+  + `${st.hs ? "" : btn("", `data-eva-action="toggle-opts" aria-expanded="${!!st.optsOpen}" `
+    + `aria-label="${t("optsAria", "Opciones de lectura")}"`, "...")}</header>`;
  const eL3 = st.echo?.level === 3, eL = eL3 ? vL : st.lang, eSc = eL3 ? (g.vehSc || "Latn") : sc;
  const eBody = st.echo?.verses?.length
   ? st.echo.verses.map((v) => `${vn(F(v.verse, eL))}${myWbr(eSc, H(v.text))}`).join(" ")

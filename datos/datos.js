@@ -111,19 +111,21 @@ export function renderCensusCard(censusData, uiLocale = activeDatosUiLocale) {
       },
     ];
 
-  const tiersHtml = tiers
-    .map((t) => `<span class="workshop-info-badge"><strong>${esc(t.label)}:</strong> ${Number(t.count).toLocaleString("en-US")}</span>`)
-    .join(" ");
-
-  const regionsHtml = regions
+  const tiersSummaryText = tiers
+    .map((t) => `${t.label}: ${Number(t.count).toLocaleString("en-US")}`)
+    .join(" · ");
+  const tierTableRows = tiers
+    .map((t) => `<tr><td>${esc(t.label)}</td><td><strong>${Number(t.count).toLocaleString("en-US")}</strong></td></tr>`)
+    .join("");
+  const regionTableRows = regions
     .slice(0, 12)
     .map((r, idx) => {
       const id = r.id || `R${String(r.macro_region_id ?? idx + 1).padStart(2, "0")}`;
       const name = isEn ? (r.region_name_en || r.region_name_es || r.name || id) : (r.region_name_es || r.name || id);
       const langs = Number(r.total_languages ?? r.languages ?? 0);
-      return `<span class="workshop-info-badge"><strong>${esc(id)}:</strong> ${esc(name)} (${langs})</span>`;
+      return `<tr><td><code>${esc(id)}</code></td><td>${esc(name)}</td><td>${langs}</td></tr>`;
     })
-    .join(" ");
+    .join("");
 
   const editionBreakdown = formatEditionBreakdownLabel(
     {
@@ -135,15 +137,21 @@ export function renderCensusCard(censusData, uiLocale = activeDatosUiLocale) {
     uiLocale,
   );
   const title = isEn
-    ? `🌍 Universal Master Census (${totalLangs.toLocaleString("en-US")} Languages · 12 Regions · ${editionBreakdown})`
-    : `🌍 Relación Maestra Universal (${totalLangs.toLocaleString("en-US")} Lenguas · 12 Regiones · ${editionBreakdown})`;
-  const cladesLabel = isEn ? `${totalSubclades} Glottolog subclades` : `${totalSubclades} subclados Glottolog`;
+    ? `🌍 Universal Master Census (${totalLangs.toLocaleString("en-US")} Languages · 12 Regions) — ${editionBreakdown}`
+    : `🌍 Relación Maestra Universal (${totalLangs.toLocaleString("en-US")} Lenguas · 12 Regiones) — ${editionBreakdown}`;
+  const cladesLabel = isEn ? `${totalSubclades} linguistic branches` : `${totalSubclades} ramas lingüísticas`;
+  const breakdownSummary = isEn
+    ? `View breakdown by readiness level (${tiers.length}) & 12 regions`
+    : `Ver desglose por nivel (${tiers.length}) y 12 regiones`;
 
   return (
     `<div class="ek-row-between"><strong>${title}</strong>` +
-    `<span class="workshop-info-badge">${cladesLabel}</span></div>` +
-    `<div class="ek-row-wrap">${tiersHtml}</div>` +
-    (regionsHtml ? `<div class="ek-row-wrap">${regionsHtml}</div>` : "")
+    `<span class="ek-meta">${cladesLabel}</span></div>` +
+    `<p class="ek-meta ek-m-0">${esc(tiersSummaryText)}</p>` +
+    `<details id="datosCensusBreakdownDetails" class="r9-stratum-accordion">` +
+    `<summary class="ek-meta">${breakdownSummary}</summary>` +
+    `<table class="ek-table ek-mt-xs"><tbody>${tierTableRows}${regionTableRows ? `</tbody><thead><tr><th>ID</th><th>${isEn ? "Region" : "Región"}</th><th>${isEn ? "Langs" : "Lenguas"}</th></tr></thead><tbody>${regionTableRows}` : ""}</tbody></table>` +
+    `</details>`
   );
 }
 
@@ -170,9 +178,9 @@ function renderRelatedLanguages(uiLocale = activeDatosUiLocale) {
   const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
   const rows = TIER3A_CONTINUUMS.map(
     (p) =>
-      `<span class="workshop-info-badge">${formatIsoLangPillBadge(p.donor_lang, `→ ${p.target_lang}`)} (${esc(p.sample_projected_cognates)})</span>`,
-  ).join(" ");
-  host.innerHTML = `<strong class="ek-title-sm">🌐 ${isEn ? "Related languages & shared cognates" : "Lenguas cercanas y cognados compartidos"}</strong><div class="ek-row-wrap">${rows}</div>`;
+      `<li>${formatIsoLangPillBadge(p.donor_lang, `→ ${p.target_lang}`)} · ${esc(p.sample_projected_cognates)}</li>`,
+  ).join("");
+  host.innerHTML = `<strong class="ek-title-sm">🌐 ${isEn ? "Related languages & shared vocabulary" : "Lenguas cercanas y vocabulario compartido"}</strong><ul class="ek-list-compact">${rows}</ul>`;
 }
 
 function applyDatosPortalLocaleChrome(uiLocale) {

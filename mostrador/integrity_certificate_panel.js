@@ -235,7 +235,7 @@ export function hydrateEditorialIntegritySubpanel({
       authCard.insertBefore(provHost, authCard.firstChild);
     }
     provHost.removeAttribute?.("hidden");
-    provHost.innerHTML = renderEditorialProvenanceCardHtml(state.editorialProvenance || null, state.uiLocale || "es", { masterCensus: state.masterCensusSummary || null });
+    provHost.innerHTML = renderEditorialProvenanceCardHtml(state.editorialProvenance || null, state.uiLocale || "es", { masterCensus: state.masterCensusSummary || null, includeBerneForm: true });
     bindProvenanceVerifierEvents(provHost, state.editorialProvenance || null, state.uiLocale || "es", { dataLayer });
     if ((!state.editorialProvenance || !state.masterCensusSummary) && dataLayer) {
       Promise.all([
@@ -246,13 +246,26 @@ export function hydrateEditorialIntegritySubpanel({
           if (prov) state.editorialProvenance = prov;
           if (census) state.masterCensusSummary = census;
           if (prov || census) {
-            provHost.innerHTML = renderEditorialProvenanceCardHtml(state.editorialProvenance || null, state.uiLocale || "es", { masterCensus: state.masterCensusSummary || null });
+            provHost.innerHTML = renderEditorialProvenanceCardHtml(state.editorialProvenance || null, state.uiLocale || "es", { masterCensus: state.masterCensusSummary || null, includeBerneForm: true });
             provHost._berneVerifierBound = false;
             bindProvenanceVerifierEvents(provHost, state.editorialProvenance || null, state.uiLocale || "es", { dataLayer });
           }
         })
         .catch(() => { });
     }
+  }
+  state._ed25519AutoVerifiedLangs = state._ed25519AutoVerifiedLangs || {};
+  if (!state._ed25519AutoVerifiedLangs[activeLang] && !state.userVerifiedEdition && auditStatusPanel && typeof dataLayer?.loadManifest === "function") {
+    state._ed25519AutoVerifiedLangs[activeLang] = true;
+    void verifyPackSignatureInteractive({
+      state,
+      dataLayer,
+      targetDoc,
+      getEl,
+      statusPanel: auditStatusPanel,
+      packLang: activeLang,
+      resolvePackBytesForVault: async () => null,
+    }).catch(() => { });
   }
 }
 

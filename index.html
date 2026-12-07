@@ -378,7 +378,9 @@
         <button type="button" id="btnOpenShareAndAuditSheet" class="uls-chip" data-open="false"
             data-ergos-primary-action="true" data-capability="share_airgap_drawer" aria-expanded="false"
             aria-controls="bibleShareAndAuditSheet"><strong data-i18n="mostrador.door.share">📲
-                Compartir</strong></button>
+                Guardar y Compartir</strong></button>
+        <button type="button" id="btnOpenStudioModeToggle" class="uls-chip" data-i18n-autonym="true" data-capability="studio_l2_layer_toggle"
+            aria-pressed="false" aria-controls="studioLayerHost">🔬 Taller / Investigación</button>
         <div class="more-work-actions-wrap">
             <button type="button" id="btnMoreWorkActions" class="uls-chip" data-i18n-autonym="true"
                 aria-haspopup="menu" aria-expanded="false" aria-controls="moreWorkActionsPopover"
@@ -404,8 +406,8 @@
                 <h2 id="bibleMainHeading" data-i18n="mostrador.heading">Holy Scriptures</h2>
                 <p id="bibleLivePreviewHint" class="stage-preview-hint" data-i18n="mostrador.preview_hint">66 books ·
                     free reading &amp; print</p>
-                <span id="epistemicStatusSeal" class="uls-badge" data-seal="seal.loading"
-                    data-i18n="seal.loading">Loading verified passage…</span>
+                <button type="button" id="epistemicStatusSeal" class="uls-chip epistemic-seal-btn" data-seal="seal.loading"
+                    data-i18n="seal.loading" aria-haspopup="dialog">Loading verified passage…</button>
             </div>
         </div>
         <!-- Step 1: Compact Single-Row Spatial Navigation Above the Fold (y <= 116px) -->
@@ -542,11 +544,11 @@
                     <option value="8">Lámina 8 / 27 (Mt 5:4)</option>
                     <option value="9">Lámina 9 / 27 (Mt 5:6)</option>
                     <option value="10">Lámina 10 / 27 (Mt 5:6)</option>
-                    <option value="11">Lámina 11 / 27 (Mt 5:7)</option>
-                    <option value="12">Lámina 12 / 27 (Mt 5:7)</option>
-                    <option value="13">Lámina 13 / 27 (Mt 5:8)</option>
-                    <option value="14">Lámina 14 / 27 (Mt 5:8)</option>
-                    <option value="15">Lámina 15 / 27 (Mt 5:9)</option>
+                    <option value="11">Lámina 11 / 27 (Mt 5:5)</option>
+                    <option value="12">Lámina 12 / 27 (Mt 5:6)</option>
+                    <option value="13">Lámina 13 / 27 (Mt 5:6)</option>
+                    <option value="14">Lámina 14 / 27 (Mt 5:7)</option>
+                    <option value="15">Lámina 15 / 27 (Mt 5:7)</option>
                     <option value="16">Lámina 16 / 27 (Mt 5:9)</option>
                     <option value="17">Lámina 17 / 27 (Mt 5:10)</option>
                     <option value="18">Lámina 18 / 27 (Mt 5:10)</option>
@@ -592,8 +594,8 @@
                         data-i18n="felices.previewBadge">Preview sheets</button>
                 </div>
             </div>
-            <!-- Paper Format Selector ISO A4 vs US Letter + 32 Official PDFs Above Fold (D1-R8 / HIG12-D8) -->
-            <div class="felices-pdf-download-group" data-felices-pdf-group="true">
+            <!-- Paper Format Selector ISO A4 vs US Letter + 32 Official PDFs Above Fold (D1-R8 / HIG12-D8; consolidated under Print) -->
+            <div class="felices-pdf-download-group" data-felices-pdf-group="true" hidden data-routed-to-print="true">
                 <div class="paper-toggle-wrapper" role="group" aria-label="Paper Format">
                     <button type="button" class="paper-option active" id="toggleCarta" aria-pressed="true">
                         <span class="paper-name" id="nameCarta" data-i18n="felices.paperCarta">Letter (US/MX)</span>
@@ -642,6 +644,8 @@
     <section id="evangeliosSovereignSection" data-active-work="false" hidden>
         <div id="evangeliosV2Host"></div>
     </section>
+    <section id="studioLayerHost" class="studio-layer-panel" hidden
+        aria-label="Modo Taller e Investigación"></section>
     <!-- Global Harel Drawers Host (La Biblia; oculto en Los Felices y Evangelios V2 · D-J12) -->
     <div id="mobileSheetBackdrop" class="mobile-sheet-backdrop" hidden></div>
     <section id="sovereignGlobalDrawersHost" data-global-harel-host="true">
@@ -753,10 +757,10 @@
                     data-i18n="print.subtab.doses" aria-selected="true" aria-pressed="true">📄 1. Imprimir</button>
                 <button type="button" id="btnPrintSubtabImposition" class="uls-chip" role="tab"
                     data-print-subtab-btn="imposition" data-i18n="print.subtab.imposition" aria-selected="false"
-                    aria-pressed="false">🖨️ 2. Formato</button>
-                <button type="button" id="btnPrintSubtabStationery" class="uls-chip" role="tab"
+                    aria-pressed="false">🖨️ 2. Formato y Calidad</button>
+                <button type="button" id="btnPrintSubtabStationery" class="uls-chip"
                     data-print-subtab-btn="stationery" data-i18n="print.subtab.stationery" aria-selected="false"
-                    aria-pressed="false">🎨 3. Calidad</button>
+                    aria-pressed="false" hidden aria-hidden="true" data-absorbed-into-step="2">🎨 3. Calidad</button>
             </nav>
             <!-- Consolidado HIG7: 1 selector de alcance + 1 acción primaria visible (`SLICE-EKO-HIG7-07`) -->
             <div id="mostradorDoseCards" class="mostrador-dose-grid" data-print-subtab-panel="doses"
@@ -778,8 +782,8 @@
                         <p data-i18n="dose.1.subtitle">1–3
                             printable sheets with the exact pages (~35 KB)</p>
                     </div>
-                    <button type="button" id="btnDose1Sheets" class="btn-modal-action dose-card-cta"
-                        data-i18n="dose.1.cta">🖨️ 4 Sheets (PDF)</button>
+                    <button type="button" id="btnDose1Sheets" class="ek-btn-primary btn-modal-action dose-card-cta"
+                        data-i18n="dose.1.cta">🖨️ Generar / Descargar PDF</button>
                 </div>
                 <div class="dose-card" data-dose="2" hidden>
                     <div class="dose-card-meta">
@@ -800,6 +804,7 @@
                         class="btn-modal-secondary dose-card-cta" data-i18n="dose.3.cta">📚 Full Bible</a>
                 </div>
             </div>
+            <div id="printUnified13Plus2Host" data-print-subtab-panel="doses" data-print-step="1"></div>
             <div data-print-subtab-panel="doses" data-print-step="1">
                 <label class="hig-toggle-row">
                     <input type="checkbox" id="chkStealthPackMode" class="hig-switch">
@@ -871,11 +876,13 @@
                 </div>
             </div>
             <section id="photocopyResilienceUnifiedSection" class="photocopy-unified-card ek-card ek-mt-sm"
-                data-print-subtab-panel="stationery">
-                <h4 class="sr-only" data-i18n="print.btn.photocopy3gen">🔬 Test Photocopy Legibility (3rd Gen)</h4>
-                <span id="biblePhotocopySimBadge" class="uls-badge" data-euler-delta="0" data-min-stroke-pt="0.75"
-                    hidden>3ª fotocopia · trazo legible ≥0.75 pt · sin letras rotas</span>
-                <div id="editorialGraphicsPhotocopyHost" data-print-subtab-panel="stationery"></div>
+                data-print-subtab-panel="imposition" data-print-step="2" data-absorbed-from="stationery">
+                <details id="printPhotocopySimDetails" class="r9-stratum-accordion">
+                    <summary class="ek-title-sm" data-i18n="print.btn.photocopy3gen">🔬 Test Photocopy Legibility (3rd Gen)</summary>
+                    <span id="biblePhotocopySimBadge" class="uls-badge" data-euler-delta="0" data-min-stroke-pt="0.75"
+                        hidden>3ª fotocopia · trazo legible ≥0.75 pt · sin letras rotas</span>
+                    <div id="editorialGraphicsPhotocopyHost" data-print-subtab-panel="imposition"></div>
+                </details>
             </section>
         </section>
         <!-- Drawer 3: Anonymous Community Review & Suggestion Workshop -->
@@ -903,14 +910,15 @@
         </section>
         <!-- Drawer 4: Dedicated Passage Sharing Only (Pure Domain Isolation) -->
         <section id="bibleShareAndAuditSheet" class="apple-sheet" data-sheet="share" hidden>
-            <h3 class="sr-only" data-i18n="mostrador.door.share">📲 Compartir</h3>
-            <div>
+            <h3 class="sr-only" data-i18n="mostrador.door.share">📲 Guardar y Compartir</h3>
+            <div class="ek-row-wrap">
                 <button type="button" id="btnCopyDirectShareLink" class="uls-chip"
                     data-i18n="share.btn.copyLink">🔗
                     Copy direct link to this passage</button>
+                <button type="button" id="btnJumpToOfflineFromShare" class="btn-modal-action" data-i18n="mostrador.door.offline">📦 Sin conexión (7 ZIPs · Juan Simplex · 34 fuentes)</button>
             </div>
             <div id="shareOpenGraphCardPanel" data-slot-order="0"></div>
-            <div id="stationeryCardPanel" class="ek-card ek-mt-sm" data-slot-order="1">
+            <div id="stationeryCardPanel" class="ek-card ek-mt-sm" data-slot-order="1" data-print-subtab-panel="stationery" data-status-visible="true">
             </div>
         </section>
         <!-- Drawer 5: Dedicated Offline Library, Portable HTML & Fonts Vault -->
@@ -1005,7 +1013,7 @@
             <div id="authenticityAuditSummaryNote" class="ek-stack-xs"></div>
             <section id="shareAuthenticityUnifiedCard" class="ek-card" data-slot-order="1" data-unified-authenticity-card="true">
                 <div class="ek-row-between ek-mb-sm">
-                    <strong data-i18n="share.auth.unifiedTitle">Verifiable Editorial Certificate</strong>
+                    <span class="ek-meta">Ed25519 · SHA-256 · CC0 1.0</span>
                     <div class="ek-row-wrap">
                         <button type="button" id="btnVerifyEd25519Signature" class="btn-modal-action"
                             data-i18n="share.btn.verifySig">🔐 Verify Authentic Editorial Signature</button>

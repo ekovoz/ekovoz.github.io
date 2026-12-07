@@ -408,7 +408,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   const activeCardIdx = masterStrip.activeCardIdx;
   const masterStripHtml = masterStrip.html;
   const studyPageLimit = Number(options.pageSize) || resolveDefaultStudyPageSize();
-  const shouldPaginateList = !useMasterDetail && normalizedRows.length > studyPageLimit;
+  const shouldPaginateList = !useMasterDetail && (normalizedRows.length > studyPageLimit || normalizedRows.length >= 5);
   const wordPager = shouldPaginateList ? sliceStudyWordsPage(normalizedRows, options.studyWordPage || 1, studyPageLimit) : null;
   const wordPagerHtml = wordPager ? renderStudyWordPagerHtml({ ...wordPager, uiLocale }) : "";
   const cardsToRender = wordPager && options.studyWordPage != null ? wordPager.items : normalizedRows;

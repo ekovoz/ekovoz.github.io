@@ -307,11 +307,13 @@ export async function resolveEditionSubstrateForProfile(
     );
     const activeSet = chapEntries.length > 0 ? chapEntries : baseVerses;
     let matrixRes = state.lastNavResult?.matrix || state.lastNavResult?.chapterMatrix || null;
-    if (!matrixRes && typeof dataLayer?.loadChapterMatrix === "function") {
-      try {
-        matrixRes = await dataLayer.loadChapterMatrix(activeBook, activeChapter);
-      } catch {
-        matrixRes = null;
+    if ((!matrixRes || !Array.isArray(matrixRes.rows) || matrixRes.rows.length === 0) && typeof dataLayer?.loadChapterMatrix === "function") {
+      matrixRes = await dataLayer.loadChapterMatrix(activeBook, activeChapter);
+      if (!matrixRes || !Array.isArray(matrixRes.rows) || matrixRes.rows.length === 0) {
+        matrixRes = await dataLayer.loadChapterMatrix(activeBook, activeChapter, { force: true });
+      }
+      if (!matrixRes || !Array.isArray(matrixRes.rows) || matrixRes.rows.length === 0) {
+        throw new Error(`TIER0_MATRIX_UNAVAILABLE:${activeBook}.${activeChapter}`);
       }
     }
     const matrixRows = Array.isArray(matrixRes?.rows) ? matrixRes.rows : [];
@@ -322,10 +324,7 @@ export async function resolveEditionSubstrateForProfile(
         Array.isArray(r) ? Number(r[0]) === vNum : Number(r?.verse ?? r?.v ?? 0) === vNum,
       );
       if (tokens.length === 0) {
-        const pendingLabel = curLang.startsWith("en")
-          ? "Tier-0 matrix loading"
-          : "Matriz Tier-0 cargándose";
-        return { ref: entry.ref, text: `${entry.text} ‖ (${pendingLabel})` };
+        return { ref: entry.ref, text: entry.text };
       }
       const colsSummary = tokens
         .map((tk, tkIdx) => {
