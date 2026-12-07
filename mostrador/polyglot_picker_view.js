@@ -620,6 +620,10 @@ export function bindCorpusPolyglotAndUiPreferences({
     if (!bar) return;
     const w = String(state.activeWork || "biblia").toLowerCase();
     const isSisterWork = w === "felices" || w === "evangelios";
+    const tierBar = getEl("corpusTierFilterBar", targetDoc);
+    const verifiedInput = getEl("verifiedBiblesFilterInput", targetDoc);
+    if (tierBar) tierBar.hidden = isSisterWork;
+    if (verifiedInput) verifiedInput.hidden = isSisterWork;
     if (isSisterWork && typeof targetDoc?.createElement === "function") {
       const existing = new Set(
         Array.from(bar.querySelectorAll?.(`[data-work-scope="${w}"]`) || [])

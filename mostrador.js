@@ -1112,7 +1112,7 @@ export async function bootBrowserMostrador(
         });
         const currentBootSeq = Number(controller.state.intentSeq || 0);
         const explicitReadIntent = new URLSearchParams(String(win.location?.search || "").replace(/^\?/, "")).get("intent") === "read";
-        const bootTargetSheet = route.sheet || (controller.state.activeIntent !== "read" && !explicitReadIntent ? controller.state.activeIntent : null);
+        const bootTargetSheet = route.sheet || (controller.state.activeIntent !== "read" && !explicitReadIntent && route.layer !== "studio" ? controller.state.activeIntent : null);
         controller.state._capabilityOwners = SINGLE_OWNER_CAPABILITY_MAP;
         const intentLayer = resolveCapabilityIntentLayer(controller.state.activeIntent || "read");
         doc?.body?.setAttribute?.("data-capability-intent-hops", String(intentLayer.maxHops));
@@ -1120,7 +1120,12 @@ export async function bootBrowserMostrador(
             await controller.state.openStudioLayer({ activeTab: route.studioTab || "exegesis" });
         } else if (route.authRequested) {
             hydrateShareAndAuditDrawer(doc);
-            doc?.getElementById?.("btnOpenAboutGuidesVerify")?.click?.();
+            const aboutBtn = doc?.getElementById?.("btnOpenAboutGuidesVerify");
+            if (typeof controller.state.openAuthenticityAuditModal === "function") {
+                controller.state.openAuthenticityAuditModal(aboutBtn);
+            } else {
+                aboutBtn?.click?.();
+            }
         } else if (initialCompassTab) {
             if (!doc?.getElementById?.("bibleCoordinateCompassModal")?.open) {
                 doc?.getElementById?.("btnOpenCompass")?.click?.();

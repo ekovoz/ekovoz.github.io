@@ -197,7 +197,9 @@ export function parseInitialRouteAndLocale({
         : explicitSheet === "dosis"
           ? "share"
           : explicitSheet)
-    : intentToSheetId(rawIntent);
+    : rawLayerParam === "studio"
+      ? null
+      : intentToSheetId(rawIntent);
   const sheet = mappedSheet === "share" && explicitSubtab === "mesh" ? "offline" : mappedSheet;
   const authRequested = mappedSheet === "share" && explicitSubtab === "graphics";
   const subtab = explicitSubtab || null;

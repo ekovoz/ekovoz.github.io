@@ -451,7 +451,9 @@ export function setActiveIntent(store, rawIntent, opts = {}) {
     closeSheet(store);
     return "read";
   }
-  const sheetId = cleanIntent === "workshop" ? "field" : cleanIntent;
+  const sheetId = Object.prototype.hasOwnProperty.call(opts, "sheetId")
+    ? opts.sheetId
+    : (cleanIntent === "workshop" ? "field" : cleanIntent);
   const mobileOpen =
     typeof opts?.mobileSheetOpen === "boolean"
       ? opts.mobileSheetOpen

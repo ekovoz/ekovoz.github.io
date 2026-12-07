@@ -258,6 +258,16 @@ export function bindStageDomEvents(ctx = {}) {
       closeCompassModalDialog();
     });
   }
+  if (targetDoc && typeof targetDoc.addEventListener === "function" && !targetDoc._compassEscBound) {
+    targetDoc._compassEscBound = true;
+    targetDoc.addEventListener("keydown", (ev) => {
+      if (ev?.key === "Escape" && compassModal?.open) {
+        ev.preventDefault?.();
+        ev.stopPropagation?.();
+        closeCompassModalDialog();
+      }
+    });
+  }
 
   if (compassGrid && typeof compassGrid.addEventListener === "function") {
     compassGrid.addEventListener("click", async (e) => {
@@ -733,19 +743,12 @@ export function bindStageDomEvents(ctx = {}) {
   const tskCard = getEl("tskCrossRefsStratumCard", targetDoc);
   if (tskCard && typeof tskCard.addEventListener === "function") {
     tskCard.addEventListener("click", async (e) => {
-      const pill = e?.target?.closest
-        ? e.target.closest("[data-tsk-ref]")
-        : e?.target?.getAttribute?.("data-tsk-ref")
-          ? e.target
-          : null;
+      const pill = e?.target?.closest ? e.target.closest("[data-tsk-ref]") : (e?.target?.getAttribute?.("data-tsk-ref") ? e.target : null);
       const ref = pill?.getAttribute ? pill.getAttribute("data-tsk-ref") : pill?.dataset?.tskRef;
       if (ref) {
         const parsed = parseBiblicalCoordinateReference(ref);
         if (parsed && parsed.bookCode) {
-          await navigate(
-            { book: parsed.bookCode, chapter: parsed.chapter || 1, verse: parsed.verse || 1 },
-            targetDoc,
-          );
+          await navigate({ book: parsed.bookCode, chapter: parsed.chapter || 1, verse: parsed.verse || 1 }, targetDoc);
           hydrateBookAndChapterSelectors(targetDoc);
         }
       }
@@ -755,23 +758,15 @@ export function bindStageDomEvents(ctx = {}) {
   const switchWork = async (workId, docRef = targetDoc, { pushHistory = true } = {}) => {
     const cleanWork = resolvePublicOrPreviewWork(workId, state);
     const prevWork = state.activeWork || "biblia";
-    if (cleanWork !== "biblia" && state.activeSheet) {
-      await transitionSheet(null, docRef);
-    }
-    if (store) {
-      setActiveWork(store, cleanWork);
-    } else {
-      state.activeWork = cleanWork;
-    }
+    if (cleanWork !== "biblia" && state.activeSheet) await transitionSheet(null, docRef);
+    if (store) setActiveWork(store, cleanWork);
+    else state.activeWork = cleanWork;
     syncBodyWorkAndOverlayAttrs(docRef);
     syncSisterWorksTabsDom(cleanWork, (id) => getEl(id, docRef));
     filterCorpusLanguageDrawerByWork(cleanWork, docRef, getEl);
     closeAppearancePopover();
 
-    const hadExplicitEvaCoord = Boolean(
-      (state.evangeliosEncounterId && String(state.evangeliosEncounterId).trim())
-      || (state.evangeliosWeekId && state.evangeliosWeekId !== "work"),
-    );
+    const hadExplicitEvaCoord = Boolean((state.evangeliosEncounterId && String(state.evangeliosEncounterId).trim()) || (state.evangeliosWeekId && state.evangeliosWeekId !== "work"));
     const projected = projectCrossWorkCoordinate({
       fromWork: prevWork,
       toWork: cleanWork,

@@ -311,6 +311,7 @@ export function bindChromeAndPlaneEvents({
       authAuditInspector.open(opener);
       setMainInert(true);
     };
+    state.openAuthenticityAuditModal = openAuditModal;
     aboutBtn?.addEventListener?.("click", () => openAuditModal(aboutBtn));
     statusSealBtn?.addEventListener?.("click", () => openAuditModal(statusSealBtn));
     authAuditCloseBtn?.addEventListener?.("click", closeUnifiedAudit);

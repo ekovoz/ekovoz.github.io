@@ -539,7 +539,7 @@ export function applyInitialSurfaceModeFromUrl({ store, state, search = "", doc,
       store.setState({ autoOpenDetailsFromUrl: true }, "url-studio");
       setSurfacePlane(store, "technical");
     }
-    setActiveIntent(store, resolvedIntent, { mobileSheetOpen: Boolean(targetSheet && mobileOpen) });
+    setActiveIntent(store, resolvedIntent, { sheetId: targetSheet, mobileSheetOpen: Boolean(targetSheet && mobileOpen) });
   } else if (state && typeof state === "object") {
     if (resolvedLayer) {
       state.activeLayer = resolvedLayer;
