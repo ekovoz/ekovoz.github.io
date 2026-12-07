@@ -72,16 +72,19 @@ workCtx.activeWork === "felices"
 ? "Prints continuous Gospel manuals (1..N or 4N booklet) in the active paper format."
 : "Imprime los manuales continuos de Evangelios (libro 1..N o cuadernillo 4N) en el papel activo.";
 const paperNow = normalizeStandardPaperFormat(state?.paperFormat || "a4");
+const bibleToggleBtn = `<button type="button" class="uls-chip" data-work-print-toggle-bible="true" aria-expanded="${state?.showBibleAnchorPrint ? "true" : "false"}">📖 ${isEn ? "Bible anchor options" : "Opciones de Biblia (ancla)"}</button>`;
 const workQuickHtml = workCtx.activeWork === "felices"
 ? `<div class="ek-row-wrap ek-mt-xs" data-work-print-controls="felices">` +
 `<button type="button" class="uls-chip" data-work-print-paper="letter" aria-pressed="${paperNow === "letter"}">${isEn ? "Letter (Carta)" : "Tamaño Carta"}</button>` +
 `<button type="button" class="uls-chip" data-work-print-paper="a4" aria-pressed="${paperNow === "a4"}">ISO A4</button>` +
 `<button type="button" class="uls-chip" data-work-print-action="felices-sheets">${isEn ? "Loose Sheets (PDF)" : "Hojas sueltas (PDF)"}</button>` +
 `<button type="button" class="uls-chip" data-work-print-action="felices-booklet">${isEn ? "Folded Booklet (PDF)" : "Cuadernillo (PDF)"}</button>` +
+bibleToggleBtn +
 `</div>`
 : `<div class="ek-row-wrap ek-mt-xs" data-work-print-controls="evangelios">` +
 `<button type="button" class="uls-chip" data-work-print-action="evangelios-1n">${isEn ? "Manual 1..N" : "Libro 1..N"}</button>` +
 `<button type="button" class="uls-chip" data-work-print-action="evangelios-4n">${isEn ? "Folded 4N" : "Cuadernillo 4N"}</button>` +
+bibleToggleBtn +
 `</div>`;
 return (
 `<aside id="printActiveWorkBanner" class="work-context-drawer-banner" data-active-work="${escapeHtml(workCtx.activeWork)}">` +
@@ -100,6 +103,8 @@ return isEn ? `Evaluated on active passage: ${ref}` : `Evaluado sobre el pasaje 
 export function mountOrUpdatePrintActiveWorkBanner(sheetEl, targetDoc, state = {}) {
 if (!sheetEl) return null;
 const html = renderPrintActiveWorkBannerHtml(state);
+sheetEl.setAttribute?.("data-print-work-mode", html ? String(state?.activeWork || "biblia").toLowerCase() : "biblia");
+sheetEl.setAttribute?.("data-show-bible-anchor", state?.showBibleAnchorPrint ? "true" : "false");
 let bannerEl =
 typeof targetDoc?.getElementById === "function"
 ? targetDoc.getElementById("printActiveWorkBanner")

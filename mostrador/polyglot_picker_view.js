@@ -277,6 +277,58 @@ export function renderScriptureEarthBridgeBannerHtml(
   );
 }
 
+/**
+ * Renderiza tarjeta contextual de cobertura (Arca de Noé + barrera -ND + estado OONI) al elegir país (`SLICE-V3HIG-10B`).
+ */
+export function renderCountryContextCardHtml({
+  countryEntry = null,
+  licensingTargets = [],
+  ooniSeStatus = "ok",
+  uiLocale = "es",
+} = {}) {
+  if (!countryEntry || typeof countryEntry !== "object") return "";
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const cleanUi = isEn ? "en" : "es";
+  const iso2 = String(countryEntry.iso2 || "").trim().toUpperCase();
+  const cName = isEn ? (countryEntry.name_en || countryEntry.name_es || iso2) : (countryEntry.name_es || countryEntry.name_en || iso2);
+  const popM = (Number(countryEntry.population || 0) / 1e6).toFixed(1);
+  const st = String(countryEntry.status || "");
+  const stLabel = st === "t1_majority"
+    ? (isEn ? "T1 L1 #1 open pack active" : "Cobertura T1 L1 #1 abierta")
+    : st === "t1_co_national"
+      ? (isEn ? "T1 Co-national pack (L1 #1 missing)" : "T1 Co-nacional (falta L1 #1)")
+      : st === "t2_t3_native"
+        ? (isEn ? "Partial native T2/T3" : "Cobertura parcial T2/T3")
+        : st === "vehicular_only"
+          ? (isEn ? "Vehicular T1 bridge only" : "Solo puente vehicular T1")
+          : (isEn ? "Uncovered zero (priority gap)" : "Sin pack abierto ni puente");
+  const bridgeIso = countryEntry.matched_pack_iso3 || countryEntry.matched_bridge_iso3 || countryEntry.official_vehicular_iso3 || "";
+  const l1List = Array.isArray(countryEntry.primary_l1_iso3) ? countryEntry.primary_l1_iso3 : [];
+  const l1Set = new Set(l1List.map((x) => String(x || "").toLowerCase()));
+  const ndMatch = (Array.isArray(licensingTargets) ? licensingTargets : []).find((t) => l1Set.has(String(t?.iso639_3 || "").toLowerCase()));
+  const ooniBadge = ooniSeStatus === "blocked"
+    ? (isEn ? "OONI: mirror fallback" : "OONI: espejo local")
+    : ooniSeStatus === "uncertain_no_sample"
+      ? (isEn ? "OONI: offline fallback ready" : "OONI: respaldo local")
+      : (isEn ? "OONI: direct link OK" : "OONI: acceso directo OK");
+  const ndBadge = ndMatch
+    ? `<span class="uls-badge">${isEn ? "-ND barrier" : "Barrera -ND"}: ${escapeHtml(String(ndMatch.iso639_3).toUpperCase())} (${(Number(ndMatch.l1_speakers || 0) / 1e6).toFixed(1)}M)</span>`
+    : "";
+  const bridgeText = bridgeIso
+    ? ` · ${isEn ? "Bridge/Pack" : "Pack/Puente"}: ${escapeHtml(String(bridgeIso).toUpperCase())}`
+    : "";
+  const l1Text = l1List.length > 0 ? ` · L1: ${escapeHtml(l1List.slice(0, 3).map((x) => String(x).toUpperCase()).join(", "))}` : "";
+  const datosHref = `datos/?${new URLSearchParams({ ...(iso2 ? { territory: iso2 } : {}), ui: cleanUi })}#cobertura`;
+  return (
+    `<div class="ek-stack-xs" data-country-context-iso2="${escapeHtml(iso2)}">` +
+    `<div class="ek-row-between"><strong>${escapeHtml(cName)} (${escapeHtml(iso2 || "--")})</strong><span class="uls-badge">${popM}M</span></div>` +
+    `<p class="ek-meta ek-m-0">${escapeHtml(stLabel)}${bridgeText}${l1Text}</p>` +
+    `<div class="ek-row-wrap"><span class="uls-badge">${escapeHtml(ooniBadge)}</span>${ndBadge}</div>` +
+    `<p class="ek-meta ek-m-0"><a href="${escapeHtml(datosHref)}">${isEn ? "Inspect country gap & -ND radar in Open Data →" : "Ver brecha del país y radar -ND en Datos Abiertos →"}</a></p>` +
+    `</div>`
+  );
+}
+
 export function bindCorpusPolyglotAndUiPreferences({
   state,
   dataLayer,
@@ -571,6 +623,90 @@ export function bindCorpusPolyglotAndUiPreferences({
     });
   }
 
+  const normCountryText = (val = "") =>
+    String(val || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+
+  const loadCountryContextDatasets = async () => {
+    if (state._countryContextCache) return state._countryContextCache;
+    if (!state._countryContextPromise) {
+      const loadJsonSafe = async (relPath) => {
+        if (typeof dataLayer?.loadJson === "function") {
+          const hit = await dataLayer.loadJson(relPath).catch(() => null);
+          if (hit) return hit;
+        }
+        if (typeof globalThis.fetch === "function") {
+          try {
+            const r = await globalThis.fetch(relPath, { cache: "force-cache" });
+            if (r.ok) return await r.json();
+          } catch { /* Offline fallback */ }
+        }
+        return null;
+      };
+      state._countryContextPromise = Promise.all([
+        loadJsonSafe("data/country_noahs_ark.json"),
+        loadJsonSafe("data/open_licensing_targets.json"),
+        state.ooniReachabilitySnapshot ? Promise.resolve(state.ooniReachabilitySnapshot) : loadOoniReachabilitySnapshot().catch(() => null),
+      ]).then(([noahsDoc, ndDoc, ooniSnap]) => {
+        state._countryContextCache = {
+          countries: Array.isArray(noahsDoc?.countries) ? noahsDoc.countries : [],
+          targets: Array.isArray(ndDoc?.targets) ? ndDoc.targets : [],
+          ooniSnap: ooniSnap || null,
+        };
+        return state._countryContextCache;
+      });
+    }
+    return state._countryContextPromise;
+  };
+
+  const projectCountryContextCard = async (rawCountryValue = "") => {
+    const hostEl = getEl("corpusCountryContextCard", targetDoc);
+    if (!hostEl) return;
+    const rawQ = String(rawCountryValue || "").trim();
+    if (!rawQ) {
+      hostEl.hidden = true;
+      hostEl.innerHTML = "";
+      return;
+    }
+    const { countries, targets, ooniSnap } = await loadCountryContextDatasets();
+    const upperIso = rawQ.toUpperCase();
+    const normQ = normCountryText(rawQ);
+    const activeRegNum = Number(resolveMacroRegionId(state.regionCode || regionSelect?.value || 1));
+    const matched =
+      (upperIso.length === 2 ? countries.find((c) => String(c.iso2 || "").toUpperCase() === upperIso) : null) ||
+      countries.find((c) => normCountryText(c.name_es) === normQ || normCountryText(c.name_en) === normQ) ||
+      countries.find((c) => c.macro_region_id === activeRegNum && (normCountryText(c.name_es).includes(normQ) || normCountryText(c.name_en).includes(normQ))) ||
+      countries.find((c) => normQ.length >= 3 && (normCountryText(c.name_es).includes(normQ) || normCountryText(c.name_en).includes(normQ))) ||
+      null;
+    if (!matched) {
+      hostEl.hidden = true;
+      hostEl.innerHTML = "";
+      return;
+    }
+    state.countryIso2 = String(matched.iso2 || upperIso.slice(0, 2)).toUpperCase();
+    if (ooniSnap) hydrateOoniStateFromSnapshot(state, ooniSnap, state.countryIso2);
+    const html = renderCountryContextCardHtml({
+      countryEntry: matched,
+      licensingTargets: targets,
+      ooniSeStatus: state.ooniSeStatus || "ok",
+      uiLocale: state.uiLocale || "es",
+    });
+    hostEl.innerHTML = html;
+    hostEl.hidden = !html;
+  };
+
+  const geoToggleBtn = getEl("btnToggleCorpusGeoFunnel", targetDoc);
+  const geoFunnelBox = getEl("bibleGeoFunnel", targetDoc);
+  if (geoToggleBtn && geoFunnelBox && typeof geoToggleBtn.addEventListener === "function") {
+    geoToggleBtn.addEventListener("click", () => {
+      const nextOpen = Boolean(geoFunnelBox.hidden);
+      geoFunnelBox.hidden = !nextOpen;
+      geoToggleBtn.setAttribute?.("aria-expanded", nextOpen ? "true" : "false");
+      if (nextOpen) {
+        projectCountryContextCard(countrySelect?.value || state.countryIso2 || "MX").catch(() => { });
+      }
+    });
+  }
+
   if (countrySelect && typeof countrySelect.addEventListener === "function") {
     countrySelect.addEventListener("change", async (e) => {
       const subName = String(e?.target?.value || countrySelect.value || "MX");
@@ -586,6 +722,7 @@ export function bindCorpusPolyglotAndUiPreferences({
             limit: POLYGLOT_RECYCLED_WINDOW_CAP * 2,
           }),
       );
+      await projectCountryContextCard(subName).catch(() => { });
       await updateDoseLinks?.(targetDoc);
     });
   }

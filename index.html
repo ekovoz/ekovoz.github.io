@@ -350,15 +350,16 @@
                         <div id="polyglotRecycledListHost" class="polyglot-recycled-window ek-mt-xs"
                             data-polyglot-window="true" role="listbox" aria-label="Filtered languages window"></div>
                         <section id="corpusGeoFilterDetails" class="tech-details ek-mt-xs">
-                            <strong class="ek-title-sm" data-i18n="corpus.geo_selector">Selector por región y país
-                                (7,164
-                                lenguas)</strong>
+                            <button type="button" id="btnToggleCorpusGeoFunnel" class="uls-chip" aria-expanded="false"
+                                aria-controls="bibleGeoFunnel" data-i18n="corpus.geo_selector">Selector por región y país
+                                (7,164 lenguas)</button>
                             <div id="bibleGeoFunnel" class="geo-funnel-row ek-mt-xs"
-                                aria-label="Corpus Language Selector">
+                                aria-label="Corpus Language Selector" hidden>
                                 <select id="bibleSelectRegion" aria-label="Macro-region"></select>
                                 <select id="bibleSelectCountry" aria-label="Country"></select>
                                 <select id="bibleSelectLang" aria-label="Reading Language"></select>
                             </div>
+                            <div id="corpusCountryContextCard" class="ek-card-muted ek-mt-xs" hidden></div>
                         </section>
                     </div>
                 </div>

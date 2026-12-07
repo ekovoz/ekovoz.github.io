@@ -1070,6 +1070,17 @@ export async function bootBrowserMostrador(
         getEl: (id, d) => (d || doc)?.getElementById?.(id) || null,
     });
     controller.bindDomEvents(doc);
+    if (!controller.state.userTouchedSheet) {
+        if (route.layer === "studio" && typeof controller.state.openStudioLayer === "function") {
+            controller.state.openStudioLayer({ activeTab: route.studioTab || "exegesis" }).catch(() => { });
+        } else if (route.authRequested) {
+            controller.hydrateShareAndAuditDrawer?.(doc);
+            const earlyAboutBtn = doc?.getElementById?.("btnOpenAboutGuidesVerify");
+            if (typeof controller.state.openAuthenticityAuditModal === "function") {
+                controller.state.openAuthenticityAuditModal(earlyAboutBtn);
+            }
+        }
+    }
     controller.state._evangeliosBootDefer = route.work === "evangelios";
     await controller.setUiLocale(route.ui, doc);
     controller.state._evangeliosBootDefer = false;
@@ -1117,14 +1128,18 @@ export async function bootBrowserMostrador(
         const intentLayer = resolveCapabilityIntentLayer(controller.state.activeIntent || "read");
         doc?.body?.setAttribute?.("data-capability-intent-hops", String(intentLayer.maxHops));
         if (route.layer === "studio" && typeof controller.state.openStudioLayer === "function") {
-            await controller.state.openStudioLayer({ activeTab: route.studioTab || "exegesis" });
+            if (doc?.getElementById?.("studioLayerHost")?.hidden !== false) {
+                await controller.state.openStudioLayer({ activeTab: route.studioTab || "exegesis" });
+            }
         } else if (route.authRequested) {
-            hydrateShareAndAuditDrawer(doc);
+            controller.hydrateShareAndAuditDrawer?.(doc);
             const aboutBtn = doc?.getElementById?.("btnOpenAboutGuidesVerify");
-            if (typeof controller.state.openAuthenticityAuditModal === "function") {
-                controller.state.openAuthenticityAuditModal(aboutBtn);
-            } else {
-                aboutBtn?.click?.();
+            if (!doc?.getElementById?.("authenticityAuditDialog")?.open) {
+                if (typeof controller.state.openAuthenticityAuditModal === "function") {
+                    controller.state.openAuthenticityAuditModal(aboutBtn);
+                } else {
+                    aboutBtn?.click?.();
+                }
             }
         } else if (initialCompassTab) {
             if (!doc?.getElementById?.("bibleCoordinateCompassModal")?.open) {

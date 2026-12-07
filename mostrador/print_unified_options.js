@@ -255,6 +255,14 @@ export function mountUnified13Plus2ControlsInDrawer({
   if (bannerEl && typeof bannerEl.addEventListener === "function" && !bannerEl._workPrintBound) {
     bannerEl._workPrintBound = true;
     bannerEl.addEventListener("click", (ev) => {
+      const toggleBibleBtn = ev?.target?.closest?.("[data-work-print-toggle-bible]");
+      if (toggleBibleBtn) {
+        if (state) state.showBibleAnchorPrint = !state.showBibleAnchorPrint;
+        const nextOpen = Boolean(state?.showBibleAnchorPrint);
+        getEl("biblePrintEditionsSheet", targetDoc)?.setAttribute?.("data-show-bible-anchor", nextOpen ? "true" : "false");
+        toggleBibleBtn.setAttribute?.("aria-expanded", nextOpen ? "true" : "false");
+        return;
+      }
       const pBtn = ev?.target?.closest?.("[data-work-print-paper]");
       if (pBtn) {
         const paper = pBtn.getAttribute?.("data-work-print-paper");

@@ -43,14 +43,24 @@ function detectDatosUiLocale() {
   }
 }
 
+export function buildDatosTargetHref(rawHref = "../", uiLocale = "es", langCode = "") {
+  const cleanUi = String(uiLocale || "es").toLowerCase().startsWith("en") ? "en" : "es";
+  const [basePart, hashPart = ""] = String(rawHref || "../").split("#");
+  const [pathPart, queryPart = ""] = basePart.split("?");
+  const params = new URLSearchParams(queryPart);
+  params.set("ui", cleanUi);
+  const cleanLang = String(langCode || "").trim().toLowerCase();
+  if (cleanLang && !params.has("lang")) params.set("lang", cleanLang);
+  const qs = params.toString();
+  return `${pathPart || "../"}${qs ? `?${qs}` : ""}${hashPart ? `#${hashPart}` : ""}`;
+}
+
 export function resolveDatosContextFromSearch(search = "", uiLocale = "es") {
   const q = new URLSearchParams(String(search || "").replace(/^\?/, ""));
   const lang = String(q.get("lang") || "").trim().toLowerCase();
   const territory = String(q.get("territory") || q.get("country") || "").trim().toUpperCase();
-  const cleanUi = String(uiLocale || "es").toLowerCase().startsWith("en") ? "en" : "es";
-  const backParams = new URLSearchParams({ ui: cleanUi });
-  if (lang) backParams.set("lang", lang);
-  return { lang, territory, backHref: `../?${backParams}` };
+  const backHref = buildDatosTargetHref("../", uiLocale, lang);
+  return { lang, territory, backHref };
 }
 
 let activeDatosUiLocale = detectDatosUiLocale();
@@ -240,11 +250,108 @@ async function bootDatosPortal() {
     langInput.value = initialCtx.lang;
   }
   const syncBackLinkHref = () => {
-    if (!backLink) return;
     const activeLang = String(langInput?.value || initialCtx.lang || "").trim().toLowerCase();
-    const q = new URLSearchParams({ ui: activeDatosUiLocale });
-    if (activeLang) q.set("lang", activeLang);
-    backLink.href = `../?${q}`;
+    if (backLink) backLink.href = buildDatosTargetHref("../", activeDatosUiLocale, activeLang);
+    for (const anchor of Array.from(document.querySelectorAll('main a[href^="../?"]'))) {
+      const rawHref = anchor.getAttribute("data-base-href") || anchor.getAttribute("href") || "../?";
+      if (!anchor.hasAttribute("data-base-href")) anchor.setAttribute("data-base-href", rawHref);
+      anchor.setAttribute("href", buildDatosTargetHref(rawHref, activeDatosUiLocale, ""));
+    }
+  };
+  let radarDocsCache = null;
+  const renderOpenLicensingRadarSection = () => {
+    const ndSlot = document.getElementById("datosOpenLicensingRadarSlot");
+    if (!ndSlot || !radarDocsCache) return;
+    const { doc, bridgesDoc, countriesDoc } = radarDocsCache;
+    const bridgesMap = bridgesDoc?.bridges || {};
+    const rows = (Array.isArray(doc?.targets) ? doc.targets : [])
+      .map((t) => {
+        const l1m = (Number(t.l1_speakers || 0) / 1e6).toFixed(1);
+        const isoKey = String(t.iso639_3 || "").toLowerCase();
+        const ssotBridge = bridgesMap[isoKey]?.bridge_label || t.active_vehicular_bridge || "";
+        return `<tr><td>${Number(t.rank)}</td><td><code>${esc(t.iso639_3)}</code></td><td>${l1m}M (${Number(t.pct_world_l1 || 0).toFixed(2)}%)</td><td>${esc(ssotBridge)}</td></tr>`;
+      })
+      .join("");
+    const headLabel = activeDatosUiLocale === "en"
+      ? `Total legal -ND / no open supply: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`
+      : `Barrera -ND / sin oferta abierta: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`;
+    const ctxFilterBanner = initialCtx.lang || initialCtx.territory
+      ? `<p class="ek-meta ek-m-0" data-datos-context-filter="true">${activeDatosUiLocale === "en" ? "Filtered context" : "Contexto activo"}: <code>${esc([initialCtx.lang && `lang=${initialCtx.lang}`, initialCtx.territory && `territory=${initialCtx.territory}`].filter(Boolean).join(" · "))}</code> · <a href="${esc(buildDatosTargetHref("../", activeDatosUiLocale, initialCtx.lang))}">← ${activeDatosUiLocale === "en" ? "Open in reader" : "Abrir en lector"}</a></p>`
+      : "";
+    const allGapCandidates = Array.isArray(countriesDoc?.top_priority_gaps) ? countriesDoc.top_priority_gaps : [];
+    const territoryFilteredGaps = initialCtx.territory
+      ? allGapCandidates.filter((c) => String(c.iso2 || "").toUpperCase() === initialCtx.territory)
+      : initialCtx.lang
+        ? allGapCandidates.filter(
+          (c) =>
+            String(c.matched_bridge_iso3 || "").toLowerCase() === initialCtx.lang ||
+            (c.primary_l1_iso3 || []).some((x) => String(x).toLowerCase() === initialCtx.lang),
+        )
+        : [];
+    const shownGapRows = territoryFilteredGaps.length > 0 ? territoryFilteredGaps : allGapCandidates;
+    let countryBlockHtml = "";
+    if (countriesDoc && Number(countriesDoc.total_countries) > 0) {
+      const isEn = activeDatosUiLocale === "en";
+      const cTitle = isEn
+        ? `Noah's Ark · ${Number(countriesDoc.total_countries)} Countries (ISO 3166-1 · HRV v1.3.0)`
+        : `Arca de Noé · ${Number(countriesDoc.total_countries)} Países (ISO 3166-1 · HRV v1.3.0)`;
+      const cSummary = isEn
+        ? `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nat: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Vehicular Only: ${Number(countriesDoc.vehicular_only_countries)} · No open pack or official bridge: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`
+        : `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nac: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Solo Puente: ${Number(countriesDoc.vehicular_only_countries)} · Sin pack abierto ni puente oficial: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`;
+      const t1TierRow = Array.isArray(censusJson?.tier_completeness?.tiers)
+        ? censusJson.tier_completeness.tiers.find((t) => String(t.tier || "") === "T1" || Number(t.tier_num) === 1)
+        : null;
+      const t1L1M = Number(t1TierRow?.l1_speakers || 0) / 1e6;
+      const t1CountryM = Number(countriesDoc.t1_majority_population || 0) / 1e6;
+      const intraGapM = Math.max(0, t1CountryM - t1L1M);
+      const bridgeBadgeHtml = t1TierRow
+        ? `<div class="ek-row-wrap ek-mt-xs"><span class="workshop-info-badge"><strong>${isEn ? "Country vs. L1 Bridge" : "Puente País vs. L1"}:</strong> ${t1CountryM.toFixed(1)}M − ${t1L1M.toFixed(1)}M = ${intraGapM.toFixed(1)}M (${isEn ? "intra-country minority L1 gap" : "brecha L1 intra-país"})</span></div>`
+        : "";
+      const regRows = (Array.isArray(countriesDoc.macro_regions) ? countriesDoc.macro_regions : [])
+        .map((r) => {
+          const rName = isEn ? r.region_name_en : r.region_name_es;
+          const popM = (Number(r.population || 0) / 1e6).toFixed(1);
+          const pctMaj = Number(r.pct_region_t1_majority_population || 0).toFixed(1);
+          const openGapM = (Number(r.structural_open_gap_population || 0) / 1e6).toFixed(1);
+          return `<tr><td><code>R${String(r.macro_region_id).padStart(2, "0")}</code></td><td>${esc(rName)}</td><td>${Number(r.country_count)}</td><td>${popM}M</td><td>${Number(r.t1_majority_countries)} (${pctMaj}%)</td><td>${Number(r.structural_open_gap_countries)} (${openGapM}M)</td></tr>`;
+        })
+        .join("");
+      const regTableHtml = regRows
+        ? `<table class="ek-table ek-mt-xs"><thead><tr><th>ID</th><th>${isEn ? "Macro-Region (12)" : "Macrorregión (12)"}</th><th>${isEn ? "Countries" : "Países"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>T1Majority</th><th>${isEn ? "Open Gap (H1)" : "Brecha Abierta (H1)"}</th></tr></thead><tbody>${regRows}</tbody></table>`
+        : "";
+      const causeLabel = (gc) => {
+        if (gc === "covered_t1_majority") return isEn ? "Closed T1 L1 #1" : "Cerrado T1 L1 #1";
+        if (gc === "diglossia_literary_bridge") return isEn ? "Diglossia literary bridge" : "Puente literario diglósico";
+        if (gc === "legal_nd_wall") return isEn ? "Legal -ND / © wall" : "Muro legal -ND / ©";
+        if (gc === "reserved_synthetic_pipeline") return isEn ? "Reserved synthetic pipeline" : "Ruta sintética reservada";
+        return isEn ? "Structural open gap (H1/pull)" : "Brecha estructural abierta";
+      };
+      const gcBar = (Array.isArray(countriesDoc.gap_cause_buckets) ? countriesDoc.gap_cause_buckets : [])
+        .map((gb) => `<span class="workshop-info-badge"><strong>${esc(causeLabel(gb.gap_cause))}:</strong> ${Number(gb.country_count)} (${Number(gb.pct_population || 0).toFixed(1)}%)</span>`)
+        .join(" ");
+      const gapRows = shownGapRows
+        .slice(0, 15)
+        .map((c) => {
+          const cName = isEn ? c.name_en : c.name_es;
+          const popM = (Number(c.population || 0) / 1e6).toFixed(2);
+          const stLabel = c.status === "uncovered_zero"
+            ? (isEn ? "No open pack or bridge" : "Sin pack abierto ni puente")
+            : c.status === "vehicular_only"
+              ? (isEn ? "Vehicular Only" : "Solo Puente")
+              : c.status === "t1_co_national"
+                ? (isEn ? "Co-National T1 (L1 #1 missing)" : "T1 Co-Nac (falta L1 #1)")
+                : "T2/T3";
+          const bridgeNote = c.matched_bridge_iso3 ? ` (${c.matched_bridge_iso3})` : "";
+          const isActionable = c.gap_cause === "structural_open_gap" || c.gap_cause === "reserved_synthetic_pipeline";
+          const causeCell = isActionable
+            ? `${esc(causeLabel(c.gap_cause))} · <a href="#datosDraftFileInput">${isEn ? "Open Workshop" : "Abrir Taller"}</a>`
+            : esc(causeLabel(c.gap_cause));
+          return `<tr><td><code>${esc(c.iso2)}</code></td><td>${esc(cName)}</td><td>${popM}M</td><td>${esc(stLabel + bridgeNote)}</td><td>${causeCell}</td><td><code>${esc((c.primary_l1_iso3 || []).join(", "))}</code></td></tr>`;
+        })
+        .join("");
+      countryBlockHtml = `<section class="ek-mt-md"><h3 class="ek-h3">${esc(cTitle)}</h3><p class="ek-meta ek-m-0">${esc(cSummary)} · <a href="../data/country_noahs_ark.json" download>${isEn ? "Country coverage data (JSON)" : "Datos de cobertura por país (JSON)"}</a></p>${ctxFilterBanner}${bridgeBadgeHtml}${gcBar ? `<div class="ek-row-wrap ek-mt-xs">${gcBar}</div>` : ""}${regTableHtml}<table class="ek-table"><thead><tr><th>ISO2</th><th>${isEn ? "Country" : "País"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Status" : "Estado"}</th><th>${isEn ? "HRV Root Cause" : "Causa Raíz (HRV)"}</th><th>L1</th></tr></thead><tbody>${gapRows}</tbody></table></section>`;
+    }
+    ndSlot.innerHTML = `<p class="ek-meta ek-m-0">${esc(headLabel)}</p><table class="ek-table"><thead><tr><th>#</th><th>ISO</th><th>L1</th><th>Puente T1</th></tr></thead><tbody>${rows}</tbody></table>${countryBlockHtml}`;
   };
   if (tallerSel && tallerSel.options.length === 0) {
     tallerSel.innerHTML =
@@ -270,6 +377,7 @@ async function bootDatosPortal() {
       berneSlot._berneVerifierBound = false;
       bindProvenanceVerifierEvents(berneSlot, provJson, activeDatosUiLocale, { doc: document });
     }
+    renderOpenLicensingRadarSection();
   };
 
   renderAllLocalizedSections();
@@ -374,95 +482,8 @@ async function bootDatosPortal() {
       const doc = await resp.json();
       const bridgesDoc = bridgesResp?.ok ? await bridgesResp.json() : null;
       const countriesDoc = countriesResp?.ok ? await countriesResp.json() : null;
-      const bridgesMap = bridgesDoc?.bridges || {};
-      const rows = (Array.isArray(doc?.targets) ? doc.targets : [])
-        .map((t) => {
-          const l1m = (Number(t.l1_speakers || 0) / 1e6).toFixed(1);
-          const isoKey = String(t.iso639_3 || "").toLowerCase();
-          const ssotBridge = bridgesMap[isoKey]?.bridge_label || t.active_vehicular_bridge || "";
-          return `<tr><td>${Number(t.rank)}</td><td><code>${esc(t.iso639_3)}</code></td><td>${l1m}M (${Number(t.pct_world_l1 || 0).toFixed(2)}%)</td><td>${esc(ssotBridge)}</td></tr>`;
-        })
-        .join("");
-      const headLabel = activeDatosUiLocale === "en"
-        ? `Total legal -ND / no open supply: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`
-        : `Barrera -ND / sin oferta abierta: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`;
-      const ctxFilterBanner = initialCtx.lang || initialCtx.territory
-        ? `<p class="ek-meta ek-m-0" data-datos-context-filter="true">${activeDatosUiLocale === "en" ? "Filtered context" : "Contexto activo"}: <code>${esc([initialCtx.lang && `lang=${initialCtx.lang}`, initialCtx.territory && `territory=${initialCtx.territory}`].filter(Boolean).join(" · "))}</code> · <a href="${esc(initialCtx.backHref)}">← ${activeDatosUiLocale === "en" ? "Open in reader" : "Abrir en lector"}</a></p>`
-        : "";
-      const allGapCandidates = Array.isArray(countriesDoc?.top_priority_gaps) ? countriesDoc.top_priority_gaps : [];
-      const territoryFilteredGaps = initialCtx.territory
-        ? allGapCandidates.filter((c) => String(c.iso2 || "").toUpperCase() === initialCtx.territory)
-        : initialCtx.lang
-          ? allGapCandidates.filter(
-            (c) =>
-              String(c.matched_bridge_iso3 || "").toLowerCase() === initialCtx.lang ||
-              (c.primary_l1_iso3 || []).some((x) => String(x).toLowerCase() === initialCtx.lang),
-          )
-          : [];
-      const shownGapRows = territoryFilteredGaps.length > 0 ? territoryFilteredGaps : allGapCandidates;
-      let countryBlockHtml = "";
-      if (countriesDoc && Number(countriesDoc.total_countries) > 0) {
-        const isEn = activeDatosUiLocale === "en";
-        const cTitle = isEn
-          ? `Noah's Ark · ${Number(countriesDoc.total_countries)} Countries (ISO 3166-1 · HRV v1.3.0)`
-          : `Arca de Noé · ${Number(countriesDoc.total_countries)} Países (ISO 3166-1 · HRV v1.3.0)`;
-        const cSummary = isEn
-          ? `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nat: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Vehicular Only: ${Number(countriesDoc.vehicular_only_countries)} · No open pack or official bridge: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`
-          : `T1 L1 #1: ${Number(countriesDoc.t1_majority_countries)}/${Number(countriesDoc.total_countries)} (${Number(countriesDoc.pct_t1_majority_countries).toFixed(2)}% · ${(Number(countriesDoc.t1_majority_population || 0) / 1e6).toFixed(1)}M) · T1 Co-Nac: ${Number(countriesDoc.t1_co_national_countries)}/${Number(countriesDoc.total_countries)} · T2/T3: ${Number(countriesDoc.active_native_countries - countriesDoc.t1_native_countries)} · Solo Puente: ${Number(countriesDoc.vehicular_only_countries)} · Sin pack abierto ni puente oficial: ${Number(countriesDoc.uncovered_zero_countries)} (${(Number(countriesDoc.uncovered_zero_population || 0) / 1e6).toFixed(1)}M)`;
-        const t1TierRow = Array.isArray(censusJson?.tier_completeness?.tiers)
-          ? censusJson.tier_completeness.tiers.find((t) => String(t.tier || "") === "T1" || Number(t.tier_num) === 1)
-          : null;
-        const t1L1M = Number(t1TierRow?.l1_speakers || 0) / 1e6;
-        const t1CountryM = Number(countriesDoc.t1_majority_population || 0) / 1e6;
-        const intraGapM = Math.max(0, t1CountryM - t1L1M);
-        const bridgeBadgeHtml = t1TierRow
-          ? `<div class="ek-row-wrap ek-mt-xs"><span class="workshop-info-badge"><strong>${isEn ? "Country vs. L1 Bridge" : "Puente País vs. L1"}:</strong> ${t1CountryM.toFixed(1)}M − ${t1L1M.toFixed(1)}M = ${intraGapM.toFixed(1)}M (${isEn ? "intra-country minority L1 gap" : "brecha L1 intra-país"})</span></div>`
-          : "";
-        const regRows = (Array.isArray(countriesDoc.macro_regions) ? countriesDoc.macro_regions : [])
-          .map((r) => {
-            const rName = isEn ? r.region_name_en : r.region_name_es;
-            const popM = (Number(r.population || 0) / 1e6).toFixed(1);
-            const pctMaj = Number(r.pct_region_t1_majority_population || 0).toFixed(1);
-            const openGapM = (Number(r.structural_open_gap_population || 0) / 1e6).toFixed(1);
-            return `<tr><td><code>R${String(r.macro_region_id).padStart(2, "0")}</code></td><td>${esc(rName)}</td><td>${Number(r.country_count)}</td><td>${popM}M</td><td>${Number(r.t1_majority_countries)} (${pctMaj}%)</td><td>${Number(r.structural_open_gap_countries)} (${openGapM}M)</td></tr>`;
-          })
-          .join("");
-        const regTableHtml = regRows
-          ? `<table class="ek-table ek-mt-xs"><thead><tr><th>ID</th><th>${isEn ? "Macro-Region (12)" : "Macrorregión (12)"}</th><th>${isEn ? "Countries" : "Países"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>T1Majority</th><th>${isEn ? "Open Gap (H1)" : "Brecha Abierta (H1)"}</th></tr></thead><tbody>${regRows}</tbody></table>`
-          : "";
-        const causeLabel = (gc) => {
-          if (gc === "covered_t1_majority") return isEn ? "Closed T1 L1 #1" : "Cerrado T1 L1 #1";
-          if (gc === "diglossia_literary_bridge") return isEn ? "Diglossia literary bridge" : "Puente literario diglósico";
-          if (gc === "legal_nd_wall") return isEn ? "Legal -ND / © wall" : "Muro legal -ND / ©";
-          if (gc === "reserved_synthetic_pipeline") return isEn ? "Reserved synthetic pipeline" : "Ruta sintética reservada";
-          return isEn ? "Structural open gap (H1/pull)" : "Brecha estructural abierta";
-        };
-        const gcBar = (Array.isArray(countriesDoc.gap_cause_buckets) ? countriesDoc.gap_cause_buckets : [])
-          .map((gb) => `<span class="workshop-info-badge"><strong>${esc(causeLabel(gb.gap_cause))}:</strong> ${Number(gb.country_count)} (${Number(gb.pct_population || 0).toFixed(1)}%)</span>`)
-          .join(" ");
-        const gapRows = shownGapRows
-          .slice(0, 15)
-          .map((c) => {
-            const cName = isEn ? c.name_en : c.name_es;
-            const popM = (Number(c.population || 0) / 1e6).toFixed(2);
-            const stLabel = c.status === "uncovered_zero"
-              ? (isEn ? "No open pack or bridge" : "Sin pack abierto ni puente")
-              : c.status === "vehicular_only"
-                ? (isEn ? "Vehicular Only" : "Solo Puente")
-                : c.status === "t1_co_national"
-                  ? (isEn ? "Co-National T1 (L1 #1 missing)" : "T1 Co-Nac (falta L1 #1)")
-                  : "T2/T3";
-            const bridgeNote = c.matched_bridge_iso3 ? ` (${c.matched_bridge_iso3})` : "";
-            const isActionable = c.gap_cause === "structural_open_gap" || c.gap_cause === "reserved_synthetic_pipeline";
-            const causeCell = isActionable
-              ? `${esc(causeLabel(c.gap_cause))} · <a href="#datosDraftFileInput">${isEn ? "Open Workshop" : "Abrir Taller"}</a>`
-              : esc(causeLabel(c.gap_cause));
-            return `<tr><td><code>${esc(c.iso2)}</code></td><td>${esc(cName)}</td><td>${popM}M</td><td>${esc(stLabel + bridgeNote)}</td><td>${causeCell}</td><td><code>${esc((c.primary_l1_iso3 || []).join(", "))}</code></td></tr>`;
-          })
-          .join("");
-        countryBlockHtml = `<section class="ek-mt-md"><h3 class="ek-h3">${esc(cTitle)}</h3><p class="ek-meta ek-m-0">${esc(cSummary)} · <a href="../data/country_noahs_ark.json" download>${isEn ? "Country coverage data (JSON)" : "Datos de cobertura por país (JSON)"}</a></p>${ctxFilterBanner}${bridgeBadgeHtml}${gcBar ? `<div class="ek-row-wrap ek-mt-xs">${gcBar}</div>` : ""}${regTableHtml}<table class="ek-table"><thead><tr><th>ISO2</th><th>${isEn ? "Country" : "País"}</th><th>${isEn ? "Pop." : "Pob."}</th><th>${isEn ? "Status" : "Estado"}</th><th>${isEn ? "HRV Root Cause" : "Causa Raíz (HRV)"}</th><th>L1</th></tr></thead><tbody>${gapRows}</tbody></table></section>`;
-      }
-      ndRadarSlot.innerHTML = `<p class="ek-meta ek-m-0">${esc(headLabel)}</p><table class="ek-table"><thead><tr><th>#</th><th>ISO</th><th>L1</th><th>Puente T1</th></tr></thead><tbody>${rows}</tbody></table>${countryBlockHtml}`;
+      radarDocsCache = { doc, bridgesDoc, countriesDoc };
+      renderOpenLicensingRadarSection();
     } catch {
       ndRadarSlot.textContent = activeDatosUiLocale === "en"
         ? "Open licensing radar available at /data/open_licensing_targets.json."

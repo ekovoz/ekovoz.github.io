@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-07T21:17:12Z",
+  "generated_at_utc": "2026-12-07T21:30:49Z",
   "collection_prefix": "ekovoz-bible-",
-  "total_editions": 211,
+  "total_editions": 212,
   "editions": {
     "abc": {
       "lang": "abc",
@@ -4491,6 +4491,28 @@
       "translation_name": "Slovak NT",
       "canonical_portal_url": "https://ekovoz.github.io/pdf/slk/",
       "uploaded_at_utc": "2026-12-07T17:26:37Z"
+    },
+    "sna": {
+      "lang": "sna",
+      "identifier": "ekovoz-bible-sna",
+      "archive_item_url": "https://archive.org/details/ekovoz-bible-sna",
+      "archive_pdf_url": "https://archive.org/download/ekovoz-bible-sna/ekovoz-bible-sna.pdf",
+      "paper": "a4",
+      "bytes": 4202303,
+      "sha256": "9fb035d934dc648c6adc6f75edbf68d9e3bc57b1c68ec41f97a995d0a227103c",
+      "total_pages": 432,
+      "books_count": 66,
+      "verses_count": 31102,
+      "scope": "Complete Bible",
+      "scope_es": "Biblia Completa",
+      "script": "Latn",
+      "spdx_license": "CC-BY-SA-4.0",
+      "spdx_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "autonym": "Shona",
+      "english_name": "Shona",
+      "translation_name": "Shona Bible",
+      "canonical_portal_url": "https://ekovoz.github.io/pdf/sna/",
+      "uploaded_at_utc": "2026-12-07T21:30:49Z"
     },
     "stw": {
       "lang": "stw",
