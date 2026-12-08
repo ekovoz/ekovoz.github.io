@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { sanitizePipeField, UNCERTAINTY_QUEUE_60 } from "./mejorar_locks_pda.js";
+import { svgIcon } from "./svg_icons.js";
 import {
   buildCommunityReviewBatch,
   buildDirectGithubBatchIssueUrl,
@@ -21,29 +22,29 @@ function esc(val) {
 }
 
 export const IMPROVE_I18N_FALLBACKS = {
-  "workshop.subtab.patch": "✏️ 1. Suggest",
-  "workshop.subtab.ladder": "🎯 2. To review",
-  "workshop.subtab.audit": "📤 3. Send",
+  "workshop.subtab.patch": "1. Suggest",
+  "workshop.subtab.ladder": "2. To review",
+  "workshop.subtab.audit": "3. Send",
   "improve.title": "Suggest a translation improvement",
   "improve.subtitle": "Anonymous community contribution · No account required",
   "improve.current": "Current verse text:",
   "improve.proposed": "Your suggested wording:",
   "improve.reason_label": "Reason (optional):",
   "improve.note": "Brief note (optional, no personal info):",
-  "improve.add_to_tray": "➕ Add to my submission",
+  "improve.add_to_tray": "+ Add to my submission",
 };
 
 export const IMPROVE_I18N_FALLBACKS_ES = {
-  "workshop.subtab.patch": "✏️ 1. Sugerir",
-  "workshop.subtab.ladder": "🎯 2. Por revisar",
-  "workshop.subtab.audit": "📤 3. Enviar",
+  "workshop.subtab.patch": "1. Sugerir",
+  "workshop.subtab.ladder": "2. Por revisar",
+  "workshop.subtab.audit": "3. Enviar",
   "improve.title": "Sugerir una mejora de traducción",
   "improve.subtitle": "Aporte comunitario anónimo · Sin cuenta ni correo",
   "improve.current": "Texto actual del versículo:",
   "improve.proposed": "Tu propuesta de mejora:",
   "improve.reason_label": "Motivo (opcional):",
   "improve.note": "Comentario breve (opcional, sin datos personales):",
-  "improve.add_to_tray": "➕ Agregar a mi envío",
+  "improve.add_to_tray": "+ Agregar a mi envío",
 };
 
 const MATURE_LANG_PRIORITY_VERSES = [
@@ -146,9 +147,9 @@ export function renderWorkshopReviewContextCardHtml({
     ? `<div class="ek-stack-xs"><span class="ek-meta">${isEn ? "Key original words:" : "Palabras clave del original:"}</span><div class="ek-row-wrap">${chipsHtml}</div></div>`
     : "";
   const approveLabel = isApproved
-    ? isEn ? "✅ Added: Sounds clear" : "✅ Agregado: Se entiende claro"
-    : isEn ? "👍 Sounds clear" : "👍 Se entiende claro";
-  const editLabel = isEn ? "✏️ Suggest wording fix" : "✏️ Sugerir mejora";
+    ? isEn ? `${svgIcon("check", { size: 14 })} Added: Sounds clear` : `${svgIcon("check", { size: 14 })} Agregado: Se entiende claro`
+    : isEn ? `${svgIcon("check", { size: 14 })} Sounds clear` : `${svgIcon("check", { size: 14 })} Se entiende claro`;
+  const editLabel = isEn ? `${svgIcon("workshop", { size: 14 })} Suggest wording fix` : `${svgIcon("workshop", { size: 14 })} Sugerir mejora`;
   return (
     `<section id="workshopReviewContextCard" class="ek-card-muted ek-stack-xs ek-mb-sm" data-review-ref="${esc(refLabel)}">` +
     `${bridgeHtml}` +
@@ -383,8 +384,8 @@ export function renderWorkshopSubmitTrayHtml({
       .map((it) => {
         const isApp = it.kind === "approved";
         const badge = isApp
-          ? `<span class="workshop-info-badge">👍 ${isEn ? "Clear" : "Claro"}</span>`
-          : `<span class="workshop-info-badge">✏️ ${isEn ? "Suggestion" : "Mejora"}</span>`;
+          ? `<span class="workshop-info-badge">${svgIcon("check", { size: 13 })} ${isEn ? "Clear" : "Claro"}</span>`
+          : `<span class="workshop-info-badge">${svgIcon("workshop", { size: 13 })} ${isEn ? "Suggestion" : "Mejora"}</span>`;
         const preview = isApp
           ? esc((it.old_text || "").slice(0, 90))
           : `${esc((it.new_text || "").slice(0, 90))}${it.note ? ` · ${esc(it.note)}` : ""}`;
@@ -402,8 +403,8 @@ export function renderWorkshopSubmitTrayHtml({
       : `Aún no agregas aportes en ${cleanLang.toUpperCase()}. Revisa un versículo en «1. Sugerir» y pulsa «Se entiende claro» o «Agregar a mi envío».`}</p>`;
 
   const privacyNote = isEn
-    ? "🔒 Anonymous submission: we never ask for your name, email, or IP. Please do not include your name or location inside notes."
-    : "🔒 Envío anónimo: nunca pedimos tu nombre, correo ni ubicación. Por tu seguridad, no incluyas datos personales en las notas.";
+    ? `${svgIcon("shield", { size: 14 })} Anonymous submission: we never ask for your name, email, or IP. Please do not include your name or location inside notes.`
+    : `${svgIcon("shield", { size: 14 })} Envío anónimo: nunca pedimos tu nombre, correo ni ubicación. Por tu seguridad, no incluyas datos personales en las notas.`;
 
   const offlineHint = !endpointConfigured
     ? `<p class="ek-meta ek-m-0">${isEn
@@ -413,8 +414,8 @@ export function renderWorkshopSubmitTrayHtml({
 
   const submitBtnCls = endpointConfigured ? "btn-modal-action" : "uls-chip workshop-chip-btn";
   const downloadBtnCls = endpointConfigured ? "uls-chip workshop-chip-btn" : "btn-modal-action";
-  const submitBtnHtml = `<button type="button" id="btnSubmitWorkshopBatch" class="${submitBtnCls}"${!endpointConfigured || langItems.length === 0 ? " disabled" : ""}>${isEn ? "📤 Send for community review" : "📤 Enviar a revisión comunitaria"}</button>`;
-  const downloadBtnHtml = `<button type="button" id="btnDownloadWorkshopBatch" class="${downloadBtnCls}"${langItems.length === 0 ? " disabled" : ""}>${isEn ? "💾 Save file (.json)" : "💾 Guardar archivo (.json)"}</button>`;
+  const submitBtnHtml = `<button type="button" id="btnSubmitWorkshopBatch" class="${submitBtnCls}"${!endpointConfigured || langItems.length === 0 ? " disabled" : ""}>${svgIcon("share", { size: 14 })} ${isEn ? "Send for community review" : "Enviar a revisión comunitaria"}</button>`;
+  const downloadBtnHtml = `<button type="button" id="btnDownloadWorkshopBatch" class="${downloadBtnCls}"${langItems.length === 0 ? " disabled" : ""}>${svgIcon("download", { size: 14 })} ${isEn ? "Save file (.json)" : "Guardar archivo (.json)"}</button>`;
 
   return (
     `<section id="workshopSubmitPanel" class="ek-stack" data-batch-version="ekovoz-batch-v1" data-tray-count="${langItems.length}" data-lang="${esc(cleanLang)}">` +
@@ -429,12 +430,12 @@ export function renderWorkshopSubmitTrayHtml({
     `<div id="workshopSubmitStatus" class="ek-meta" role="status"${submitStatusMessage ? "" : " hidden"}>${esc(submitStatusMessage)}</div>` +
     `<div class="ek-row-wrap">` +
     `${endpointConfigured ? submitBtnHtml : downloadBtnHtml}` +
-    `<button type="button" id="btnCopyWorkshopBatch" class="uls-chip workshop-chip-btn"${langItems.length === 0 ? " disabled" : ""}>${isEn ? "📋 Copy summary" : "📋 Copiar resumen"}</button>` +
+    `<button type="button" id="btnCopyWorkshopBatch" class="uls-chip workshop-chip-btn"${langItems.length === 0 ? " disabled" : ""}>${svgIcon("book", { size: 14 })} ${isEn ? "Copy summary" : "Copiar resumen"}</button>` +
     `${endpointConfigured ? downloadBtnHtml : submitBtnHtml}` +
-    `<button type="button" id="btnClearWorkshopTray" class="uls-chip workshop-chip-btn"${langItems.length === 0 ? " disabled" : ""}>${isEn ? "🗑️ Clear drafts" : "🗑️ Borrar mis borradores"}</button>` +
+    `<button type="button" id="btnClearWorkshopTray" class="uls-chip workshop-chip-btn"${langItems.length === 0 ? " disabled" : ""}>${isEn ? "Clear drafts" : "Borrar mis borradores"}</button>` +
     `</div>` +
     `<div class="ek-row-wrap ek-divider-top">` +
-    `<a id="linkWorkshopOpenDataPortal" class="ek-meta" href="datos/">${isEn ? "🌍 Open translation data &amp; language census (CC0) →" : "🌍 Datos abiertos y censo de lenguas (CC0) →"}</a>` +
+    `<a id="linkWorkshopOpenDataPortal" class="ek-meta" href="datos/">${svgIcon("data", { size: 14 })} ${isEn ? "Open translation data &amp; language census (CC0) →" : "Datos abiertos y censo de lenguas (CC0) →"}</a>` +
     `</div>` +
     `<section class="tech-details ek-mt-xs">` +
     `<p class="ek-meta ek-m-0">${isEn ? "Your suggestions are saved without personal data, pass 8 automatic quality checks, and go to community human review." : "Tus sugerencias se guardan sin datos personales, pasan 8 controles automáticos de calidad y llegan al buzón comunitario para revisión humana."}</p>` +

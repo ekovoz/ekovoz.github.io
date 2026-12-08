@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { escapeHtml } from "./bridge_and_chapter.js";
+import { svgIcon } from "./svg_icons.js";
 import {
   getAll156DiachronicSubstitutionsCatalog,
   hydrateDiachronicRegister,
@@ -242,7 +243,7 @@ export function renderStudyL2CalibratePanels({
     });
     mountCardIntoHostFn?.(diachronicAuditPanel, auditCardHtml);
     const corpusMetricsHtml =
-      `<details id="studyDeepCorpusMetricsDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">📐 ${isEn ? "Research Studio: Corpus Calibration & Register Metrics" : "Modo Investigación: Totales del Corpus y Calibración"}</summary>` +
+      `<details id="studyDeepCorpusMetricsDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${svgIcon("sliders", { size: 14 })} ${isEn ? "Research Studio: Corpus Calibration & Register Metrics" : "Modo Investigación: Totales del Corpus y Calibración"}</summary>` +
       `<div class="ek-mt-xs">` +
       summarizeAnnotationIndexTotals(state.annotationIndexReport || null, uiLocale).html +
       summarizeDiachronicAndBlindCalibration({

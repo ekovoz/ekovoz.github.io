@@ -6,6 +6,7 @@
 import { auditExternalFileClient } from "../mostrador/concordance_search.js";
 import { formatEditionBreakdownLabel } from "../mostrador/catalog_counts_ssot.js";
 import { formatIsoLangPillBadge } from "../mostrador/human_labels.js";
+import { svgIcon } from "../mostrador/svg_icons.js";
 import {
   MASTER_CENSUS_SUMMARY,
   TALLER_CC0_ARTIFACTS,
@@ -150,8 +151,8 @@ export function renderCensusCard(censusData, uiLocale = activeDatosUiLocale) {
     uiLocale,
   );
   const title = isEn
-    ? `🌍 Universal Master Census (${totalLangs.toLocaleString("en-US")} Languages · 12 Regions) — ${editionBreakdown}`
-    : `🌍 Relación Maestra Universal (${totalLangs.toLocaleString("en-US")} Lenguas · 12 Regiones) — ${editionBreakdown}`;
+    ? `${svgIcon("data", { size: 15 })} Universal Master Census (${totalLangs.toLocaleString("en-US")} Languages · 12 Regions) — ${editionBreakdown}`
+    : `${svgIcon("data", { size: 15 })} Relación Maestra Universal (${totalLangs.toLocaleString("en-US")} Lenguas · 12 Regiones) — ${editionBreakdown}`;
   const cladesLabel = isEn ? `${totalSubclades} linguistic branches` : `${totalSubclades} ramas lingüísticas`;
   const breakdownSummary = isEn
     ? `View breakdown by readiness level (${tiers.length}) & 12 regions`
@@ -179,7 +180,7 @@ function renderCc0Links(langCode, uiLocale = activeDatosUiLocale) {
   });
   if (TALLER_PACK_ZST_32_LANGS.includes(cleanLang)) {
     baseLinks.unshift(
-      `<a class="uls-chip workshop-chip-btn" href="../packs/taller/${esc(cleanLang)}.json.zst" download="${esc(cleanLang)}.json.zst">📦 ${isEn ? `Workshop pack (${cleanLang.toUpperCase()})` : `Paquete de taller (${cleanLang.toUpperCase()})`}</a>`,
+      `<a class="uls-chip workshop-chip-btn" href="../packs/taller/${esc(cleanLang)}.json.zst" download="${esc(cleanLang)}.json.zst">${svgIcon("download", { size: 14 })} ${isEn ? `Workshop pack (${cleanLang.toUpperCase()})` : `Paquete de taller (${cleanLang.toUpperCase()})`}</a>`,
     );
   }
   host.innerHTML = baseLinks.join(" ");
@@ -193,14 +194,14 @@ function renderRelatedLanguages(uiLocale = activeDatosUiLocale) {
     (p) =>
       `<li>${formatIsoLangPillBadge(p.donor_lang, `→ ${p.target_lang}`)} · ${esc(p.sample_projected_cognates)}</li>`,
   ).join("");
-  host.innerHTML = `<strong class="ek-title-sm">🌐 ${isEn ? "Related languages & shared vocabulary" : "Lenguas cercanas y vocabulario compartido"}</strong><ul class="ek-list-compact">${rows}</ul>`;
+  host.innerHTML = `<strong class="ek-title-sm">${svgIcon("compass", { size: 14 })} ${isEn ? "Related languages & shared vocabulary" : "Lenguas cercanas y vocabulario compartido"}</strong><ul class="ek-list-compact">${rows}</ul>`;
 }
 
 function applyDatosPortalLocaleChrome(uiLocale) {
   const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
   document.documentElement.lang = isEn ? "en" : "es";
   const mapText = {
-    datosTitle: isEn ? "🌍 Open Data & Linguistic Research (CC0)" : "🌍 Datos Abiertos e Investigación Lingüística (CC0)",
+    datosTitle: isEn ? "Open Data & Linguistic Research (CC0)" : "Datos Abiertos e Investigación Lingüística (CC0)",
     datosSubtitle: isEn ? "Public-domain field resources for linguists, translators, and researchers." : "Recursos de campo libres para lingüistas, traductores e investigadores.",
     datosUiToggleBtn: isEn ? "Español" : "English",
     datosStudioObservatoryLink: isEn ? "Pro Calibration & Hashes" : "Calibración y Hashes I+D",
@@ -421,7 +422,7 @@ async function bootDatosPortal() {
     } catch (err) {
       if (outEl) {
         outEl.hidden = false;
-        outEl.textContent = `⛔ Error reading/lectura: ${err?.message || "unknown"}`;
+        outEl.textContent = `Error reading/lectura: ${err?.message || "unknown"}`;
       }
     }
   });
@@ -440,7 +441,7 @@ async function bootDatosPortal() {
     const res = validateAllEightLocksPda({ oldSurface: text, newSurface: text });
     const passedCount = res.locks.filter((l) => l.passed).length;
     const badges = res.locks
-      .map((lk) => `<span class="workshop-info-badge">${lk.passed ? "✅" : "⛔"} ${esc(lk.label)}</span>`)
+      .map((lk) => `<span class="workshop-info-badge">${lk.passed ? svgIcon("check", { size: 13 }) : "×"} ${esc(lk.label)}</span>`)
       .join(" ");
     const heading = isEn
       ? `Result: ${passedCount}/${res.locks.length} editorial checks passed`

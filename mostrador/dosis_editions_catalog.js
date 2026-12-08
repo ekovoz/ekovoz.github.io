@@ -4,6 +4,7 @@
 // Extraído de dosis.js (SLICE-V2R-05 / SLICE-EKO-V2LC-B02 · 0 ciclos TDZ · 0 Object.freeze)
 // ============================================================================
 
+import { svgIcon } from "./svg_icons.js";
 import {
   buildRelativePdfAssetUrl,
   CANONICAL_12_BRANCH_PROFILES,
@@ -287,7 +288,7 @@ export function renderBranchAndTypologyInspectorHtml({
         : `[S: Dios] [V: creó] [O: los cielos y la tierra] · Cópula=${specimenCopula} · Neg=${specimenNeg}`;
   return (
     `<div id="bibleBranchAndTypologyInspector" class="branch-typology-inspector-card" data-branch-count="${branches.length}" data-typology-count="${typologies.length}" data-active-branch="${matchedBranch.id}" data-active-typology="${matchedTypology.id}">` +
-    `<div class="ek-bold ek-mb-sm">🌐 ${isEn ? "12 Script Branches Inspector (G_01–G_12) & 16 Typological Sheets" : "Inspector de 12 Ramas de Escritura (G_01–G_12) y 16 Hojas Tipológicas"}</div>` +
+    `<div class="ek-bold ek-mb-sm">${svgIcon("compass", { size: 15 })} ${isEn ? "12 Script Branches Inspector (G_01–G_12) & 16 Typological Sheets" : "Inspector de 12 Ramas de Escritura (G_01–G_12) y 16 Hojas Tipológicas"}</div>` +
     `<div class="ek-row-wrap ek-mb-sm">` +
     `<label>${isEn ? "Branch (12)" : "Rama (12)"}: <select id="branchProfileSelect" aria-label="${isEn ? "Typographic Branch G_01 to G_12" : "Rama Tipográfica G_01 a G_12"}">${branchOptions}</select></label>` +
     `<label>${isEn ? "Typology (16)" : "Tipología (16)"}: <select id="typologySheetSelect" aria-label="${isEn ? "Linguistic Typology Sheet (16)" : "Hoja de Tipología Lingüística (16)"}">${typologyOptions}</select></label>` +
@@ -297,7 +298,7 @@ export function renderBranchAndTypologyInspectorHtml({
     `<span class="uls-chip ek-badge-compact" data-typology-meta="${matchedTypology.id}">${isEn ? "Typology" : "Tipología"}: <strong>${matchedTypology.lang_code}</strong> · ${isEn ? "Order" : "Orden"}=${matchedTypology.word_order} · ${isEn ? "Clade" : "Clade"}=${matchedTypology.family_subclade} · ${isEn ? "Copula" : "Cópula"}=${matchedTypology.copula_affirmative || "∅"} · ${isEn ? "Negation" : "Negación"}=${matchedTypology.negation_preverbal || "∅"}</span>` +
     `</div>` +
     `<div id="branchTypologyLiveSpecimen" data-live-specimen-branch="${matchedBranch.id}" data-live-specimen-typology="${matchedTypology.id}" data-live-specimen-order="${specimenOrder}">` +
-    `<strong>🔍 ${isEn ? `Live Morphosyntactic & Typographic Specimen (${matchedBranch.id} · ${matchedTypology.id}):` : `Especimen Morfosintáctico y Tipográfico en Vivo (${matchedBranch.id} · ${matchedTypology.id}):`}</strong> ` +
+    `<strong>${svgIcon("search", { size: 14 })} ${isEn ? `Live Morphosyntactic & Typographic Specimen (${matchedBranch.id} · ${matchedTypology.id}):` : `Especimen Morfosintáctico y Tipográfico en Vivo (${matchedBranch.id} · ${matchedTypology.id}):`}</strong> ` +
     `<code>${specimenClause}</code>` +
     `</div>` +
     `</div>`
@@ -330,15 +331,15 @@ export function renderMultiSignatureAndPocketRefugeHtml({
 
   return (
     `<div class="multi-signature-imposition-card" data-multi-signature="true" data-signature-count="${multiSig.signatureCount}" data-max-creep-mm="${multiSig.maxCreepMm}" data-kl-divergence="${POCKET_REFUGE_4_SHEETS_SPEC.klDivergence}">` +
-    `<div class="ek-bold ek-mb-sm">📐 ${isEn ? `4n Multi-Signature Imposition (${multiSig.summary})` : `Imposición Multi-Pliego 4n (${multiSig.summary})`}</div>` +
+    `<div class="ek-bold ek-mb-sm">${svgIcon("print", { size: 15 })} ${isEn ? `4n Multi-Signature Imposition (${multiSig.summary})` : `Imposición Multi-Pliego 4n (${multiSig.summary})`}</div>` +
     `<div class="ek-row-wrap ek-mb-sm">${sigRows}</div>` +
     `<div class="ek-row-wrap ek-mb-sm">` +
     `<label for="canonicalBlockSelect" class="ek-semibold">${isEn ? "Explore 80 Canonical Blocks:" : "Explorar 80 Bloques Canónicos:"}</label>` +
     `<select id="canonicalBlockSelect" data-action="select-canonical-block" aria-label="${isEn ? "Select Canonical Block (1 to 80)" : "Seleccionar Bloque Canónico (1 a 80)"}">${blockOptionsHtml}</select>` +
     `</div>` +
     `<div class="ek-row-between ek-text-secondary">` +
-    `<span data-active-field-block="${blk.blockId}">📦 ${isEn ? "Active block" : "Bloque activo"}: <strong>${blk.blockId}</strong> (${blk.rangeLabel} · ${blk.title})</span>` +
-    `<span data-pocket-refuge="refugio_4_hojas">🛡️ ${isEn ? `4-Sheet Pocket Refuge (16 pp · D_KL = ${POCKET_REFUGE_4_SHEETS_SPEC.klDivergence.toFixed(1)})` : `Refugio 4 Hojas (16 págs · D_KL = ${POCKET_REFUGE_4_SHEETS_SPEC.klDivergence.toFixed(1)})`}</span>` +
+    `<span data-active-field-block="${blk.blockId}">${svgIcon("book", { size: 14 })} ${isEn ? "Active block" : "Bloque activo"}: <strong>${blk.blockId}</strong> (${blk.rangeLabel} · ${blk.title})</span>` +
+    `<span data-pocket-refuge="refugio_4_hojas">${svgIcon("shield", { size: 14 })} ${isEn ? `4-Sheet Pocket Refuge (16 pp · D_KL = ${POCKET_REFUGE_4_SHEETS_SPEC.klDivergence.toFixed(1)})` : `Refugio 4 Hojas (16 págs · D_KL = ${POCKET_REFUGE_4_SHEETS_SPEC.klDivergence.toFixed(1)})`}</span>` +
     `</div>` +
     `</div>`
   );
@@ -627,11 +628,11 @@ export function renderImpositionAndLayoutPreviewHtml({
   const titleText =
     mode === "layout"
       ? isEn
-        ? "📏 A4/Letter Geometry Verified (INV-EKO-TYP-003)"
-        : "📏 Geometría A4/Carta Verificada (INV-EKO-TYP-003)"
+        ? "A4/Letter Geometry Verified (INV-EKO-TYP-003)"
+        : "Geometría A4/Carta Verificada (INV-EKO-TYP-003)"
       : isEn
-        ? "📐 Saddle-Stitch 4n Booklet Imposition Ready to Fold"
-        : "📐 Imposición Saddle-Stitch 4n Lista para Doblar";
+        ? "Saddle-Stitch 4n Booklet Imposition Ready to Fold"
+        : "Imposición Saddle-Stitch 4n Lista para Doblar";
   const detailText = isEn
     ? `Paper: ${normPaper} · ${budget.summaryText} · ${firstSpread} · Spine √2=${foliation.spineGutterMm || 9.215} mm · Binder margin=${foliation.bindingMarginMm || 20.0} mm (Ø ${foliation.punchHoleDiameterMm || 4.0} mm) · Max creep=${imp.maxCreepMm} mm`
     : `Papel: ${normPaper} · ${budget.summaryText} · ${firstSpread} · Lomo √2=${foliation.spineGutterMm || 9.215} mm · Margen perforado=${foliation.bindingMarginMm || 20.0} mm (Ø ${foliation.punchHoleDiameterMm || 4.0} mm) · Creep máx=${imp.maxCreepMm} mm`;

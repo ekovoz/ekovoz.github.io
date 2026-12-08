@@ -9,6 +9,7 @@ import { BIBLE_CONSTANTS } from "./data_layer.js";
 import { decodeSdbhHierarchicalCode, translateNsm65PrimePhrase } from "./estudio.js";
 import { formatSourceCorpusLabel } from "./human_labels.js";
 import { renderEditorialProvenanceCardHtml, renderMasterCensusBoardSectionHtml } from "./provenance_and_support_panel.js";
+import { svgIcon } from "./svg_icons.js";
 
 function escHtml(val) {
   return String(val ?? "")
@@ -152,7 +153,7 @@ export function renderAnnotationAndBlindCalibrationCardHtml({
 
     parts.push(
       `<section class="blind-calibration-chrf-card ek-mt-sm" data-blind-calibration-matrix="true" data-langs-count="${byLang.size}" data-books-count="${booksOrder.length}">` +
-      `<strong class="calib-matrix-title">🎯 ${isEn ? `Cross-Language Benchmark (${byLang.size} Languages × 4 Passages)` : `Calibración Comparativa I+D (${byLang.size} Lenguas × 4 Pasajes)`}</strong>` +
+      `<strong class="calib-matrix-title">${svgIcon("sliders", { size: 14 })} ${isEn ? `Cross-Language Benchmark (${byLang.size} Languages × 4 Passages)` : `Calibración Comparativa I+D (${byLang.size} Lenguas × 4 Pasajes)`}</strong>` +
       `<div class="hig-tech-meta" data-scientific-metrics="chrF++|Gale-Church|MATTR50">${isEn ? "Character fidelity · Alignment ratio · Vocabulary richness · Tier 1–3" : "Fidelidad de caracteres · Alineación de longitud · Riqueza léxica · Niveles 1–3"}</div>` +
       `<table class="calib-matrix-table"><thead><tr><th class="calib-th-lang">${isEn ? "Lang / Family" : "Lengua / Familia"}</th>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table>` +
       `</section>`,
@@ -167,14 +168,14 @@ export function renderAnnotationAndBlindCalibrationCardHtml({
     const totalBooks = Object.keys(bookVectors).length;
     parts.push(
       `<section class="ek-card ek-mt-sm" data-diachronic-book-vector="${escHtml(normBook)}" data-diachronic-books-total="${totalBooks}">` +
-      `<strong>📈 ${isEn ? `Diachronic Register (${totalBooks || 66} Books · ${normBook})` : `Registro Diacrónico (${totalBooks || 66} Libros · ${normBook})`}</strong>` +
+      `<strong>${svgIcon("layers", { size: 14 })} ${isEn ? `Diachronic Register (${totalBooks || 66} Books · ${normBook})` : `Registro Diacrónico (${totalBooks || 66} Libros · ${normBook})`}</strong>` +
       `<dl class="ek-specs-dl ek-mt-xs">` +
       `<dt title="Mean AoA / EipenL">${isEn ? "Reading age / Clarity index" : "Edad de lectura / Índice de claridad"}</dt>` +
       `<dd>${Number(cs.mean_aoa_years || 0).toFixed(2)}y · ${Number(cs.mean_eipen_l || 0).toFixed(2)}</dd>` +
       `<dt title="MATTR-50 / MDD">${isEn ? "Vocabulary richness / Sentence depth" : "Riqueza léxica / Complejidad sintáctica"}</dt>` +
       `<dd>${Number(cs.mean_mattr_50 || 0).toFixed(3)} · ${Number(cs.mean_mdd || 0).toFixed(2)}</dd>` +
       `<dt>${isEn ? "Corpus Tiers (T1 / T2 / T3)" : "Niveles Corpus (T1 / T2 / T3)"}</dt>` +
-      `<dd>${Number(cs.tier1_count || 0).toLocaleString("en-US")} / ${Number(cs.tier2_count || 0).toLocaleString("en-US")} / ${Number(cs.tier3_count || 0).toLocaleString("en-US")} (${cs.eight_locks_all_passed ? "8/8" : "⚠"})</dd>` +
+      `<dd>${Number(cs.tier1_count || 0).toLocaleString("en-US")} / ${Number(cs.tier2_count || 0).toLocaleString("en-US")} / ${Number(cs.tier3_count || 0).toLocaleString("en-US")} (${cs.eight_locks_all_passed ? "8/8" : "Check"})</dd>` +
       (bv
         ? `<dt>${escHtml(normBook)} (${Number(bv.audited_verses || 0)} vv.)</dt>` +
         `<dd title="AoA ${Number(bv.mean_aoa_years || 0).toFixed(2)}y · MDD ${Number(bv.mean_mdd || 0).toFixed(2)}">${Number(bv.mean_aoa_years || 0).toFixed(2)}y · ${Number(bv.mean_mdd || 0).toFixed(2)} · ${Number(bv.mean_tokens || 0).toFixed(1)} tok/v · T1:${Number(bv.tier1_count || 0)} T2:${Number(bv.tier2_count || 0)} T3:${Number(bv.tier3_count || 0)}</dd>`
@@ -190,7 +191,7 @@ export function renderAnnotationAndBlindCalibrationCardHtml({
   if (onomasticonTotalCount > 0) {
     parts.push(
       `<section class="ek-card ek-mt-sm" data-pro-boveda-onomasticon="true" data-onomasticon-total="${Number(onomasticonTotalCount) || 3657}">` +
-      `<strong>📛 ${isEn ? `Onomasticon & Semantic Domains (${Number(onomasticonTotalCount).toLocaleString("en-US")})` : `Onomasticon y Dominios Semánticos (${Number(onomasticonTotalCount).toLocaleString("en-US")})`}</strong>` +
+      `<strong>${svgIcon("book", { size: 14 })} ${isEn ? `Onomasticon & Semantic Domains (${Number(onomasticonTotalCount).toLocaleString("en-US")})` : `Onomasticon y Dominios Semánticos (${Number(onomasticonTotalCount).toLocaleString("en-US")})`}</strong>` +
       `<p class="ek-meta ek-mt-xs">${isEn ? "Complete Biblical proper names, Strong cross-links, and 15-descriptor matrix active in Study." : "Nombres propios bíblicos, enlaces Strong y matriz de 15 descriptores disponibles in situ dentro de Estudiar."}</p>` +
       `</section>`,
     );

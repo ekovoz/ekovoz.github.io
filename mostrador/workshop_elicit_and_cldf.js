@@ -7,6 +7,7 @@
 
 import { auditExternalFileClient } from "./concordance_search.js";
 import { computeSisterWorksCascade, validateAllEightLocksPda } from "./mejorar_locks_pda.js";
+import { svgIcon } from "./svg_icons.js";
 
 function esc(val) {
   return String(val ?? "")
@@ -115,7 +116,7 @@ export function renderElicitSessionCardHtml(sessionData = null, uiLocale = "es",
   return (
     `<section id="workshopElicitSessionCard" class="ek-card-muted ek-mt-sm" data-elicit-ref="${vRef}" data-elicit-index="${idx}" data-elicit-total="${effectiveList.length || 250}" data-elicit-bits="${esc(gainBits)}" data-elicit-scope="${isGlobalPriorityScope ? "global-priority" : "book-match"}">` +
     `<div class="ek-row-between">` +
-    `<strong>🎙️ ${cardHeading}</strong>` +
+    `<strong>${svgIcon("workshop", { size: 14 })} ${cardHeading}</strong>` +
     `<span class="uls-badge" data-elicit-bits="${esc(gainBits)}">${isEn ? "High priority" : "Alta prioridad"}</span>` +
     `</div>` +
     `<blockquote class="evangelios-passage-blockquote">${esc(promptText)}</blockquote>` +
@@ -154,7 +155,7 @@ export function renderStpLedgerProgressHtml(masterCensus = null, uiLocale = "es"
   return (
     `<section id="workshopStpLedgerProgressCard" class="ek-card-muted ek-mt-sm" data-stp-batches-completed="${completedBatches}" data-stp-batches-planned="${plannedBatches}" data-stp-nt-verses="${Number(prog.nt_human_verified_verses || 7957)}" data-stp-ot-verses="${Number(prog.ot_workshop_scaffold_verses || 23145)}">` +
     `<div class="ek-row-between">` +
-    `<strong>📊 ${isEn ? "Canon Translation Progress" : "Avance Canónico del Taller"} (${completedBatches}/${plannedBatches})</strong>` +
+    `<strong>${svgIcon("sliders", { size: 14 })} ${isEn ? "Canon Translation Progress" : "Avance Canónico del Taller"} (${completedBatches}/${plannedBatches})</strong>` +
     `<span class="uls-badge">${Number(prog.completed_verses || 31102).toLocaleString("en-US")} vv. · ${pct}%</span>` +
     `</div>` +
     `<p class="ek-meta ek-mt-xs" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" data-stp-progress-pct="${pct}">` +
@@ -244,7 +245,7 @@ export function renderModernizeRegisterDiffHtml({
   const pfx = esc(idPrefix || "workshop");
   return (
     `<div id="${pfx}ModernizeDiffCard" class="ek-card-muted ek-mt-xs" data-modern-words="${modWords.length}" data-classic-words="${clsWords.length}" data-modernize-unified="true">` +
-    `<div class="ek-row-between"><strong>🔄 ${isEn ? "Live Register Comparator & Readability (1909 ↔ Contemporary)" : "Comparador Vivo de Registro y Claridad (1909 ↔ Actual)"}</strong>` +
+    `<div class="ek-row-between"><strong>${svgIcon("layers", { size: 14 })} ${isEn ? "Live Register Comparator & Readability (1909 ↔ Contemporary)" : "Comparador Vivo de Registro y Claridad (1909 ↔ Actual)"}</strong>` +
     `<span class="uls-badge">${changedModern.length} ${isEn ? "updated forms" : "formas actualizadas"}</span></div>` +
     `<label class="ek-label-sm ek-mt-xs" for="${pfx}ModernizeInput">${isEn ? "Compare active verse or paste classic text:" : "Comparar pasaje activo o pegar texto clásico:"}</label>` +
     `<textarea id="${pfx}ModernizeInput" class="ek-textarea-full ek-mt-xs" rows="2">${esc(classicText || modernText)}</textarea>` +
@@ -316,9 +317,9 @@ export function renderWorkshopElicitAndCldfSectionHtml({
   const cldfHref = `data:text/csv;charset=utf-8,${encodeURIComponent(cldfBundle.csv || "")}`;
   return (
     `<details id="workshopElicitCldfSection" class="r9-stratum-accordion ek-mt-xs" data-cascade-works="${cascadeSpec?.works?.length || 0}">` +
-    `<summary class="ek-title-sm">🌱 ${isEn ? "Oral Elicitation, STP Progress & Open CLDF" : "Elicitación Oral, Progreso STP y Glosario CLDF"}</summary>` +
+    `<summary class="ek-title-sm">${svgIcon("workshop", { size: 14 })} ${isEn ? "Oral Elicitation, STP Progress & Open CLDF" : "Elicitación Oral, Progreso STP y Glosario CLDF"}</summary>` +
     `<div class="ek-mt-xs">${elicitCardHtml}${stpProgressHtml}` +
-    `<div class="ek-row-wrap ek-mt-xs"><a class="uls-chip" href="${cldfHref}" download="ekovoz_${esc(lang)}_cldf.csv">📥 ${isEn ? "Download Open Wordlist (CLDF CSV)" : "Descargar Glosario (CLDF CSV)"}</a></div>` +
+    `<div class="ek-row-wrap ek-mt-xs"><a class="uls-chip" href="${cldfHref}" download="ekovoz_${esc(lang)}_cldf.csv">${svgIcon("download", { size: 14 })} ${isEn ? "Download Open Wordlist (CLDF CSV)" : "Descargar Glosario (CLDF CSV)"}</a></div>` +
     `</div></details>`
   );
 }
@@ -327,12 +328,12 @@ export function renderWorkshopDraftValidatorHtml(uiLocale = "es") {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   return (
     `<section id="workshopExternalValidatorCard" class="ek-card ek-stack-sm" data-workshop-validator="true">` +
-    `<strong class="ek-title-sm">🛡️ ${isEn ? "Local draft validator (.usfm / .txt / .docx · 8 checks)" : "Validador local de borradores (.usfm / .txt / .docx · 8 controles)"}</strong>` +
+    `<strong class="ek-title-sm">${svgIcon("shield", { size: 14 })} ${isEn ? "Local draft validator (.usfm / .txt / .docx · 8 checks)" : "Validador local de borradores (.usfm / .txt / .docx · 8 controles)"}</strong>` +
     `<p class="ek-meta ek-m-0">${isEn ? "Run the 8 editorial quality checks directly on your device with zero uploads." : "Ejecuta los 8 controles editoriales localmente en tu dispositivo sin subir archivos a internet."}</p>` +
     `<textarea id="workshopDraftValidatorInput" class="ek-input" rows="4" placeholder="${isEn ? "Paste a USFM draft or verse (\\id GEN \\c 1 \\v 1 ...)" : "Pega un borrador o versículo USFM (\\id GEN \\c 1 \\v 1 ...)"}"></textarea>` +
     `<div class="ek-row-wrap">` +
     `<input id="workshopDraftFileInput" class="ek-input-compact" type="file" accept=".usfm,.sfm,.txt,.docx" aria-label="${isEn ? "Load draft file" : "Cargar archivo de borrador"}">` +
-    `<button type="button" id="btnRunWorkshopDraftAudit" class="btn-modal-action">🔍 ${isEn ? "Check 8 editorial gates" : "Verificar 8 controles"}</button>` +
+    `<button type="button" id="btnRunWorkshopDraftAudit" class="btn-modal-action">${svgIcon("search", { size: 14 })} ${isEn ? "Check 8 editorial gates" : "Verificar 8 controles"}</button>` +
     `</div>` +
     `<div id="workshopDraftAuditResult" class="ek-card-muted" role="status" hidden></div>` +
     `</section>`
@@ -358,7 +359,7 @@ export function bindWorkshopDraftValidatorControls({ hostEl, uiLocale = "es", ta
       } catch (err) {
         if (outEl) {
           outEl.hidden = false;
-          outEl.textContent = `⛔ ${isEn ? "Error reading file:" : "Error leyendo archivo:"} ${err?.message || "unknown"}`;
+          outEl.textContent = `${isEn ? "Error reading file:" : "Error leyendo archivo:"} ${err?.message || "unknown"}`;
         }
       }
     });
@@ -375,7 +376,7 @@ export function bindWorkshopDraftValidatorControls({ hostEl, uiLocale = "es", ta
       }
       const res = validateAllEightLocksPda({ oldSurface: text, newSurface: text });
       const passedCount = res.locks.filter((l) => l.passed).length;
-      const badges = res.locks.map((lk) => `<span class="workshop-info-badge">${lk.passed ? "✅" : "⛔"} ${esc(lk.label)}</span>`).join(" ");
+      const badges = res.locks.map((lk) => `<span class="workshop-info-badge">${lk.passed ? svgIcon("check", { size: 13 }) : "×"} ${esc(lk.label)}</span>`).join(" ");
       const heading = isEn ? `Result: ${passedCount}/${res.locks.length} checks passed` : `Resultado: ${passedCount}/${res.locks.length} controles aprobados`;
       outEl.innerHTML = `<strong>${heading}</strong><div class="ek-row-wrap ek-mt-xs">${badges}</div>`;
     });

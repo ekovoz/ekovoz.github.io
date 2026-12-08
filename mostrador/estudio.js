@@ -4,6 +4,7 @@ export { renderDiglossicParallelBridge, resolveRegionalBridgeLanguage21 };
 // Ekovoz Mostrador Ronda 20 — Cero dependencias de Node.js, cero relleno sintético.
 
 import { MATRIX_ROW_COLUMNS } from "./data_layer.js";
+import { svgIcon } from "./svg_icons.js";
 import {
   aggregateBlindCalibration12Langs,
   detectContextualCulturalGlossesForVerse,
@@ -394,7 +395,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   const scopeBarHtml =
     `<div class="study-scope-bar" role="group" aria-label="${isEn ? "Interlinear Matrix Scope" : "Alcance de Matriz Interlineal"}">` +
     `<span class="study-scope-summary">${escapeHtml(book)} ${chapter}${isVerseScope || isGmisScope ? `:${activeVerseNum}` : ""} · ${wordSummaryText}</span>` +
-    `<span class="uls-badge bicanonical-badge" data-bicanonical-regime="${escapeHtml(bicanon.regime)}" data-bicanonical-mt="${escapeHtml(bicanon.mtRef)}" data-bicanonical-occidental="${escapeHtml(bicanon.occidentalRef)}">⚖️ ${escapeHtml(bicanon.label)}</span>` +
+    `<span class="uls-badge bicanonical-badge" data-bicanonical-regime="${escapeHtml(bicanon.regime)}" data-bicanonical-mt="${escapeHtml(bicanon.mtRef)}" data-bicanonical-occidental="${escapeHtml(bicanon.occidentalRef)}">${svgIcon("layers", { size: 13 })} ${escapeHtml(bicanon.label)}</span>` +
     `<div class="study-scope-actions">` +
     `<button type="button" class="uls-chip study-scope-btn" data-study-scope="verse" aria-pressed="${isVerseScope ? "true" : "false"}" data-i18n="study.scope.verse">${scopeVerseLabel}</button>` +
     `<button type="button" class="uls-chip study-scope-btn" data-study-scope="chapter" aria-pressed="${isChapterScope ? "true" : "false"}" data-i18n="study.scope.chapter">${scopeChapterLabel}</button>` +
@@ -478,7 +479,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   const nsmHtml =
     nsmEntries.length > 0
       ? `<div class="study-nsm-section">` +
-      `<strong>🧭 ${isEn ? "Universal Semantic Primitives:" : "Conceptos Semánticos Universales:"}</strong>` +
+      `<strong>${svgIcon("compass", { size: 14 })} ${isEn ? "Universal Semantic Primitives:" : "Conceptos Semánticos Universales:"}</strong>` +
       `<ul class="study-list">` +
       nsmEntries
         .map(
@@ -492,7 +493,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   const realiaHtml =
     realiaEntries.length > 0 || metrologyEntries.length > 0
       ? `<div class="study-realia-metrology-section">` +
-      `<strong>🏛️ ${isEn ? "Biblical World (Realia) & Faithful Metrology:" : "Mundo Bíblico (Realia) y Metrología Fiel:"}</strong>` +
+      `<strong>${svgIcon("layers", { size: 14 })} ${isEn ? "Biblical World (Realia) & Faithful Metrology:" : "Mundo Bíblico (Realia) y Metrología Fiel:"}</strong>` +
       `<ul class="study-list">` +
       realiaEntries
         .map((re) => {
@@ -505,7 +506,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
       metrologyEntries
         .map(
           (me) =>
-            `<li data-metrology-unit="${escapeHtml(me.biblical_name || me.term_es)}"><strong>⚖️ ${escapeHtml(me.biblical_name || me.term_es)}:</strong> ${escapeHtml(me.modern_equivalent || me.si_equivalence)} (${escapeHtml(me.local_illustration || me.everyday_isomorphism || "")})</li>`,
+            `<li data-metrology-unit="${escapeHtml(me.biblical_name || me.term_es)}"><strong>${escapeHtml(me.biblical_name || me.term_es)}:</strong> ${escapeHtml(me.modern_equivalent || me.si_equivalence)} (${escapeHtml(me.local_illustration || me.everyday_isomorphism || "")})</li>`,
         )
         .join("") +
       `</ul></div>`
@@ -616,7 +617,7 @@ export function renderStudyStrataCards(matrixShard, options = {}) {
   const nsmEmpty = humanizeUiCopy(isEn ? "No NSM-65 primitives recorded for this verse" : "Sin primitivos NSM-65 registrados en este versículo", uiLocale);
   const nsmHtml =
     `<div class="stratum-card nsm65-stratum" data-stratum="nsm65" data-ref="${escapeHtml(activeOsis)}">` +
-    `<strong class="stratum-title">🧭 ${escapeHtml(nsmHeading)}</strong>` +
+    `<strong class="stratum-title">${svgIcon("compass", { size: 14 })} ${escapeHtml(nsmHeading)}</strong>` +
     (nsmPrimary.length > 0
       ? `<ul class="study-list stratum-list">${nsmPrimary.map(renderNsmLi).join("")}</ul>` +
       (nsmExtraFunc.length > 0 ? `<details class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${isEn ? `Grammatical particles (${nsmExtraFunc.length})` : `Partículas gramaticales (${nsmExtraFunc.length})`}</summary><ul class="study-list stratum-list">${nsmExtraFunc.map(renderNsmLi).join("")}</ul></details>` : "")
@@ -667,7 +668,7 @@ export function renderStudyStrataCards(matrixShard, options = {}) {
   }).slice(0, 4);
   const realiaHtml =
     `<div class="stratum-card realia-metrology-stratum" data-stratum="realia-metrology" data-ref="${escapeHtml(activeOsis)}">` +
-    `<strong class="stratum-title">⚖️ ${isEn ? `Stratum 2 · Material Realia & 24 Everyday Metrological Units (${escapeHtml(book)} ${chapter}:${verse})` : `Estrato 2 · Realia Material y 24 Unidades Metrológicas Cotidianas (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
+    `<strong class="stratum-title">${svgIcon("layers", { size: 14 })} ${isEn ? `Stratum 2 · Material Realia & 24 Everyday Metrological Units (${escapeHtml(book)} ${chapter}:${verse})` : `Estrato 2 · Realia Material y 24 Unidades Metrológicas Cotidianas (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
     `<ul class="study-list stratum-list">` +
     combinedRealia
       .map((re) => {
@@ -690,7 +691,7 @@ export function renderStudyStrataCards(matrixShard, options = {}) {
       .join("") +
     `</ul>` +
     `<details id="studyCulturalGlossesCatalogAccordion" class="cultural-glosses-accordion">` +
-    `<summary class="cultural-glosses-summary">📚 ${isEn ? `All Cultural Glosses (${allCultural.length} terms: Weights, Coins, Crafts & Realia)` : `Catálogo de Glosas Culturales (${allCultural.length} términos: Pesos, Monedas, Oficios y Realia)`}</summary>` +
+    `<summary class="cultural-glosses-summary">${svgIcon("book", { size: 14 })} ${isEn ? `All Cultural Glosses (${allCultural.length} terms: Weights, Coins, Crafts & Realia)` : `Catálogo de Glosas Culturales (${allCultural.length} términos: Pesos, Monedas, Oficios y Realia)`}</summary>` +
     `<ul class="study-list stratum-list cultural-glosses-list">` +
     allCultural
       .map(
@@ -720,13 +721,13 @@ export function renderStudyStrataCards(matrixShard, options = {}) {
   const includeInlineRosettaInTsk = Boolean(options.includeInlineRosettaInTsk);
   const tskHtml =
     `<div class="stratum-card tsk-crossrefs-stratum" data-stratum="tsk" data-ref="${escapeHtml(activeOsis)}" data-primary-strong="${escapeHtml(firstStrong)}">` +
-    `<strong class="stratum-title">🔗 ${isEn ? `Stratum 3 · Intertextual OT↔NT Echoes (TSK · ${escapeHtml(book)} ${chapter}:${verse} · ${escapeHtml(firstStrong)})` : `Estrato 3 · Ecos Intertextuales AT↔NT (TSK · ${escapeHtml(book)} ${chapter}:${verse} · ${escapeHtml(firstStrong)})`}</strong>` +
+    `<strong class="stratum-title">${svgIcon("link", { size: 14 })} ${isEn ? `Stratum 3 · Intertextual OT↔NT Echoes (TSK · ${escapeHtml(book)} ${chapter}:${verse} · ${escapeHtml(firstStrong)})` : `Estrato 3 · Ecos Intertextuales AT↔NT (TSK · ${escapeHtml(book)} ${chapter}:${verse} · ${escapeHtml(firstStrong)})`}</strong>` +
     `<div class="tsk-pills-row">` +
     baseTsk
       .slice(0, 3)
       .map(
         (refStr) =>
-          `<button type="button" class="uls-chip mostrador-tsk-pill" data-tsk-ref="${escapeHtml(refStr)}">📖 ${escapeHtml(refStr)}</button>`
+          `<button type="button" class="uls-chip mostrador-tsk-pill" data-tsk-ref="${escapeHtml(refStr)}">${svgIcon("book", { size: 13 })} ${escapeHtml(refStr)}</button>`
       )
       .join("") +
     `</div>` +
@@ -805,7 +806,7 @@ export function renderLeipzig4LineGmisHtml(matrixShard, options = {}) {
   return (
     `<section class="gmis-4line-scaffold" data-gmis-scaffold="true" data-lang="${escapeHtml(lang)}" data-book="${escapeHtml(book)}" data-chapter="${chapter}" data-word-order="${escapeHtml(wordOrder)}">` +
     `<header class="gmis-scaffold-header">` +
-    `<strong>🔬 ${isEn ? "4-Line Interlinear Analysis" : "Análisis Interlineal en 4 Líneas"}</strong> ` +
+    `<strong>${svgIcon("study", { size: 14 })} ${isEn ? "4-Line Interlinear Analysis" : "Análisis Interlineal en 4 Líneas"}</strong> ` +
     `<div class="tech-details" data-advanced-audit="true">` +
     `<code>${escapeHtml(isEn ? "4-Line Interlinear · Leipzig / WLC / SRGNT" : "Interlineal 4 líneas · Leipzig / WLC / SRGNT")}</code>` +
     `</div>` +

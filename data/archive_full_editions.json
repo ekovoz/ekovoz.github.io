@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-08T02:24:35Z",
+  "generated_at_utc": "2026-12-08T02:51:56Z",
   "collection_prefix": "ekovoz-bible-",
-  "total_editions": 230,
+  "total_editions": 232,
   "editions": {
     "abc": {
       "lang": "abc",
@@ -5063,6 +5063,50 @@
       "translation_name": "Munda NT",
       "canonical_portal_url": "https://ekovoz.github.io/pdf/unx/",
       "uploaded_at_utc": "2026-12-08T02:24:35Z"
+    },
+    "ur": {
+      "lang": "ur",
+      "identifier": "ekovoz-bible-ur",
+      "archive_item_url": "https://archive.org/details/ekovoz-bible-ur",
+      "archive_pdf_url": "https://archive.org/download/ekovoz-bible-ur/ekovoz-bible-ur.pdf",
+      "paper": "a4",
+      "bytes": 13670657,
+      "sha256": "12f0bd6b8fb4565e7cfe0b67e6208bf77e010d41ef2efb2b8bd12ffc11b4d543",
+      "total_pages": 566,
+      "books_count": 66,
+      "verses_count": 30667,
+      "scope": "Complete Bible",
+      "scope_es": "Biblia Completa",
+      "script": "Arab",
+      "spdx_license": "CC-BY-SA-4.0",
+      "spdx_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "autonym": "Urdu",
+      "english_name": "Urdu",
+      "translation_name": "Urdu Open Edition",
+      "canonical_portal_url": "https://ekovoz.github.io/pdf/ur/",
+      "uploaded_at_utc": "2026-12-08T02:37:57Z"
+    },
+    "utr": {
+      "lang": "utr",
+      "identifier": "ekovoz-bible-utr",
+      "archive_item_url": "https://archive.org/details/ekovoz-bible-utr",
+      "archive_pdf_url": "https://archive.org/download/ekovoz-bible-utr/ekovoz-bible-utr.pdf",
+      "paper": "a4",
+      "bytes": 1050291,
+      "sha256": "2538a4368e5339e5eb2fce311207b636c95d3c5ab6029acb8508ab3f9f4f8980",
+      "total_pages": 102,
+      "books_count": 27,
+      "verses_count": 7957,
+      "scope": "New Testament",
+      "scope_es": "Nuevo Testamento",
+      "script": "Latn",
+      "spdx_license": "CC-BY-SA-4.0",
+      "spdx_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "autonym": "Etulo",
+      "english_name": "Etulo",
+      "translation_name": "Etulo NT+",
+      "canonical_portal_url": "https://ekovoz.github.io/pdf/utr/",
+      "uploaded_at_utc": "2026-12-08T02:51:55Z"
     }
   }
 }

@@ -7,6 +7,7 @@ import { escapeHtml } from "./bridge_and_chapter.js";
 import { parseEkpackPreamble32Js, sha256BytesSyncPureJs } from "./ekpack_binary_codec.js";
 import { validateAllEightLocksPda } from "./mejorar.js";
 import { resolveCliSurfaceKind } from "./projection_contract.js";
+import { svgIcon } from "./svg_icons.js";
 
 const DEFAULT_PROVENANCE = Object.freeze({
   title: "Ekovoz: Open Polyglot Biblical Resources",
@@ -83,7 +84,7 @@ export function renderEditorialAuditAttestationHtml({
   const eightLocksPillsHtml = eightLocksReport.locks
     .map(
       (lk) =>
-        `<span class="uls-badge ek-badge-compact" data-lock-id="${escapeHtml(lk.id)}" data-lock-passed="${Boolean(lk.passed)}">${lk.passed ? "✅" : "⛔"} ${escapeHtml(lk.label)}</span>`,
+        `<span class="uls-badge ek-badge-compact" data-lock-id="${escapeHtml(lk.id)}" data-lock-passed="${Boolean(lk.passed)}">${lk.passed ? svgIcon("check", { size: 13 }) : "×"} ${escapeHtml(lk.label)}</span>`,
     )
     .join(" ");
 
@@ -127,48 +128,48 @@ export function renderEditorialAuditAttestationHtml({
   const isVerifiedSig = ed25519Verified === true;
   const ed25519GateAttr = String(isVerifiedSig);
   const ed25519BadgeText = isVerifiedSig
-    ? (isEn ? "✅ Signature verified" : "✅ Firma verificada")
+    ? (isEn ? `${svgIcon("check", { size: 13 })} Signature verified` : `${svgIcon("check", { size: 13 })} Firma verificada`)
     : "⛔ Ed25519 REJECTED";
 
   const humanAttestationTitle = isEn
     ? "Editorial Authenticity & Integrity Check"
     : "Verificación de Autenticidad Editorial";
   const humanAttestationStatus = !explicitUserVerification
-    ? (isEn ? "🛡️ Ready to verify" : "🛡️ Listo para verificar")
+    ? (isEn ? "Ready to verify" : "Listo para verificar")
     : isVerifiedSig
-      ? (isEn ? "✅ Authentic editorial edition" : "✅ Edición editorial auténtica")
-      : (isEn ? "⛔ Unverified signature" : "⛔ Firma no verificada");
+      ? (isEn ? "Authentic editorial edition" : "Edición editorial auténtica")
+      : (isEn ? "Unverified signature" : "Firma no verificada");
 
   const pericopeReceiptHtml = pericopeReceipt
     ? `<div class="ek-meta" data-pericope-constructive-receipt="true">` +
-      `🧾 ${isEn ? "Constructive Pericope Receipt" : "Recibo Constructivo de Perícopa"}: <code>${escapeHtml(String(pericopeReceipt.batchId || ""))}</code> · MATTR=${Number(pericopeReceipt.mattr || 0).toFixed(3)} · SHA-256=<code>${escapeHtml(String(pericopeReceipt.sha256Prefix || ""))}</code>${ledgerBlake3Root ? ` · BLAKE3=<code>${escapeHtml(String(ledgerBlake3Root).slice(0, 12))}</code>` : ""}` +
+      `${isEn ? "Constructive Pericope Receipt" : "Recibo Constructivo de Perícopa"}: <code>${escapeHtml(String(pericopeReceipt.batchId || ""))}</code> · MATTR=${Number(pericopeReceipt.mattr || 0).toFixed(3)} · SHA-256=<code>${escapeHtml(String(pericopeReceipt.sha256Prefix || ""))}</code>${ledgerBlake3Root ? ` · BLAKE3=<code>${escapeHtml(String(ledgerBlake3Root).slice(0, 12))}</code>` : ""}` +
       `</div>`
     : "";
 
   const studioAuditDetailsHtml =
-    `<details id="observatoryAuditTelemetryDetails${escapeHtml(String(idSuffix || ""))}" class="tech-details ek-mt-xs" data-advanced-audit="true"${isStudioAudit ? " open" : ""}><summary class="tech-details-summary">${isEn ? "🔬 R&D Telemetry & Corpus Metrics" : "🔬 Métricas I+D y Telemetría del Corpus"}</summary>` +
+    `<details id="observatoryAuditTelemetryDetails${escapeHtml(String(idSuffix || ""))}" class="tech-details ek-mt-xs" data-advanced-audit="true"${isStudioAudit ? " open" : ""}><summary class="tech-details-summary">${svgIcon("sliders", { size: 14 })} ${isEn ? "R&D Telemetry & Corpus Metrics" : "Métricas I+D y Telemetría del Corpus"}</summary>` +
     pericopeReceiptHtml +
     `<div class="eight-locks-pda-bar" data-eight-locks-bar="true">${eightLocksPillsHtml}</div>` +
     `<div class="ek-row-wrap" data-master-census-7keys="true">` +
-    `<span class="uls-badge" data-census-key="living_languages">🌍 ${totalLangs.toLocaleString("en-US")} ${isEn ? "langs" : "lenguas"} · ${macroRegions} ${isEn ? "regions" : "regiones"} · ${subclades} ${isEn ? "subfamilies" : "subfamilias"}</span>` +
-    `<span class="uls-badge" data-census-key="canonical_canon">📖 ${books}B / ${chapters.toLocaleString("en-US")}C / ${verses.toLocaleString("en-US")}V / ${blocks} ${isEn ? "blocks" : "bloques"}</span>` +
-    `<span class="uls-badge" data-census-key="crdt_wal">${isStudioAudit ? `🔄 CRDT WAL: ${walFolded} ${isEn ? "patches" : "parches"}` : `🔄 ${isEn ? "Improvements history:" : "Historial de mejoras:"} ${walFolded}`}</span>` +
-    `<span class="uls-badge" data-census-key="formulaic_entropy">🧬 ${uniqueTemplates.toLocaleString("en-US")} ${isStudioAudit ? "templates" : (isEn ? "shared patterns" : "patrones comunes")} (−${reductionPct}% / ${dedupVerses.toLocaleString("en-US")} vv.)</span>` +
-    `<span class="uls-badge" data-census-key="sovereign_tiers_4">📊 ${escapeHtml(tiersSummary)} · ${escapeHtml(spdxZeroNdLabel)}</span>` +
-    `<span class="uls-badge" data-census-key="stp_ledger_progress">🧱 STP ${escapeHtml(batchRange)} (${batchesDone}/1245)</span>` +
-    `<span class="uls-badge" data-census-key="verified_disk_corpora">💿 ${diskCorpora} ${isEn ? "disk corpora" : "corpus en disco"}</span>` +
+    `<span class="uls-badge" data-census-key="living_languages">${svgIcon("compass", { size: 13 })} ${totalLangs.toLocaleString("en-US")} ${isEn ? "langs" : "lenguas"} · ${macroRegions} ${isEn ? "regions" : "regiones"} · ${subclades} ${isEn ? "subfamilies" : "subfamilias"}</span>` +
+    `<span class="uls-badge" data-census-key="canonical_canon">${svgIcon("book", { size: 13 })} ${books}B / ${chapters.toLocaleString("en-US")}C / ${verses.toLocaleString("en-US")}V / ${blocks} ${isEn ? "blocks" : "bloques"}</span>` +
+    `<span class="uls-badge" data-census-key="crdt_wal">${isStudioAudit ? `CRDT WAL: ${walFolded} ${isEn ? "patches" : "parches"}` : `${isEn ? "Improvements history:" : "Historial de mejoras:"} ${walFolded}`}</span>` +
+    `<span class="uls-badge" data-census-key="formulaic_entropy">${uniqueTemplates.toLocaleString("en-US")} ${isStudioAudit ? "templates" : (isEn ? "shared patterns" : "patrones comunes")} (−${reductionPct}% / ${dedupVerses.toLocaleString("en-US")} vv.)</span>` +
+    `<span class="uls-badge" data-census-key="sovereign_tiers_4">${escapeHtml(tiersSummary)} · ${escapeHtml(spdxZeroNdLabel)}</span>` +
+    `<span class="uls-badge" data-census-key="stp_ledger_progress">STP ${escapeHtml(batchRange)} (${batchesDone}/1245)</span>` +
+    `<span class="uls-badge" data-census-key="verified_disk_corpora">${diskCorpora} ${isEn ? "disk corpora" : "corpus en disco"}</span>` +
     `</div>` +
     `<div class="ek-meta" data-rust-engines-telemetry="true">` +
     (isStudioAudit
-      ? `🦀 Rust Engines: CoreScore=${surfaceScore} · Fonts28=${fonts28Ok ? "OK" : "WARN"} · WFST=${wfstLen} · Bilateral=${escapeHtml(bilateralDims)} · OpticalABI=${nyquistMs}ms`
-      : `⚙️ ${isEn ? "Local verification engine ready" : "Motor local de verificación activo"} · ${surfaceScore} · ${fonts28Ok ? (isEn ? "Fonts verified" : "Fuentes verificadas") : "WARN"}`) +
+      ? `Rust Engines: CoreScore=${surfaceScore} · Fonts28=${fonts28Ok ? "OK" : "WARN"} · WFST=${wfstLen} · Bilateral=${escapeHtml(bilateralDims)} · OpticalABI=${nyquistMs}ms`
+      : `${isEn ? "Local verification engine ready" : "Motor local de verificación activo"} · ${surfaceScore} · ${fonts28Ok ? (isEn ? "Fonts verified" : "Fuentes verificadas") : "WARN"}`) +
     `</div>` +
     `</details>`;
 
   return (
     `<div class="editorial-attestation-receipt ek-stack-sm ek-mt-xs" data-ed25519-verified="${ed25519GateAttr}" data-ed25519-pending="${String(!explicitUserVerification)}" data-eight-locks-status="${escapeHtml(eightLocksReport.status)}" data-zero-truncation="${zeroTrunc}" data-living-languages="${totalLangs}" data-rust-surface-score="${surfaceScore}">` +
     `<div class="ek-row-between">` +
-    `<span class="ek-semibold">🛡️ ${humanAttestationTitle}</span>` +
+    `<span class="ek-semibold">${svgIcon("shield", { size: 14 })} ${humanAttestationTitle}</span>` +
     `<span class="uls-badge">${humanAttestationStatus} · ${totalLangs.toLocaleString("en-US")} ${isEn ? "languages" : "lenguas"}</span>` +
     `</div>` +
     `<div class="ek-stack-sm ek-mt-sm" data-audit-breakdown="true"${explicitUserVerification ? "" : " hidden"}>` +
@@ -193,11 +194,11 @@ export function verifyLocalEkpackFileBuffer(bytes, { wasmMod = null, uiLocale = 
   const hasWasm = Boolean(wasmMod?.exports);
   const summary = valid
     ? isEn
-      ? `✅ Valid local package (${preamble.bookCount} books · ${preamble.totalVerses} vv.) · SHA-256 ${sha256Hex.slice(0, 16)}…`
-      : `✅ Paquete local válido (${preamble.bookCount} libros · ${preamble.totalVerses} vv.) · SHA-256 ${sha256Hex.slice(0, 16)}…`
+      ? `Valid local package (${preamble.bookCount} books · ${preamble.totalVerses} vv.) · SHA-256 ${sha256Hex.slice(0, 16)}…`
+      : `Paquete local válido (${preamble.bookCount} libros · ${preamble.totalVerses} vv.) · SHA-256 ${sha256Hex.slice(0, 16)}…`
     : isEn
-      ? "⛔ Invalid or truncated local package file."
-      : "⛔ Archivo de paquete local inválido o truncado.";
+      ? "Invalid or truncated local package file."
+      : "Archivo de paquete local inválido o truncado.";
   return { valid, preamble, sha256Hex, wasmRuntimeReady: hasWasm, summary };
 }
 
@@ -241,7 +242,7 @@ export function renderMasterCensusBoardSectionHtml(masterCensus = null, uiLocale
     : "";
   return (
     `<section class="ek-card ek-mt-sm" data-master-census-board="true" data-shared-census-provenance="true">` +
-    `<strong>🌍 ${isEn ? "Master Living Languages Census" : "Censo Maestro de Lenguas Vivas"}</strong>` +
+    `<strong>${svgIcon("compass", { size: 14 })} ${isEn ? "Master Living Languages Census" : "Censo Maestro de Lenguas Vivas"}</strong>` +
     `<dl class="ek-specs-dl ek-mt-xs">` +
     `<dt>${isEn ? "Living Languages / Regions / Clades" : "Lenguas Vivas / Regiones / Clados"}</dt>` +
     `<dd>${Number(masterCensus.total_living_languages || 7164).toLocaleString("en-US")} · ${Number(masterCensus.total_macro_regions || 12)} · ${Number(masterCensus.total_phylogenetic_subclades || 380)} (${tiersCount} tiers)</dd>` +
@@ -300,8 +301,8 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
 
   const berneControlsHtml = includeBerneForm
     ? `<input type="text" id="bernePreimageInput${sfx}" class="ek-input-compact" placeholder="${isEn ? "Authorship phrase" : "Frase de autoría"}" aria-label="${isEn ? "Authorship verification phrase" : "Frase de verificación de autoría"}">` +
-      `<button type="button" id="btnVerifyBerneCommitment${sfx}" class="uls-chip">🔐 ${isEn ? "Verify authorship phrase" : "Comprobar frase de autoría"}</button>`
-    : `<a id="linkBerneVerifyPortal${sfx}" class="uls-chip ek-btn-link" href="datos/#berneVerifyHost">🔐 ${isEn ? "Verify authorship & authenticity in Data Portal →" : "Comprobar autoría y autenticidad en Datos →"}</a>`;
+      `<button type="button" id="btnVerifyBerneCommitment${sfx}" class="uls-chip">${svgIcon("shield", { size: 14 })} ${isEn ? "Verify authorship phrase" : "Comprobar frase de autoría"}</button>`
+    : `<a id="linkBerneVerifyPortal${sfx}" class="uls-chip ek-btn-link" href="datos/#berneVerifyHost">${svgIcon("shield", { size: 14 })} ${isEn ? "Verify authorship & authenticity in Data Portal →" : "Comprobar autoría y autenticidad en Datos →"}</a>`;
 
   return (
     `<div id="editorialProvenanceIntegrityCard${sfx}" class="editorial-provenance-card ek-stack-sm" data-berne-commitment="${escapeHtml(berne.creator_commitment_hash)}" data-manifest-version="${escapeHtml(manifestVersion)}" data-cli-bridge-kind="${escapeHtml(cliBridgeMeta.kind)}">` +
@@ -312,19 +313,19 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
     `<div id="berneCommitmentVerifierCard${sfx}" class="ek-stack-sm ek-mt-xs">` +
     `<div class="ek-row-wrap">` +
     berneControlsHtml +
-    `<label for="inputVerifyLocalEkpack${sfx}" class="uls-chip ek-file-picker-btn">📦 ${isEn ? "Check downloaded package" : "Comprobar paquete descargado"}<input type="file" id="inputVerifyLocalEkpack${sfx}" class="sr-only-file-input" accept=".ekpack" aria-label="${isEn ? "Select local package file to verify" : "Seleccionar paquete local para verificar"}"></label>` +
+    `<label for="inputVerifyLocalEkpack${sfx}" class="uls-chip ek-file-picker-btn">${svgIcon("offline", { size: 14 })} ${isEn ? "Check downloaded package" : "Comprobar paquete descargado"}<input type="file" id="inputVerifyLocalEkpack${sfx}" class="sr-only-file-input" accept=".ekpack" aria-label="${isEn ? "Select local package file to verify" : "Seleccionar paquete local para verificar"}"></label>` +
     `</div>` +
     `<output id="berneVerifyStatus${sfx}" class="ek-meta" aria-live="polite"></output>` +
     `<output id="localEkpackVerifyStatus${sfx}" class="ek-meta" aria-live="polite"></output>` +
     `</div>` +
-    `<details class="tech-details ek-mt-xs" data-advanced-audit="true"><summary class="tech-details-summary">${isEn ? "🔍 Cryptographic verification fingerprints & 34 guides" : "🔍 Huellas de verificación y 34 guías abiertas"}</summary>` +
+    `<details class="tech-details ek-mt-xs" data-advanced-audit="true"><summary class="tech-details-summary">${svgIcon("search", { size: 14 })} ${isEn ? "Cryptographic verification fingerprints & 34 guides" : "Huellas de verificación y 34 guías abiertas"}</summary>` +
     `<dl class="provenance-meta-list">` +
     `<dt>${isEn ? "Authorship Commitment" : "Compromiso de Autoría"}</dt>` +
     `<dd><code>${escapeHtml(berneAlgo)}</code> · <code>${escapeHtml(String(berne.creator_commitment_hash || "").slice(0, 24))}…</code></dd>` +
     `<dt>${isEn ? "Archival Verification Scheme" : "Esquema de Verificación Abierta"}</dt>` +
     `<dd>${escapeHtml(archiveLabel)} (v${escapeHtml(manifestVersion)})</dd>` +
     `<dt>${isEn ? "Compressed Proper Names Pack" : "Paquete de Nombres Propios"}</dt>` +
-    `<dd><a class="uls-chip ek-btn-link" href="${escapeHtml(String(ono?.path || "data/onomasticon_3657.json.zst"))}" download="onomasticon_3657.json.zst">📦 ${Number(ono?.entries_count || 3657).toLocaleString("en-US")} (${onoKb} KB Zstd)</a></dd>` +
+    `<dd><a class="uls-chip ek-btn-link" href="${escapeHtml(String(ono?.path || "data/onomasticon_3657.json.zst"))}" download="onomasticon_3657.json.zst">${svgIcon("download", { size: 14 })} ${Number(ono?.entries_count || 3657).toLocaleString("en-US")} (${onoKb} KB Zstd)</a></dd>` +
     `<dt>${isEn ? "Timestamp & Integrity Hash" : "Sellado Temporal e Integridad"}</dt>` +
     `<dd>${escapeHtml(otsText)} (<code>${escapeHtml(otsReceiptExt)}</code>) · <code>${escapeHtml(merkle.slice(0, 20))}…</code></dd>` +
     `</dl>` +
@@ -332,7 +333,7 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
     `<table id="distMerkleRootsTable${sfx}" class="ek-table-compact ek-mt-xs"><thead><tr><th>${isEn ? "Surface" : "Superficie"}</th><th>${isEn ? "Integrity fingerprint" : "Huella de integridad"}</th></tr></thead><tbody>${merkleRowsHtml}</tbody></table>` +
     renderMasterCensusBoardSectionHtml(masterCensus, uiLocale) +
     `<section id="cliCiOnlyCommandsReference${sfx}" class="ek-subcard ek-mt-xs" data-cli-ci-count="7">` +
-    `<strong>⌨️ ${isEn ? "Maintainer CLI/CI Commands (Reproducible Build)" : "Comandos CLI/CI de Mantenedor (Compilación Reproducible)"}</strong>` +
+    `<strong>${svgIcon("sliders", { size: 14 })} ${isEn ? "Maintainer CLI/CI Commands (Reproducible Build)" : "Comandos CLI/CI de Mantenedor (Compilación Reproducible)"}</strong>` +
     `<ul class="ek-list-compact ek-mt-xs">` +
     `<li><code>FetchSources</code> · <code>ekovoz-cli fetch-sources</code></li>` +
     `<li><code>BuildMatrix</code> · <code>ekovoz-cli build-matrix</code></li>` +
@@ -382,8 +383,8 @@ export function bindProvenanceVerifierEvents(containerEl, provenance = null, uiL
       status.setAttribute?.("data-berne-verified", String(res.matched));
       status.setAttribute?.("data-berne-sha256", res.computedHex);
       status.textContent = res.matched
-        ? (isEn ? `✅ Exact SHA-256 match (${res.computedHex.slice(0, 16)}…)` : `✅ Coincidencia SHA-256 exacta (${res.computedHex.slice(0, 16)}…)`)
-        : (isEn ? `⛔ Does not match commitment (${res.reason})` : `⛔ No coincide con el compromiso (${res.reason})`);
+        ? (isEn ? `Exact SHA-256 match (${res.computedHex.slice(0, 16)}…)` : `Coincidencia SHA-256 exacta (${res.computedHex.slice(0, 16)}…)`)
+        : (isEn ? `Does not match commitment (${res.reason})` : `No coincide con el compromiso (${res.reason})`);
     }
   });
 }

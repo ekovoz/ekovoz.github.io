@@ -316,7 +316,7 @@ export function bindSupportContactDialog({
           if (!elNow) return;
           elNow.setAttribute?.("data-relay-reachable", h.reachable ? "true" : "false");
           elNow.textContent = h.reachable
-            ? (isEn ? "Direct relay online (SHA-256 PoW active)." : "Relay directo en línea (PoW SHA-256 activo).")
+            ? (isEn ? "Direct submission channel online." : "Canal directo de envío disponible.")
             : (isEn ? "Relay offline — use “Copy report” (1 tap) for offline sharing." : "Relay sin conexión — usa «Copiar reporte» (1 toque) sin perder tu mensaje.");
         }).catch(() => {});
       }
@@ -410,8 +410,8 @@ export function bindSupportContactDialog({
       if (status) {
         const isEn = !normalizeContactLocale(state.uiLocale).startsWith("es");
         status.textContent = isEn
-          ? "Computing anti-spam SHA-256 PoW digest..."
-          : "Calculando sello anti-spam SHA-256 (PoW)...";
+          ? "Running anti-spam verification..."
+          : "Preparando verificación anti-spam...";
       }
 
       const dwellMs = Math.max(0, getNow() - openedAtMs);

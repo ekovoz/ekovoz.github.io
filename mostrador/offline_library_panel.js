@@ -202,13 +202,13 @@ export function bindOfflineVaultAndSneakernetControls({
       const vaultEl = getEl("offlineIndexedDbVaultStatus", targetDoc);
       if (vaultEl) {
         vaultEl.setAttribute("data-vault-packs-count", String(allPacks.length));
-        vaultEl.textContent = `🗄️ IndexedDB (${allPacks.length} packs): ${allPacks.map((p) => p.lang).join(", ")}`;
+        vaultEl.textContent = `Guardado en este dispositivo (${allPacks.length}): ${allPacks.map((p) => p.lang).join(", ")}`;
       }
       const statusPanel = getEl("editorialAuditStatusPanel", targetDoc);
       if (statusPanel) {
         statusPanel.classList?.add("is-visible");
         statusPanel.setAttribute?.("data-status-visible", "true");
-        statusPanel.textContent = `✅ Opt-In SW (${swRes.cacheName}) + IndexedDB (${saved?.file || `${packLang}.ekpack`} · CRC32 ${saved?.crc32Hex || "OK"})`;
+        statusPanel.textContent = `Copia sin conexión guardada (${saved?.file || `${packLang}.ekpack`})`;
       }
     });
   }
@@ -236,13 +236,13 @@ export function bindOfflineVaultAndSneakernetControls({
       const vaultEl = getEl("offlineIndexedDbVaultStatus", targetDoc);
       if (vaultEl) {
         vaultEl.setAttribute("data-vault-packs-count", String(allPacks.length));
-        vaultEl.textContent = `🗄️ IndexedDB (${allPacks.length} packs): ${allPacks.map((p) => p.lang).join(", ")} · ${loaded?.file || "vault"}`;
+        vaultEl.textContent = `Guardado en este dispositivo (${allPacks.length}): ${allPacks.map((p) => p.lang).join(", ")}`;
       }
       const statusPanel = getEl("editorialAuditStatusPanel", targetDoc);
       if (statusPanel) {
         statusPanel.classList?.add("is-visible");
         statusPanel.setAttribute?.("data-status-visible", "true");
-        statusPanel.textContent = `🗄️ IndexedDB Vault (${allPacks.length}): ${loaded?.file || `${packLang}.ekpack`} (${loaded?.crc32Hex || "empty"})`;
+        statusPanel.textContent = `Edición sin conexión disponible (${allPacks.length}): ${loaded?.file || `${packLang}.ekpack`}`;
       }
     });
   }
@@ -258,7 +258,7 @@ export function bindOfflineVaultAndSneakernetControls({
         if (statusPanel) {
           statusPanel.classList?.add("is-visible");
           statusPanel.setAttribute?.("data-status-visible", "true");
-          statusPanel.textContent = `⛔ No hay contenedor binario ${packLang}.ekpack descargado en bóveda para exportar.`;
+          statusPanel.textContent = `No hay paquete ${packLang}.ekpack guardado todavía para exportar.`;
         }
         return;
       }

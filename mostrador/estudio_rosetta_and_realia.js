@@ -10,6 +10,7 @@ import {
   VERSE_SPECIFIC_TSK_ECHOES,
 } from "./estudio_schemas.js";
 import { humanizeTechnicalCode } from "./human_labels.js";
+import { svgIcon } from "./svg_icons.js";
 import { buildCompactVersificationSummary } from "./study_verse_viewmodel.js";
 
 function escapeHtml(str) {
@@ -435,7 +436,7 @@ export function renderPhilologyRosettaInspectorHtml(activeRows = [], options = {
 
   return (
     `<div class="stratum-card philology-rosetta-stratum" data-stratum="philology-rosetta" data-ref="${escapeHtml(activeOsis)}" data-chrf-plus-plus="${escapeHtml(chrfScore)}" data-residuals-total="${totalResiduals}" data-annotation-tokens="${totalTokens}">` +
-    `<strong class="ek-title-md">🧬 ${isEn ? `Philological Rosetta Inspector · Consonantal Root Family, LXX↔MT Bridge, 5 Residual Classes (${totalResiduals.toLocaleString("en-US")}), ${totalTokens.toLocaleString("en-US")} Tokens & 12-Language Calibration (${escapeHtml(book)} ${chapter}:${verse})` : `Inspector Rosetta Filológico · Familia de Raíces Consonánticas, Puente LXX↔MT, 5 Clases de Residuos (${totalResiduals.toLocaleString("en-US")}), ${totalTokens.toLocaleString("en-US")} Tokens y Calibración 12 Lenguas (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
+    `<strong class="ek-title-md">${svgIcon("layers", { size: 15 })} ${isEn ? `Philological Rosetta Inspector · Consonantal Root Family, LXX↔MT Bridge, 5 Residual Classes (${totalResiduals.toLocaleString("en-US")}), ${totalTokens.toLocaleString("en-US")} Tokens & 12-Language Calibration (${escapeHtml(book)} ${chapter}:${verse})` : `Inspector Rosetta Filológico · Familia de Raíces Consonánticas, Puente LXX↔MT, 5 Clases de Residuos (${totalResiduals.toLocaleString("en-US")}), ${totalTokens.toLocaleString("en-US")} Tokens y Calibración 12 Lenguas (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
     `<ul>` +
     rootsHtml +
     bridgeHtml +
@@ -668,7 +669,7 @@ export function renderPhilologyRosettaResultsRowsHtml({
         `<button type="button" class="uls-chip rosetta-jump-chip" ` +
         `data-rosetta-ref="${escapeHtml(item.ref)}" data-rosetta-strong="${escapeHtml(item.strong)}" data-rosetta-category="${escapeHtml(item.category)}" ` +
         `title="${escapeHtml(item.detail)}">` +
-        `🔎 ${escapeHtml(item.title)} → ${escapeHtml(item.ref)}</button>`,
+        `${svgIcon("search", { size: 13 })} ${escapeHtml(item.title)} → ${escapeHtml(item.ref)}</button>`,
     )
     .join(" ");
 }

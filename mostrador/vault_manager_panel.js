@@ -16,6 +16,7 @@ import { listRegionalDiasporaZips, loadDistributionMirrors } from "./distributio
 import { formatCopyForSurfacePlane, formatEditorialTraditionLabel, formatVaultEditionMetadata } from "./human_labels.js";
 import { DEEP_PROJECTION_SUBKEYS } from "./projection_contract.js";
 import { renderRecycledPagerHtml, sliceRecycledWindow } from "./recycled_list_window.js";
+import { svgIcon } from "./svg_icons.js";
 import {
   IDB_STORE_BOOKS,
   IDB_STORE_FONTS,
@@ -185,7 +186,7 @@ export function renderVaultStorageManagerHtml({
     const humanTitle = resolveVaultPackDisplayTitle(langCode, isEn, meta);
     const searchHay = `${langCode} ${humanTitle} ${fileKey}`.toLowerCase();
     const statusBadge = downloaded
-      ? `✅ ${isEn ? "Ready" : "Listo"}${sizeStr ? ` · ${sizeStr}` : ""}`
+      ? `${isEn ? "Ready" : "Listo"}${sizeStr ? ` · ${sizeStr}` : ""}`
       : `${isEn ? "Not downloaded" : "Disponible"}${sizeStr ? ` · ${sizeStr}` : ""}`;
     const canonFallbackMap = {
       es: isEn ? "Spanish canonical (66 books)" : "Canon español (66 libros)",
@@ -240,8 +241,8 @@ export function renderVaultStorageManagerHtml({
       `</div>` +
       `<div class="vault-pack-actions">` +
       (!downloaded
-        ? `<button type="button" class="uls-chip vault-download-btn" data-vault-download="${escapeHtml(langCode)}" data-vault-url="${escapeHtml(url)}" aria-label="${escapeHtml(isEn ? `Download ${langCode}` : `Descargar ${langCode}`)}">⬇️ ${isEn ? "Get" : "Bajar"} ${isMatrix ? "T0" : escapeHtml(langCode.toUpperCase())}</button>`
-        : `<button type="button" class="uls-chip vault-delete-btn" data-vault-delete="${escapeHtml(langCode)}" aria-label="${escapeHtml(isEn ? `Free ${langCode}` : `Liberar ${langCode}`)}">🗑️ ${isEn ? "Free" : "Quitar"} ${isMatrix ? "T0" : escapeHtml(langCode.toUpperCase())}</button>`) +
+        ? `<button type="button" class="uls-chip vault-download-btn" data-vault-download="${escapeHtml(langCode)}" data-vault-url="${escapeHtml(url)}" aria-label="${escapeHtml(isEn ? `Download ${langCode}` : `Descargar ${langCode}`)}">${svgIcon("download", { size: 14 })} ${isEn ? "Get" : "Bajar"} ${isMatrix ? "T0" : escapeHtml(langCode.toUpperCase())}</button>`
+        : `<button type="button" class="uls-chip vault-delete-btn" data-vault-delete="${escapeHtml(langCode)}" aria-label="${escapeHtml(isEn ? `Free ${langCode}` : `Liberar ${langCode}`)}">${isEn ? "Free" : "Quitar"} ${isMatrix ? "T0" : escapeHtml(langCode.toUpperCase())}</button>`) +
       `</div>` +
       `</li>`
     );
@@ -293,7 +294,7 @@ export function renderVaultStorageManagerHtml({
   const regionalZips = listRegionalDiasporaZips(distributionMirrors);
   const regionalZipsHtml = regionalZips.length > 0
     ? `<section id="vaultDiasporaZipsCard" class="ek-card ek-stack-xs ek-mt-xs" data-regional-zips="${regionalZips.length}">` +
-      `<strong>🧳 ${isEn ? `Regional diaspora bundles (<bdi dir="ltr">${regionalZips.length} ZIPs · GitHub + Archive.org</bdi>)` : `Paquetes regionales para diáspora (<bdi dir="ltr">${regionalZips.length} ZIPs · GitHub + Archive.org</bdi>)`}</strong>` +
+      `<strong>${svgIcon("offline", { size: 14 })} ${isEn ? `Regional diaspora bundles (<bdi dir="ltr">${regionalZips.length} ZIPs · GitHub + Archive.org</bdi>)` : `Paquetes regionales para diáspora (<bdi dir="ltr">${regionalZips.length} ZIPs · GitHub + Archive.org</bdi>)`}</strong>` +
       `<div class="ek-row-wrap">${regionalZips.map((z) => {
         const kb = Math.max(1, Math.round(Number(z.bytes || 0) / 1024));
         const href = String(z.release_url || z.archive_url || "pdf/").trim();
@@ -308,28 +309,28 @@ export function renderVaultStorageManagerHtml({
     `<div id="vaultCachedBooksRow" class="ek-row-between ek-mt-xs" data-cached-books-count="${cachedBooksCount}">` +
     `<span class="ek-meta">${isEn ? `Offline books cache (Bible & Gospels · LRU): ${cachedBooksCount}` : `Caché libros offline (Biblia y Evangelios · LRU): ${cachedBooksCount}`}</span>` +
     (cachedBooksCount > 0
-      ? `<button type="button" class="uls-chip" data-vault-clear-cached-books="true">🗑️ ${isEn ? "Clear cached books" : "Limpiar caché"}</button>`
+      ? `<button type="button" class="uls-chip" data-vault-clear-cached-books="true">${isEn ? "Clear cached books" : "Limpiar caché"}</button>`
       : "") +
     `</div>`;
 
   return (
     `<section id="vaultStorageManagerPanel" class="vault-manager-card" data-standalone-offline-library="true" data-vault-langs-count="${mergedLangs.length}" data-installed-packs="${packMap.size}" data-installed-fonts="${(storedFonts || []).length}" data-cached-books="${cachedBooksCount}" data-tier0-offline-bundle-bytes="${tier0BundleBytes}" data-total-fonts="${totalFontsCount}" data-deep-projection-keys="${Array.isArray(DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"]) ? DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"].length : 5}" data-tech-key="ekovoz_vault_v2">` +
     `<header class="vault-manager-header">` +
-    `<strong>${isEn ? "📚 Offline Device Library" : "📚 Biblioteca sin conexión del dispositivo"}</strong>` +
+    `<strong>${svgIcon("offline", { size: 14 })} ${isEn ? "Offline Device Library" : "Biblioteca sin conexión del dispositivo"}</strong>` +
     `<span class="uls-badge" data-vault-quota-badge="true">${escapeHtml(summaryLabel)} · ${totalFontsCount} ${isEn ? "fonts" : "fuentes"} (<bdi dir="ltr">${formatMegabytes(tier0BundleBytes)}</bdi>)</span>` +
     `</header>` +
     cachedBooksSummaryHtml +
     `<progress class="vault-quota-bar" max="100" value="${pct}"${pct === 0 ? " hidden" : ""}>${pct}%</progress>` +
     `<ul class="vault-pack-list vault-pack-priority-list">${priorityRowsHtml}</ul>` +
     `<section id="vaultStandaloneOfflineReadersCard" class="ek-card ek-stack-xs ek-mt-xs" data-standalone-readers="5" data-quine-scope-packs="${mergedLangs.length}">` +
-    `<strong>📖 ${isEn ? "Single-file HTML readers (open offline without installing)" : "Lectores HTML de un archivo (abren sin internet ni app)"}</strong>` +
+    `<strong>${svgIcon("book", { size: 14 })} ${isEn ? "Single-file HTML readers (open offline without installing)" : "Lectores HTML de un archivo (abren sin internet ni app)"}</strong>` +
     `<p class="ek-meta ek-m-0">${isEn ? `5 readers ready · Export package <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} editions):` : `5 lectores listos · Exportar paquete <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} ediciones):`}</p>` +
     `<div class="ek-row-wrap">${standaloneReadersHtml}</div>` +
     `</section>` +
     regionalZipsHtml +
     (remainingCodes.length > 0
       ? `<section id="vaultMorePacksDetails" class="ek-mt-xs">` +
-      `<strong class="ek-title-sm">📚 ${isEn ? `All offline languages (${remainingCodes.length})` : `Todos los idiomas sin conexión (${remainingCodes.length})`}</strong>` +
+      `<strong class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? `All offline languages (${remainingCodes.length})` : `Todos los idiomas sin conexión (${remainingCodes.length})`}</strong>` +
       `<div class="ek-mt-xs">` +
       `<input type="search" id="vaultPacksFilterInput" class="ek-input-compact ek-mb-xs" value="${escapeHtml(filterQuery)}" placeholder="${escapeHtml(isEn ? "Filter language (pt, fr, ar, stp…)" : "Filtrar idioma (pt, fr, ar, stp…)")}" aria-label="${isEn ? "Filter language (pt, fr, ar, stp...)" : "Filtrar idioma (pt, fr, ar, stp...)"}">` +
       `<ul class="vault-pack-list vault-pack-list-compact">${remainingRowsHtml}</ul>` +
@@ -366,12 +367,12 @@ export function renderPortabilityResearchCardHtml({ dlEntries = [], isEn = false
   return (
     `<section id="sharePortabilityResearchCard" class="ek-card ek-stack-sm ek-mt-sm" data-downloads-manifest-count="${manifestTotalAssets}" data-llms-dossiers="${llmsMdDossiers.length}">` +
     `<div class="ek-row-between">` +
-    `<strong>🧭 ${isEn ? "Portability & Open Research Dossiers" : "Portabilidad e Investigación Abierta"}</strong>` +
+    `<strong>${svgIcon("compass", { size: 14 })} ${isEn ? "Portability & Open Research Dossiers" : "Portabilidad e Investigación Abierta"}</strong>` +
     `<span class="uls-badge" data-manifest-assets-badge="true">${manifestTotalAssets} ${isEn ? "assets" : "activos"} (${manifestTotalMb} MB) · ${manifestPacksCount} .ekpack · ${manifestFontsCount} ${isEn ? "fonts" : "fuentes"} (${fontsSizeLabel})</span>` +
     `</div>` +
     `<div class="ek-row-wrap">` +
-    `<a id="linkLlmsFullCorpus" class="uls-chip ek-btn-link" href="llms-full.txt" data-llms-full="true">📚 ${isEn ? "Full AI & Research Corpus (llms-full.txt · 32 KB)" : "Texto Completo de Investigación (llms-full.txt · 32 KB)"}</a>` +
-    `<a id="linkLlmsSummaryIndex" class="uls-chip ek-btn-link" href="llms.txt">📄 llms.txt</a>` +
+    `<a id="linkLlmsFullCorpus" class="uls-chip ek-btn-link" href="llms-full.txt" data-llms-full="true">${svgIcon("book", { size: 14 })} ${isEn ? "Full AI & Research Corpus (llms-full.txt · 32 KB)" : "Texto Completo de Investigación (llms-full.txt · 32 KB)"}</a>` +
+    `<a id="linkLlmsSummaryIndex" class="uls-chip ek-btn-link" href="llms.txt">llms.txt</a>` +
     `</div>` +
     `<section id="shareLlmsDossiersDetails" class="tech-details">` +
     `<strong>${isEn ? "34 language research sheets (web/llms/*.md)" : "34 fichas lingüísticas abiertas (web/llms/*.md)"}</strong>` +

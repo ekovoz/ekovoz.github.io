@@ -56,7 +56,7 @@ function syncWorkshopTabBadgeCounts(state, targetDoc, getEl, trayItems) {
   if (!submitBtn) return;
   const count = getTrayCountForLang(trayItems, state?.lang || "es");
   const isEn = String(state?.uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const baseLabel = isEn ? "📤 3. Send" : "📤 3. Enviar";
+  const baseLabel = isEn ? "3. Send" : "3. Enviar";
   submitBtn.textContent = count > 0 ? `${baseLabel} (${count})` : baseLabel;
   submitBtn.setAttribute?.("data-tray-count", String(count));
 }
@@ -292,7 +292,7 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
     approveBtn.addEventListener("click", () => {
       const nextItems = enqueueWorkshopApproval({ lang: activeLang, ref: osis, strongId: state.activeStrongId || "", oldText: oldInput?.value || "" });
       approveBtn.setAttribute?.("aria-pressed", "true");
-      approveBtn.textContent = isEn ? "✅ Added: Sounds clear" : "✅ Agregado: Se entiende claro";
+      approveBtn.textContent = isEn ? "Added: Sounds clear" : "Agregado: Se entiende claro";
       state.refreshWorkshopSubmitTray?.(isEn ? `Added confirmation for ${osis}. Open «3. Send» when finished.` : `Confirmación de ${osis} agregada. Abre «3. Enviar» cuando termines.`);
       syncWorkshopTabBadgeCounts(state, targetDoc, getEl, nextItems);
     });
@@ -386,7 +386,7 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
       if (btn.id === "btnSubmitWorkshopBatch") {
         const res = await submitWorkshopBatch({ endpoint: WORKSHOP_INBOX_DEFAULT_ENDPOINT, batch });
         state.refreshWorkshopSubmitTray?.(res.ok
-          ? (isEn ? "✅ Received anonymously for community triage. Thank you!" : "✅ Enviado de forma anónima a revisión comunitaria. ¡Gracias!")
+          ? (isEn ? "Received anonymously for community triage. Thank you!" : "Enviado de forma anónima a revisión comunitaria. ¡Gracias!")
           : (isEn ? "Direct relay unavailable offline. Use «Copy summary» or «Save file (.json)» above; your drafts were kept." : "El buzón directo no está disponible sin red aquí. Usa «Copiar resumen» o «Guardar archivo (.json)»; tus aportes siguen a salvo."));
       }
     });

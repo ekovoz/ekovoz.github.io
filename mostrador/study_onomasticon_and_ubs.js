@@ -8,6 +8,7 @@ import { escapeHtml } from "./bridge_and_chapter.js";
 import { compareUbsSixTraditions } from "./canonical_versification.js";
 import { bindSurfaceActions, patchTextAndAttrs } from "./dom_patch.js";
 import { formatFormulaicTemplateCopy } from "./human_labels.js";
+import { svgIcon } from "./svg_icons.js";
 
 const CURATED_ONOMASTICON_SEED = Object.freeze([
   { id: "ONO-0001", entity_class: "PERSON", strong: "H0085", name_es: "Abraham", name_en: "Abraham", original: "אַבְרָהָם", first_ref: "GEN.17.5", cv_skeleton: "VC.CV.CVC" },
@@ -72,7 +73,7 @@ function renderOnomasticonRowsHtml(items = [], isEn = false) {
         `<code>${escapeHtml(r.original || "")}</code> ` +
         `<span class="uls-badge">${escapeHtml(r.strong || r.id)} · ${escapeHtml(r.entity_class)}</span>` +
         `</div>` +
-        `<button type="button" class="uls-chip onomasticon-jump-btn" data-onomasticon-ref="${escapeHtml(r.first_ref || "GEN.1.1")}">📖 ${escapeHtml(r.first_ref || "GEN.1.1")}</button>` +
+        `<button type="button" class="uls-chip onomasticon-jump-btn" data-onomasticon-ref="${escapeHtml(r.first_ref || "GEN.1.1")}">${svgIcon("book", { size: 13 })} ${escapeHtml(r.first_ref || "GEN.1.1")}</button>` +
         `</div>`,
     )
     .join("");
@@ -131,7 +132,7 @@ export function renderOnomasticonExplorerHtml({
   return (
     `<section id="studyOnomasticonExplorerPanel" class="onomasticon-explorer-card" data-onomasticon-total="${effectiveTotal}" data-onomasticon-loaded-count="${safeList.length}" data-onomasticon-hydrated="${isFullHydrated ? "true" : "false"}" data-onomasticon-filter-active="${escapeHtml(cls)}" data-onomasticon-page="${activePage}">` +
     `<header class="onomasticon-explorer-header">` +
-    `<strong>📛 ${isEn ? `Biblical Onomasticon Explorer (${effectiveTotal.toLocaleString("en-US")} names + NT supplement)` : `Explorador del Onomasticon Bíblico (${effectiveTotal.toLocaleString("en-US")} nombres + suplemento NT)`}</strong>` +
+    `<strong>${svgIcon("search", { size: 14 })} ${isEn ? `Biblical Onomasticon Explorer (${effectiveTotal.toLocaleString("en-US")} names + NT supplement)` : `Explorador del Onomasticon Bíblico (${effectiveTotal.toLocaleString("en-US")} nombres + suplemento NT)`}</strong>` +
     `</header>` +
     `<div class="onomasticon-controls">` +
     `<input type="search" id="onomasticonSearchInput" class="field-search-input" value="${escapeHtml(query)}" aria-label="${isEn ? "Search proper names, Strong ID, or verse" : "Buscar nombres propios, Strong o pasaje"}" placeholder="${isEn ? "Search Abraham, Jerusalem, G2424, GEN.17..." : "Buscar Abraham, Jerusalén, H0085, GEN.17..."}" />` +
@@ -187,7 +188,7 @@ export function renderUbsSixTraditionsComparatorHtml({
   return (
     `<section id="studyUbsComparatorPanel" class="ubs-comparator-card" data-ubs-regime="${escapeHtml(cmp.regime)}" data-ubs-has-divergence="${cmp.hasDivergence ? "true" : "false"}" data-active-tradition="${escapeHtml(cleanTrad)}">` +
     `<header class="ubs-comparator-header">` +
-    `<strong>⚖️ ${isEn ? "Parallel Verse & Chapter Numbering (6 Traditions)" : "Numeración en Biblias y Manuscritos Paralelos (6 tradiciones)"}</strong>` +
+    `<strong>${svgIcon("layers", { size: 14 })} ${isEn ? "Parallel Verse & Chapter Numbering (6 Traditions)" : "Numeración en Biblias y Manuscritos Paralelos (6 tradiciones)"}</strong>` +
     `<span class="uls-badge">${escapeHtml(cmp.summary)}</span>` +
     `</header>` +
     `<div class="ubs-tradition-pills" role="group" aria-label="${isEn ? "Select UBS Tradition" : "Seleccionar tradición UBS"}">${selectorPills}</div>` +
@@ -376,7 +377,7 @@ export function renderFormulaicParallelsCardHtml({
       const otherRef = String(q.nt_ref).toUpperCase() === osisRef ? q.nt_ref : q.ot_ref;
       return (
         `<button type="button" class="uls-chip formulaic-jump-chip" data-formulaic-ref="${escapeHtml(targetRef)}" data-strong-anchor="${escapeHtml(q.strong_anchor || "")}">` +
-        `📜 ${escapeHtml(otherRef)} ↔ ${escapeHtml(targetRef)} (${escapeHtml(String(q.strong_anchor || "").split("_")[0])})` +
+        `${svgIcon("book", { size: 13 })} ${escapeHtml(otherRef)} ↔ ${escapeHtml(targetRef)} (${escapeHtml(String(q.strong_anchor || "").split("_")[0])})` +
         `</button>`
       );
     })
@@ -390,7 +391,7 @@ export function renderFormulaicParallelsCardHtml({
         const { categoryLabel, skeletonText } = formatFormulaicTemplateCopy(t, uiLocale);
         return (
           `<div data-formulaic-template="${escapeHtml(t.template_id || "")}">` +
-          `<strong>🧬 ${escapeHtml(categoryLabel)}</strong> (${Number(t.covered_verses_count || 0)} vv. · ${escapeHtml(t.canonical_anchor_ref)})` +
+          `<strong>${svgIcon("layers", { size: 13 })} ${escapeHtml(categoryLabel)}</strong> (${Number(t.covered_verses_count || 0)} vv. · ${escapeHtml(t.canonical_anchor_ref)})` +
           (skeletonText ? `<br><span class="ek-meta">${escapeHtml(skeletonText)}</span>` : "") +
           `</div>`
         );
@@ -405,7 +406,7 @@ export function renderFormulaicParallelsCardHtml({
   return (
     `<article id="formulaicParallelsCard" class="ek-card-muted" data-formulaic-osis="${escapeHtml(osisRef)}" data-formulaic-total="${totalParallels}" data-formulaic-matched="${matchedQuotes.length}" data-deduplicated-ot-verses="${deduplicatedOtVerses}">` +
     `<div class="ek-row-between">` +
-    `<strong>🔗 ${isEn ? "OT ↔ NT Formulaic Parallels" : "Paralelos Formulaicos AT ↔ NT"}</strong>` +
+    `<strong>${svgIcon("link", { size: 14 })} ${isEn ? "OT ↔ NT Formulaic Parallels" : "Paralelos Formulaicos AT ↔ NT"}</strong>` +
     `<span class="uls-badge ek-badge-compact">${exactQuotes.length > 0 ? `${exactQuotes.length} ${isEn ? "in chapter" : "en capítulo"}` : `${rawQuotes.length} ${isEn ? "indexed quotes" : "citas indexadas"}`}</span>` +
     `</div>` +
     `<p class="ek-meta ek-mt-xs">${isEn ? `${formattedDeduplicated} Old Testament anchor verses deduplicated across canonical templates` : `${formattedDeduplicated} versículos del Antiguo Testamento unificados en plantillas canónicas`}</p>` +

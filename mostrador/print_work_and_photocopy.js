@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { escapeHtml } from "./bridge_and_chapter.js";
+import { svgIcon } from "./svg_icons.js";
 import { SEED_PACKS_FALLBACK_COUNT } from "./catalog_counts_ssot.js";
 import { isRtlLocale } from "./i18n.js";
 import {
@@ -231,14 +232,14 @@ const anchorItemsHtml = anchors.map((a) => `<li>${escapeHtml(a)}</li>`).join("")
 return (
 `<section id="printFieldPdfsCard" class="ek-card ek-stack-sm ek-mt-sm" data-field-pdfs="true">` +
 `<div class="ek-row-between">` +
-`<strong>🏕️ ${isEn ? "Emergency Field Kits (Ready PDFs)" : "Kits de Campo e Impresión de Refugio (PDFs Listos)"}</strong>` +
+`<strong>${svgIcon("offline", { size: 14 })} ${isEn ? "Emergency Field Kits (Ready PDFs)" : "Kits de Campo e Impresión de Refugio (PDFs Listos)"}</strong>` +
 (isStudio ? `<span class="uls-badge">60% · 47 pp · 80 bloques</span>` : "") +
 `</div>` +
 `<div class="ek-row-wrap">` +
 `<a id="linkFieldRefuge4SheetsPdf" class="uls-chip ek-btn-link" href="${escapeHtml(refugePath)}" download="refugio_4_hojas.pdf">` +
-`🛡️ ${isEn ? `4-Sheet Pocket Refuge (${refugeKb} KB PDF)` : `Refugio de Bolsillo 4 Hojas (${refugeKb} KB PDF)`}</a>` +
+`${svgIcon("shield", { size: 14 })} ${isEn ? `4-Sheet Pocket Refuge (${refugeKb} KB PDF)` : `Refugio de Bolsillo 4 Hojas (${refugeKb} KB PDF)`}</a>` +
 `<a id="linkFieldChecklist80Pdf" class="uls-chip ek-btn-link" href="${escapeHtml(checkPath)}" download="checklist_80_bloques.pdf">` +
-`☑️ ${isEn ? `80-Block Canon Checklist (${checkKb} KB PDF)` : `Lista de 80 Bloques Canónicos (${checkKb} KB PDF)`}</a>` +
+`${svgIcon("check", { size: 14 })} ${isEn ? `80-Block Canon Checklist (${checkKb} KB PDF)` : `Lista de 80 Bloques Canónicos (${checkKb} KB PDF)`}</a>` +
 `</div>` +
 `<details class="tech-details ek-mt-xs" data-refuge-anchors="true"><summary>${isEn ? "4 Refuge Sheet Anchors" : "Anclas de las 4 hojas de refugio"}</summary>` +
 `<ul class="ek-list-compact ek-mt-xs">${anchorItemsHtml}</ul>` +
@@ -272,7 +273,7 @@ return `<option value="${escapeHtml(id)}"${sel}>${escapeHtml(langCode)}${order ?
 
 return (
 `<section id="printTypologyBridgeCard" class="ek-card-muted ek-stack-sm ek-mt-xs" data-typology-bridge="true">` +
-`<strong class="ek-title-sm">🌐 ${isEn ? "Language-adapted layout (12 families × 16 scripts)" : "Diseño adaptado al idioma (12 familias × 16 escrituras)"}</strong>` +
+`<strong class="ek-title-sm">${svgIcon("compass", { size: 14 })} ${isEn ? "Language-adapted layout (12 families × 16 scripts)" : "Diseño adaptado al idioma (12 familias × 16 escrituras)"}</strong>` +
 `<div class="ek-form-pair ek-mt-xs">` +
 `<label class="ek-label-sm">${isEn ? "Linguistic branch (12)" : "Rama lingüística (12)"}` +
 `<select id="printBranchProfileSelect" class="ek-input">${branchOptions}</select></label>` +
@@ -321,10 +322,10 @@ isEn = false,
 } = {}) {
 return (
 `<div id="printStationeryPostcardCard" class="mostrador-stationery-card" data-osis="${escapeHtml(osis)}" data-stationery-only="true" data-excludes-sauvola="true">` +
-`<strong>✉️ ${isEn ? "A6 Typographic Gift Postcard" : "Postal tipográfica A6 de regalo"} (${escapeHtml(refLabel)})</strong>` +
+`<strong>${svgIcon("book", { size: 14 })} ${isEn ? "A6 Typographic Gift Postcard" : "Postal tipográfica A6 de regalo"} (${escapeHtml(refLabel)})</strong>` +
 `<p class="ek-meta ek-m-0">${isEn ? "Clean high-contrast layout for gift cards or direct tabletop reading." : "Diseño limpio de alto contraste para regalo, tarjeta personal o lectura directa."}</p>` +
 `<blockquote class="stationery-quote">"${escapeHtml(verseText)}"</blockquote>` +
-`<a id="btnDownloadStationeryPostcard" class="uls-chip stationery-download-btn" href="${escapeHtml(postalHref)}" download="${escapeHtml(postalDownload)}">✉️ ${isEn ? "Download A6 Postcard (HTML)" : "Descargar Postal A6 (HTML)"}</a>` +
+`<a id="btnDownloadStationeryPostcard" class="uls-chip stationery-download-btn" href="${escapeHtml(postalHref)}" download="${escapeHtml(postalDownload)}">${svgIcon("download", { size: 14 })} ${isEn ? "Download A6 Postcard (HTML)" : "Descargar Postal A6 (HTML)"}</a>` +
 `</div>`
 );
 }
@@ -387,7 +388,7 @@ const opts = Array.from(String(portalsRawHtml).matchAll(/href="(pdf\/([^"]+)\/in
 .slice(1)
 .map((m) => `<option value="${m[1]}">${m[2]} · PDF</option>`).join("");
 const simplexBtnHtml = directSimplex?.release_url
-  ? `<a class="btn-modal-action" href="${escapeHtml(directSimplex.release_url)}" target="_blank" rel="noopener">⬇ ${isEn ? "Direct 1-sided Printable PDF" : "PDF listo para imprimir (1 cara)"}</a>`
+  ? `<a class="btn-modal-action" href="${escapeHtml(directSimplex.release_url)}" target="_blank" rel="noopener">${svgIcon("download", { size: 14 })} ${isEn ? "Direct 1-sided Printable PDF" : "PDF listo para imprimir (1 cara)"}</a>`
   : "";
 const archiveBtnHtml = directSimplex?.archive_url
   ? `<a class="uls-chip ek-btn-link" href="${escapeHtml(directSimplex.archive_url)}" target="_blank" rel="noopener">Archive.org</a>`
@@ -396,7 +397,7 @@ const regionalZipBtnHtml = directSimplex?.regionalZipUrl
   ? `<a class="uls-chip ek-btn-link" href="${escapeHtml(directSimplex.regionalZipUrl)}" target="_blank" rel="noopener">${isEn ? "Regional ZIP mirror" : "ZIP regional"}</a>`
   : "";
 return `<div class="ek-subcard ek-row-wrap"><strong class="ek-title-sm">${isEn ? `Direct PDFs & ${SEED_PACKS_FALLBACK_COUNT}-Language Library` : `PDFs Directos y Biblioteca (${SEED_PACKS_FALLBACK_COUNT} idiomas)`}</strong><a class="btn-modal-secondary" href="${primaryLinkMatch[1]}">${primaryLinkMatch[2]}</a>${simplexBtnHtml}${archiveBtnHtml}${regionalZipBtnHtml}` +
-`<a class="uls-chip ek-btn-link" href="pdf/">📚 ${isEn ? `All ${SEED_PACKS_FALLBACK_COUNT} languages` : `Ver ${SEED_PACKS_FALLBACK_COUNT} idiomas`}</a>` +
+`<a class="uls-chip ek-btn-link" href="pdf/">${svgIcon("book", { size: 14 })} ${isEn ? `All ${SEED_PACKS_FALLBACK_COUNT} languages` : `Ver ${SEED_PACKS_FALLBACK_COUNT} idiomas`}</a>` +
 `<select id="printPdfPortalSelect" class="ek-select-compact" aria-label="${isEn ? "Open PDF portal in another language" : "Abrir portada PDF en otro idioma"}"><option value="">${isEn ? "Switch quick portal…" : "Cambiar portada rápida…"}</option>${opts}</select></div>`;
 }
 
@@ -431,10 +432,10 @@ const telHtml = tel
 : `<p class="ek-meta ek-mt-xs">${escapeHtml(sourceStem)} · ${camouflagedTitleLen} ${isEn ? "chars" : "car."}${reverseLemmaPresent ? (isEn ? " · reverse gloss ready" : " · glosa inversa lista") : ""}</p>`;
 return (
 `<section id="printEditorialPreviewsDetails" class="ek-card-muted ek-mt-xs" data-preview-plates="6">` +
-`<strong class="ek-title-sm">🖼️ ${isEn ? "Editorial Print Samples (6 plates)" : "Muestras reales de impresión (6 láminas)"}</strong>` +
+`<strong class="ek-title-sm">${svgIcon("palette", { size: 14 })} ${isEn ? "Editorial Print Samples (6 plates)" : "Muestras reales de impresión (6 láminas)"}</strong>` +
 `<div class="ek-row-wrap ek-mt-xs">${thumbsHtml}</div>` +
 `<div id="printTypesettingTelemetryDetails" class="tech-details ek-mt-xs" data-advanced-audit="true" data-contextual-details="true">` +
-`<strong class="ek-title-sm">📐 ${isEn ? "Typesetting profile specifications" : "Especificaciones técnicas de maquetación"}</strong>` +
+`<strong class="ek-title-sm">${svgIcon("sliders", { size: 14 })} ${isEn ? "Typesetting profile specifications" : "Especificaciones técnicas de maquetación"}</strong>` +
 (rawSpec ? `<pre class="ek-meta ek-mt-xs" data-raw-profile-preview="true">${escapeHtml(rawSpec)}</pre>` : "") +
 telHtml +
 `</div>` +

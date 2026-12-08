@@ -6,6 +6,7 @@
 
 import { escapeHtml } from "./bridge_and_chapter.js";
 import { dispatchGlyphContoursWorkerRpc } from "./tanda_worker_wasm_exec.js";
+import { svgIcon } from "./svg_icons.js";
 
 const EXT_FLAGS = Object.freeze({
   OUTLINE_BOOKMARKS: 1 << 0,
@@ -191,10 +192,10 @@ export function renderPrintContourPreviewSectionHtml({
   const extFlags = packEditionRenderSpecExtFlags({ outlineBookmarks, knuthPlassStrict });
   return (
     `<section id="printContourPreviewSection" class="ek-card-muted ek-stack-xs ek-mt-xs" data-technical-plane="true" data-ext-flags="${extFlags}">` +
-    `<strong class="ek-title-sm">✒️ ${isEn ? "Typesetting Preview & PDF Precision" : "Vista Previa de Plana y Precisión PDF"}</strong>` +
+    `<strong class="ek-title-sm">${svgIcon("print", { size: 14 })} ${isEn ? "Typesetting Preview & PDF Precision" : "Vista Previa de Plana y Precisión PDF"}</strong>` +
     `<label class="hig-toggle-row"><input type="checkbox" id="chkPrintOutlineBookmarks" class="hig-switch"${outlineBookmarks ? " checked" : ""} /><span>${isEn ? "Include PDF navigation bookmarks (/Outlines)" : "Incluir marcadores PDF de capítulos (/Outlines)"}</span></label>` +
     `<label class="hig-toggle-row"><input type="checkbox" id="chkPrintKnuthPlassStrict" class="hig-switch"${knuthPlassStrict ? " checked" : ""} /><span>${isEn ? "Strict Knuth-Plass paragraph balancing" : "Partición estricta Knuth-Plass por columna"}</span></label>` +
-    `<div class="ek-row-wrap"><button type="button" id="btnRenderPrintContourPreview" class="uls-chip">🔍 ${isEn ? "Preview 1-Page Layout" : "Previsualizar 1 página"}</button>` +
+    `<div class="ek-row-wrap"><button type="button" id="btnRenderPrintContourPreview" class="uls-chip">${svgIcon("search", { size: 14 })} ${isEn ? "Preview 1-Page Layout" : "Previsualizar 1 página"}</button>` +
     `<output id="printContourPreviewStatus" class="ek-meta">${Number(fontPt).toFixed(1)} pt · ${Math.max(1, Math.min(3, Number(columns) || 2))} col</output></div>` +
     `<canvas id="printPageContourCanvas" width="240" height="140" aria-label="${escapeHtml(isEn ? "1-page glyph and column layout preview" : "Vista previa vectorial de contorno y columnas")}"></canvas>` +
     `</section>`

@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { escapeHtml } from "./bridge_and_chapter.js";
+import { svgIcon } from "./svg_icons.js";
 import { packEditionRenderSpecExtFlags } from "./print_page_contour_preview.js";
 import { resolveSelectableBridgeLang } from "./diglossic_chapter_renderer.js";
 import {
@@ -563,7 +564,7 @@ export function ensureDirectEditionsAndGrambankControls(ctx = {}) {
     `<summary class="ek-meta">${isEn ? "Language layout auto-preset" : "Ajuste automático de diseño por lengua"}</summary>` +
     `<div class="ek-stack-xs ek-mt-xs">` +
     `<button type="button" id="btnApplyGrambankToPrint" class="uls-chip" data-grambank-apply-print="true" data-branch-id="${escapeHtml(branchId)}" data-typology-id="${escapeHtml(typoId)}">` +
-    `${isEn ? "🌐 Auto-adjust layout for language" : "🌐 Autoajustar diseño para esta lengua"}</button>` +
+    `${svgIcon("sliders", { size: 14 })} ${isEn ? "Auto-adjust layout for language" : "Autoajustar diseño para esta lengua"}</button>` +
     `</div></details>`;
   if (isNewWrap && typeof cfgHost.appendChild === "function") {
     cfgHost.appendChild(wrap);

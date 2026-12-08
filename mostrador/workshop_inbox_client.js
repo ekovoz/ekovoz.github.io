@@ -330,13 +330,13 @@ export function formatWorkshopBatchHumanText(batch, uiLocale = "es") {
   }
   const lines = items.map((it) => {
     if (it.kind === "approved") {
-      return `👍 ${it.ref}: ${isEn ? "Sounds natural / verified" : "Se entiende claro"}`;
+      return `${it.ref}: ${isEn ? "Sounds natural / verified" : "Se entiende claro"}`;
     }
     const reasonObj = WORKSHOP_REASON_TAGS.find((r) => r.id === it.reason_tag);
     const reasonText = reasonObj ? (isEn ? reasonObj.en : reasonObj.es) : "";
     const notePart = it.note ? ` — ${it.note}` : "";
     return (
-      `✏️ ${it.ref}${reasonText ? ` [${reasonText}]` : ""}:\n` +
+      `${it.ref}${reasonText ? ` [${reasonText}]` : ""}:\n` +
       `  ${isEn ? "Current" : "Actual"}: ${it.old_text}\n` +
       `  ${isEn ? "Suggested" : "Sugerido"}: ${it.new_text}${notePart}`
     );

@@ -7,6 +7,7 @@ import { escapeHtml } from "./bridge_and_chapter.js";
 import { bindSurfaceActions, patchStoreState } from "./dom_patch.js";
 import { CANONICAL_14_PLUS_2_EDITIONS_CATALOG, simulateThirdGenPhotocopySauvola } from "./dosis.js";
 import { summarizeOfflineFontsVaultCatalog } from "./offline_font_bundle.js";
+import { svgIcon } from "./svg_icons.js";
 import {
   bindPagedMediaPrintButton,
   formatPhotocopyPassageScopeNote,
@@ -176,8 +177,8 @@ export function renderAndBindContextualTypographyAndFontsVault({
     vaultHost.setAttribute?.("data-fonts-vault-count", String(countFonts));
     vaultHost.innerHTML =
       `<div class="ek-row-between ek-card-muted ek-mt-xs">` +
-      `<span class="ek-meta">🔤 ${isEn ? `${countFonts} scripts ready for offline PDF` : `${countFonts} escrituras listas para impresión PDF`}</span>` +
-      `<button type="button" id="btnPrintFontsOpenVault" class="uls-chip" data-open-vault-tab="offline">📦 ${isEn ? "Offline Library" : "Biblioteca sin conexión"}</button>` +
+      `<span class="ek-meta">${isEn ? `${countFonts} scripts ready for offline PDF` : `${countFonts} escrituras listas para impresión PDF`}</span>` +
+      `<button type="button" id="btnPrintFontsOpenVault" class="uls-chip" data-open-vault-tab="offline">${svgIcon("offline", { size: 14 })} ${isEn ? "Offline Library" : "Biblioteca sin conexión"}</button>` +
       `</div>`;
     const vaultBtn = typeof getEl === "function" ? getEl("btnPrintFontsOpenVault", targetDoc) : null;
     if (vaultBtn && typeof vaultBtn.addEventListener === "function" && !vaultBtn._vaultLinkBound) {
@@ -215,12 +216,12 @@ export function renderUnified13Plus2SelectorHtml({
     : " · Archive.org";
   return (
     `<div id="printUnified13Plus2Card" class="ek-stack-xs ek-mt-xs" data-print-catalog-unified="13+2">` +
-    `<label class="ek-label-sm" for="printEdition13Plus2Select">📐 ${isEn ? "Edition format (13 web + 2 field kits · Interlinear)" : "Formato editorial (13 web + 2 campo · Interlineal)"}</label>` +
+    `<label class="ek-label-sm" for="printEdition13Plus2Select">${svgIcon("sliders", { size: 14 })} ${isEn ? "Edition format (13 web + 2 field kits · Interlinear)" : "Formato editorial (13 web + 2 campo · Interlineal)"}</label>` +
     `<select id="printEdition13Plus2Select" class="ek-select-compact">${opts}</select>` +
     `<p id="printBrailleWebFallbackNote" class="ek-meta ek-m-0" data-braille-redirect="13_contraste_extremo_baja_vision" data-profile-id="13_baja_vision_18pt" data-cli-reference="11_braille_nemeth_b70">` +
     `${isEn
       ? `High-visibility 18 pt high-contrast layout ready for web print${archiveNote}`
-      : `Alta visibilidad: diseño web en 18 pt y alto contraste (13_baja_vision_18pt)${archiveNote}`}</p>` +
+      : `Alta visibilidad: diseño web en 18 pt y alto contraste${archiveNote}`}</p>` +
     `</div>`
   );
 }
