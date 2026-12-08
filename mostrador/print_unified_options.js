@@ -217,10 +217,10 @@ export function renderUnified13Plus2SelectorHtml({
     `<div id="printUnified13Plus2Card" class="ek-stack-xs ek-mt-xs" data-print-catalog-unified="13+2">` +
     `<label class="ek-label-sm" for="printEdition13Plus2Select">📐 ${isEn ? "Edition format (13 web + 2 field kits · Interlinear)" : "Formato editorial (13 web + 2 campo · Interlineal)"}</label>` +
     `<select id="printEdition13Plus2Select" class="ek-select-compact">${opts}</select>` +
-    `<p id="printBrailleWebFallbackNote" class="ek-meta ek-m-0" data-braille-redirect="13_contraste_extremo_baja_vision">` +
+    `<p id="printBrailleWebFallbackNote" class="ek-meta ek-m-0" data-braille-redirect="13_contraste_extremo_baja_vision" data-profile-id="13_baja_vision_18pt" data-cli-reference="11_braille_nemeth_b70">` +
     `${isEn
-      ? `Braille (11_braille_nemeth_b70 CLI/archive) → Web uses 13_baja_vision_18pt high-contrast${archiveNote}`
-      : `Braille (11_braille_nemeth_b70 CLI/archivo) → En web: 13_baja_vision_18pt alto contraste${archiveNote}`}</p>` +
+      ? `High-visibility 18 pt high-contrast layout ready for web print${archiveNote}`
+      : `Alta visibilidad: diseño web en 18 pt y alto contraste (13_baja_vision_18pt)${archiveNote}`}</p>` +
     `</div>`
   );
 }
@@ -278,9 +278,12 @@ export function mountUnified13Plus2ControlsInDrawer({
       if (act === "felices-sheets") getEl("linkSheets", targetDoc)?.click?.();
       else if (act === "felices-booklet") getEl("linkBooklet", targetDoc)?.click?.();
       else if (act === "evangelios-1n" || act === "evangelios-4n") {
-        const evaRoot = getEl("evangeliosV2Host", targetDoc);
-        const btnPrint = evaRoot?.querySelector?.('[data-eva-action="toggle-print"]');
-        btnPrint?.click?.();
+        const paper = state?.paperFormat === "letter" ? "letter" : "a4";
+        const modeVal = `${act === "evangelios-4n" ? "4n" : "book"}-${paper}`;
+        const hostedHost = getEl("evangeliosHostedPrintSheetHost", targetDoc);
+        const modeBtn = hostedHost?.querySelector?.(`[data-eva-set="binding:${modeVal}"]`);
+        if (modeBtn) modeBtn.click?.();
+        else hostedHost?.querySelector?.('[data-eva-action="run-wasm-pdf"]')?.click?.();
       }
     });
   }

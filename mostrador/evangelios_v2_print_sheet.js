@@ -104,6 +104,8 @@ export function renderEvangeliosPrintSheetHtml(st) {
  const pinBtn = btn("", 'data-eva-action="pin-offline"', `${t("saveOfflineBtn", "Save offline", "Guardar offline")}${st.pinStatus ? ` ${H(st.pinStatus)}` : ""}`);
  const studyBtn = c.booklet4n ? btn("", `data-eva-set="studyNotes:${c.studyNotes ? 0 : 1}" aria-pressed="${!!c.studyNotes}"`,
   t("studyNotes4nBtn", "Back notes", "Notas atrás")) : "";
+ const mirrorLinks = (st.mirrorZipUrls || []).slice(0, 2)
+  .map((m) => `<a class="e2b" href="${H(m.url)}" target="_blank" rel="noopener">${H(m.label || "ZIP")}</a>`).join("");
  return `<div id="evaV2PrintSheet" class="e2bx">${bkS}${fmtRow}${studyBtn}${adv}${rcpt}${dup}${tbl}`
-  + `<div class="e2h">${cta}${singleBtn}${pinBtn}${links}${st.wasmStatus ? `<span class="e2t">${H(st.wasmStatus)}</span>` : ""}</div></div>`;
+  + `<div class="e2h">${cta}${singleBtn}${pinBtn}${links}${mirrorLinks}${st.wasmStatus ? `<span class="e2t">${H(st.wasmStatus)}</span>` : ""}</div></div>`;
 }

@@ -390,9 +390,12 @@ const simplexBtnHtml = directSimplex?.release_url
   ? `<a class="btn-modal-action" href="${escapeHtml(directSimplex.release_url)}" target="_blank" rel="noopener">⬇ ${isEn ? "Direct 1-sided Printable PDF" : "PDF listo para imprimir (1 cara)"}</a>`
   : "";
 const archiveBtnHtml = directSimplex?.archive_url
-  ? `<a class="uls-chip ek-btn-link" href="${escapeHtml(directSimplex.archive_url)}" target="_blank" rel="noopener">🏛️ Archive.org</a>`
+  ? `<a class="uls-chip ek-btn-link" href="${escapeHtml(directSimplex.archive_url)}" target="_blank" rel="noopener">Archive.org</a>`
   : "";
-return `<div class="ek-subcard ek-row-wrap"><strong class="ek-title-sm">🌐 ${isEn ? `Direct PDFs & ${SEED_PACKS_FALLBACK_COUNT}-Language Library` : `PDFs Directos y Biblioteca (${SEED_PACKS_FALLBACK_COUNT} idiomas)`}</strong><a class="btn-modal-secondary" href="${primaryLinkMatch[1]}">${primaryLinkMatch[2]}</a>${simplexBtnHtml}${archiveBtnHtml}` +
+const regionalZipBtnHtml = directSimplex?.regionalZipUrl
+  ? `<a class="uls-chip ek-btn-link" href="${escapeHtml(directSimplex.regionalZipUrl)}" target="_blank" rel="noopener">${isEn ? "Regional ZIP mirror" : "ZIP regional"}</a>`
+  : "";
+return `<div class="ek-subcard ek-row-wrap"><strong class="ek-title-sm">${isEn ? `Direct PDFs & ${SEED_PACKS_FALLBACK_COUNT}-Language Library` : `PDFs Directos y Biblioteca (${SEED_PACKS_FALLBACK_COUNT} idiomas)`}</strong><a class="btn-modal-secondary" href="${primaryLinkMatch[1]}">${primaryLinkMatch[2]}</a>${simplexBtnHtml}${archiveBtnHtml}${regionalZipBtnHtml}` +
 `<a class="uls-chip ek-btn-link" href="pdf/">📚 ${isEn ? `All ${SEED_PACKS_FALLBACK_COUNT} languages` : `Ver ${SEED_PACKS_FALLBACK_COUNT} idiomas`}</a>` +
 `<select id="printPdfPortalSelect" class="ek-select-compact" aria-label="${isEn ? "Open PDF portal in another language" : "Abrir portada PDF en otro idioma"}"><option value="">${isEn ? "Switch quick portal…" : "Cambiar portada rápida…"}</option>${opts}</select></div>`;
 }

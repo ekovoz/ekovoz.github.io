@@ -4,7 +4,11 @@
 // ============================================================================
 
 import { escapeHtml } from "./bridge_and_chapter.js";
-import { findDirectSimplexForLang } from "./distribution_and_ooni_client.js";
+import {
+  findDirectSimplexForLang,
+  hydrateReactiveMirrorAndOoniContext,
+  listRegionalDiasporaZips,
+} from "./distribution_and_ooni_client.js";
 import { formatFontsSummaryLabel } from "./catalog_counts_ssot.js";
 import { mountOfflineFontNoticeWithLocalImporter, summarizeOfflineFontsVaultCatalog } from "./offline_font_bundle.js";
 import {
@@ -67,29 +71,61 @@ export function mountOfflineFontVaultSubpanel({
     { fontsCount: fontSummary.totalFonts || 34, fontsBytes: Number(fm?.total_zst_bytes) || 5543056 },
     state.uiLocale || "es",
   );
+  if (!state._mirrorsOoniRequested && typeof globalThis.fetch === "function") {
+    state._mirrorsOoniRequested = true;
+    Promise.resolve(
+      hydrateReactiveMirrorAndOoniContext({
+        state,
+        countryCode: state.countryIso2 || "",
+      }),
+    )
+      .then(() => {
+        if (typeof hydrateShareAndAuditDrawer === "function" && packsPanel?.isConnected !== false) {
+          hydrateShareAndAuditDrawer(targetDoc);
+        }
+      })
+      .catch(() => { });
+  }
+  const diasporaZips = listRegionalDiasporaZips(state?.distributionMirrors).slice(0, 2);
+  const ooniStatus = String(state?.ooniSeStatus || "").trim();
+  const ooniBadge = ooniStatus && ooniStatus !== "uncertain_no_sample"
+    ? `<span class="uls-badge" data-ooni-status="${escapeHtml(ooniStatus)}">${escapeHtml(state.empiricalRegime || "R1")} · ${isEn ? (state.preferLocalMirror ? "Local mirror preferred" : "Direct access available") : (state.preferLocalMirror ? "Espejo local preferido" : "Acceso directo disponible")}</span>`
+    : "";
+  const diasporaHtml = diasporaZips.length > 0
+    ? diasporaZips
+        .map((z) => {
+          const zUrl = String(z?.release_url || z?.archive_url || z?.url || "").trim();
+          const zLabel = String(z?.region || z?.name || z?.filename || "ZIP").trim();
+          return zUrl
+            ? `<a class="uls-chip ek-mt-xs" href="${escapeHtml(zUrl)}" target="_blank" rel="noopener">${escapeHtml(zLabel)}</a>`
+            : "";
+        })
+        .filter(Boolean)
+        .join("")
+    : "";
   fontVaultHost.innerHTML =
     `<div id="ekfontsVaultSummaryCard" class="ekfonts-vault-summary-card" data-ekfonts-bundle="${escapeHtml(fontSummary.bundleFile)}" data-fonts-count="${fontSummary.totalFonts}" data-zst-saved-pct="${zstSavedPct}">` +
     `<div class="photocopy-header-row">` +
-    `<strong>🔤 ${isEn ? "Offline Typography Pack" : "Paquete tipográfico sin conexión"} (${escapeHtml(fontsHeadingLabel)})</strong>` +
+    `<strong>${isEn ? "Offline Typography Pack" : "Paquete tipográfico sin conexión"} (${escapeHtml(fontsHeadingLabel)})</strong>` +
     `<span class="uls-badge" data-zst-savings-badge="true">Zstd −${zstSavedPct}% (${rawFontMb} → ${zstFontMb} MB)</span>` +
     `<span class="uls-badge" data-license-clarity="true">${isEn ? "Engine: CC0 · Editions: per-pack SPDX (e.g. CC-BY-SA-4.0)" : "Motor: CC0 · Textos: licencia por edición (ej. CC-BY-SA-4.0)"}</span>` +
-    `<a class="uls-chip ekfonts-download-chip" href="${escapeHtml(fontSummary.bundleUrl)}" download="${escapeHtml(fontSummary.bundleFile)}" data-tech-key="${escapeHtml(fontSummary.bundleFile)}" data-ekfonts-bundle-url="${escapeHtml(fontSummary.bundleUrl)}">📦 ${isEn ? "Download typography pack" : "Descargar paquete tipográfico"} (${fontSummary.totalFonts || 34})</a>` +
+    `<a class="uls-chip ekfonts-download-chip" href="${escapeHtml(fontSummary.bundleUrl)}" download="${escapeHtml(fontSummary.bundleFile)}" data-tech-key="${escapeHtml(fontSummary.bundleFile)}" data-ekfonts-bundle-url="${escapeHtml(fontSummary.bundleUrl)}">${isEn ? "Download typography pack" : "Descargar paquete tipográfico"} (${fontSummary.totalFonts || 34})</a>` +
     `</div>` +
     `<div id="shareOfflineFontImporterHost"></div>` +
     `</div>` +
     `<section id="offlineSimplexAndDiasporaZipsSummary" class="ek-card-muted ek-mt-xs" data-offline-package-tiers="true">` +
-    `<strong class="ek-title-sm">📦 ${isEn ? "Ready packages (≤ 2 hops)" : "Paquetes listos (≤ 2 saltos)"}</strong>` +
+    `<strong class="ek-title-sm">${isEn ? "Ready packages (<= 2 hops)" : "Paquetes listos (<= 2 saltos)"}</strong> ${ooniBadge}` +
     `<p class="ek-meta ek-m-0">${isEn
-      ? `Juan Simplex ≤ 2.5 MB (${escapeHtml(String(state?.lang || "es").toUpperCase())}) · 7 diaspora ZIP bundles · ${fontSummary.totalFonts || 34} Zstd fonts`
-      : `Juan Simplex ≤ 2.5 MB (${escapeHtml(String(state?.lang || "es").toUpperCase())}) · 7 ZIPs diáspora · ${fontSummary.totalFonts || 34} fuentes Zstd`}</p>` +
+      ? `Juan Simplex <= 2.5 MB (${escapeHtml(String(state?.lang || "es").toUpperCase())}) · 7 diaspora ZIP bundles · ${fontSummary.totalFonts || 34} Zstd fonts`
+      : `Juan Simplex <= 2.5 MB (${escapeHtml(String(state?.lang || "es").toUpperCase())}) · 7 ZIPs diáspora · ${fontSummary.totalFonts || 34} fuentes Zstd`}</p>` +
     (state?.distributionMirrors?.direct_simplex_pdfs
       ? (() => {
         const sHit = findDirectSimplexForLang(state.distributionMirrors, state.lang || "es");
         return sHit?.release_url
-          ? `<a class="uls-chip ek-mt-xs" href="${escapeHtml(sHit.release_url)}" target="_blank" rel="noopener">⬇ ${isEn ? "Download Juan Simplex (≤ 2.5 MB)" : "Descargar Juan Simplex (≤ 2.5 MB)"}</a>`
-          : "";
+          ? `<div class="ek-row-wrap ek-mt-xs"><a class="uls-chip" href="${escapeHtml(sHit.release_url)}" target="_blank" rel="noopener">${isEn ? "Download Juan Simplex (<= 2.5 MB)" : "Descargar Juan Simplex (<= 2.5 MB)"}</a>${diasporaHtml}</div>`
+          : (diasporaHtml ? `<div class="ek-row-wrap ek-mt-xs">${diasporaHtml}</div>` : "");
       })()
-      : "") +
+      : (diasporaHtml ? `<div class="ek-row-wrap ek-mt-xs">${diasporaHtml}</div>` : "")) +
     `</section>`;
   const importerHost = getEl("shareOfflineFontImporterHost", targetDoc);
   if (importerHost) {

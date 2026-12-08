@@ -405,29 +405,6 @@ export function bindStageDomEvents(ctx = {}) {
     hydratePrintDrawerPanels,
   });
 
-  const btnRegInter = getEl("btnRegIntergeneracional", targetDoc);
-  if (btnRegInter && typeof btnRegInter.addEventListener === "function") {
-    btnRegInter.addEventListener("click", async () => {
-      const nextLang = state.lang === "es-1909" ? "es" : state.lang;
-      await navigate({ lang: nextLang, register: "intergeneracional" }, targetDoc);
-    });
-  }
-
-  const btnRegClasica = getEl("btnRegClasica", targetDoc);
-  if (btnRegClasica && typeof btnRegClasica.addEventListener === "function") {
-    btnRegClasica.addEventListener("click", async () => {
-      const baseLang = state.lang === "es-1909" ? "es" : state.lang;
-      await navigate({ lang: baseLang, register: "clasica" }, targetDoc);
-    });
-  }
-
-  const btnRegBilingue = getEl("btnRegBilingue", targetDoc);
-  if (btnRegBilingue && typeof btnRegBilingue.addEventListener === "function") {
-    btnRegBilingue.addEventListener("click", async () => {
-      await navigate({ register: "bilingue" }, targetDoc);
-    });
-  }
-
   const toggleRoll = getEl("toggleRollMode", targetDoc);
   if (toggleRoll && typeof toggleRoll.addEventListener === "function") {
     toggleRoll.addEventListener("click", () => {
@@ -460,6 +437,11 @@ export function bindStageDomEvents(ctx = {}) {
     targetDoc,
     getEl,
     isEnRole,
+    navigate,
+    dataLayer,
+    renderViewportFromState,
+    syncUrlFromState,
+    hydratePrintDrawerPanels,
     syncActiveChromeProjection: ctx.syncActiveChromeProjection,
     syncBodyWorkAndOverlayAttrs,
     transitionSheet,

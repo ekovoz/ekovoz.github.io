@@ -43,7 +43,7 @@ function detectDatosUiLocale() {
   }
 }
 
-export function buildDatosTargetHref(rawHref = "../", uiLocale = "es", langCode = "") {
+export function buildDatosTargetHref(rawHref = "../", uiLocale = "es", langCode = "", workCode = "") {
   const cleanUi = String(uiLocale || "es").toLowerCase().startsWith("en") ? "en" : "es";
   const [basePart, hashPart = ""] = String(rawHref || "../").split("#");
   const [pathPart, queryPart = ""] = basePart.split("?");
@@ -51,6 +51,8 @@ export function buildDatosTargetHref(rawHref = "../", uiLocale = "es", langCode 
   params.set("ui", cleanUi);
   const cleanLang = String(langCode || "").trim().toLowerCase();
   if (cleanLang && !params.has("lang")) params.set("lang", cleanLang);
+  const cleanWork = String(workCode || "").trim().toLowerCase();
+  if (cleanWork && !params.has("work")) params.set("work", cleanWork);
   const qs = params.toString();
   return `${pathPart || "../"}${qs ? `?${qs}` : ""}${hashPart ? `#${hashPart}` : ""}`;
 }
@@ -58,6 +60,7 @@ export function buildDatosTargetHref(rawHref = "../", uiLocale = "es", langCode 
 export function resolveDatosContextFromSearch(search = "", uiLocale = "es") {
   const q = new URLSearchParams(String(search || "").replace(/^\?/, ""));
   const lang = String(q.get("lang") || "").trim().toLowerCase();
+  const work = String(q.get("work") || "").trim().toLowerCase();
   const territory = String(q.get("territory") || q.get("country") || "").trim().toUpperCase();
   const backHref = buildDatosTargetHref("../", uiLocale, lang);
   return { lang, territory, backHref };
@@ -200,20 +203,20 @@ function applyDatosPortalLocaleChrome(uiLocale) {
     datosTitle: isEn ? "🌍 Open Data & Linguistic Research (CC0)" : "🌍 Datos Abiertos e Investigación Lingüística (CC0)",
     datosSubtitle: isEn ? "Public-domain field resources for linguists, translators, and researchers." : "Recursos de campo libres para lingüistas, traductores e investigadores.",
     datosUiToggleBtn: isEn ? "Español" : "English",
-    datosStudioObservatoryLink: isEn ? "🔬 Open Philological Study" : "🔬 Abrir estudio filológico",
-    datosWorkshopValidatorLink: isEn ? "🌱 Open validator in Workshop" : "🌱 Abrir validador en Taller",
+    datosStudioObservatoryLink: isEn ? "Pro Calibration & Hashes" : "Calibración y Hashes I+D",
+    datosWorkshopValidatorLink: isEn ? "Open validator in Workshop" : "Abrir validador en Taller",
     datosBackLink: isEn ? "← Back to reader" : "← Volver al lector",
     datosCc0Title: isEn
-      ? "📦 Open translation artifacts (CC0-1.0) · 32 field typographic workshop packages (105 New Testaments verified)"
-      : "📦 Artefactos abiertos de traducción (CC0-1.0) · 32 paquetes con perfil tipográfico de campo (105 Nuevo Testamento)",
+      ? "Open translation artifacts (CC0-1.0) · Field workshop packs (SSOT)"
+      : "Artefactos abiertos de traducción (CC0-1.0) · Paquetes con perfil tipográfico de campo",
     datosLangInputLabel: isEn ? "ISO 639 code:" : "Idioma ISO 639:",
-    datosTallerSelectLabel: isEn ? "Field workshop packs (32 compressed profiles):" : "Perfiles tipográficos de campo (32 perfiles comprimidos):",
-    datosValidatorTitle: isEn ? "🛡️ Local draft validator (.usfm / .txt / .docx · 8 checks)" : "🛡️ Validador local de borradores (.usfm / .txt / .docx · 8 controles)",
+    datosTallerSelectLabel: isEn ? "Field workshop packs (compressed profiles):" : "Perfiles tipográficos de taller:",
+    datosValidatorTitle: isEn ? "Local draft validator (.usfm / .txt / .docx · 8 checks)" : "Validador local de borradores (.usfm / .txt / .docx · 8 controles)",
     datosValidatorDesc: isEn ? "Run all 8 editorial integrity checks locally in your browser with zero uploads." : "Ejecuta los 8 controles editoriales localmente en tu navegador sin subir archivos a internet.",
-    btnRunDatosAudit: isEn ? "🔍 Check 8 editorial gates" : "🔍 Verificar 8 controles",
-    datosProBovedaTitle: isEn ? "🔬 Pro Vault · Linguistic Calibration & Annotation Matrix" : "🔬 Bóveda Pro · Calibración Lingüística y Matriz de Anotación",
-    datosProBovedaDesc: isEn ? "Reference metrics (textual fidelity, readability & balance) for researchers." : "Métricas de referencia (fidelidad textual, legibilidad y equilibrio) para investigadores.",
-    datosBerneTitle: isEn ? "🔐 Authenticity & Authorship Commitment" : "🔐 Verificación de Autenticidad y Autoría",
+    btnRunDatosAudit: isEn ? "Check 8 editorial gates" : "Verificar 8 controles",
+    datosProBovedaTitle: isEn ? "Pro Vault · Linguistic Calibration & Annotation Matrix" : "Bóveda Pro · Calibración Lingüística y Matriz de Anotación",
+    datosProBovedaDesc: isEn ? "Full R&D metrics (textual fidelity, residual classes, SHA-256 hashes & cross-language benchmark)." : "Métricas I+D completas (fidelidad textual, clases residuales, hashes SHA-256 y calibración comparativa).",
+    datosBerneTitle: isEn ? "Authenticity & Authorship Commitment" : "Verificación de Autenticidad y Autoría",
   };
   for (const [id, text] of Object.entries(mapText)) {
     const el = document.getElementById(id);
@@ -251,11 +254,11 @@ async function bootDatosPortal() {
   }
   const syncBackLinkHref = () => {
     const activeLang = String(langInput?.value || initialCtx.lang || "").trim().toLowerCase();
-    if (backLink) backLink.href = buildDatosTargetHref("../", activeDatosUiLocale, activeLang);
+    if (backLink) backLink.href = buildDatosTargetHref("../", activeDatosUiLocale, activeLang, initialCtx.work || "");
     for (const anchor of Array.from(document.querySelectorAll('main a[href^="../?"]'))) {
       const rawHref = anchor.getAttribute("data-base-href") || anchor.getAttribute("href") || "../?";
       if (!anchor.hasAttribute("data-base-href")) anchor.setAttribute("data-base-href", rawHref);
-      anchor.setAttribute("href", buildDatosTargetHref(rawHref, activeDatosUiLocale, ""));
+      anchor.setAttribute("href", buildDatosTargetHref(rawHref, activeDatosUiLocale, activeLang, initialCtx.work || ""));
     }
   };
   let radarDocsCache = null;
@@ -355,7 +358,7 @@ async function bootDatosPortal() {
   };
   if (tallerSel && tallerSel.options.length === 0) {
     tallerSel.innerHTML =
-      `<option value="">— ${activeDatosUiLocale === "en" ? "Select workshop pack (32)" : "Elegir paquete de taller (32)"} —</option>` +
+      `<option value="">— ${activeDatosUiLocale === "en" ? "Select workshop pack" : "Elegir paquete de taller"} (${TALLER_PACK_ZST_32_LANGS.length}) —</option>` +
       TALLER_PACK_ZST_32_LANGS.map((lc) => `<option value="${lc}">${lc.toUpperCase()} · ${activeDatosUiLocale === "en" ? "Workshop pack" : "Paquete de taller"}</option>`).join("");
     if (initialCtx.lang && TALLER_PACK_ZST_32_LANGS.includes(initialCtx.lang)) {
       tallerSel.value = initialCtx.lang;

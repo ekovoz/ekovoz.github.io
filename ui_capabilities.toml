@@ -33,7 +33,7 @@ exposure_tier   = "primary-stage"
 surface_target  = "L1"
 [capability.geo_funnel_7164]
 surface   = "public-ui"
-selector  = "#bibleGeoFunnel"
+selector  = "#corpusGeoFilterDetails"
 module    = "mostrador/lang_funnel.js"
 handler   = "searchLanguages"
 test_file = "mostrador/lang_funnel.test.mjs"
@@ -1085,6 +1085,8 @@ test_name       = "ORACLE 1: Cromo L1/L2 unificado y adaptativo sin controles du
 [intent_contracts]
 primary_intents          = ["read", "print", "study", "workshop", "share", "offline"]
 semantic_attrs           = ["data-capability", "data-intent"]
+open_data_portal_route   = "datos/"
+open_data_portal_anchors = ["calibracion", "censo", "validador", "autenticidad"]
 max_hops                 = 2
 max_prod_details         = 18
 require_interactive_flow = true
@@ -1138,7 +1140,7 @@ draft_work_gate = ""
 editorial_audit_unblocked = "#editorialAuditStatusPanel"
 felices_compiled_languages = 18
 workshop_scope_toggle = "#btnWorkshopSubtabLadder"
-sw_cache_version = "ekovoz-mostrador-v79"
+sw_cache_version = "ekovoz-mostrador-v80"
 pro_boveda_study_accordion_slot = "#proBovedaStudyAccordionSlot"
 master_census_board_helper = "renderCensusCard"
 declarative_visibility_slots = "EXCLUSIVE_VISIBILITY_SLOTS"

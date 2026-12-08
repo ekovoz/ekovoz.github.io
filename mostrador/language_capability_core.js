@@ -355,3 +355,24 @@ export function resolveVehicularBridge3Step(iso, ssotEntry = null, sources = {})
   }
   return norm === "es" ? "en" : "es";
 }
+
+export function resolveSeBridgeRecommendation({
+  iso = "es",
+  seBridgeIndex = null,
+  availableBooksCount = 66,
+  ssotEntry = null,
+  sources = {},
+} = {}) {
+  const norm = String(iso || "es").trim().toLowerCase();
+  const seItems = seBridgeIndex?.items && typeof seBridgeIndex.items === "object" ? seBridgeIndex.items : {};
+  const rawEntry = seItems[norm] || null;
+  const recommendedBridgeCode = resolveVehicularBridge3Step(norm, ssotEntry, sources);
+  const partialCorpus = Number(availableBooksCount) < 66 || Boolean(rawEntry);
+  return {
+    iso: norm,
+    recommendedBridgeCode,
+    partialCorpus,
+    hasSeBridge: Boolean(rawEntry),
+    seMask: Array.isArray(rawEntry) ? Number(rawEntry[1]) || 0 : 0,
+  };
+}

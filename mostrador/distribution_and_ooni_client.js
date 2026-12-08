@@ -79,3 +79,20 @@ export function hydrateOoniStateFromSnapshot(state = {}, snapshotDoc = null, cou
   state.ooniReachabilitySnapshot = snapshotDoc;
   return { regime: policy.regime, ooniSeStatus: seStatus, preferLocalMirror };
 }
+
+export async function hydrateReactiveMirrorAndOoniContext({
+  state = {},
+  baseUrl = "",
+  fetchImpl = globalThis.fetch,
+  countryCode = "",
+} = {}) {
+  const [mirrorsDoc, snapshotDoc] = await Promise.all([
+    state?.distributionMirrors || loadDistributionMirrors({ baseUrl, fetchImpl }),
+    state?.ooniReachabilitySnapshot || loadOoniReachabilitySnapshot({ baseUrl, fetchImpl }),
+  ]);
+  if (mirrorsDoc && state && typeof state === "object") {
+    state.distributionMirrors = mirrorsDoc;
+  }
+  const ooni = hydrateOoniStateFromSnapshot(state, snapshotDoc, countryCode);
+  return { mirrorsDoc, snapshotDoc, ooni };
+}

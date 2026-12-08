@@ -22,6 +22,7 @@ import {
 import { resolveActiveWorkDrawerContext, resolveSurfacePlane, resolveWorkDrawerAdapter } from "./projection_contract.js";
 import { bindAuthenticitySheetIsolation, renderAuthenticityAndLicenseSheetHtml } from "./authenticity_sheet.js";
 import { resolveSafeDownloadFilename } from "./stealth_filename.js";
+import { svgIcon } from "./svg_icons.js";
 import { hydrateVaultStorageManagerPanel, renderPortabilityResearchCardHtml } from "./vault_manager_panel.js";
 import { renderShareCardAndPostcardSubpanel } from "./share_card_panel.js";
 import {
@@ -97,6 +98,10 @@ export function hydrateShareAndAuditDrawerPanel(ctx = {}) {
     shareSheetEl.setAttribute?.("data-work-share-target", workAdapter.shareTarget || "biblia_quine");
     shareSheetEl.setAttribute?.("data-unified-offline-vault", "true");
   }
+  const tabCardBtn = getEl("btnShareSubtabCard", targetDoc);
+  if (tabCardBtn) tabCardBtn.textContent = isEn ? "Share passage" : "Compartir pasaje";
+  const tabOfflineBtn = getEl("btnShareSubtabOffline", targetDoc);
+  if (tabOfflineBtn) tabOfflineBtn.textContent = isEn ? "Save offline" : "Guardar sin conexión";
   const sharePacksDetailsEl = getEl("shareOfflinePacksDetails", targetDoc);
   sharePacksDetailsEl?.setAttribute?.("data-vault-unified", "true");
   bindAuthenticitySheetIsolation({ targetDoc, getEl });
@@ -158,8 +163,8 @@ export function hydrateShareAndAuditDrawerPanel(ctx = {}) {
       quineBtnEl.setAttribute("data-quine-download", "true");
       quineBtnEl.setAttribute("data-quine-ready", "on-demand");
       quineBtnEl.textContent = isEn
-        ? "📦 Export portable HTML copy (USB / Bluetooth)"
-        : "📦 Exportar copia HTML portable (USB / Bluetooth)";
+        ? "Export portable HTML copy (USB / Bluetooth)"
+        : "Exportar copia HTML portable (USB / Bluetooth)";
     }
     const workBannerHtml = workCtx.isSisterWork
       ? `<aside class="work-context-drawer-banner" data-work-context="${escapeHtml(workCtx.activeWork)}"><strong>${escapeHtml(workCtx.bannerText)}</strong></aside>`
@@ -210,7 +215,7 @@ export function hydrateShareAndAuditDrawerPanel(ctx = {}) {
     const isStudioShare = resolveSurfacePlane(state) === "technical";
     const authCardForDossiers = getEl("shareAuthenticityUnifiedCard", targetDoc);
     const proDossiersHtml = isStudioShare
-      ? `<section id="shareProBovedaDossiersDetails" class="ek-card ek-mt-xs" data-pro-boveda="true" data-technical-plane="true"><strong class="ek-title-sm">${isEn ? "Authenticity Center: Guides (llms) & Manifest (110 assets)" : "Centro de Autenticidad: Guías (llms) y Manifiesto (110 activos)"}</strong><div id="shareProBovedaDossiersBody" class="ek-stack-sm ek-mt-xs"><a id="linkActiveLlmsManifest" class="uls-chip ek-btn-link" href="${escapeHtml(llmsHref)}" data-work="${escapeHtml(workCtx.activeWork)}">🤖 ${isEn ? "Open Text Guide (llms)" : "Índice textual limpio (llms)"}</a>${portabilityCardHtml}</div></section>`
+      ? `<section id="shareProBovedaDossiersDetails" class="ek-card ek-mt-xs" data-pro-boveda="true" data-technical-plane="true"><strong class="ek-title-sm">${isEn ? "Authenticity Center: Guides (llms) & Manifest (110 assets)" : "Centro de Autenticidad: Guías (llms) y Manifiesto (110 activos)"}</strong><div id="shareProBovedaDossiersBody" class="ek-stack-sm ek-mt-xs"><a id="linkActiveLlmsManifest" class="uls-chip ek-btn-link" href="${escapeHtml(llmsHref)}" data-work="${escapeHtml(workCtx.activeWork)}">${svgIcon("book", { size: 14 })} ${isEn ? "Open Text Guide (llms)" : "Índice textual limpio (llms)"}</a>${portabilityCardHtml}</div></section>`
       : "";
     if (authCardForDossiers && isStudioShare && typeof targetDoc?.createElement === "function") {
       const dHost = getEl("shareProBovedaDossiersHost", targetDoc) || Object.assign(targetDoc.createElement("div"), { id: "shareProBovedaDossiersHost" });
@@ -336,7 +341,7 @@ export function bindShareDrawerActionEvents(ctx = {}) {
         quineReceiptEl.setAttribute("data-book-count", String(quineBookCount));
         quineReceiptEl.innerHTML =
           `<div class="audit-receipt" data-action="share-quine" data-quine-lang="${escapeHtml(packLang)}" data-quine-bytes="${quinePayload.length}" data-book-count="${quineBookCount}" data-kleene-quine="true">` +
-          `✅ <strong>Paquete Offline Listo (${escapeHtml(packLang.toUpperCase())}):</strong> ` +
+          `${svgIcon("check", { size: 14 })} <strong>Paquete Offline Listo (${escapeHtml(packLang.toUpperCase())}):</strong> ` +
           `<a href="${escapeHtml(quineUrl)}" download="${escapeHtml(safeQuineName)}">Descargar ${escapeHtml(safeQuineName)}</a> ` +
           `(${quinePayload.length} B · ${quineBookCount} ${quineBookCount === 1 ? "libro" : "libros"} · 100% offline).</div>`;
       }
@@ -346,7 +351,7 @@ export function bindShareDrawerActionEvents(ctx = {}) {
       const linkReceiptEl = ensureInlineReceiptEl("shareCardDirectLinkReceipt", "btnCopyDirectShareLink");
       if (linkReceiptEl) {
         linkReceiptEl.setAttribute("data-audit-action", "copy-link");
-        linkReceiptEl.innerHTML = `<div class="audit-receipt" data-action="copy-link" data-share-url="${escapeHtml(shareUrl)}">🔗 <strong>Enlace directo copiado:</strong> <code>${escapeHtml(shareUrl)}</code></div>`;
+        linkReceiptEl.innerHTML = `<div class="audit-receipt" data-action="copy-link" data-share-url="${escapeHtml(shareUrl)}">${svgIcon("link", { size: 14 })} <strong>Enlace directo copiado:</strong> <code>${escapeHtml(shareUrl)}</code></div>`;
       }
     } else if (shareBtnId === "btnVerifyEd25519Signature") {
       const statusPanel = getEl("editorialAuditStatusPanel", targetDoc);

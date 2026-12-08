@@ -21,8 +21,8 @@ export async function mountEvangeliosV2Stage({
   !catalog?.packs && q(dL.loadOfflinePacksCatalog?.()),
  ]);
  const cS = C.sanitizeInlineSymbolsSvg(rS);
- if (cS && doc?.body && !doc.getElementById?.("evaV2Symbols")) {
-  const sEl = doc.createElement?.("div"); if (sEl) { sEl.id = "evaV2Symbols"; sEl.hidden = true; sEl.innerHTML = cS; doc.body.appendChild(sEl); }
+ if (cS && doc?.body && doc.createElement && !doc.getElementById?.("evaV2Symbols")) {
+  doc.body.appendChild(Object.assign(doc.createElement("div"), { id: "evaV2Symbols", hidden: true, innerHTML: cS }));
  }
  const lp = C.resolveLangProfileV2(lang, lD), all = (plan?.encounters || []).map(C.expandPlanEncounter), cM = {};
  const lO = async () => (st.otDoc ??= await q(dL.loadEvangeliosV2OtTitles?.()));
@@ -220,14 +220,19 @@ export async function mountEvangeliosV2Stage({
   else if (a === "toggle-opts") st.optsOpen = !st.optsOpen;
   else if (a?.startsWith("run-wasm") || a === "pin-offline") {
    return (await import("./evangelios_v2_wasm_export.js")).runEvangeliosWasmExport({
-    st, dw, single: a.endsWith("single"), pin: a === "pin-offline", echoBks: eB, fb, vL,
-    bkOf: bO, bkLabel: bL, loadOt: lO, clearExport: cX, loadBk: lB, evs, echoOf: eO, paint,
+    ...pC(), single: a.endsWith("single"), pin: a === "pin-offline",
    });
   } else if (d.evaOpenBible && onOpenBible) onOpenBible(d.evaOpenBible);
   else if (d.evaChip != null) { sT(+d.evaChip); hd = false; }
   else hd = false;
   if (hd) await paint();
  });
- await paint();
- return { getState: () => st, paint, unmount: () => { cX(); ac.abort(); } };
+  const pC = () => ({ st, dw, echoBks: eB, fb, vL, bkOf: bO, bkLabel: bL, loadOt: lO, clearExport: cX, loadBk: lB, evs, echoOf: eO, paint });
+  await paint();
+  return {
+   getState: () => st,
+   getPrintContext: pC,
+   paint,
+   unmount: () => { cX(); ac.abort(); },
+  };
 }

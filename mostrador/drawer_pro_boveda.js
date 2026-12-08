@@ -33,6 +33,7 @@ export function renderAnnotationAndBlindCalibrationCardHtml({
   activeLang = "es",
   activeBook = "GEN",
   uiLocale = "es",
+  includeMacroChips = true,
 } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const canonicalVerses = Number(BIBLE_CONSTANTS?.CANONICAL_VERSES_COUNT || 31102);
@@ -88,16 +89,18 @@ export function renderAnnotationAndBlindCalibrationCardHtml({
     parts.push(
       `<section class="calibration-mass-conservation-card" data-annotation-mass-conservation="true" data-total-tokens="${totalTokens}" data-total-residuals="${totalResiduals}" data-canonical-verses="${canonicalVerses}" data-matrix-columns="${canonicalCols}" data-index-sha256="${escHtml(indexSha.slice(0, 16))}" data-residuals-sha256="${escHtml(residualsSha.slice(0, 16))}" data-index-rel-path="${escHtml(indexRelPath)}">` +
       `<div class="calib-card-header">` +
-      `<strong>⚖️ ${isEn ? "Lexical Concordance Coverage" : "Cobertura Léxica Completa"} (${totalTokens.toLocaleString("en-US")} ${isEn ? "words" : "palabras"} · ${canonicalVerses.toLocaleString("en-US")} vv.)</strong>` +
-      `<span class="uls-badge" data-chrf-plus-plus="true" data-thresholds-pass="${gatePass}">${gatePass ? (isEn ? "✅ Quality Verified" : "✅ Calidad Verificada") : "⚠️"}</span>` +
+      `<strong>${isEn ? "Lexical Concordance Coverage" : "Cobertura Léxica Completa"} (${totalTokens.toLocaleString("en-US")} ${isEn ? "words" : "palabras"} · ${canonicalVerses.toLocaleString("en-US")} vv.)</strong>` +
+      `<span class="uls-badge" data-chrf-plus-plus="true" data-thresholds-pass="${gatePass}">${gatePass ? (isEn ? "Verified" : "Verificada") : "Check"}</span>` +
       `</div>` +
       `<div class="ek-stack-sm ek-mt-sm">` +
-      `<span class="uls-badge" title="TAGNT-ES · OT-Unann · NT-Unann · Ketiv">${isEn ? `NT Coverage ${ntSpanRatio}% (≥${minNtSpan}%) · OT Gap ${otUnannRatio}% · NT Gap ${ntUnannRatio}% · Variant ${otKetivRatio}%` : `Cobertura NT ${ntSpanRatio}% (≥${minNtSpan}%) · Brecha AT ${otUnannRatio}% · Brecha NT ${ntUnannRatio}% · Variantes ${otKetivRatio}%`}</span>` +
-      (sampleSdbh || sampleNsm
+      `<span class="uls-badge">${isEn ? `NT Coverage ${ntSpanRatio}% (>=${minNtSpan}%) · OT Gap ${otUnannRatio}% · NT Gap ${ntUnannRatio}% · Variant ${otKetivRatio}%` : `Cobertura NT ${ntSpanRatio}% (>=${minNtSpan}%) · Brecha AT ${otUnannRatio}% · Brecha NT ${ntUnannRatio}% · Variantes ${otKetivRatio}%`}</span>` +
+      (includeMacroChips && (sampleSdbh || sampleNsm)
         ? `<div class="hig-tech-meta">${sampleSdbh ? `<span>SDBH: ${escHtml(sampleSdbh)}</span>` : ""}${sampleSdbh && sampleNsm ? " · " : ""}${sampleNsm ? `<span>Semántica base: ${escHtml(sampleNsm)}</span>` : ""}</div>`
         : "") +
-      `<div class="calib-badge-row"><span class="calib-row-label">${isEn ? `5 Residual Classes (${totalResiduals.toLocaleString("en-US")}):` : `5 Clases Residuales (${totalResiduals.toLocaleString("en-US")}):`}</span> ${residualBadges}</div>` +
-      `<div class="calib-badge-row calib-sources-row"><span class="calib-row-label">${isEn ? `${sources.length} Open Sources:` : `${sources.length} Fuentes Abiertas:`}</span> ${sourceBadges}</div>` +
+      (includeMacroChips
+        ? `<div class="calib-badge-row"><span class="calib-row-label">${isEn ? `5 Residual Classes (${totalResiduals.toLocaleString("en-US")}):` : `5 Clases Residuales (${totalResiduals.toLocaleString("en-US")}):`}</span> ${residualBadges}</div>` +
+          `<div class="calib-badge-row calib-sources-row"><span class="calib-row-label">${isEn ? `${sources.length} Open Sources:` : `${sources.length} Fuentes Abiertas:`}</span> ${sourceBadges}</div>`
+        : `<p class="ek-meta ek-m-0">${isEn ? `${sources.length} open sources and ${totalResiduals.toLocaleString("en-US")} textual variants audited.` : `${sources.length} fuentes abiertas y ${totalResiduals.toLocaleString("en-US")} variantes auditadas.`} <a class="uls-chip" href="datos/?lang=${escHtml(activeLang)}#calibracion">${isEn ? "Inspect SHA-256 hashes & matrices in /datos/" : "Ver hashes SHA-256 y matrices en /datos/"}</a></p>`) +
       `</div></section>`,
     );
   }
@@ -244,15 +247,18 @@ export async function hydrateProBovedaStudyCalibration({
   }
   const html = renderAnnotationAndBlindCalibrationCardHtml({
     annotationReport: state.annotationIndexReport || dataLayer?.getHydratedAnnotationIndexReport?.() || null,
-    blindCalibrationRows: state.blindCalibrationReport || dataLayer?.getHydratedBlindCalibrationReport?.() || null,
+    blindCalibrationRows: Array.isArray(state.blindCalibrationReport)
+      ? state.blindCalibrationReport
+      : (state.blindCalibrationReport?.rows || dataLayer?.getHydratedBlindCalibrationRows?.() || null),
     diachronicRegister: state.diachronicRegisterPayload || null,
-    masterCensus: state.masterCensusSummary || null,
-    editorialProvenance: state.editorialProvenance || null,
+    masterCensus: null,
+    editorialProvenance: null,
     onomasticonTotalCount: Number(state.onomasticonTotalCount || state.onomasticonEntries?.length || 0),
     sampleRow,
     activeLang: state.lang,
     activeBook: state.book,
     uiLocale,
+    includeMacroChips: false,
   });
   slotEl.innerHTML = html || `<p class="ek-meta">${isEn ? "Calibration indices available when dataset loads." : "Índices I+D disponibles al cargar el corpus completo."}</p>`;
   slotEl.setAttribute?.("data-pro-boveda-hydrated", "true");

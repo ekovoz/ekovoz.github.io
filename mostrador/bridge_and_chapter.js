@@ -605,6 +605,14 @@ export function renderDiglossicParallelBridge(opts = {}) {
   });
 }
 
+export function formatSeBridgeRecommendationChipHtml({ recommendedBridgeCode = "", uiLocale = "es" } = {}) {
+  const code = String(recommendedBridgeCode || "").trim().toUpperCase();
+  if (!code) return "";
+  const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
+  const txt = isEn ? `Read with recommended bridge (${code})` : `Leer con idioma puente recomendado (${code})`;
+  return `<button type="button" class="uls-chip" data-bridge-recommend="${escapeHtml(code.toLowerCase())}">${escapeHtml(txt)}</button>`;
+}
+
 export function renderChapterPreviewHtml(
   book,
   chapter,

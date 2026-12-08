@@ -1,7 +1,7 @@
-// Ekovoz Service Worker clásico (ekovoz-mostrador-v79 · generado determinísticamente desde web/mostrador/sw_routing_core.js).
+// Ekovoz Service Worker clásico (ekovoz-mostrador-v80 · generado determinísticamente desde web/mostrador/sw_routing_core.js).
 // Cero sentencias ESM `export`/`import` para registro clásico universal; editar `sw_routing_core.js` y correr `node scripts/build_evangelios_v2_web.mjs`.
 // Opt-in persistido en CacheStorage para sobrevivir la suspensión efímera de 30s; fallback HTML restringido a `mode === "navigate"`.
-const CACHE_NAME = "ekovoz-mostrador-v79";
+const CACHE_NAME = "ekovoz-mostrador-v80";
 const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
 
 const SUPPORTED_BOOK_NAMES_LANGS = new Set([
@@ -100,8 +100,10 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/pack_route_resolver.js",
   "/mostrador/print_contour_worker_bridge.js",
   "/mostrador/print_page_contour_preview.js",
+  "/mostrador/register_control_view.js",
   "/mostrador/research_studio_panel.js",
-  "/mostrador/studio_layer_controller.js",
+  "/mostrador/svg_icons.js",
+  "/mostrador/work_plugins.js",
   "/mostrador/study_bicanonical_and_diachronic.js",
   "/mostrador/estudio.js",
   "/mostrador/estudio_rosetta_and_realia.js",

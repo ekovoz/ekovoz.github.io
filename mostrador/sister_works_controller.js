@@ -229,6 +229,15 @@ export function bindSisterWorksStageEvents(ctx = {}) {
         }
       },
     });
+    state.dispatchEvangeliosWorker = dispatchEvangeliosWorker;
+    state.evangeliosStageSession = {
+      hostedShell: true,
+      lang: activeEvLang,
+      getState: () => mounted?.getState?.() || null,
+      getPrintContext: () => mounted?.getPrintContext?.() || null,
+      paint: () => mounted?.paint?.(),
+      dispatchWorker: dispatchEvangeliosWorker,
+    };
     evSec._evaUnmount = () => {
       const pendingReject = activeEvangeliosReject;
       activeEvangeliosReject = null;
@@ -238,6 +247,9 @@ export function bindSisterWorksStageEvents(ctx = {}) {
       }
       pendingReject?.(new Error("ABORTED"));
       mounted?.unmount?.();
+      if (state.evangeliosStageSession?.getState === mounted?.getState) {
+        state.evangeliosStageSession = null;
+      }
       evSec._evaUnmount = null;
     };
     return mounted;

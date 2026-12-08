@@ -7,6 +7,7 @@
 import { escapeHtml } from "./bridge_and_chapter.js";
 import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_route_tiny.js";
 import { syncAppearanceTriggerBadge } from "./chrome_and_plane_bindings.js";
+import { syncRegisterModeBadgeDom } from "./register_control_view.js";
 import { DEFAULT_RECYCLED_WINDOW_CAP, sliceRecycledWindow } from "./recycled_list_window.js";
 import {
   GEOGRAPHIC_MACRO_REGIONS,
@@ -822,7 +823,8 @@ export function bindCorpusPolyglotAndUiPreferences({
     });
   }
 
-  if (bridgeSelect && typeof bridgeSelect.addEventListener === "function") {
+  if (bridgeSelect && typeof bridgeSelect.addEventListener === "function" && !bridgeSelect._bridgeBound) {
+    bridgeSelect._bridgeBound = true;
     if (state.bridgeLang) bridgeSelect.value = state.bridgeLang;
     bridgeSelect.addEventListener("change", async (e) => {
       const chosenBridge = String(e?.target?.value || bridgeSelect.value || "").trim();
@@ -832,6 +834,7 @@ export function bindCorpusPolyglotAndUiPreferences({
       renderViewportFromState?.(targetDoc);
       syncUrlFromState?.(targetDoc, { push: false });
       await hydratePrintDrawerPanels?.(targetDoc);
+      syncRegisterModeBadgeDom(targetDoc, getEl, state, { dataLayer });
     });
   }
 

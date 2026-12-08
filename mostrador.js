@@ -1039,8 +1039,7 @@ export async function bootBrowserMostrador(
         controller.state.evangeliosWeekId = route.week;
         const wkMatch = String(route.week).match(/^s?0*(\d{1,2})$/);
         const wkNum = wkMatch ? Number(wkMatch[1]) || 1 : 1;
-        controller.state.evangeliosQuarter =
-            wkNum <= 13 ? "T1" : wkNum <= 26 ? "T2" : wkNum <= 39 ? "T3" : "T4";
+        controller.state.evangeliosQuarter = wkNum <= 13 ? "T1" : wkNum <= 26 ? "T2" : wkNum <= 39 ? "T3" : "T4";
     }
 
     win.EkovozMostrador = controller;
@@ -1056,37 +1055,21 @@ export async function bootBrowserMostrador(
         setActiveIntent: controller.setActiveIntent, setAppearanceTheme: controller.setAppearanceTheme, setStealthMode: controller.setStealthMode,
         transitionSheet: (s) => controller.transitionSheet(s, doc), countVisibleSheets: () => controller.countVisibleSheets(doc),
     };
-
-    win.selectSovereignBibleLang = async function selectSovereignBibleLang(langCode) {
-        await controller.navigate({ lang: langCode }, doc);
-    };
+    win.selectSovereignBibleLang = async function selectSovereignBibleLang(langCode) { await controller.navigate({ lang: langCode }, doc); };
 
     const bootIntentSeq = Number(controller.state.intentSeq || 0);
-    applyInitialSurfaceModeFromUrl({
-        store: controller.store,
-        state: controller.state,
-        search: win.location?.search || "",
-        doc,
-        getEl: (id, d) => (d || doc)?.getElementById?.(id) || null,
-    });
+    applyInitialSurfaceModeFromUrl({ store: controller.store, state: controller.state, search: win.location?.search || "", doc, getEl: (id, d) => (d || doc)?.getElementById?.(id) || null });
     controller.bindDomEvents(doc);
-    if (!controller.state.userTouchedSheet) {
-        if (route.layer === "studio" && typeof controller.state.openStudioLayer === "function") {
-            controller.state.openStudioLayer({ activeTab: route.studioTab || "exegesis" }).catch(() => { });
-        } else if (route.authRequested) {
-            controller.hydrateShareAndAuditDrawer?.(doc);
-            const earlyAboutBtn = doc?.getElementById?.("btnOpenAboutGuidesVerify");
-            if (typeof controller.state.openAuthenticityAuditModal === "function") {
-                controller.state.openAuthenticityAuditModal(earlyAboutBtn);
-            }
-        }
+    if (!controller.state.userTouchedSheet && route.authRequested) {
+        controller.hydrateShareAndAuditDrawer?.(doc);
+        const earlyAboutBtn = doc?.getElementById?.("btnOpenAboutGuidesVerify");
+        if (typeof controller.state.openAuthenticityAuditModal === "function") controller.state.openAuthenticityAuditModal(earlyAboutBtn);
     }
     controller.state._evangeliosBootDefer = route.work === "evangelios";
     await controller.setUiLocale(route.ui, doc);
     controller.state._evangeliosBootDefer = false;
     if (route.work === "evangelios" && typeof controller.state.switchWork === "function") {
-        controller.state.lang = route.lang;
-        controller.state.evangeliosLang = route.lang;
+        controller.state.lang = route.lang; controller.state.evangeliosLang = route.lang;
         if (route.reg) controller.state.register = route.reg;
         if (route.ortho) controller.state.orthographyProfile = route.ortho;
         if (route.format) controller.state.paperFormat = route.format;
@@ -1094,33 +1077,16 @@ export async function bootBrowserMostrador(
         controller.renderStateToDom(doc, { syncUrl: false, pushUrl: false });
         await controller.state.switchWork("evangelios", doc, { pushHistory: false });
     } else {
-        await controller.navigate(
-            {
-                lang: route.lang,
-                book: parsedRef.bookCode,
-                chapter: parsedRef.chapter || 1,
-                verse: parsedRef.verse || 1,
-                register: route.reg || undefined,
-                orthographyProfile: route.ortho || undefined,
-                paperFormat: route.format || "a4",
-            },
-            doc
-        );
-        if (route.work && route.work !== "biblia" && typeof controller.state.switchWork === "function") {
-            await controller.state.switchWork(route.work, doc, { pushHistory: false });
-        } else if (route.blockedDraftWork) {
-            controller.syncUrlFromState(doc, { push: false });
-        }
+        await controller.navigate({
+            lang: route.lang, book: parsedRef.bookCode, chapter: parsedRef.chapter || 1, verse: parsedRef.verse || 1,
+            register: route.reg || undefined, orthographyProfile: route.ortho || undefined, paperFormat: route.format || "a4",
+        }, doc);
+        if (route.work && route.work !== "biblia" && typeof controller.state.switchWork === "function") await controller.state.switchWork(route.work, doc, { pushHistory: false });
+        else if (route.blockedDraftWork) controller.syncUrlFromState(doc, { push: false });
     }
 
     if (!controller.state.userTouchedSheet) {
-        applyInitialSurfaceModeFromUrl({
-            store: controller.store,
-            state: controller.state,
-            search: win.location?.search || "",
-            doc,
-            getEl: (id, d) => (d || doc)?.getElementById?.(id) || null,
-        });
+        applyInitialSurfaceModeFromUrl({ store: controller.store, state: controller.state, search: win.location?.search || "", doc, getEl: (id, d) => (d || doc)?.getElementById?.(id) || null });
         const currentBootSeq = Number(controller.state.intentSeq || 0);
         const explicitReadIntent = new URLSearchParams(String(win.location?.search || "").replace(/^\?/, "")).get("intent") === "read";
         const bootTargetSheet = route.sheet || (controller.state.activeIntent !== "read" && !explicitReadIntent && route.layer !== "studio" ? controller.state.activeIntent : null);
@@ -1128,9 +1094,7 @@ export async function bootBrowserMostrador(
         const intentLayer = resolveCapabilityIntentLayer(controller.state.activeIntent || "read");
         doc?.body?.setAttribute?.("data-capability-intent-hops", String(intentLayer.maxHops));
         if (route.layer === "studio" && typeof controller.state.openStudioLayer === "function") {
-            if (doc?.getElementById?.("studioLayerHost")?.hidden !== false) {
-                await controller.state.openStudioLayer({ activeTab: route.studioTab || "exegesis" });
-            }
+            await controller.state.openStudioLayer({ activeTab: route.studioTab || "observatory" });
         } else if (route.authRequested) {
             controller.hydrateShareAndAuditDrawer?.(doc);
             const aboutBtn = doc?.getElementById?.("btnOpenAboutGuidesVerify");

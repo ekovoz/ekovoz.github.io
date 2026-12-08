@@ -5,7 +5,6 @@
 // ============================================================================
 
 import { escapeHtml } from "./bridge_and_chapter.js";
-import { CANONICAL_TOTAL_VERSES } from "./canonical_versification.js";
 import {
   getAll156DiachronicSubstitutionsCatalog,
   hydrateDiachronicRegister,
@@ -19,8 +18,6 @@ import { renderStudyBicanonicalAndDiachronicPanelHtml } from "./study_bicanonica
 import { buildRosettaMultiPivotCompareHtml, summarizeAnnotationIndexTotals, summarizeDiachronicAndBlindCalibration } from "./study_verse_viewmodel.js";
 import {
   renderModernizeRegisterDiffHtml,
-  renderWorkshopDraftValidatorHtml,
-  renderWorkshopElicitAndCldfSectionHtml,
 } from "./workshop_elicit_and_cldf.js";
 
 const TRAIL_BTN_TO_TRAIL_ID = Object.freeze({
@@ -147,61 +144,14 @@ export function renderStorageAndRelayBoundaryHtml({ uiLocale = "es", empiricalRe
   const isRestricted = /^R[345]$/i.test(String(empiricalRegime || "R1").trim());
   return (
     `<aside id="researchStorageBoundaryBanner" class="workshop-privacy-note ek-mt-xs" data-storage-mode="idb-local-vs-pow-relay" data-regime="${escapeHtml(empiricalRegime)}">` +
-    `<strong>🔒 ${isEn ? "IDB local vs. inbox-relay + PoW" : "IDB local vs. buzón relay + PoW"}</strong> · ` +
+    `<strong>${isEn ? "Private drafts on device · Opt-in relay" : "Borradores en tu dispositivo · Envío opcional"}</strong> · ` +
     `<span>${isEn
-      ? "Local IndexedDB drafts stay 100% on your device. Community submission uses opt-in inbox-relay + SHA-256 PoW only when you click Send."
-      : "Los borradores en IndexedDB local viven 100% en tu dispositivo. El envío comunitario usa inbox-relay + PoW SHA-256 solo bajo tu clic explícito."}</span>` +
+      ? "Local drafts stay 100% on your device. Community submission only sends when you click Send."
+      : "Tus borradores locales permanecen 100% en tu dispositivo. Solo se envían al buzón comunitario cuando pulsas Enviar."}</span>` +
     (isRestricted
-      ? ` <span class="uls-badge" data-relay-passive-probe="disabled">${isEn ? "R3–R5: zero passive /health probes" : "R3–R5: 0 sondas pasivas GET /health"}</span>`
+      ? ` <span class="uls-badge" data-relay-passive-probe="disabled">${isEn ? "R3–R5: zero passive background checks" : "R3–R5: 0 sondas en segundo plano"}</span>`
       : "") +
     `</aside>`
-  );
-}
-
-export function renderResearchStudioHubHtml({
-  state = {},
-  uiLocale = "es",
-  includeValidator = false,
-  includeElicitSection = false,
-} = {}) {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const lang = String(state?.lang || "es").trim() || "es";
-  const book = String(state?.book || "GEN").toUpperCase();
-  const chapter = Number(state?.chapter || 1);
-  const osis = `${book}.${chapter}.${Number(state?.verse || 1)}`;
-  const ladderSrc = Array.isArray(state?.celfLadder250) ? state.celfLadder250 : [];
-  const census = state?.masterCensusSummary || null;
-  const totalLangs = Number(census?.total_languages || census?.living_languages_total || 7164);
-
-  return (
-    `<section id="researchStudioHub" class="ek-stack-sm" data-research-studio="true" data-lang="${escapeHtml(lang)}">` +
-    renderStorageAndRelayBoundaryHtml({ uiLocale, empiricalRegime: state?.empiricalRegime || "R1" }) +
-    `<div class="research-studio-grid">` +
-    `<article class="research-studio-card" data-studio-module="noahs-ark">` +
-    `<strong>🚢 ${isEn ? "Noah's Ark & Open Archive (-ND = 0)" : "Arca de Noé y Preservación (-ND = 0)"}</strong>` +
-    `<p class="ek-meta ek-m-0">${isEn ? `${totalLangs.toLocaleString("en-US")} Census · 32 Field Packs · Immutable SHA-256 + Ed25519` : `Censo ${totalLangs.toLocaleString("en-US")} · 32 paquetes de campo · SHA-256 + Ed25519 inmutables`}</p>` +
-    `</article>` +
-    `<article class="research-studio-card" data-studio-module="boveda-pro">` +
-    `<strong>🏛️ ${isEn ? "Bóveda Pro & Calibration (31,102 vv.)" : `Bóveda Pro y Calibración (${CANONICAL_TOTAL_VERSES.toLocaleString("en-US")} vv.)`}</strong>` +
-    `<p class="ek-meta ek-m-0">${isEn ? "Lexical fidelity, vocabulary richness, diachronic registers & orthography." : "Fidelidad léxica, riqueza léxica, registros diacrónicos y ortografía."}</p>` +
-    `</article>` +
-    `</div>` +
-    (includeElicitSection
-      ? renderWorkshopElicitAndCldfSectionHtml({
-        lang,
-        book,
-        chapter,
-        ladderItems: ladderSrc,
-        masterCensusSummary: census,
-        elicitSessionIndex: state?.elicitSessionIndex || 0,
-        previewWorks: state?.previewWorks || [],
-        activeStrongId: state?.activeStrongId || "H0430",
-        osis,
-        uiLocale,
-      })
-      : "") +
-    (includeValidator ? renderWorkshopDraftValidatorHtml(uiLocale) : "") +
-    `</section>`
   );
 }
 

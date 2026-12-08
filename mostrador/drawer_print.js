@@ -7,6 +7,7 @@
 
 import { buildCssPagedMediaPrintHtml } from "./bimodal_tanda_print.js";
 import { findDirectSimplexForLang, loadDistributionMirrors } from "./distribution_and_ooni_client.js";
+import { getWorkPlugin } from "./work_plugins.js";
 import {
   buildRelativePdfAssetUrl,
   CANONICAL_12_BRANCH_PROFILES,
@@ -42,6 +43,7 @@ import { isRtlLocale } from "./i18n.js";
 import { mountOfflineFontNoticeWithLocalImporter } from "./offline_font_bundle.js";
 import { decodeRfc8878RawZstdFrameJs } from "./offline_mesh.js";
 import { resolveSurfacePlane } from "./projection_contract.js";
+import { svgIcon } from "./svg_icons.js";
 import {
   handleCatalogEditionCardClick,
   revokeObjectUrlSafe,
@@ -121,6 +123,7 @@ const HAREL_PRINT_SUBTABS_CONST = ["doses", "imposition", "stationery"];
 export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
   const { state, targetDoc, getEl, hydratePrintDrawerPanels } = ctx;
   mountOrUpdatePrintActiveWorkBanner(getEl("biblePrintEditionsSheet", targetDoc), targetDoc, state);
+  getWorkPlugin(state?.activeWork).mountPrint({ state, targetDoc, getEl, dataLayer: ctx.dataLayer, dispatchWorker: state?.dispatchEvangeliosWorker, archiveIndex: state?.evangeliosArchiveIndex });
   const liveBlock = resolveCanonicalBlockCode(state.book, state.chapter, state.verse);
   const passageKey = `${state.book}.${state.chapter}`;
   if (state.activeBlockPassageKey !== passageKey) {
@@ -235,7 +238,7 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
       fontPt: Number(state.fontSizePt) || 10.5,
       columns: Number(state.columns) || 2,
     });
-    const inspectorHtml = `<details id="printTypologyDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">📐 ${printIsEn ? "Advanced options · Typology & Script Adaptation (12 × 16)" : "Opciones avanzadas · Tipología y maquetación por escritura (12 × 16)"}</summary><div class="ek-mt-xs">${compactTypoHtml}${renderBranchAndTypologyInspectorHtml({ lang: state.effectiveCorpusLang || state.lang || "es", activeBranchId, activeTypologyId: activeTypoId, uiLocale: state.uiLocale || "es" })}${contourPreviewHtml}</div></details>`;
+    const inspectorHtml = `<details id="printTypologyDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${svgIcon("sliders", { size: 14 })} ${printIsEn ? "Advanced options · Typology & Script Adaptation (12 × 16)" : "Opciones avanzadas · Tipología y maquetación por escritura (12 × 16)"}</summary><div class="ek-mt-xs">${compactTypoHtml}${renderBranchAndTypologyInspectorHtml({ lang: state.effectiveCorpusLang || state.lang || "es", activeBranchId, activeTypologyId: activeTypoId, uiLocale: state.uiLocale || "es" })}${contourPreviewHtml}</div></details>`;
     mountSlotView(typologyHost, { html: inspectorHtml, ownerId: "drawer_print:imposition:typology", orderIndex: 1 });
     bindPrintContourPreviewEvents({
       state,
@@ -293,12 +296,13 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
     }
     const directSimplex = findDirectSimplexForLang(state.distributionMirrors || null, activeCorpusCode);
     const portalsCleanHtml = renderCompactPdfPortalsSelectHtml(renderStaticPdfPortalsHtml(activeCorpusCode, state.uiLocale || "es"), state.uiLocale || "es", { directSimplex });
-    const kitsAndSamplesSummary = isEn
-      ? "🏕️ Direct PDFs (262 langs), Archive.org, Field Kits & 6 specimens"
-      : "🏕️ PDFs directos (262 idiomas), Archive.org, Kits de campo y 6 muestras";
-    const fieldKitsInnerHtml = `${portalsCleanHtml}${renderArchiveFullEditionsSummaryHtml(state.archiveFullEditions || null, activeCorpusCode, state.uiLocale || "es")}${renderFieldRefugeAndChecklistHtml(state.editorialProfiles || null, state.uiLocale || "es", { surfacePlane: resolveSurfacePlane(state) })}${renderEditorialPreviewsAndEngineTelemetryHtml({ editorialProfiles: state.editorialProfiles || null, uiLocale: state.uiLocale || "es" })}`;
+    const kitsAndSamplesSummary = `${svgIcon("book", { size: 14 })} ` + (isEn
+      ? "Direct PDFs (262 langs), Archive.org, Field Kits & 6 specimens"
+      : "PDFs directos (262 idiomas), Archive.org, Kits de campo y 6 muestras");
+    const archiveFullHtml = renderArchiveFullEditionsSummaryHtml(state.archiveFullEditions || null, activeCorpusCode, state.uiLocale || "es");
+    const fieldKitsInnerHtml = `${portalsCleanHtml}${renderFieldRefugeAndChecklistHtml(state.editorialProfiles || null, state.uiLocale || "es", { surfacePlane: resolveSurfacePlane(state) })}${renderEditorialPreviewsAndEngineTelemetryHtml({ editorialProfiles: state.editorialProfiles || null, uiLocale: state.uiLocale || "es" })}`;
     const kitsDisclosureHtml = `<details id="printFieldKitsAndSamplesDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${kitsAndSamplesSummary}</summary>${fieldKitsInnerHtml}</details>`;
-    mountSlotView(fieldPdfsHost, { html: kitsDisclosureHtml, ownerId: "drawer_print:doses:field_pdfs", orderIndex: 2 });
+    mountSlotView(fieldPdfsHost, { html: `${archiveFullHtml}${kitsDisclosureHtml}`, ownerId: "drawer_print:doses:field_pdfs", orderIndex: 2 });
     const portalSel = getEl("printPdfPortalSelect", targetDoc);
     if (portalSel && typeof portalSel.addEventListener === "function" && !portalSel._portalSelBound) {
       portalSel._portalSelBound = true;
@@ -493,25 +497,17 @@ export async function hydratePrintDrawerPanelsInDrawer(ctx = {}) {
   renderPrintDrawerPanelsSyncInDrawer(ctx);
   if (!state.editorialProfilesLoaded && typeof dataLayer?.loadEditorialProfiles === "function") {
     state.editorialProfilesLoaded = true;
-    try {
-      const ep = await dataLayer.loadEditorialProfiles();
-      if (ep) {
-        hydrateEditorialProfiles(ep);
-        renderPrintDrawerPanelsSyncInDrawer(ctx);
-      }
-    } catch {
-      // Non-fatal
-    }
+    try { const ep = await dataLayer.loadEditorialProfiles(); if (ep) { hydrateEditorialProfiles(ep); renderPrintDrawerPanelsSyncInDrawer(ctx); } } catch { /* Non-fatal */ }
   }
   if (!state.archiveFullEditions && typeof dataLayer?.loadArchiveFullEditions === "function") {
-    try {
-      const af = await dataLayer.loadArchiveFullEditions();
-      if (af) {
-        state.archiveFullEditions = af;
-        renderPrintDrawerPanelsSyncInDrawer(ctx);
-      }
-    } catch {
-      // Non-fatal
+    try { const af = await dataLayer.loadArchiveFullEditions(); if (af) { state.archiveFullEditions = af; renderPrintDrawerPanelsSyncInDrawer(ctx); } } catch { /* Non-fatal */ }
+  }
+  if (state.activeWork === "evangelios") {
+    if (!state.renderEvangeliosPrintSheetHtml) {
+      try { state.renderEvangeliosPrintSheetHtml = (await import("./evangelios_v2_print_sheet.js")).renderEvangeliosPrintSheetHtml; renderPrintDrawerPanelsSyncInDrawer(ctx); } catch { /* Non-fatal */ }
+    }
+    if (!state.evangeliosArchiveIndex && typeof dataLayer?.loadEvangeliosV2ArchiveIndex === "function") {
+      try { const evAx = await dataLayer.loadEvangeliosV2ArchiveIndex(); if (evAx) { state.evangeliosArchiveIndex = evAx; renderPrintDrawerPanelsSyncInDrawer(ctx); } } catch { /* Non-fatal */ }
     }
   }
 

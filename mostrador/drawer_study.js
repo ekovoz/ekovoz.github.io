@@ -20,6 +20,7 @@ import { attachRovingTabindex, selectStudyMasterWordIndex } from "./roving_and_m
 import { FELICES_PLATE_TO_BIBLE_COORDINATE } from "./url_route_lens.js";
 import { hydrateOnomasticonAndUbsPanels, renderFormulaicParallelsCardHtml } from "./study_onomasticon_and_ubs.js";
 import { buildRosettaMultiPivotCompareHtml } from "./study_verse_viewmodel.js";
+import { svgIcon } from "./svg_icons.js";
 import { bindStudyWordPagerEvents, resolveDefaultStudyPageSize } from "./study_word_pager.js";
 
 export const HAREL_STUDY_SUBTABS = ["words", "rosetta", "calibrate"];
@@ -32,13 +33,14 @@ function escHtml(val) {
     .replace(/"/g, "&quot;");
 }
 
-function renderProBovedaStudyAccordionHtml(uiLocale = "es") {
+function renderProBovedaStudyAccordionHtml(uiLocale = "es", { lang = "es", work = "biblia" } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const vvFmt = CANONICAL_TOTAL_VERSES.toLocaleString("en-US");
+  const datosHref = `datos/?work=${encodeURIComponent(work)}&lang=${encodeURIComponent(lang)}#calibracion`;
   return (
     `<details id="proBovedaCalibrationDetails" class="r9-stratum-accordion ek-mt-sm" data-pro-boveda="true" data-contextual-details="true" data-canonical-total-verses="${CANONICAL_TOTAL_VERSES}">` +
-    `<summary>🔬 ${isEn ? `Advanced options · Reference Quality & Corpus Overview (${vvFmt} vv.)` : `Opciones avanzadas · Calidad textual y resumen del corpus (${vvFmt} vv.)`}</summary>` +
-    `<div id="proBovedaStudyCalibSlot" class="ek-mt-xs"><p class="ek-meta">${isEn ? "Open to load reference quality metrics (text fidelity, readability & census)." : "Abre para cargar métricas editoriales de fidelidad textual, legibilidad y censo bajo demanda."}</p></div>` +
+    `<summary>${isEn ? `Advanced options · Textual Fidelity & Open Lab (${vvFmt} vv.)` : `Opciones avanzadas · Fidelidad textual y laboratorio (${vvFmt} vv.)`}</summary>` +
+    `<div id="proBovedaStudyCalibSlot" class="ek-mt-xs"><p class="ek-meta">${isEn ? "Open to preview chapter register quality, or inspect full macro-corpus hashes and residual telemetry in Open Data." : "Abre para ver la calidad del pasaje o explora hashes, residuos e investigación completa en Datos Abiertos."} <a class="ek-btn-link" href="${escHtml(datosHref)}">${isEn ? "Open Lab (/datos/)" : "Ir a /datos/#calibracion"}</a></p></div>` +
     `</details>`
   );
 }
@@ -245,9 +247,9 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
           auditDetails.className = "r9-stratum-accordion ek-mt-sm";
           const auditSummary = targetDoc.createElement("summary");
           const isEnLoc = String(state.uiLocale || "es").toLowerCase().startsWith("en");
-          auditSummary.textContent = isEnLoc
-            ? "🧬 Roots in this passage vs global search (12 languages)"
-            : "🧬 En este pasaje vs búsqueda global (12 lenguas)";
+          auditSummary.innerHTML = `${svgIcon("layers", { size: 14 })} ${isEnLoc
+            ? "Roots in this passage vs global search (12 languages)"
+            : "En este pasaje vs búsqueda global (12 lenguas)"}`;
           summarySlot = targetDoc.createElement("div");
           summarySlot.id = "philologyRosettaSummarySlot";
           summarySlot.setAttribute?.("data-passage-ref", `${state.book}.${state.chapter}.${state.verse}`);
@@ -302,7 +304,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
         reconcileKeyedList(rowsEl, items, (it) => it.id, (_it, _i, d) => d.createElement("button"), (btn, it) => {
           btn.type = "button";
           btn.className = "uls-chip rosetta-jump-chip";
-          patchTextAndAttrs(btn, [{ text: `🔎 ${it.title} → ${it.ref}`, attrs: { "data-rosetta-ref": it.ref, "data-rosetta-strong": it.strong, "data-rosetta-category": it.category, title: it.detail } }]);
+          patchTextAndAttrs(btn, [{ text: `${it.title} → ${it.ref}`, attrs: { "data-rosetta-ref": it.ref, "data-rosetta-strong": it.strong, "data-rosetta-category": it.category, title: it.detail } }]);
         });
       } else {
         reconcileKeyedList(rowsEl, items, (it) => it.id, (it) => it);

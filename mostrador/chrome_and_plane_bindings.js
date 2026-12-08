@@ -4,7 +4,9 @@
 // Extraído de stage_dom_bindings.js (`D1'`, `D3`, `D4'`, `D13`).
 // ============================================================================
 
+import { getInertRegionRefCount } from "./mobile_dock_and_overlay_guard.js";
 import { resolveWorkSurfaceContract } from "./projection_contract.js";
+import { bindRegisterAndBridgeControls } from "./register_control_view.js";
 import { bindTopLayerDialogInspector } from "./roving_and_master_detail.js";
 import { createNativeDialogController } from "./state_store.js";
 
@@ -99,6 +101,11 @@ export function bindChromeAndPlaneEvents({
   targetDoc,
   getEl,
   isEnRole = false,
+  navigate = null,
+  dataLayer = null,
+  renderViewportFromState = null,
+  syncUrlFromState = null,
+  hydratePrintDrawerPanels = null,
   syncActiveChromeProjection,
   syncBodyWorkAndOverlayAttrs,
   transitionSheet,
@@ -135,6 +142,42 @@ export function bindChromeAndPlaneEvents({
     if (state.activeModal === "appearance") state.activeModal = null;
     syncBodyWorkAndOverlayAttrs?.(targetDoc);
   };
+
+  const openAppearancePopover = ({ focusRegister = false } = {}) => {
+    if (!appearancePopover) return;
+    const corpD = getEl("bibleLanguageAndRegisterDrawer", targetDoc);
+    if (corpD) corpD.open = false;
+    const morePop = getEl("moreWorkActionsPopover", targetDoc);
+    if (morePop && !morePop.hidden) {
+      morePop.hidden = true;
+      getEl("btnMoreWorkActions", targetDoc)?.setAttribute?.("aria-expanded", "false");
+      targetDoc?.body?.setAttribute?.("data-more-actions-open", "false");
+    }
+    appearancePopover.hidden = false;
+    appearanceBtn?.setAttribute?.("aria-expanded", "true");
+    state.activeModal = "appearance";
+    syncBodyWorkAndOverlayAttrs?.(targetDoc);
+    if (appearancePopover.style) {
+      appearancePopover.style.maxHeight = "calc(100dvh - 64px)";
+      appearancePopover.style.overflowY = "auto";
+    }
+    if (focusRegister) {
+      const regTarget = getEl("btnRegIntergeneracional", targetDoc) || getEl("bibleRegisterSelector", targetDoc);
+      try { regTarget?.focus?.({ preventScroll: false }); } catch { }
+    }
+  };
+
+  bindRegisterAndBridgeControls({
+    state,
+    targetDoc,
+    getEl,
+    navigate,
+    dataLayer,
+    renderViewportFromState,
+    syncUrlFromState,
+    hydratePrintDrawerPanels,
+    openAppearancePopover,
+  });
 
   if (appearanceBtn && typeof appearanceBtn.addEventListener === "function") {
     appearanceBtn.addEventListener("click", () => {
@@ -270,6 +313,7 @@ export function bindChromeAndPlaneEvents({
       if (mainStageEl && "inert" in mainStageEl) {
         mainStageEl.inert = Boolean(locked);
       }
+      targetDoc?.body?.setAttribute?.("data-inert-ref-count", String(getInertRegionRefCount(mainStageEl)));
     };
     const authAuditCtrl = createNativeDialogController(authAuditDialog, {
       modalId: "authenticity",

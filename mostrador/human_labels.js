@@ -364,7 +364,11 @@ export function formatVaultEditionMetadata(pack = {}, uiLocale = "es") {
   const scope = (lang.toLowerCase() === "stp" && booksCount <= 27)
     ? (isEn ? `${booksCount} books (NT)` : `${booksCount} libros (NT)`)
     : (booksCount >= 66 ? (isEn ? "66 books" : "66 libros") : `${booksCount} ${isEn ? "books" : "libros"}`);
-  const note = pack?.subsettedBiblical ? (isEn ? "embedded script fonts" : "fuentes incluidas") : (isEn ? "ready offline" : "lista sin conexión");
+  const note = pack?.subsettedBiblical
+    ? (isEn ? "embedded script fonts" : "fuentes incluidas")
+    : pack?.installed
+      ? (isEn ? "on this device" : "en este dispositivo")
+      : (isEn ? "available in catalog" : "disponible en catálogo");
   return `${langName} · ${scope} · ${note}`;
 }
 

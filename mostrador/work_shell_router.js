@@ -5,25 +5,25 @@
 
 import {
   WORK_REGISTRY,
+  normalizeStudioTab,
   resolvePublicOrPreviewWork,
   resolveWorkSurfaceContract,
 } from "./projection_contract.js";
-import {
-  closeStudioLayerInSitu,
-  mountStudioLayerInSitu,
-  normalizeStudioTab,
-} from "./studio_layer_controller.js";
+import { getWorkPlugin, listWorkPlugins } from "./work_plugins.js";
 
 /**
- * Resolves work descriptor safely from WORK_REGISTRY without branching across modules.
+ * Resolves work descriptor safely from WorkPlugin registry without branching across modules.
  */
 export function resolveWorkShellDescriptor(workId = "biblia", state = {}) {
   const safeWork = resolvePublicOrPreviewWork(workId, state);
-  return WORK_REGISTRY[safeWork] || WORK_REGISTRY.biblia;
+  const base = WORK_REGISTRY[safeWork] || WORK_REGISTRY.biblia;
+  const plugin = getWorkPlugin(safeWork);
+  return plugin ? { ...base, plugin } : base;
 }
 
 function listRegisteredWorks() {
-  return Object.values(WORK_REGISTRY);
+  const pluginWorks = listWorkPlugins();
+  return pluginWorks.length > 0 ? pluginWorks : Object.values(WORK_REGISTRY);
 }
 
 /**
@@ -117,35 +117,33 @@ export function resolveWorkShellRoute({
 }
 
 export function createLazyStudioOpener({ state, store, dataLayer: _dataLayer, doc, transitionSheet }) {
-  return async ({ activeTab = state?.activeStudioTab || "exegesis", toggle = false } = {}) => {
+  return async ({ activeTab = state?.activeStudioTab || "observatory" } = {}) => {
     const normTab = normalizeStudioTab(activeTab);
-    if (toggle && state?.activeLayer === "studio") {
-      return closeStudioLayerInSitu({ doc, state, store });
+    if (state) {
+      state.activeStudioTab = normTab;
+      state.surfacePlane = "technical";
     }
-    return mountStudioLayerInSitu({
-      doc,
-      state,
-      store,
-      activeTab: normTab,
-      transitionSheet,
-    });
+    if (normTab === "research" || normTab === "workshop") {
+      if (typeof transitionSheet === "function") await transitionSheet("workshop", doc, { mode: "open" });
+      return { nonOcclusive: true, activeTab: normTab, activeSheet: "workshop" };
+    }
+    if (normTab === "exegesis" || normTab === "calibrate") {
+      if (typeof transitionSheet === "function") await transitionSheet("study", doc, { mode: "open" });
+      return { nonOcclusive: true, activeTab: normTab, activeSheet: "study" };
+    }
+    const lang = encodeURIComponent(state?.lang || "es");
+    const work = encodeURIComponent(state?.activeWork || "biblia");
+    const anchor = normTab === "observatory" ? "#cobertura" : "#calibracion";
+    const targetUrl = `datos/?work=${work}&lang=${lang}${anchor}`;
+    await transitionSheet?.("study", doc, { mode: "open" });
+    return { nonOcclusive: true, activeTab: normTab, activeSheet: "study", datosHref: targetUrl };
   };
 }
 
-export function bindUnifiedHeaderSheetButtons({ targetDoc, getEl, sheetMap, transitionSheet, shellRouter, state }) {
+export function bindUnifiedHeaderSheetButtons({ targetDoc, getEl, sheetMap, transitionSheet, shellRouter }) {
   for (const [sheetKey, cfg] of Object.entries(sheetMap)) {
     const btn = getEl(cfg.buttonId, targetDoc);
     if (!btn || typeof btn.addEventListener !== "function") continue;
     btn.addEventListener("click", () => (sheetKey === "print" ? shellRouter.dispatchPrimaryPrint() : transitionSheet(sheetKey, targetDoc, { fromUser: true })));
-  }
-  const studioBtn = getEl("btnOpenStudioModeToggle", targetDoc);
-  if (studioBtn && typeof studioBtn.addEventListener === "function" && !studioBtn._studioToggleBound) {
-    studioBtn._studioToggleBound = true;
-    studioBtn.addEventListener("click", () => {
-      if (typeof state?.openStudioLayer === "function") {
-        return state.openStudioLayer({ activeTab: state?.activeStudioTab || "exegesis", toggle: true });
-      }
-      return shellRouter.dispatchStudioOpen(state?.activeStudioTab || "exegesis");
-    });
   }
 }

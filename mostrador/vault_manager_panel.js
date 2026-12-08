@@ -121,7 +121,7 @@ export function renderVaultStorageManagerHtml({
   matrixTier0Bytes = 7562231,
   filterQuery = "",
   packPage = 1,
-  packPageSize = 4,
+  packPageSize = 2,
   fontsManifest = null,
   distributionMirrors = null,
   errorByLang = {},
@@ -279,8 +279,8 @@ export function renderVaultStorageManagerHtml({
   const showQuotaCap = totalQuota > 0 && totalQuota <= 512 * 1024 * 1024;
   const quotaSuffix = showQuotaCap ? ` / ${formatMegabytes(totalQuota)} (${pct}%)` : "";
   const summaryLabel = isEn
-    ? `${installedBiblesCount} of ${mergedLangs.length} Bibles ready · ${formatMegabytes(usedBytes)}${quotaSuffix}`
-    : `${installedBiblesCount} de ${mergedLangs.length} Biblias listas · ${formatMegabytes(usedBytes)}${quotaSuffix}`;
+    ? `On this device: ${installedBiblesCount} · In catalog: ${mergedLangs.length} · ${formatMegabytes(usedBytes)}${quotaSuffix}`
+    : `En este dispositivo: ${installedBiblesCount} · En catálogo: ${mergedLangs.length} · ${formatMegabytes(usedBytes)}${quotaSuffix}`;
   const standaloneReadersHtml = [
     ["es", "Español"],
     ["en", "English"],
