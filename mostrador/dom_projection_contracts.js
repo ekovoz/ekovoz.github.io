@@ -35,8 +35,8 @@ export const ARTIFACT_PROJECTION_SCHEMA = [
       "life_trails",
       "masoretic_and_gospel_pericopes",
     ],
-    targetSelectors: ["#bibleEasyDrawer", "#felicesSocraticWonderCard", "#bibleChapterPericopesRibbon"],
-    domSlots: ["#bibleEasyDrawer", "#felicesSocraticWonderCard", "#bibleChapterPericopesRibbon"],
+    targetSelectors: ["#bibleEasyDrawer", "#bibleChapterPericopesRibbon"],
+    domSlots: ["#bibleEasyDrawer", "#bibleChapterPericopesRibbon"],
   },
   {
     intent: "workshop",

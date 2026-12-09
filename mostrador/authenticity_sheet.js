@@ -14,14 +14,18 @@ export function renderAuthenticityAndLicenseSheetHtml({
   activeLang = "es",
   editorialProvenance = null,
   uiLocale = "es",
+  userVerified = false,
 } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const prov = editorialProvenance && typeof editorialProvenance === "object" ? editorialProvenance : {};
   const scheme = String(prov.signature_scheme || prov.archiveScheme || "Ed25519 + SHA-256");
   const license = String(prov.license || prov.license_primary || "CC0 1.0");
-  const pendingText = isEn ? "Ready to verify authenticity & signature" : "Listo para verificar ejemplar y firma";
+  const statusState = userVerified ? "verified" : "ready";
+  const pendingText = userVerified
+    ? (isEn ? "Authenticity & signature verified" : "Autenticidad y firma verificadas")
+    : (isEn ? "Ready to verify authenticity & signature" : "Listo para verificar ejemplar y firma");
   return (
-    `<div id="authenticityLicenseIsolationNotice" class="ek-mt-xs ek-text-secondary" data-authenticity-unified="true" data-authenticity-isolated="true" data-authenticity-state="ready" data-primary-cta="btnVerifyEd25519Signature" data-work="${escapeHtml(activeWork)}" data-lang="${escapeHtml(activeLang)}">` +
+    `<div id="authenticityLicenseIsolationNotice" class="ek-mt-xs ek-text-secondary" data-authenticity-unified="true" data-authenticity-isolated="true" data-authenticity-state="${statusState}" data-primary-cta="btnVerifyEd25519Signature" data-work="${escapeHtml(activeWork)}" data-lang="${escapeHtml(activeLang)}">` +
     `<span>${escapeHtml(pendingText)} · <strong>${escapeHtml(license)}</strong> · ${escapeHtml(scheme)}</span>` +
     `</div>`
   );

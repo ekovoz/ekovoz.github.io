@@ -292,8 +292,7 @@ export function renderArchiveFullEditionsSummaryHtml(archiveDoc = null, activeLa
           const baseTitle = ed?.autonym || ed?.translation_name || ed?.title || ed?.edition_name || ed?.edition || ed?.id || cleanLang.toUpperCase();
           const mb = Number(ed?.bytes) > 0 ? ` · ${(Number(ed.bytes) / 1048576).toFixed(1)} MB` : "";
           const pages = Number(ed?.total_pages) > 0 ? ` · ${ed.total_pages} pp.` : "";
-          const sha = ed?.sha256 ? ` · sha256:${String(ed.sha256).slice(0, 10)}` : "";
-          const label = `${escapeHtml(baseTitle)}${escapeHtml(pages)}${escapeHtml(mb)}${escapeHtml(sha)}`;
+          const label = `${escapeHtml(baseTitle)}${escapeHtml(pages)}${escapeHtml(mb)}`;
           const url = String(ed?.archive_pdf_url || ed?.archive_item_url || ed?.url || ed?.pdf_url || ed?.href || "").trim();
           return url && /^https?:|^\/|^pdf\//i.test(url)
             ? `<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener">${label}</a></li>`
@@ -304,16 +303,16 @@ export function renderArchiveFullEditionsSummaryHtml(archiveDoc = null, activeLa
   const totalCount = Number(archiveDoc?.total_editions) || allEditions.length || shown.length || 0;
   const portalUrl = `pdf/${encodeURIComponent(cleanLang)}/`;
   const summaryTitle = isEn
-    ? `Archive Full Editions (${totalCount || "Catalog"})`
-    : `Ediciones Completas en Archivo (${totalCount || "Catálogo"})`;
+    ? `Archive Full Editions (${totalCount ? `${totalCount} PDFs · 262 catalog` : "Catalog"})`
+    : `Ediciones Completas en Archivo (${totalCount ? `${totalCount} PDFs · 262 catálogo` : "Catálogo"})`;
   const portalLabel = isEn
-    ? `Open ${cleanLang.toUpperCase()} PDF archive (${totalCount ? `${totalCount} catalog entries` : "portal"})`
-    : `Abrir archivo PDF de ${cleanLang.toUpperCase()} (${totalCount ? `${totalCount} entradas` : "portal"})`;
+    ? `Open ${cleanLang.toUpperCase()} PDF archive (${totalCount ? `${totalCount} Archive editions · 262 catalog` : "portal"})`
+    : `Abrir archivo PDF de ${cleanLang.toUpperCase()} (${totalCount ? `${totalCount} en Archive · 262 catálogo` : "portal"})`;
   return (
-    `<section id="printArchiveFullEditionsDetails" class="ek-card ek-mt-xs">` +
-    `<strong class="ek-title-sm">${summaryTitle}</strong>` +
+    `<details id="printArchiveFullEditionsDetails" class="r9-stratum-accordion ek-mt-xs">` +
+    `<summary class="ek-title-sm">${summaryTitle}</summary>` +
     `<div id="printArchiveFullEditionsHost" class="ek-mt-xs">` +
     `<a class="ek-btn-link" href="${portalUrl}">${escapeHtml(portalLabel)}</a>${linksHtml}` +
-    `</div></section>`
+    `</div></details>`
   );
 }

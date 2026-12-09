@@ -362,7 +362,7 @@ export function renderFormulaicParallelsCardHtml({
     const ot = String(q?.ot_ref || "").toUpperCase();
     return nt === osisRef || ot === osisRef || nt.startsWith(chapPrefix) || ot.startsWith(chapPrefix);
   });
-  const matchedQuotes = (exactQuotes.length > 0 ? exactQuotes : rawQuotes).slice(0, 3);
+  const matchedQuotes = exactQuotes.slice(0, 3);
   const matchingTemplates = rawTemplates
     .filter((tpl) => {
       const anchor = String(tpl?.canonical_anchor_ref || "").toUpperCase();
@@ -383,10 +383,10 @@ export function renderFormulaicParallelsCardHtml({
     })
     .join(" ");
 
-  const tplSummaryHtml = (matchingTemplates.length > 0 ? matchingTemplates : rawTemplates.slice(0, 2)).length > 0
+  const tplSummaryHtml = matchingTemplates.length > 0
     ? `<div id="formulaicSkeletonsDetails" class="tech-details ek-mt-xs">` +
     `<div class="ek-meta ek-stack-xs ek-mt-xs">` +
-    (matchingTemplates.length > 0 ? matchingTemplates : rawTemplates.slice(0, 2))
+    matchingTemplates
       .map((t) => {
         const { categoryLabel, skeletonText } = formatFormulaicTemplateCopy(t, uiLocale);
         return (
@@ -403,15 +403,18 @@ export function renderFormulaicParallelsCardHtml({
   const totalParallels = rawQuotes.length + rawTemplates.length;
   const deduplicatedOtVerses = Number(formulaicIndex?.total_deduplicated_ot_verses || 4200);
   const formattedDeduplicated = deduplicatedOtVerses.toLocaleString("en-US");
+  const hasMatches = matchedQuotes.length > 0 || matchingTemplates.length > 0;
   return (
     `<article id="formulaicParallelsCard" class="ek-card-muted" data-formulaic-osis="${escapeHtml(osisRef)}" data-formulaic-total="${totalParallels}" data-formulaic-matched="${matchedQuotes.length}" data-deduplicated-ot-verses="${deduplicatedOtVerses}">` +
     `<div class="ek-row-between">` +
     `<strong>${svgIcon("link", { size: 14 })} ${isEn ? "OT ↔ NT Formulaic Parallels" : "Paralelos Formulaicos AT ↔ NT"}</strong>` +
-    `<span class="uls-badge ek-badge-compact">${exactQuotes.length > 0 ? `${exactQuotes.length} ${isEn ? "in chapter" : "en capítulo"}` : `${rawQuotes.length} ${isEn ? "indexed quotes" : "citas indexadas"}`}</span>` +
+    `<span class="uls-badge ek-badge-compact">${exactQuotes.length > 0 ? `${exactQuotes.length} ${isEn ? "in chapter" : "en capítulo"}` : (isEn ? "No direct parallel in chapter" : "Sin paralelo directo en capítulo")}</span>` +
     `</div>` +
-    `<p class="ek-meta ek-mt-xs">${isEn ? `${formattedDeduplicated} Old Testament anchor verses deduplicated across canonical templates` : `${formattedDeduplicated} versículos del Antiguo Testamento unificados en plantillas canónicas`}</p>` +
-    `<div class="ek-row-wrap ek-mt-xs">${quoteChips}</div>` +
-    tplSummaryHtml +
+    (hasMatches
+      ? `<p class="ek-meta ek-mt-xs">${isEn ? `${formattedDeduplicated} Old Testament anchor verses deduplicated across canonical templates` : `${formattedDeduplicated} versículos del Antiguo Testamento unificados en plantillas canónicas`}</p>` +
+        (quoteChips ? `<div class="ek-row-wrap ek-mt-xs">${quoteChips}</div>` : "") +
+        tplSummaryHtml
+      : `<p class="ek-meta ek-mt-xs">${isEn ? "No direct quotation or canonical pattern matches this chapter." : "No hay cita directa ni patrón formulaico específico en este capítulo."}</p>`) +
     `</article>`
   );
 }

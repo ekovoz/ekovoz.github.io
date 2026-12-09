@@ -144,8 +144,18 @@ export function bindChromeAndPlaneEvents({
   };
 
   const openAppearancePopover = ({ focusRegister = false } = {}) => {
-    if (!appearancePopover) return;
     const corpD = getEl("bibleLanguageAndRegisterDrawer", targetDoc);
+    if (focusRegister) {
+      closeAppearancePopover();
+      if (corpD) {
+        corpD.open = true;
+        corpD.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+      }
+      const regTarget = getEl("btnRegIntergeneracional", targetDoc) || getEl("bibleRegisterSelector", targetDoc);
+      try { regTarget?.focus?.({ preventScroll: false }); } catch { }
+      return;
+    }
+    if (!appearancePopover) return;
     if (corpD) corpD.open = false;
     const morePop = getEl("moreWorkActionsPopover", targetDoc);
     if (morePop && !morePop.hidden) {
@@ -160,10 +170,6 @@ export function bindChromeAndPlaneEvents({
     if (appearancePopover.style) {
       appearancePopover.style.maxHeight = "calc(100dvh - 64px)";
       appearancePopover.style.overflowY = "auto";
-    }
-    if (focusRegister) {
-      const regTarget = getEl("btnRegIntergeneracional", targetDoc) || getEl("bibleRegisterSelector", targetDoc);
-      try { regTarget?.focus?.({ preventScroll: false }); } catch { }
     }
   };
 

@@ -59,7 +59,7 @@ export function renderEvangeliosShelfHtml(st) {
  const totE = sh?.totalEncounters || bks.reduce((a, b) => a + (+b.encounterCount || 0), 0) || (full ? 104 : 18);
  const uL = st.uiLocale || st.lang, nE = H(F(totE, uL)), nH = H(F(Math.ceil(totE / 2), uL));
  const cad = full ? t("cadenceFull", "52")
-  : t("cadenceBook", `${nE} / ${nH}`).replace("{enc}", nE).replace("{half}", nH).replace(/\b18\b|١٨/, nE).replace(/\b9\b|٩/, nH);
+  : t("cadenceBook", `${nE}/${nH}`).replace("{enc}", nE).replace("{half}", nH).replace(/\b18\b|١٨/, nE).replace(/\b9\b|٩/, nH);
  const r = st.resumeItem, rAut = r?.lang && r.lang !== st.lang ? lNm(st, r.lang) : "", box = (b, c = "") => `<div class="e2bx"${c}>${b}</div>`;
  const cards = bks.map((b) => {
   const dn = [...(st.doneSet || [])].filter((x) => x.startsWith(`${b.book.toLowerCase()}-`)).length;
@@ -141,7 +141,7 @@ export function renderEvangeliosReaderHtml(st) {
   + `${st.onOpenBible ? btn("", `data-eva-open-bible="${H(e.startRef)}"`, t("bibleBtn", "Biblia")) : ""}`
   + `${st.shareNote ? `<span class="e2t">${t("copiedLink", "Copiado")}</span>` : ""}</div>`;
  const hdr = `<header class="e2h e2rh">${act("back-shelf", `${arw[2]} ${bbk}`)}${selHtml("encounter", encList, e.id, r("bookLabel", "Evangelio"))}`
-  + `${st.hs ? "" : act("toggle-opts", "...", "", ` aria-expanded="${!!st.optsOpen}" aria-label="${t("optsAria", "Opciones de lectura")}"`)}</header>`;
+  + `${act("toggle-opts", "...", "", ` aria-expanded="${!!st.optsOpen}" aria-label="${t("optsAria", "Opciones de lectura")}"`)}</header>`;
  const ec = st.echo, eL3 = ec?.level === 3, eL = eL3 ? vL : st.lang, eSc = eL3 ? vSc : sc;
  const eBody = ec?.verses?.length
   ? ec.verses.map((v) => `${vn(F(v.verse, eL))}${myWbr(eSc, H(v.text))}`).join(" ")

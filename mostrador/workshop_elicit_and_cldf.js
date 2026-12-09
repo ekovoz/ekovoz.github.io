@@ -5,7 +5,6 @@
 // Costura pura sin estado global ni placeholders.
 // ============================================================================
 
-import { auditExternalFileClient } from "./concordance_search.js";
 import { computeSisterWorksCascade, validateAllEightLocksPda } from "./mejorar_locks_pda.js";
 import { svgIcon } from "./svg_icons.js";
 
@@ -317,68 +316,9 @@ export function renderWorkshopElicitAndCldfSectionHtml({
   const cldfHref = `data:text/csv;charset=utf-8,${encodeURIComponent(cldfBundle.csv || "")}`;
   return (
     `<details id="workshopElicitCldfSection" class="r9-stratum-accordion ek-mt-xs" data-cascade-works="${cascadeSpec?.works?.length || 0}">` +
-    `<summary class="ek-title-sm">${svgIcon("workshop", { size: 14 })} ${isEn ? "Oral Elicitation, STP Progress & Open CLDF" : "Elicitación Oral, Progreso STP y Glosario CLDF"}</summary>` +
+    `<summary class="ek-title-sm">${svgIcon("workshop", { size: 14 })} ${isEn ? "Oral Elicitation, O'dam Progress & Field Data" : "Recopilación Oral, Progreso O'dam y Datos de Campo"}</summary>` +
     `<div class="ek-mt-xs">${elicitCardHtml}${stpProgressHtml}` +
-    `<div class="ek-row-wrap ek-mt-xs"><a class="uls-chip" href="${cldfHref}" download="ekovoz_${esc(lang)}_cldf.csv">${svgIcon("download", { size: 14 })} ${isEn ? "Download Open Wordlist (CLDF CSV)" : "Descargar Glosario (CLDF CSV)"}</a></div>` +
+    `<div class="ek-row-wrap ek-mt-xs"><a class="uls-chip" href="${cldfHref}" download="ekovoz_${esc(lang)}_field.csv">${svgIcon("download", { size: 14 })} ${isEn ? "Download Open Wordlist (CSV)" : "Descargar Glosario (CSV)"}</a></div>` +
     `</div></details>`
   );
-}
-
-export function renderWorkshopDraftValidatorHtml(uiLocale = "es") {
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  return (
-    `<section id="workshopExternalValidatorCard" class="ek-card ek-stack-sm" data-workshop-validator="true">` +
-    `<strong class="ek-title-sm">${svgIcon("shield", { size: 14 })} ${isEn ? "Local draft validator (.usfm / .txt / .docx · 8 checks)" : "Validador local de borradores (.usfm / .txt / .docx · 8 controles)"}</strong>` +
-    `<p class="ek-meta ek-m-0">${isEn ? "Run the 8 editorial quality checks directly on your device with zero uploads." : "Ejecuta los 8 controles editoriales localmente en tu dispositivo sin subir archivos a internet."}</p>` +
-    `<textarea id="workshopDraftValidatorInput" class="ek-input" rows="4" placeholder="${isEn ? "Paste a USFM draft or verse (\\id GEN \\c 1 \\v 1 ...)" : "Pega un borrador o versículo USFM (\\id GEN \\c 1 \\v 1 ...)"}"></textarea>` +
-    `<div class="ek-row-wrap">` +
-    `<input id="workshopDraftFileInput" class="ek-input-compact" type="file" accept=".usfm,.sfm,.txt,.docx" aria-label="${isEn ? "Load draft file" : "Cargar archivo de borrador"}">` +
-    `<button type="button" id="btnRunWorkshopDraftAudit" class="btn-modal-action">${svgIcon("search", { size: 14 })} ${isEn ? "Check 8 editorial gates" : "Verificar 8 controles"}</button>` +
-    `</div>` +
-    `<div id="workshopDraftAuditResult" class="ek-card-muted" role="status" hidden></div>` +
-    `</section>`
-  );
-}
-
-export function bindWorkshopDraftValidatorControls({ hostEl, uiLocale = "es", targetDoc = null } = {}) {
-  const resolve = (id) => targetDoc?.getElementById?.(id) || hostEl?.querySelector?.(`#${id}`) || null;
-  const fileInput = resolve("workshopDraftFileInput");
-  const textInput = resolve("workshopDraftValidatorInput");
-  const runBtn = resolve("btnRunWorkshopDraftAudit");
-  const outEl = resolve("workshopDraftAuditResult");
-  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-
-  if (fileInput && typeof fileInput.addEventListener === "function" && !fileInput._wshFileBound) {
-    fileInput._wshFileBound = true;
-    fileInput.addEventListener("change", async () => {
-      const f = fileInput.files?.[0];
-      if (!f || !textInput) return;
-      try {
-        const res = await auditExternalFileClient({ fileName: f.name, bytes: new Uint8Array(await f.arrayBuffer()) });
-        textInput.value = res.extractedText || "";
-      } catch (err) {
-        if (outEl) {
-          outEl.hidden = false;
-          outEl.textContent = `${isEn ? "Error reading file:" : "Error leyendo archivo:"} ${err?.message || "unknown"}`;
-        }
-      }
-    });
-  }
-  if (runBtn && typeof runBtn.addEventListener === "function" && !runBtn._wshRunBound) {
-    runBtn._wshRunBound = true;
-    runBtn.addEventListener("click", () => {
-      const text = String(textInput?.value || "").trim();
-      if (!outEl) return;
-      outEl.hidden = false;
-      if (!text) {
-        outEl.textContent = isEn ? "Paste or load a .usfm/.txt/.docx draft first." : "Escribe o carga un borrador .usfm/.txt/.docx primero.";
-        return;
-      }
-      const res = validateAllEightLocksPda({ oldSurface: text, newSurface: text });
-      const passedCount = res.locks.filter((l) => l.passed).length;
-      const badges = res.locks.map((lk) => `<span class="workshop-info-badge">${lk.passed ? svgIcon("check", { size: 13 }) : "×"} ${esc(lk.label)}</span>`).join(" ");
-      const heading = isEn ? `Result: ${passedCount}/${res.locks.length} checks passed` : `Resultado: ${passedCount}/${res.locks.length} controles aprobados`;
-      outEl.innerHTML = `<strong>${heading}</strong><div class="ek-row-wrap ek-mt-xs">${badges}</div>`;
-    });
-  }
 }

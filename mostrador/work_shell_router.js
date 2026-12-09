@@ -84,6 +84,11 @@ export function resolveWorkShellRoute({
       await switchWork(desc.workId, rootDoc);
     }
     projectUnifiedHeaderActions({ ...state, activeWork: desc.workId }, rootDoc, resolve);
+    const secEl = resolve(desc.sectionId);
+    if (secEl && typeof secEl.scrollIntoView === "function") {
+      try { secEl.scrollIntoView({ behavior: "auto", block: "start" }); } catch { }
+    }
+    try { resolve(desc.tabButtonId)?.focus?.({ preventScroll: true }); } catch { }
     return desc.workId;
   };
 

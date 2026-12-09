@@ -35,14 +35,6 @@ if (clean.includes("folio") || clean.includes("oficio")) return "folio";
 return "a4";
 }
 
-export function formatStandardPaperBadge(raw = "a4") {
-const norm = normalizeStandardPaperFormat(raw);
-if (norm === "letter") return "US-LETTER";
-if (norm === "a3") return "A3";
-if (norm === "folio") return "FOLIO";
-return "A4";
-}
-
 export function resolveUnifiedSauvolaState(state = {}) {
 const genIndex = Number.isInteger(state?.photocopyGen)
 ? Math.max(0, Math.min(5, state.photocopyGen))
@@ -73,7 +65,7 @@ workCtx.activeWork === "felices"
 ? "Prints continuous Gospel manuals (1..N or 4N booklet) in the active paper format."
 : "Imprime los manuales continuos de Evangelios (libro 1..N o cuadernillo 4N) en el papel activo.";
 const paperNow = normalizeStandardPaperFormat(state?.paperFormat || "a4");
-const bibleToggleBtn = `<button type="button" class="uls-chip" data-work-print-toggle-bible="true" aria-expanded="${state?.showBibleAnchorPrint ? "true" : "false"}">📖 ${isEn ? "Bible anchor options" : "Opciones de Biblia (ancla)"}</button>`;
+const bibleToggleBtn = `<button type="button" class="uls-chip" data-work-print-toggle-bible="true" aria-expanded="${state?.showBibleAnchorPrint ? "true" : "false"}">📖 ${isEn ? "Related Bible options" : "Lectura bíblica relacionada"}</button>`;
 const workQuickHtml = workCtx.activeWork === "felices"
 ? `<div class="ek-row-wrap ek-mt-xs" data-work-print-controls="felices">` +
 `<button type="button" class="uls-chip" data-work-print-paper="letter" aria-pressed="${paperNow === "letter"}">${isEn ? "Letter (Carta)" : "Tamaño Carta"}</button>` +
@@ -127,85 +119,6 @@ const innerMatch = html.match(/^<aside[^>]*>([\s\S]*)<\/aside>$/i);
 bannerEl.innerHTML = innerMatch ? innerMatch[1] : html;
 }
 return bannerEl;
-}
-
-export function buildEditionCatalogCardHtml(ed, {
-state,
-activeProfileId,
-effectiveLang,
-effectivePaper,
-activeBlockCode,
-editionScopeSig,
-isEn,
-buildRelativePdfAssetUrl,
-encodePaperFormatCode,
-} = {}) {
-const cardId = ed.profileId || ed.id;
-const isSelected = ed.kind !== "field_pdf" && cardId === activeProfileId;
-const dynamicFieldMode =
-ed.id?.includes("refugio_4_hojas") || ed.editionSlug === "refugio_4_hojas"
-? 15
-: ed.id?.includes("checklist_80_bloques") || ed.editionSlug === "checklist_80_bloques"
-? 0
-: ed.id === "06_bilingue_paralela"
-? 15
-: ed.id === "07_cuaderno_5lineas_apaisado"
-? 16
-: 0;
-const editionCacheKey = `${cardId}::${editionScopeSig}`;
-const cachedCardHref = state.editionObjectUrls[editionCacheKey] || state.editionObjectUrls[cardId] || "";
-const staticFieldHref =
-ed.kind === "field_pdf" && effectiveLang === "es" && state.federationReachable !== false
-? buildRelativePdfAssetUrl(ed.profileUrl || ed.url || "")
-: "";
-const resolvedHref =
-cachedCardHref ||
-staticFieldHref ||
-buildRelativePdfAssetUrl(ed.profileUrl || ed.url || "mostrador/tanda_print_worker.js");
-const cardPaperRaw = String(ed.paperSize || "").toLowerCase();
-const normEffPaper = normalizeStandardPaperFormat(effectivePaper || "a4");
-const isAdaptableStdPaper =
-(cardPaperRaw === "a4" || cardPaperRaw === "letter" || cardPaperRaw === "us-letter") &&
-(normEffPaper === "a4" || normEffPaper === "letter");
-const resolvedCardPaper = isAdaptableStdPaper ? normEffPaper : (ed.paperSize || "");
-const displayPaperBadge = isAdaptableStdPaper
-? formatStandardPaperBadge(normEffPaper)
-: ed.paperSize
-? formatStandardPaperBadge(ed.paperSize)
-: "";
-const paperCode = encodePaperFormatCode(
-resolvedCardPaper || effectivePaper,
-String(resolvedCardPaper || "").toLowerCase().includes("landscape") ? "landscape" : "portrait",
-);
-const specParts =
-ed.kind === "field_pdf"
-? [
-isEn ? "Field PDF" : "PDF de Campo",
-ed.bytes ? `${(Number(ed.bytes) / 1024).toFixed(1)} KB` : "",
-].filter(Boolean)
-: [
-ed.columns ? `${ed.columns} col` : "",
-ed.fontPt ? `${ed.fontPt} pt` : "",
-displayPaperBadge,
-].filter(Boolean);
-const cleanLabel = String(ed.label || "").replace(/\s*\(\s*\d+\s*col\s*·[^)]*\)/i, "").trim();
-const specBadge = specParts.length
-? `<span class="edition-spec-badge">${escapeHtml(specParts.join(" · "))}</span>`
-: "";
-return (
-`<a class="uls-chip print-edition-card${isSelected ? " is-selected" : ""}" aria-pressed="${isSelected ? "true" : "false"
-}" href="${escapeHtml(resolvedHref)}" data-profile-id="${escapeHtml(cardId)}" data-edition-slug="${escapeHtml(
-ed.editionSlug,
-)}" data-edition-mode="${dynamicFieldMode}" data-paper-code="${paperCode}" data-active-block="${escapeHtml(activeBlockCode)}" data-field-pdf-bytes="${escapeHtml(
-ed.bytes || "",
-)}" data-geometry-key="${escapeHtml(ed.geometryKey || "")}" data-edition-kind="${escapeHtml(
-ed.kind || "edition",
-)}" data-toml-path="${escapeHtml(ed.tomlPath || "")}" data-font-pt="${escapeHtml(
-ed.fontPt || "",
-)}" data-columns="${escapeHtml(ed.columns || "")}" data-paper-size="${escapeHtml(
-resolvedCardPaper,
-)}" data-has-precompiled-pdf="${Boolean(staticFieldHref && !cachedCardHref)}" data-availability-mode="bimodal_client_print" data-bimodal-lane="lane_b_worker_tanda" download>📄 ${escapeHtml(cleanLabel)}${specBadge}</a>`
-);
 }
 
 export function renderFieldRefugeAndChecklistHtml(profilesArtifact = null, uiLocale = "es", { surfacePlane = "editorial" } = {}) {

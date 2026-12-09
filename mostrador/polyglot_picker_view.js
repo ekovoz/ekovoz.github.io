@@ -258,14 +258,15 @@ export function renderScriptureEarthBridgeBannerHtml(
   const badges = Array.isArray(seMatch.badges) && seMatch.badges.length > 0
     ? ` (${escapeHtml(seMatch.badges.join(" · "))})`
     : "";
-  const ooniLabel = ooniSeStatus === "blocked"
-    ? (isEn ? "OONI: mirror fallback" : "OONI: espejo local recomendado")
+  const regimeUpper = String(regime || "R1").trim().toUpperCase();
+  const connLabel = ooniSeStatus === "blocked"
+    ? (isEn ? "Local mirror recommended" : "Espejo local recomendado")
     : ooniSeStatus === "uncertain_no_sample"
-      ? (isEn ? "OONI: offline fallback ready" : "OONI: respaldo local listo")
-      : (isEn ? "OONI: direct link OK" : "OONI: acceso directo OK");
+      ? (isEn ? "Local backup ready" : "Respaldo local listo")
+      : (regimeUpper !== "R1" ? (isEn ? "Direct access available" : "Acceso directo disponible") : "");
   const bridgeTag = hasVehicularBridges
-    ? (isEn ? "vehicular_bridges: active (ES/EN/FR/AR)" : "vehicular_bridges: activo (ES/EN/FR/AR)")
-    : (isEn ? "vehicular_bridges: offline" : "vehicular_bridges: offline");
+    ? (isEn ? "Regional bridges active (ES/EN/FR/AR)" : "Puentes regionales activos (ES/EN/FR/AR)")
+    : (isEn ? "Regional bridges offline" : "Puentes regionales sin conexión");
   const lead = isEn
     ? "Partner catalog link (copyrighted by local partners):"
     : "Catálogo aliado con derechos de socios locales:";
@@ -273,7 +274,7 @@ export function renderScriptureEarthBridgeBannerHtml(
   return (
     `<div class="ek-se-bridge-card" data-se-iso="${escapeHtml(seMatch.iso)}" data-ooni-status="${escapeHtml(ooniSeStatus)}" data-regime="${escapeHtml(regime)}" data-vehicular-bridges="${hasVehicularBridges ? "true" : "false"}">` +
     `${title}${lead} <a href="${escapeHtml(seMatch.url)}" target="_blank" rel="noopener noreferrer">${cta}</a>${badges} ` +
-    `<div class="ek-row-wrap ek-mt-xs"><span class="uls-badge">${escapeHtml(ooniLabel)}</span><span class="uls-badge">${escapeHtml(bridgeTag)}</span></div>` +
+    `<div class="ek-row-wrap ek-mt-xs">${connLabel ? `<span class="uls-badge">${escapeHtml(connLabel)}</span>` : ""}<span class="uls-badge">${escapeHtml(bridgeTag)}</span></div>` +
     `</div>`
   );
 }
@@ -295,25 +296,25 @@ export function renderCountryContextCardHtml({
   const popM = (Number(countryEntry.population || 0) / 1e6).toFixed(1);
   const st = String(countryEntry.status || "");
   const stLabel = st === "t1_majority"
-    ? (isEn ? "T1 L1 #1 open pack active" : "Cobertura T1 L1 #1 abierta")
+    ? (isEn ? "Primary open Bible active" : "Biblia principal abierta activa")
     : st === "t1_co_national"
-      ? (isEn ? "T1 Co-national pack (L1 #1 missing)" : "T1 Co-nacional (falta L1 #1)")
+      ? (isEn ? "Co-national open edition" : "Edición abierta co-nacional")
       : st === "t2_t3_native"
-        ? (isEn ? "Partial native T2/T3" : "Cobertura parcial T2/T3")
+        ? (isEn ? "Partial native edition" : "Edición parcial en lengua materna")
         : st === "vehicular_only"
-          ? (isEn ? "Vehicular T1 bridge only" : "Solo puente vehicular T1")
+          ? (isEn ? "Regional bridge edition only" : "Solo puente vehicular regional")
           : (isEn ? "Uncovered zero (priority gap)" : "Sin pack abierto ni puente");
   const bridgeIso = countryEntry.matched_pack_iso3 || countryEntry.matched_bridge_iso3 || countryEntry.official_vehicular_iso3 || "";
   const l1List = Array.isArray(countryEntry.primary_l1_iso3) ? countryEntry.primary_l1_iso3 : [];
   const l1Set = new Set(l1List.map((x) => String(x || "").toLowerCase()));
   const ndMatch = (Array.isArray(licensingTargets) ? licensingTargets : []).find((t) => l1Set.has(String(t?.iso639_3 || "").toLowerCase()));
   const ooniBadge = ooniSeStatus === "blocked"
-    ? (isEn ? "OONI: mirror fallback" : "OONI: espejo local")
+    ? (isEn ? "Local mirror recommended" : "Espejo local recomendado")
     : ooniSeStatus === "uncertain_no_sample"
-      ? (isEn ? "OONI: offline fallback ready" : "OONI: respaldo local")
-      : (isEn ? "OONI: direct link OK" : "OONI: acceso directo OK");
+      ? (isEn ? "Local backup ready" : "Respaldo local listo")
+      : "";
   const ndBadge = ndMatch
-    ? `<span class="uls-badge">${isEn ? "-ND barrier" : "Barrera -ND"}: ${escapeHtml(String(ndMatch.iso639_3).toUpperCase())} (${(Number(ndMatch.l1_speakers || 0) / 1e6).toFixed(1)}M)</span>`
+    ? `<span class="uls-badge">${isEn ? "Restricted license" : "Licencia restrictiva"}: ${escapeHtml(String(ndMatch.iso639_3).toUpperCase())} (${(Number(ndMatch.l1_speakers || 0) / 1e6).toFixed(1)}M)</span>`
     : "";
   const bridgeText = bridgeIso
     ? ` · ${isEn ? "Bridge/Pack" : "Pack/Puente"}: ${escapeHtml(String(bridgeIso).toUpperCase())}`
@@ -324,8 +325,8 @@ export function renderCountryContextCardHtml({
     `<div class="ek-stack-xs" data-country-context-iso2="${escapeHtml(iso2)}">` +
     `<div class="ek-row-between"><strong>${escapeHtml(cName)} (${escapeHtml(iso2 || "--")})</strong><span class="uls-badge">${popM}M</span></div>` +
     `<p class="ek-meta ek-m-0">${escapeHtml(stLabel)}${bridgeText}${l1Text}</p>` +
-    `<div class="ek-row-wrap"><span class="uls-badge">${escapeHtml(ooniBadge)}</span>${ndBadge}</div>` +
-    `<p class="ek-meta ek-m-0"><a href="${escapeHtml(datosHref)}">${isEn ? "Inspect country gap & -ND radar in Open Data →" : "Ver brecha del país y radar -ND en Datos Abiertos →"}</a></p>` +
+    (ooniBadge || ndBadge ? `<div class="ek-row-wrap">${ooniBadge ? `<span class="uls-badge" data-ooni-status="${escapeHtml(ooniSeStatus)}">${escapeHtml(ooniBadge)}</span>` : ""}${ndBadge}</div>` : "") +
+    `<p class="ek-meta ek-m-0"><a href="${escapeHtml(datosHref)}">${isEn ? "Inspect country licensing gap in Open Data →" : "Ver brecha de licenciamiento en Datos Abiertos →"}</a></p>` +
     `</div>`
   );
 }

@@ -177,7 +177,7 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
   }
   if (!state.diachronicRegisterLoaded && typeof dataLayer.loadDiachronicRegisterAudit === "function") {
     state.diachronicRegisterLoaded = true;
-    try { const drData = await dataLayer.loadDiachronicRegisterAudit(); if (drData) { state.diachronicRegisterPayload = drData; hydrateDiachronicRegister(drData); } } catch { /* Non-fatal */ }
+    try { const drData = await dataLayer.loadDiachronicRegisterAudit(); if (drData) { hydrateDiachronicRegister(drData); } } catch { /* Non-fatal */ }
   }
   if (!state.annotationIndexReport && typeof dataLayer?.loadAnnotationIndexReport === "function") {
     try { const ann = await dataLayer.loadAnnotationIndexReport(); if (ann) state.annotationIndexReport = ann; } catch { /* Non-fatal */ }
@@ -484,19 +484,13 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
   const proAccSlot = getEl("proBovedaStudyAccordionSlot", targetDoc);
   resolveSurfacePlane(state);
   if (proAccSlot) {
-    mountCardHtmlIntoHost(proAccSlot, renderProBovedaStudyAccordionHtml(state.uiLocale || "es"));
-    const calibDetails = getEl("proBovedaCalibrationDetails", targetDoc);
-    if (calibDetails && typeof calibDetails.addEventListener === "function" && !calibDetails._proCalibBound) {
-      const firstRowObj = Array.isArray(matrixChapter?.rows) && matrixChapter.rows.length > 0 && !Array.isArray(matrixChapter.rows[0]) ? matrixChapter.rows[0] : null;
-      calibDetails._proCalibBound = true;
-      calibDetails.addEventListener("toggle", async () => {
-        if (!calibDetails.open) return;
-        const slotEl = getEl("proBovedaStudyCalibSlot", targetDoc);
-        if (!slotEl || slotEl.getAttribute?.("data-pro-boveda-hydrated") === "true") return;
-        const { hydrateProBovedaStudyCalibration } = await import("./drawer_pro_boveda.js");
-        await hydrateProBovedaStudyCalibration({ slotEl, state, dataLayer, sampleRow: firstRowObj });
-      });
-    }
+    mountCardHtmlIntoHost(
+      proAccSlot,
+      renderProBovedaStudyAccordionHtml(state.uiLocale || "es", {
+        lang: state.lang || "es",
+        work: state.activeWork || "biblia",
+      }),
+    );
   }
   renderStudyL2CalibratePanels({
     state,

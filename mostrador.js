@@ -192,13 +192,14 @@ export function createMostradorController(options = {}) {
         hydrateCompassGrid(targetDoc);
     }
 
-    function renderViewportFromState(targetDoc = doc) {
+    function renderViewportFromState(targetDoc = doc, { force = false } = {}) {
         return renderMostradorViewportFromState({
             state,
             dataLayer,
             i18nInstance,
             getEl,
             targetDoc,
+            force,
         });
     }
 
@@ -370,6 +371,7 @@ export function createMostradorController(options = {}) {
 
     async function navigate(partial = {}, targetDoc = doc) {
         revokePrintObjectUrls(state);
+        const myNavSeq = (state._navSeq = (Number(state._navSeq) || 0) + 1);
         if (partial.lang) state.lang = String(partial.lang);
         if (partial.book) state.book = String(partial.book).toUpperCase();
         if (partial.chapter !== undefined) state.chapter = Math.max(1, Number(partial.chapter) || 1);
@@ -458,7 +460,7 @@ export function createMostradorController(options = {}) {
             }
         }
 
-        if (res.stale) {
+        if (res.stale || myNavSeq !== state._navSeq) {
             return res;
         }
 
@@ -468,6 +470,10 @@ export function createMostradorController(options = {}) {
         state.lastMatrixFallbackHtml = "";
         state.lastDiglossicBridgeHtml = "";
         state.lastDiglossicContext = null;
+        if (res.status === STATUS.READY && state.register !== "bilingue") {
+            renderViewportFromState(targetDoc);
+            updateCompassTriggerDom(targetDoc);
+        }
 
         const normCorpusLang = String(effectiveCorpusLang || state.lang || "").toLowerCase();
         const isTier0Or1 = isVerifiedCanonicalTier0Or1(normCorpusLang, res);
@@ -676,7 +682,8 @@ export function createMostradorController(options = {}) {
             }
         }
 
-        renderViewportFromState(targetDoc);
+        if (myNavSeq !== state._navSeq) return res;
+        renderViewportFromState(targetDoc, { force: true });
         updateCompassTriggerDom(targetDoc);
         await updateDoseLinks(targetDoc);
 
@@ -1077,12 +1084,16 @@ export async function bootBrowserMostrador(
         controller.renderStateToDom(doc, { syncUrl: false, pushUrl: false });
         await controller.state.switchWork("evangelios", doc, { pushHistory: false });
     } else {
+        const earlySheetHydration = (!controller.state.userTouchedSheet && route.sheet && route.layer !== "studio" && !route.authRequested && !initialCompassTab)
+            ? controller.transitionSheet(route.sheet, doc, { mode: "open", source: "boot", expectedIntentSeq: Number(controller.state.intentSeq || 0) }).catch(() => { })
+            : null;
+        if (route.work && route.work !== "biblia" && typeof controller.state.switchWork === "function") await controller.state.switchWork(route.work, doc, { pushHistory: false });
         await controller.navigate({
             lang: route.lang, book: parsedRef.bookCode, chapter: parsedRef.chapter || 1, verse: parsedRef.verse || 1,
             register: route.reg || undefined, orthographyProfile: route.ortho || undefined, paperFormat: route.format || "a4",
         }, doc);
-        if (route.work && route.work !== "biblia" && typeof controller.state.switchWork === "function") await controller.state.switchWork(route.work, doc, { pushHistory: false });
-        else if (route.blockedDraftWork) controller.syncUrlFromState(doc, { push: false });
+        if (earlySheetHydration) await earlySheetHydration;
+        if (route.blockedDraftWork) controller.syncUrlFromState(doc, { push: false });
     }
 
     if (!controller.state.userTouchedSheet) {

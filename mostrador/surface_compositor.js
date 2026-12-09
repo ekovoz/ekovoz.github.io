@@ -187,10 +187,6 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
 
   projectStoreAttributesToDom(state, rootDoc);
   projectAllSubtabsFromState(state, rootDoc);
-  const printStationeryBtn = resolveEl("btnPrintSubtabStationery");
-  if (printStationeryBtn) {
-    printStationeryBtn.hidden = false;
-  }
   const directTechControls = resolveEl("direct14Plus2TechControls");
   if (directTechControls) {
     directTechControls.hidden = false;
@@ -302,6 +298,7 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
   }
   if (rootDoc?.body?.setAttribute) {
     rootDoc.body.setAttribute("data-inspector-open", effectiveOpenSheet ? "true" : "false");
+    rootDoc.body.setAttribute("data-mobile-sheet-open", isMobileModalOpen && effectiveOpenSheet ? "true" : "false");
     if (isMobileModalOpen && effectiveOpenSheet) {
       rootDoc.body.setAttribute("data-overlay-open", "true");
     } else if (!state.activeModal) {
@@ -315,12 +312,9 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
   }
 
   const activeSubtabs = state.activeSubtabBySheet || DEFAULT_SUBTABS_BY_SHEET;
-  const shareSubtab = activeSubtabs.share || DEFAULT_SUBTABS_BY_SHEET.share || "card";
   for (const [sheetKey, cfg] of Object.entries(HAREL_SHEET_MAP)) {
     const isDirect = effectiveOpenSheet && sheetKey === normalizedSheet;
-    const isParentShareForOffline = sheetKey === "share" && effectiveOpenSheet && normalizedSheet === "offline";
-    const isOfflineSubtab = sheetKey === "offline" && effectiveOpenSheet && normalizedSheet === "share" && shareSubtab === "offline";
-    const isOpen = isDirect || isParentShareForOffline || isOfflineSubtab;
+    const isOpen = isDirect;
     const panel = resolveEl(cfg.panelId);
     const btn = resolveEl(cfg.buttonId);
     const priority = resolveDrawerChromePriority(sheetKey);

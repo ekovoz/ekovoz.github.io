@@ -9,6 +9,7 @@ import { BIBLE_CONSTANTS } from "./data_layer.js";
 import { decodeSdbhHierarchicalCode, translateNsm65PrimePhrase } from "./estudio.js";
 import { formatSourceCorpusLabel } from "./human_labels.js";
 import { renderEditorialProvenanceCardHtml, renderMasterCensusBoardSectionHtml } from "./provenance_and_support_panel.js";
+import { summarizeAnnotationIndexTotals, summarizeDiachronicAndBlindCalibration } from "./study_verse_viewmodel.js";
 import { svgIcon } from "./svg_icons.js";
 
 function escHtml(val) {
@@ -101,7 +102,7 @@ export function renderAnnotationAndBlindCalibrationCardHtml({
       (includeMacroChips
         ? `<div class="calib-badge-row"><span class="calib-row-label">${isEn ? `5 Residual Classes (${totalResiduals.toLocaleString("en-US")}):` : `5 Clases Residuales (${totalResiduals.toLocaleString("en-US")}):`}</span> ${residualBadges}</div>` +
           `<div class="calib-badge-row calib-sources-row"><span class="calib-row-label">${isEn ? `${sources.length} Open Sources:` : `${sources.length} Fuentes Abiertas:`}</span> ${sourceBadges}</div>`
-        : `<p class="ek-meta ek-m-0">${isEn ? `${sources.length} open sources and ${totalResiduals.toLocaleString("en-US")} textual variants audited.` : `${sources.length} fuentes abiertas y ${totalResiduals.toLocaleString("en-US")} variantes auditadas.`} <a class="uls-chip" href="datos/?lang=${escHtml(activeLang)}#calibracion">${isEn ? "Inspect SHA-256 hashes & matrices in /datos/" : "Ver hashes SHA-256 y matrices en /datos/"}</a></p>`) +
+        : `<p class="ek-meta ek-m-0">${isEn ? `${sources.length} open sources and ${totalResiduals.toLocaleString("en-US")} textual variants audited.` : `${sources.length} fuentes abiertas y ${totalResiduals.toLocaleString("en-US")} variantes auditadas.`}</p>`) +
       `</div></section>`,
     );
   }
@@ -182,6 +183,18 @@ export function renderAnnotationAndBlindCalibrationCardHtml({
         : "") +
       `</dl></section>`,
     );
+  }
+
+  if (includeMacroChips && (annotationReport || diachronicRegister)) {
+    const totHtml = annotationReport ? summarizeAnnotationIndexTotals(annotationReport, uiLocale).html : "";
+    const calHtml = diachronicRegister
+      ? summarizeDiachronicAndBlindCalibration({
+          corpusSummary: diachronicRegister?.corpus_summary || null,
+          blindReport: blindCalibrationRows,
+          uiLocale,
+        })
+      : "";
+    if (totHtml || calHtml) parts.push(`<section class="ek-card ek-mt-sm" data-pro-boveda-corpus="true">${totHtml}${calHtml}</section>`);
   }
 
   if (masterCensus && typeof masterCensus === "object") {

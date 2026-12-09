@@ -103,18 +103,13 @@ export const SURFACE_SLOT_MANIFEST = Object.freeze({
   }),
   "print:doses": Object.freeze({
     primary: "mostradorDoseCards",
-    collapsibles: Object.freeze(["printFieldPdfsHost", "bibleEditionsCatalogGrid"]),
-    slotOrder: Object.freeze(["mostradorDoseCards", "printFieldPdfsHost", "bibleEditionsCatalogGrid"]),
+    collapsibles: Object.freeze(["printUnified13Plus2Host", "printFieldPdfsHost"]),
+    slotOrder: Object.freeze(["mostradorDoseCards", "printUnified13Plus2Host", "printFieldPdfsHost"]),
   }),
   "print:imposition": Object.freeze({
     primary: "bibleKindleConfigurator",
     collapsibles: Object.freeze(["printTypologyBridgeHost", "duplexAssistantPanel", "impositionBookletPreviewHost"]),
     slotOrder: Object.freeze(["bibleKindleConfigurator", "printTypologyBridgeHost", "duplexAssistantPanel", "impositionBookletPreviewHost"]),
-  }),
-  "print:stationery": Object.freeze({
-    primary: "photocopyResilienceUnifiedSection",
-    collapsibles: Object.freeze([]),
-    slotOrder: Object.freeze(["photocopyResilienceUnifiedSection"]),
   }),
   "field:patch": Object.freeze({
     primary: "socraticElicitorContainer",
@@ -357,20 +352,29 @@ export function syncStickyDrawerContextHeader(state = {}, getEl, targetDoc) {
   const header = getEl("stickyDrawerContextHeader", targetDoc);
   const visible = Boolean(state.activeSheet);
   const workCtx = resolveActiveWorkDrawerContext(state);
+  const isEs = String(state.uiLocale || "en").toLowerCase().startsWith("es");
+  const sheetLabels = isEs
+    ? { print: "Imprimir", study: "Estudiar", field: "Taller", share: "Compartir", offline: "Sin conexión", vault: "Sin conexión" }
+    : { print: "Print", study: "Study", field: "Workshop", share: "Share", offline: "Offline", vault: "Offline" };
+  const activeSheetKey = String(state.activeSheet || "").trim().toLowerCase();
+  const activeSubtabKey = String(state.activeSubtabBySheet?.share || "").trim().toLowerCase();
+  const resolvedToolKey = activeSheetKey === "share" && activeSubtabKey === "offline" ? "offline" : activeSheetKey;
+  const toolTitle = sheetLabels[resolvedToolKey] || "";
   if (header) {
     header.hidden = !visible;
     if (typeof header.setAttribute === "function") {
       header.setAttribute("data-active-sheet", visible ? String(state.activeSheet) : "");
       header.setAttribute("data-active-work", workCtx.activeWork);
+      if (toolTitle) header.setAttribute("data-active-tool-title", toolTitle);
     }
   }
   const versePill = getEl("stickyActiveVersePill", targetDoc);
   if (versePill) {
-    versePill.textContent = workCtx.pillText;
+    versePill.textContent = toolTitle ? `${toolTitle} · ${workCtx.pillText}` : workCtx.pillText;
   }
   const jumpBtn = getEl("btnStickyJumpToCanvas", targetDoc);
   if (jumpBtn) {
-    jumpBtn.textContent = String(state.uiLocale || "en").toLowerCase().startsWith("es") ? "↑ Lienzo" : "↑ Canvas";
+    jumpBtn.textContent = isEs ? "↑ Volver al texto" : "↑ Back to text";
   }
   return visible;
 }
@@ -612,7 +616,7 @@ const SURFACE_AUDIENCE_CONTRACT = Object.freeze({
   drawersHost: Object.freeze({ selector: "#sovereignGlobalDrawersHost", audience: "all" }),
   appearancePopover: Object.freeze({ selector: "#appearancePopover", audience: "all" }),
   evangeliosTab: Object.freeze({ selector: "#tabWorkEvangelios", audience: "public" }),
-  datosPortal: Object.freeze({ selector: "#linkOpenDataPortal", route: "datos/", audience: "technical" }),
+  datosPortal: Object.freeze({ selector: "#linkMoreDataPortal", route: "datos/", audience: "technical" }),
 });
 
 /**
@@ -625,7 +629,7 @@ export const SINGLE_OWNER_CAPABILITY_MAP = Object.freeze({
   corpusLang: Object.freeze({ owner: "#sovereignCorpusLangBtn", storeKey: "lang", plane: "editorial" }),
   register: Object.freeze({ owner: "#bibleRegisterSelector", storeKey: "register", plane: "editorial" }),
   paperFormat: Object.freeze({ owner: "#kindlePaperFormatSelector", storeKey: "paperFormat", plane: "editorial" }),
-  editions16: Object.freeze({ owner: "#bibleEditionsCatalogGrid", storeKey: "edition", plane: "editorial" }),
+  editions16: Object.freeze({ owner: "#printUnified13Plus2Host", storeKey: "edition", plane: "editorial" }),
   typology12x16: Object.freeze({ owner: "#bibleBranchAndTypologyPanel", storeKey: "activeTypologyId", plane: "editorial" }),
   studySheetPrimary: Object.freeze({ owner: "#bibleEasyDrawer", storeKey: "activeSheet", plane: "editorial" }),
   printSheetPrimary: Object.freeze({ owner: "#btnOpenPrintEditionsSheet", storeKey: "activeSheet", plane: "editorial" }),

@@ -1,5 +1,5 @@
 import { resolveOverlayEntryForOsis, resolveVerseWithOverlay } from "./mostrador/drawer_workshop.js";
-import { FELICES_PLATE_TO_BIBLE_COORDINATE, parseInitialRouteAndLocale, renderFelicesSocraticWonderCardHtml, resolveFelicesPlateCoord, serializeMostradorRouteQuery as serializeRouteCore } from "./mostrador/evangelios.js";
+import { FELICES_PLATE_TO_BIBLE_COORDINATE, parseInitialRouteAndLocale, resolveFelicesPlateCoord, serializeMostradorRouteQuery as serializeRouteCore } from "./mostrador/evangelios.js";
 import { renderLocalizedFelicesPlateCardHtml } from "./mostrador/felices_stage_controller.js";
 import { syncCanonicalPaperFormat } from "./mostrador/state_store.js";
 import { ensureSupportedLocaleAssetsLoaded } from "./mostrador/language_capability_core.js";
@@ -35,7 +35,7 @@ export function updateDownloadLinks(doc=D(),lO=""){
 export function setPaperFormat(f,d=D()){pFmt=f==="letter"?"letter":"a4";if(stRef&&typeof stRef==="object"){stRef.paperFormat=pFmt;stRef.felicesPaperFormat=pFmt;if(stRef.store)syncCanonicalPaperFormat(stRef.store,pFmt);}const sel=$(d,"kindlePaperFormatSelector");if(sel&&sel.value&&sel.value!=="b70"&&sel.value!==pFmt)sel.value=pFmt;if(!d)return pFmt;for(const[id,on]of[["toggleA4",pFmt==="a4"],["toggleCarta",pFmt!=="a4"]]){const b=$(d,id),s=String(on);b?.classList?.toggle?.("active",on);sA(b,"aria-checked",s);sA(b,"aria-pressed",s);}updateDownloadLinks(d);return pFmt;}
 export function updateFocalPlate(d=D(),lO="",n=true,uO="",st=stRef){
   if(!d)return;const l=gL(d,lO),uL=gUi(d,uO,st),isEs=L(uL).startsWith("es"),isEn=!isEs,pW=resolveFelicesStrings(uL).plateLabel||(isEn?"Plate":"Lámina"),lb=`${pW} ${pIdx} / ${N}`,u=getPlateUrl(pIdx).slice(1),c=FC[pIdx]||FC[24],os=`${c.book}.${c.chapter}.${c.verse}`,tx=resolveFelicesPlateVerse(pIdx,l,{},st),ov=resolveOverlayEntryForOsis(st,l,os),dI=clp((c.beatitudeIndex||0)+1,12),g=id=>$(d,id),tDir=dirOf(l);
-  const im=g("focalPlateImg"),id=g("plateIndexText"),vE=g("focalPlateVerse"),cI=g("carouselImg"),cC=g("carouselCaption"),wC=g("felicesSocraticWonderCard"),fFr=g("focalPlateFrame"),esC=L(l).startsWith("es");
+  const im=g("focalPlateImg"),id=g("plateIndexText"),vE=g("focalPlateVerse"),cI=g("carouselImg"),cC=g("carouselCaption"),fFr=g("focalPlateFrame"),esC=L(l).startsWith("es");
   let loc=g("focalPlateLocalizedArt");
   if(!loc&&fFr&&d.createElement){loc=d.createElement("div");loc.id="focalPlateLocalizedArt";loc.className="felices-localized-plate-host";fFr.insertBefore?.(loc,im?.nextSibling||null);}
   const hideSpanishCover=pIdx===1&&!esC;
@@ -49,7 +49,7 @@ export function updateFocalPlate(d=D(),lO="",n=true,uO="",st=stRef){
     }
   }
   const isoRtlRef=(t,d)=>d==="rtl"?String(t||"").replace(/\(([^()]*?\d+:\d+[^()]*?)\)/g,(_,inner)=>`\u2067(${inner.replace(/ /g,"\u00A0").replace(/\d+:\d+[a-z]?/gi,m=>`\u2066${m}\u2069`)})\u2069`):String(t||"");
-  if(id){id.textContent=lb;sA(id,"data-osis-ref",os);}if(vE){vE.textContent=isoRtlRef(tx,tDir);vE.hidden=false;sA(vE,"data-osis-ref",os);sA(vE,"data-overlay-authority",ov?.authorityTier||"");sA(vE,"dir",tDir);sA(vE,"lang",l);}if(cI)cI.src=u;if(cC)cC.textContent=tx;if(wC){wC.hidden=true;wC.innerHTML="";if(!wC.hidden)wC.innerHTML=renderFelicesSocraticWonderCardHtml(pIdx,uL);}
+  if(id){id.textContent=lb;sA(id,"data-osis-ref",os);}if(vE){vE.textContent=isoRtlRef(tx,tDir);vE.hidden=false;sA(vE,"data-osis-ref",os);sA(vE,"data-overlay-authority",ov?.authorityTier||"");sA(vE,"dir",tDir);sA(vE,"lang",l);}if(cI)cI.src=u;if(cC)cC.textContent=tx;
   sIdx=pIdx<=11?0:pIdx<=23?1:2;for(let j=0;j<3;j++)g(`termPill_${j+1}`)?.classList?.toggle("active",j===sIdx);
   for(const[k,v]of[["felicesPlateSelect",`${pIdx}`],["felicesDichaSelect",`${dI}`]]){const e=g(k);if(e&&e.value!==v)e.value=v;}
   for(const o of g("felicesPlateSelect")?.options||[]){const pn=Number(o.value)||1,coord=FC[pn];if(coord){const bk=coord.book==="REV"?(isEn?"Rev":"Ap"):(isEn?"Mt":"Mt"),r0=`${bk} ${coord.chapter}:${coord.verse}`;sA(o,"data-plate-num",String(pn));sA(o,"data-plate-ref",r0);o.textContent=`${isEn?"Pl.":"Lám."} ${pn}/27 · ${r0}`;}}
@@ -70,8 +70,8 @@ export const openModal = (id, d = D()) => { if (S(id) === "previewModal") update
 export const closeModal = (id, d = D()) => { if (MD.has(S(id))) $(d, id)?.close?.(); };
 export const syncFelicesWithCorpusLang = async (l, d = D()) => { if (!d) return; const u = gUi(d, "", stRef); await Promise.all([ensureLocaleLoaded(l), ensureLocaleLoaded(u)]); updateDownloadLinks(d, l); updateFocalPlate(d, l, false, u, stRef); };
 export async function updateUI(doc = D()) {
-  if (!doc) return; const l = gUi(doc, "", stRef), textL = S(stRef?.lang || l, l); await Promise.all([ensureLocaleLoaded(l), ensureLocaleLoaded(textL)]); const pk = LANGUAGE_PACKS.find(p => p.code === l) || LANGUAGE_PACKS[0], t = resolveFelicesStrings(l);
+  if (!doc) return; const l = gUi(doc, "", stRef), textL = S(stRef?.lang || l, l); await Promise.all([ensureLocaleLoaded(l), ensureLocaleLoaded(textL)]); const pk = LANGUAGE_PACKS.find(p => p.code === l) || LANGUAGE_PACKS[0], t = resolveFelicesStrings(l), wCat = uC.get(textL) || uC.get(pLc(textL)), tWork = wCat ? resolveFelicesStrings(textL) : t;
   doc.documentElement.lang = pk.code; doc.documentElement.dir = pk.dir;
-  for (const s of "categoryBadge:badge,workTitle:title,workDesc:desc,btnTitleSheets,btnSubSheets,btnTitleBooklet,btnSubBooklet,opticalTriggerText:opticalTrigger,offlineBadgeText:offlineBadge,footerNote,btnPrintPlateText:btnPrintPlate,foldGuideTrigger,nameCarta,subCarta:subCarta|labelCartaSub,nameA4,subA4:subA4|labelA4Sub,focalPlateZoomHintText:tapToZoom".split(",")) { const [id, k = id] = s.split(":"), [k1, k2] = k.split("|"), e = $(doc, id), v = t[k1] || (k2 && t[k2]); if (e && v) e.textContent = v; }
+  for (const s of "categoryBadge:badge,workTitle:title,workDesc:desc,btnTitleSheets,btnSubSheets,btnTitleBooklet,btnSubBooklet,opticalTriggerText:opticalTrigger,offlineBadgeText:offlineBadge,footerNote,btnPrintPlateText:btnPrintPlate,foldGuideTrigger,nameCarta,subCarta:subCarta|labelCartaSub,nameA4,subA4:subA4|labelA4Sub,focalPlateZoomHintText:tapToZoom".split(",")) { const [id, k = id] = s.split(":"), [k1, k2] = k.split("|"), e = $(doc, id), src = id === "categoryBadge" || id === "workTitle" || id === "workDesc" ? tWork : t, v = src[k1] || (k2 && src[k2]); if (e && v) e.textContent = v; }
   applyAriaLabelsToDom(doc, uC.get(l) || uC.get("en") || {}); updateDownloadLinks(doc, textL); updateFocalPlate(doc, textL, false, l, stRef);
 }

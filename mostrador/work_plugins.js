@@ -207,6 +207,7 @@ function buildWorkPlugin({
   langCatalogKey,
   printMode,
   mountStage = null,
+  mountReadingOptions = null,
   mountPrint = null,
   mountStudy = null,
   mountShare = null,
@@ -218,6 +219,11 @@ function buildWorkPlugin({
     langCatalogKey,
     printMode,
     mountStage: mountStage || ((ctx = {}) => defaultStageMount({ ...ctx, workId })),
+    mountReadingOptions: mountReadingOptions || (({ targetDoc, getEl }) => {
+      const resolve = typeof getEl === "function" ? getEl : (id) => targetDoc?.getElementById?.(id) || null;
+      const host = resolve("appearancePopover");
+      return { mounted: Boolean(host), workId };
+    }),
     mountPrint: mountPrint || (({ targetDoc, getEl }) => {
       const host = (typeof getEl === "function" ? getEl : (id) => targetDoc?.getElementById?.(id) || null)("evangeliosHostedPrintSheetHost");
       if (host) host.hidden = true;
@@ -228,7 +234,7 @@ function buildWorkPlugin({
   });
 }
 
-const WORK_PLUGINS = new Map();
+const WORK_PLUGINS = Object.create(null);
 
 export function registerWorkPlugin(pluginSpec = {}) {
   const workId = String(pluginSpec?.workId || "").trim().toLowerCase();
@@ -238,8 +244,11 @@ export function registerWorkPlugin(pluginSpec = {}) {
       throw new Error(`WorkPlugin '${workId}' missing required port '${port}()'`);
     }
   }
-  const normalized = Object.freeze({ ...pluginSpec, workId });
-  WORK_PLUGINS.set(workId, normalized);
+  const readingPort = typeof pluginSpec.mountReadingOptions === "function"
+    ? pluginSpec.mountReadingOptions
+    : ({ targetDoc, getEl }) => ({ mounted: Boolean((getEl || ((id) => targetDoc?.getElementById?.(id)))("appearancePopover")), workId });
+  const normalized = Object.freeze({ ...pluginSpec, mountReadingOptions: readingPort, workId });
+  WORK_PLUGINS[workId] = normalized;
   return normalized;
 }
 
@@ -253,11 +262,11 @@ for (const spec of [
 
 export function getWorkPlugin(workId = "biblia") {
   const key = String(workId || "biblia").trim().toLowerCase();
-  return WORK_PLUGINS.get(key) || WORK_PLUGINS.get("biblia");
+  return (Object.hasOwn(WORK_PLUGINS, key) ? WORK_PLUGINS[key] : null) || WORK_PLUGINS.biblia;
 }
 
 export function listWorkPlugins() {
-  return Array.from(WORK_PLUGINS.values());
+  return Object.values(WORK_PLUGINS);
 }
 
 export { REQUIRED_PLUGIN_PORTS };

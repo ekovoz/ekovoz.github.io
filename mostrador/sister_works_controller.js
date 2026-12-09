@@ -91,33 +91,6 @@ export function bindSisterWorksStageEvents(ctx = {}) {
     });
   }
 
-  const wonderCard = getEl("felicesSocraticWonderCard", targetDoc);
-  if (wonderCard && typeof wonderCard.addEventListener === "function") {
-    wonderCard.addEventListener("click", async (e) => {
-      const citeBtn = e?.target?.closest
-        ? e.target.closest("[data-wonder-cite]")
-        : e?.target?.getAttribute?.("data-wonder-cite")
-          ? e.target
-          : null;
-      const citeRef = citeBtn?.getAttribute?.("data-wonder-cite");
-      if (citeRef) {
-        const parsedCite = parseBiblicalCoordinateReference(citeRef);
-        await switchWork("biblia", targetDoc);
-        if (parsedCite && parsedCite.bookCode) {
-          await navigate(
-            {
-              book: parsedCite.bookCode,
-              chapter: parsedCite.chapter || 1,
-              verse: parsedCite.verse || 1,
-            },
-            targetDoc,
-          );
-          hydrateBookAndChapterSelectors(targetDoc);
-        }
-      }
-    });
-  }
-
   let activeEvangeliosWorker = null;
   let activeEvangeliosReject = null;
   const dispatchEvangeliosWorker = async (job = {}, onProgress = null) => {
@@ -170,7 +143,11 @@ export function bindSisterWorksStageEvents(ctx = {}) {
     const resolvedCatalog = (state.offlinePacksCatalog?.packs ? state.offlinePacksCatalog : null)
       || dataLayer.getHydratedOfflinePacksCatalog?.()
       || (state.catalog?.packs ? state.catalog : null);
-    const { mountEvangeliosV2Stage } = await import("./evangelios_v2_boot.js");
+    const [{ mountEvangeliosV2Stage }, { renderEvangeliosPrintSheetHtml }] = await Promise.all([
+      import("./evangelios_v2_boot.js"),
+      import("./evangelios_v2_print_sheet.js"),
+    ]);
+    state.renderEvangeliosPrintSheetHtml = renderEvangeliosPrintSheetHtml;
     const mounted = await mountEvangeliosV2Stage({
       rootEl: hostEl,
       doc: targetDoc,

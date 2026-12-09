@@ -24,9 +24,7 @@ import { projectSurfaceLayoutFromState } from "./surface_compositor.js";
 import { renderStorageAndRelayBoundaryHtml } from "./research_studio_panel.js";
 import {
   bindElicitAndModernizeControls,
-  bindWorkshopDraftValidatorControls,
   filterElicitationItemsByCorpus,
-  renderWorkshopDraftValidatorHtml,
   renderWorkshopElicitAndCldfSectionHtml,
 } from "./workshop_elicit_and_cldf.js";
 import { projectLiveChapterWithOverlays, resolveLiveOverlayEntryForOsis, resolveLiveVerseWithOverlay } from "./workshop_live_overlay.js";
@@ -202,8 +200,14 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
     renderSubmitTray(state.lastWorkshopSubmitMessage || "");
     const validatorHost = getEl?.("workshopDraftValidatorHost", targetDoc);
     if (validatorHost) {
-      validatorHost.innerHTML = renderWorkshopDraftValidatorHtml(state.uiLocale || "es");
-      bindWorkshopDraftValidatorControls({ hostEl: validatorHost, uiLocale: state.uiLocale || "es", targetDoc });
+      const isEnVal = String(state?.uiLocale || "es").trim().toLowerCase().startsWith("en");
+      const valHref = `datos/?lang=${encodeURIComponent(activeLang)}#validador`;
+      validatorHost.innerHTML =
+        `<section id="workshopExternalValidatorCard" class="ek-card ek-stack-sm" data-workshop-validator="true">` +
+        `<strong class="ek-title-sm">${isEnVal ? "Bulk draft validator (.usfm / .txt / .docx)" : "Validador masivo de borradores (.usfm / .txt / .docx)"}</strong>` +
+        `<p class="ek-meta ek-m-0">${isEnVal ? "Full file upload and the 8 quality gates live in the dedicated Open Data Lab so reading stays fast." : "La carga de archivos extensos y los 8 controles editoriales están en el portal de Datos Abiertos."}</p>` +
+        `<div><a id="linkWorkshopOpenValidator" class="btn-modal-action" href="${valHref}">${isEnVal ? "Open local validator in /datos/ →" : "Abrir validador local en /datos/ →"}</a></div>` +
+        `</section>`;
     }
 
     bindImproveFormControlsInDrawer(null, ctx);
@@ -226,7 +230,6 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
   const noticeEl = getEl?.("workshopValidationNotice", targetDoc);
   const addBtn = getEl?.("btnAddSuggestionToTray", targetDoc);
   const approveBtn = getEl?.("btnApproveVerseReview", targetDoc);
-  const prefillBtn = getEl?.("btnPrefillEditCurrentVerse", targetDoc);
   const contextCard = getEl?.("workshopReviewContextCard", targetDoc);
 
   const showNotice = (msg) => {
@@ -278,10 +281,6 @@ export function bindImproveFormControlsInDrawer(_mod, ctx = {}) {
     noteInput._wshNoteBound = true;
     noteInput.addEventListener("input", saveDraftState);
     noteInput.addEventListener("change", saveDraftState);
-  }
-  if (prefillBtn && !prefillBtn._wshPrefillBound && typeof prefillBtn.addEventListener === "function") {
-    prefillBtn._wshPrefillBound = true;
-    prefillBtn.addEventListener("click", () => { if (newInput && oldInput && !String(newInput.value || "").trim()) newInput.value = oldInput.value || ""; saveDraftState(); if (newInput) syncPreview(); newInput?.focus?.(); });
   }
   if (contextCard && !contextCard._wshCtxBound && typeof contextCard.addEventListener === "function") {
     contextCard._wshCtxBound = true;

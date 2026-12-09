@@ -392,10 +392,11 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   const scopeVerseLabel = `${isEn ? "Current verse" : "Versículo actual"} (v. ${activeVerseNum})`;
   const scopeChapterLabel = `${isEn ? "Full chapter" : "Capítulo completo"} (${rawRows.length})`;
   const scopeGmisLabel = isEn ? "4-Line Scaffolding" : "Andamiaje en 4 Líneas";
+  const showBicanonBadge = bicanon && bicanon.regime !== "identical";
   const scopeBarHtml =
     `<div class="study-scope-bar" role="group" aria-label="${isEn ? "Interlinear Matrix Scope" : "Alcance de Matriz Interlineal"}">` +
     `<span class="study-scope-summary">${escapeHtml(book)} ${chapter}${isVerseScope || isGmisScope ? `:${activeVerseNum}` : ""} · ${wordSummaryText}</span>` +
-    `<span class="uls-badge bicanonical-badge" data-bicanonical-regime="${escapeHtml(bicanon.regime)}" data-bicanonical-mt="${escapeHtml(bicanon.mtRef)}" data-bicanonical-occidental="${escapeHtml(bicanon.occidentalRef)}">${svgIcon("layers", { size: 13 })} ${escapeHtml(bicanon.label)}</span>` +
+    (showBicanonBadge ? `<span class="uls-badge bicanonical-badge" data-bicanonical-regime="${escapeHtml(bicanon.regime)}" data-bicanonical-mt="${escapeHtml(bicanon.mtRef)}" data-bicanonical-occidental="${escapeHtml(bicanon.occidentalRef)}">${svgIcon("layers", { size: 13 })} ${escapeHtml(bicanon.label)}</span>` : "") +
     `<div class="study-scope-actions">` +
     `<button type="button" class="uls-chip study-scope-btn" data-study-scope="verse" aria-pressed="${isVerseScope ? "true" : "false"}" data-i18n="study.scope.verse">${scopeVerseLabel}</button>` +
     `<button type="button" class="uls-chip study-scope-btn" data-study-scope="chapter" aria-pressed="${isChapterScope ? "true" : "false"}" data-i18n="study.scope.chapter">${scopeChapterLabel}</button>` +
@@ -436,7 +437,6 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
         `<article class="leipzig-14col-card${isStrongSelected ? " is-active-strong" : ""}" data-word-idx="${idx}" tabindex="0" aria-selected="${isStrongSelected ? "true" : "false"}" data-ref="${escapeHtml(r.c02_ref)}" data-osis="${escapeHtml(r.c02_ref)}" data-word-pos="${escapeHtml(r.c04_word_pos)}" data-lemma="${escapeHtml(r.c04_lemma)}" data-strong-id="${escapeHtml(r.c07_strong_id)}" data-macula-frame="${escapeHtml(maculaFrame)}" data-pragmatic-focus="${escapeHtml(r.c12_pragmatic_focus)}" data-realia-flag="${escapeHtml(String(r.c14_realia_flag || "").replace(/\bSDBH:\d+;?/gi, "").replace(/\+sdbh:[^|;\s]+/gi, ""))}"${isHiddenCard ? " hidden" : ""}>` +
         `<header class="leipzig-card-header">` +
         `<span data-col="c01_c02">${escapeHtml(r.c02_ref)} · ${isEn ? "Word" : "Palabra"} #${escapeHtml(r.c04_word_pos)}</span>` +
-        `<span data-col="c03_source_corpus">${escapeHtml(isEn ? "Source word" : "Palabra original")}</span>` +
         `</header>` +
         `<div class="leipzig-orig-text" data-col="c05_orig_text">${escapeHtml(r.c05_orig_text)}</div>` +
         `<div class="leipzig-translit" data-col="c06_translit">${escapeHtml(r.c06_translit)}</div>` +
@@ -446,7 +446,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
         `<details class="tech-details leipzig-tech-morph" data-contextual-details="true">` +
         `<summary>${isEn ? "Linguistic codes" : "Códigos lingüísticos"} (${escapeHtml(r.c07_strong_id)})</summary>` +
         `<div class="leipzig-codes-row">` +
-        `<code>${escapeHtml(humanizeUiCopy(r.c03_source_corpus, uiLocale))} · ${escapeHtml(maculaFrame)} · ord ${escapeHtml(r.c01_ordinal_31102)}</code> ` +
+        `<code data-col="c03_source_corpus">${escapeHtml(humanizeUiCopy(r.c03_source_corpus, uiLocale))} · ${escapeHtml(maculaFrame)} · ord ${escapeHtml(r.c01_ordinal_31102)}</code> ` +
         `<code data-col="c07_strong_id">${escapeHtml(r.c07_strong_id)}</code> ` +
         `<code data-col="c08_morph_code">${escapeHtml(r.c08_morph_code)}</code>` +
         (human.strongBadges && human.strongBadges.length > 0
@@ -557,9 +557,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
     wordPagerHtml +
     rosettaSummaryHtml +
     (includeInlineStrata ? nsmHtml + realiaHtml : "") +
-    `<footer class="study-attribution-footer">` +
-    `<p class="ek-meta ek-m-0">${escapeHtml(attribution)}</p>` +
-    `</footer>` +
+    `<footer class="study-attribution-footer"><p class="ek-meta ek-m-0">${escapeHtml(attribution)}</p></footer>` +
     `</section>`
   );
 }

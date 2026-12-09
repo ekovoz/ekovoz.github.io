@@ -115,6 +115,19 @@ export function hydrateEditorialIntegritySubpanel({
   const auditStatusPanel = getEl("editorialAuditStatusPanel", targetDoc);
   const renderAuditStatusIntoPanel = () => {
     if (!auditStatusPanel) return;
+    if (
+      state.userVerifiedEdition &&
+      state.lastEditorialAuditReceipt?.lang === activeLang &&
+      state.lastEditorialAuditReceipt?.html
+    ) {
+      auditStatusPanel.setAttribute("data-audit-action", "verify-signature");
+      auditStatusPanel.setAttribute("data-verified", String(Boolean(state.lastEditorialAuditReceipt.verified)));
+      auditStatusPanel.setAttribute("data-ed25519-verified", String(Boolean(state.lastEditorialAuditReceipt.ed25519Ok)));
+      auditStatusPanel.innerHTML = state.lastEditorialAuditReceipt.html;
+      auditStatusPanel.hidden = false;
+      auditStatusPanel.removeAttribute?.("hidden");
+      return;
+    }
     const rawChVerses = state?.lastNavResult?.chapter?.verses;
     const activeVerseTextForQuine = String(
       (Array.isArray(rawChVerses)
@@ -344,6 +357,14 @@ export async function verifyPackSignatureInteractive({
       `<details class="hig-tech-receipt-details"><summary>${isEn ? "Technical verification details" : "Detalles técnicos de verificación"}</summary>` +
       `<p class="ek-meta ek-m-0">${escapeHtml(receipt.algorithm)} + Ed25519 · Merkle=<code>${escapeHtml(receipt.merkleRootHex.slice(0, 16))}…</code> · SHA-256=<code>${escapeHtml(receipt.sampleSha256.slice(0, 16))}…</code></p></details></div>` +
       baseAttestation;
+    state.lastEditorialAuditReceipt = {
+      lang: packLang,
+      verified: Boolean(receipt.verified && ed25519Ok),
+      ed25519Ok: Boolean(ed25519Ok),
+      html: statusPanel.innerHTML,
+    };
+    const noticeEl = getEl("authenticityLicenseIsolationNotice", targetDoc);
+    noticeEl?.setAttribute?.("data-authenticity-state", "verified");
     statusPanel.hidden = false;
     statusPanel.removeAttribute?.("hidden");
   }

@@ -26,19 +26,20 @@ const parseEncounterSlugV2 = (s) => {
 };
 
 export const FELICES_PLATE_TO_BIBLE_COORDINATE = Object.fromEntries(
-  Array.from({ length: FELICES_N }, (_, i) => [
-    i + 1,
-    i < 24
-      ? {
+  Array.from({ length: FELICES_N }, (_, i) => {
+    if (i >= 26) return [i + 1, { book: "REV", chapter: 22, verse: 14, beatitudeIndex: 11 }];
+    if (i >= 24) return [i + 1, { book: "MAT", chapter: 5, verse: 1, beatitudeIndex: 0 }];
+    const verse = i < 2 ? 1 : i < 4 ? 3 : i === 11 ? 6 : Math.min(12, (i >> 1) + 2);
+    return [
+      i + 1,
+      {
         book: "MAT",
         chapter: 5,
-        verse: i < 2 ? 1 : i < 4 ? 3 : i === 11 ? 6 : Math.min(12, (i >> 1) + 2),
-        beatitudeIndex: Math.min(10, i >> 1),
-      }
-      : i < 26
-        ? { book: "MAT", chapter: 5, verse: 1, beatitudeIndex: 0 }
-        : { book: "REV", chapter: 22, verse: 14, beatitudeIndex: 11 },
-  ]),
+        verse,
+        beatitudeIndex: verse <= 1 ? 0 : Math.min(10, verse - 2),
+      },
+    ];
+  }),
 );
 
 const DEFAULT_CORPUS_LANG_BY_UI_MAP = Object.freeze({

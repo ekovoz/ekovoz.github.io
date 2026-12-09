@@ -149,14 +149,12 @@ export function renderWorkshopReviewContextCardHtml({
   const approveLabel = isApproved
     ? isEn ? `${svgIcon("check", { size: 14 })} Added: Sounds clear` : `${svgIcon("check", { size: 14 })} Agregado: Se entiende claro`
     : isEn ? `${svgIcon("check", { size: 14 })} Sounds clear` : `${svgIcon("check", { size: 14 })} Se entiende claro`;
-  const editLabel = isEn ? `${svgIcon("workshop", { size: 14 })} Suggest wording fix` : `${svgIcon("workshop", { size: 14 })} Sugerir mejora`;
   return (
     `<section id="workshopReviewContextCard" class="ek-card-muted ek-stack-xs ek-mb-sm" data-review-ref="${esc(refLabel)}">` +
     `${bridgeHtml}` +
     `${keywordsSection}` +
     `<div class="ek-row-wrap">` +
     `<button type="button" id="btnApproveVerseReview" class="uls-chip workshop-chip-btn" aria-pressed="${isApproved ? "true" : "false"}">${approveLabel}</button>` +
-    `<button type="button" id="btnPrefillEditCurrentVerse" class="uls-chip workshop-chip-btn">${editLabel}</button>` +
     `</div>` +
     `</section>`
   );

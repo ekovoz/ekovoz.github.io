@@ -151,28 +151,6 @@
                 <button type="button" id="toggleRollMode" class="uls-chip" data-i18n="mostrador.register.roll_toggle"
                     aria-pressed="false">Vista en página ↔ Rollo continuo</button>
             </div>
-            <div id="bibleRegisterSelector" class="appearance-group register-selector-group ek-row-wrap" role="group"
-                aria-label="Reading Register">
-                <button type="button" id="btnRegIntergeneracional" class="uls-chip"
-                    data-register="intergeneracional" data-i18n="mostrador.register.intergenerational">Lectura clara contemporánea</button>
-                <button type="button" id="btnRegClasica" class="uls-chip" data-register="clasica"
-                    data-i18n="mostrador.register.classic">Tradición clásica (1909)</button>
-                <button type="button" id="btnRegBilingue" class="uls-chip" data-register="bilingue"
-                    data-i18n="mostrador.register.bilingual">Side-by-side bilingual (62/38)</button>
-                <select id="bibleBridgeLangSelect" aria-label="Bridge Language (62/38)">
-                    <option value="">Puente: Automático</option>
-                    <option value="es">Puente: ES</option>
-                    <option value="en">Puente: EN</option>
-                    <option value="fr">Puente: FR</option>
-                    <option value="pt">Puente: PT</option>
-                    <option value="ar">Puente: AR</option>
-                    <option value="hi">Puente: HI</option>
-                    <option value="id">Puente: ID</option>
-                    <option value="ru">Puente: RU</option>
-                    <option value="sw">Puente: SW</option>
-                    <option value="zh-Hans">Puente: ZH</option>
-                </select>
-            </div>
             <div class="appearance-group" role="group" aria-label="App Language">
                 <button type="button" class="uls-chip uls-trigger-btn" id="ulsTriggerBtn" data-i18n-autonym="true"
                     aria-haspopup="listbox" aria-expanded="false" aria-controls="langSelect"
@@ -214,6 +192,28 @@
             <summary hidden aria-hidden="true" data-i18n="mostrador.step1.title">
                 1. Choose language: 262 Bibles &amp; Portions (82 Full · 105 NT · 74 Portions) or SIL Census (7,164)</summary>
             <div>
+                <div id="bibleRegisterSelector" class="appearance-group register-selector-group ek-row-wrap ek-mb-sm" role="group"
+                    aria-label="Reading Register">
+                    <button type="button" id="btnRegIntergeneracional" class="uls-chip"
+                        data-register="intergeneracional" data-i18n="mostrador.register.intergenerational" aria-pressed="true">Lectura clara contemporánea</button>
+                    <button type="button" id="btnRegClasica" class="uls-chip" data-register="clasica"
+                        data-i18n="mostrador.register.classic" aria-pressed="false">Tradición clásica (1909)</button>
+                    <button type="button" id="btnRegBilingue" class="uls-chip" data-register="bilingue"
+                        data-i18n="mostrador.register.bilingual" aria-pressed="false">Side-by-side bilingual (62/38)</button>
+                    <select id="bibleBridgeLangSelect" aria-label="Bridge Language (62/38)">
+                        <option value="">Puente: Automático</option>
+                        <option value="es">Puente: ES</option>
+                        <option value="en">Puente: EN</option>
+                        <option value="fr">Puente: FR</option>
+                        <option value="pt">Puente: PT</option>
+                        <option value="ar">Puente: AR</option>
+                        <option value="hi">Puente: HI</option>
+                        <option value="id">Puente: ID</option>
+                        <option value="ru">Puente: RU</option>
+                        <option value="sw">Puente: SW</option>
+                        <option value="zh-Hans">Puente: ZH</option>
+                    </select>
+                </div>
                 <div id="bibleOrthographyPills" class="chip-wrap-row ortho-pills-bar ek-mb-sm"
                     aria-label="Script Variants" hidden>
                     <button type="button" id="btnOrthoInali" class="uls-chip" data-i18n="ortho.inali" data-ortho="INALI"
@@ -396,7 +396,7 @@
                 <button type="button" id="epistemicStatusSeal" class="uls-chip epistemic-seal-btn" data-seal="seal.loading"
                     data-i18n="seal.loading" aria-haspopup="dialog">Loading verified passage…</button>
                 <button type="button" id="activeRegisterModeBadge" class="uls-chip epistemic-seal-btn"
-                    data-i18n-autonym="true" hidden aria-controls="appearancePopover"></button>
+                    data-i18n-autonym="true" data-register-mode="intergeneracional" aria-controls="bibleLanguageAndRegisterDrawer">Lectura clara · Cambiar</button>
                 <span id="registerBridgeChipSlot"></span>
             </div>
         </div>
@@ -556,7 +556,7 @@
             </div>
             <div class="focal-viewer" id="focalViewer">
                 <div class="focal-plate-frame" id="focalPlateFrame" role="button" tabindex="0"
-                    title="View high-resolution plate">
+                    data-capability="felices_localized_plate_art" title="View high-resolution plate">
                     <img id="focalPlateImg" src="assets/felices/plates/24.jpg" alt="Coloring plate">
                 </div>
                 <div class="focal-plate-overlay">
@@ -616,9 +616,6 @@
                     </div>
                 </div>
             </div>
-            <!-- Socratic Wonder Pedagogical Card for 27 Plates (D9-A+ / D7-V3UX) -->
-            <aside id="felicesSocraticWonderCard" class="socratic-wonder-card" aria-live="polite" hidden>
-            </aside>
             <div class="ek-mt-sm">
                 <button type="button" class="fold-guide-trigger" id="foldGuideTrigger"
                     data-i18n="felices.foldGuideTrigger">How to print and fold?</button>
@@ -639,7 +636,7 @@
             <span id="stickyActiveVersePill">JHN 1:1</span>
             <div class="ek-row-wrap">
                 <button type="button" id="btnStickyJumpToCanvas" class="uls-chip" data-i18n="nav.jumpToCanvas">↑
-                    Lienzo</button>
+                    Volver al texto</button>
                 <button type="button" id="btnCloseMobileSheet" class="uls-chip mobile-sheet-close-btn"
                     data-i18n-autonym="true" aria-label="Cerrar panel">✕</button>
             </div>
@@ -743,9 +740,6 @@
                 <button type="button" id="btnPrintSubtabImposition" class="uls-chip" role="tab"
                     data-print-subtab-btn="imposition" data-i18n="print.subtab.imposition" aria-selected="false"
                     aria-pressed="false">2. Formato y Calidad</button>
-                <button type="button" id="btnPrintSubtabStationery" class="uls-chip"
-                    data-print-subtab-btn="stationery" data-i18n="print.subtab.stationery" aria-selected="false"
-                    aria-pressed="false" hidden aria-hidden="true" data-absorbed-into-step="2">3. Calidad</button>
             </nav>
             <!-- Consolidado HIG7: 1 selector de alcance + 1 acción primaria visible (`SLICE-EKO-HIG7-07`) -->
             <div id="mostradorDoseCards" class="mostrador-dose-grid" data-print-subtab-panel="doses"
@@ -789,8 +783,9 @@
                         class="btn-modal-secondary dose-card-cta" data-i18n="dose.3.cta">Full Bible (PDF)</a>
                 </div>
             </div>
+            <div id="printFieldPdfsHost" data-print-subtab-panel="doses"></div>
             <div id="printUnified13Plus2Host" data-print-subtab-panel="doses" data-print-step="1"></div>
-            <div data-print-subtab-panel="doses" data-print-step="1">
+            <div data-print-subtab-panel="doses" data-print-step="1" data-slot-order="3">
                 <label class="hig-toggle-row">
                     <input type="checkbox" id="chkStealthPackMode" class="hig-switch">
                     <span data-i18n="print.stealthMode">Discreet copy (neutral cover &amp; filename)</span>
@@ -808,10 +803,7 @@
                 <button type="button" id="btnCancelTandaPdfJob" class="uls-chip print-cancel-btn"
                     data-i18n="print.btn.cancelJob" hidden>Cancel</button>
             </div>
-            <div id="printNaturalStagesHost" data-print-subtab-panel="doses"></div>
-            <div id="printFieldPdfsHost" data-print-subtab-panel="doses"></div>
-            <div id="bibleEditionsCatalogGrid" data-print-subtab-panel="doses">
-            </div>
+            <div id="printNaturalStagesHost" data-print-subtab-panel="doses" data-slot-order="3"></div>
             <div id="bibleKindleConfigurator" class="kindle-configurator" data-print-subtab-panel="imposition"
                 data-print-step="2" aria-label="Paper and Sheet Count Settings">
                 <label><span id="kindleFontSizeLabel" data-i18n="print.fontSizeLabel">Font size (pt):</span> <output
@@ -893,43 +885,32 @@
             </div>
             <div id="workshopDraftValidatorHost" data-workshop-subtab-panel="validate" hidden></div>
         </section>
-        <!-- Drawer 4: Unified Share & Offline Vault (2 Sub-tabs) -->
+        <!-- Drawer 4: Share Passage & Postal A6 -->
         <section id="bibleShareAndAuditSheet" class="apple-sheet" data-sheet="share" hidden>
-            <h3 class="sr-only" data-i18n="mostrador.door.share">Guardar y Compartir</h3>
-            <div id="shareHarelSubtabsBar" class="subtabs-bar" role="tablist" aria-label="Compartir o Guardar sin conexión">
-                <button type="button" id="btnShareSubtabCard" class="uls-chip" role="tab" aria-selected="true"
-                    data-subtab="card" data-share-subtab="card" data-share-subtab-btn="card"
-                    data-i18n="evangelios.shareBtn">Compartir</button>
-                <button type="button" id="btnShareSubtabOffline" class="uls-chip" role="tab" aria-selected="false"
-                    data-subtab="offline" data-share-subtab="offline" data-share-subtab-btn="offline"
-                    data-i18n="mostrador.door.offline">Sin conexión</button>
+            <h3 class="sr-only" data-i18n="mostrador.door.share">Compartir</h3>
+            <div class="ek-row-wrap">
+                <button type="button" id="btnCopyDirectShareLink" class="uls-chip"
+                    data-i18n="share.btn.copyLink">Copiar enlace directo a este pasaje</button>
             </div>
-            <div data-share-subtab-panel="card">
-                <div class="ek-row-wrap">
-                    <button type="button" id="btnCopyDirectShareLink" class="uls-chip"
-                        data-i18n="share.btn.copyLink">Copiar enlace directo a este pasaje</button>
-                    <button type="button" id="btnJumpToOfflineFromShare" class="btn-modal-action" data-i18n="mostrador.door.offline">Sin conexión (7 ZIPs · Juan Simplex · 34 fuentes)</button>
-                </div>
-                <div id="shareOpenGraphCardPanel" data-slot-order="0"></div>
-                <div id="stationeryCardPanel" class="ek-card ek-mt-sm" data-slot-order="1" data-print-subtab-panel="stationery" data-status-visible="true"></div>
+            <div id="shareOpenGraphCardPanel" data-slot-order="0"></div>
+            <div id="stationeryCardPanel" class="ek-card ek-mt-sm" data-slot-order="1" data-status-visible="true"></div>
+        </section>
+        <!-- Drawer 5: Offline Library, Portable HTML & Fonts Vault -->
+        <section id="bibleOfflineLibrarySheet" class="apple-sheet ek-stack-sm" data-sheet="offline" hidden>
+            <h3 class="sr-only" data-i18n="mostrador.door.offline">Sin conexión</h3>
+            <div id="vaultStorageManagerHost"></div>
+            <div>
+                <button type="button" id="btnShareQuine" class="uls-chip"
+                    data-i18n="mostrador.offline.save_cta">Export portable HTML copy (USB / Bluetooth)</button>
             </div>
-            <!-- Embedded Subtab 2: Offline Library, Portable HTML & Fonts Vault -->
-            <section id="bibleOfflineLibrarySheet" class="ek-stack-sm ek-mt-sm" data-sheet="offline" data-share-subtab-panel="offline" hidden>
-                <h3 class="sr-only" data-i18n="mostrador.door.offline">Sin conexión</h3>
-                <div id="vaultStorageManagerHost"></div>
-                <div>
-                    <button type="button" id="btnShareQuine" class="uls-chip"
-                        data-i18n="mostrador.offline.save_cta">Export portable HTML copy (USB / Bluetooth)</button>
-                </div>
-                <details id="shareOfflinePacksDetails" class="r9-stratum-accordion">
-                    <summary class="ek-title-sm" data-i18n="share.packs.details_title">Paquetes locales y copia USB/Bluetooth</summary>
-                    <div id="offlinePacksCatalogPanel"></div>
-                </details>
-                <details id="shareFontVaultDetails" class="r9-stratum-accordion">
-                    <summary class="ek-title-sm" data-i18n="share.fonts.details_title">Tipografías para leer e imprimir sin conexión (34 fuentes)</summary>
-                    <div id="editorialFontPackVaultPanel"></div>
-                </details>
-            </section>
+            <details id="shareOfflinePacksDetails" class="r9-stratum-accordion">
+                <summary class="ek-title-sm" data-i18n="share.packs.details_title">Paquetes locales y copia USB/Bluetooth</summary>
+                <div id="offlinePacksCatalogPanel"></div>
+            </details>
+            <details id="shareFontVaultDetails" class="r9-stratum-accordion">
+                <summary class="ek-title-sm" data-i18n="share.fonts.details_title">Tipografías para leer e imprimir sin conexión (34 fuentes)</summary>
+                <div id="editorialFontPackVaultPanel"></div>
+            </details>
         </section>
     </section>
     <dialog id="previewModal" closedby="closerequest">
@@ -982,7 +963,6 @@
                 data-i18n="footer.aboutGuidesVerify">Autenticidad, Guías y Verificación</button>
             <button type="button" id="footerContactBtn" class="uls-chip footer-contact-btn"
                 data-i18n="felices.contactBtn">Contact, Collaboration &amp; Support</button>
-            <a id="linkOpenDataPortal" class="uls-chip footer-about-btn" href="datos/" data-i18n="footer.open_data">Datos abiertos (CC0)</a>
             <a id="linkOpenPdfPortalFooter" class="uls-chip footer-about-btn" href="pdf/">PDFs (262)</a>
         </div>
     </footer>

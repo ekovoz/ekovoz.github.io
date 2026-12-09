@@ -287,7 +287,6 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
     `<div id="provenanceLlmsGroupedIndex${sfx}" class="ek-mt-xs ek-stack-xs">` +
     `<div><strong>${isEn ? "Bible guides (18):" : "Guías Biblia (18):"}</strong> ${bibliaLlms.map((l) => `<a class="uls-chip ek-badge-compact" href="llms/biblia/${l}.md">${l}</a>`).join(" ")}</div>` +
     `<div><strong>${isEn ? "Beatitudes guides (16):" : "Guías Los Felices (16):"}</strong> ${felicesLlms.map((l) => `<a class="uls-chip ek-badge-compact" href="llms/felices/${l}.md">${l}</a>`).join(" ")}</div>` +
-    `<a class="uls-chip ek-badge-compact" href="llms.txt">llms.txt</a>` +
     `</div>`;
   const merkleRowsHtml = Object.entries(distRoots)
     .map(
@@ -306,10 +305,6 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
 
   return (
     `<div id="editorialProvenanceIntegrityCard${sfx}" class="editorial-provenance-card ek-stack-sm" data-berne-commitment="${escapeHtml(berne.creator_commitment_hash)}" data-manifest-version="${escapeHtml(manifestVersion)}" data-cli-bridge-kind="${escapeHtml(cliBridgeMeta.kind)}">` +
-    `<div class="ek-row-between">` +
-    `<span class="ek-meta">${escapeHtml(privacyText)}</span>` +
-    `<span class="uls-badge">${escapeHtml(p.license_primary)} · v${escapeHtml(manifestVersion)}</span>` +
-    `</div>` +
     `<div id="berneCommitmentVerifierCard${sfx}" class="ek-stack-sm ek-mt-xs">` +
     `<div class="ek-row-wrap">` +
     berneControlsHtml +
@@ -328,6 +323,8 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
     `<dd><a class="uls-chip ek-btn-link" href="${escapeHtml(String(ono?.path || "data/onomasticon_3657.json.zst"))}" download="onomasticon_3657.json.zst">${svgIcon("download", { size: 14 })} ${Number(ono?.entries_count || 3657).toLocaleString("en-US")} (${onoKb} KB Zstd)</a></dd>` +
     `<dt>${isEn ? "Timestamp & Integrity Hash" : "Sellado Temporal e Integridad"}</dt>` +
     `<dd>${escapeHtml(otsText)} (<code>${escapeHtml(otsReceiptExt)}</code>) · <code>${escapeHtml(merkle.slice(0, 20))}…</code></dd>` +
+    `<dt>${isEn ? "Privacy Guarantee" : "Privacidad"}</dt>` +
+    `<dd>${escapeHtml(privacyText)}</dd>` +
     `</dl>` +
     llmsNavHtml +
     `<table id="distMerkleRootsTable${sfx}" class="ek-table-compact ek-mt-xs"><thead><tr><th>${isEn ? "Surface" : "Superficie"}</th><th>${isEn ? "Integrity fingerprint" : "Huella de integridad"}</th></tr></thead><tbody>${merkleRowsHtml}</tbody></table>` +

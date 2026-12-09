@@ -266,9 +266,12 @@ export function bindSupportContactDialog({
 
   const getNow = typeof nowMs === "function" ? nowMs : () => Number(nowMs) || Date.now();
   let openedAtMs = getNow();
+  let lastFocusedEl = null;
+  state.supportDraft = state.supportDraft || { topic: "bug", message: "", replyContact: "" };
 
   const renderForm = () => {
     const copy = activeCopy();
+    const draft = state.supportDraft || {};
     openedAtMs = getNow();
     body.innerHTML =
       `<form id="supportContactForm" class="support-contact-form">` +
@@ -282,9 +285,9 @@ export function bindSupportContactDialog({
       `<option value="general">${escapeHtml(copy.topicGeneral)}</option>` +
       `</select></label>` +
       `<label class="support-field-label">${escapeHtml(copy.messageLabel)}` +
-      `<textarea id="supportMessageInput" name="message" rows="3" maxlength="2500" placeholder="${escapeHtml(copy.messagePlaceholder)}"></textarea></label>` +
+      `<textarea id="supportMessageInput" name="message" rows="3" maxlength="2500" placeholder="${escapeHtml(copy.messagePlaceholder)}">${escapeHtml(draft.message || "")}</textarea></label>` +
       `<label class="support-field-label">${escapeHtml(copy.replyLabel)}` +
-      `<input type="text" id="supportReplyContactInput" name="reply_contact" maxlength="160" autocomplete="off" placeholder="${escapeHtml(copy.replyPlaceholder)}" /></label>` +
+      `<input type="text" id="supportReplyContactInput" name="reply_contact" maxlength="160" autocomplete="off" value="${escapeHtml(draft.replyContact || "")}" placeholder="${escapeHtml(copy.replyPlaceholder)}" /></label>` +
       `<label class="support-honeypot-field" hidden aria-hidden="true">Website<input type="text" id="supportHoneypotInput" name="website_hp" tabindex="-1" autocomplete="off" /></label>` +
       `<div class="support-form-actions">` +
       `<button type="submit" id="btnSubmitSupportReport" class="btn-modal-action">${escapeHtml(copy.submitBtn)}</button>` +
@@ -293,9 +296,36 @@ export function bindSupportContactDialog({
       `<div id="supportRelayHealthStatus" class="ek-meta" role="status" aria-live="polite"></div>` +
       `<div id="supportReportStatus" role="status" aria-live="polite"></div>` +
       `</form>`;
+    const topicEl = resolve("supportTopicSelect");
+    const msgInput = resolve("supportMessageInput");
+    const replyInput = resolve("supportReplyContactInput");
+    if (topicEl && draft.topic) topicEl.value = draft.topic;
+    const syncDraft = () => {
+      state.supportDraft = {
+        topic: String(topicEl?.value || "bug"),
+        message: String(msgInput?.value || ""),
+        replyContact: String(replyInput?.value || ""),
+      };
+    };
+    topicEl?.addEventListener?.("change", syncDraft);
+    msgInput?.addEventListener?.("input", syncDraft);
+    replyInput?.addEventListener?.("input", syncDraft);
+  };
+
+  const closeSupportModal = () => {
+    if (typeof dialog.close === "function") {
+      try { if (dialog.open) dialog.close(); } catch { dialog.open = false; }
+    } else {
+      dialog.open = false;
+    }
+    dialog.setAttribute?.("hidden", "");
+    state.activeModal = null;
+    store?.setState?.({ activeModal: null }, "modal");
+    lastFocusedEl?.focus?.();
   };
 
   const openModal = () => {
+    lastFocusedEl = doc?.activeElement || btn;
     renderForm();
     const healthEl = resolve("supportRelayHealthStatus");
     if (healthEl && typeof fetchImpl === "function") {
@@ -439,6 +469,7 @@ export function bindSupportContactDialog({
         status.setAttribute?.("data-delivery-mode", res.channel || "relay_submitted");
         if (msgEl) msgEl.value = "";
         if (replyEl) replyEl.value = "";
+        state.supportDraft = { topic: "bug", message: "", replyContact: "" };
         return;
       }
 
@@ -456,12 +487,32 @@ export function bindSupportContactDialog({
 
   if (closeBtn && !closeBtn._supportCloseBound && typeof closeBtn.addEventListener === "function") {
     closeBtn._supportCloseBound = true;
-    closeBtn.addEventListener("click", () => {
-      if (typeof dialog.close === "function") dialog.close();
-      else dialog.open = false;
-      state.activeModal = null;
-      store?.setState?.({ activeModal: null }, "modal");
+    closeBtn.addEventListener("click", closeSupportModal);
+  }
+  if (!dialog._supportEscTrapBound) {
+    dialog._supportEscTrapBound = true;
+    dialog.addEventListener?.("cancel", (ev) => {
+      ev?.preventDefault?.();
+      closeSupportModal();
     });
+    const onKeyDown = (ev) => {
+      if (!dialog.open) return;
+      if (ev?.key === "Escape") {
+        ev.preventDefault?.();
+        ev.stopPropagation?.();
+        closeSupportModal();
+        return;
+      }
+      if (ev?.key === "Tab" && typeof dialog.querySelectorAll === "function") {
+        const focusables = Array.from(dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled])')).filter((el) => !el.hidden);
+        if (!focusables.length) return;
+        const first = focusables[0], last = focusables[focusables.length - 1];
+        if (ev.shiftKey && doc?.activeElement === first) { ev.preventDefault?.(); last.focus?.(); }
+        else if (!ev.shiftKey && doc?.activeElement === last) { ev.preventDefault?.(); first.focus?.(); }
+      }
+    };
+    doc?.addEventListener?.("keydown", onKeyDown, true);
+    doc?.defaultView?.addEventListener?.("keydown", onKeyDown, true);
   }
 
   const rawSearch = String(search || (typeof globalThis?.location?.search === "string" ? globalThis.location.search : "")).trim();

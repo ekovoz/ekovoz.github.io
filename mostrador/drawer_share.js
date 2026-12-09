@@ -98,23 +98,25 @@ export function hydrateShareAndAuditDrawerPanel(ctx = {}) {
     shareSheetEl.setAttribute?.("data-work-share-target", workAdapter.shareTarget || "biblia_quine");
     shareSheetEl.setAttribute?.("data-unified-offline-vault", "true");
   }
-  const tabCardBtn = getEl("btnShareSubtabCard", targetDoc);
-  if (tabCardBtn) tabCardBtn.textContent = isEn ? "Share passage" : "Compartir pasaje";
-  const tabOfflineBtn = getEl("btnShareSubtabOffline", targetDoc);
-  if (tabOfflineBtn) tabOfflineBtn.textContent = isEn ? "Save offline" : "Guardar sin conexión";
   const sharePacksDetailsEl = getEl("shareOfflinePacksDetails", targetDoc);
   sharePacksDetailsEl?.setAttribute?.("data-vault-unified", "true");
   bindAuthenticitySheetIsolation({ targetDoc, getEl });
   const authHost = getEl("editorialProvenanceCardHost", targetDoc);
-  if (authHost && !getEl("authenticityLicenseIsolationNotice", targetDoc) && typeof targetDoc?.createElement === "function") {
-    const notice = targetDoc.createElement("div");
-    notice.innerHTML = renderAuthenticityAndLicenseSheetHtml({
-      activeWork: workCtx.activeWork,
-      activeLang: packLang,
-      editorialProvenance: state.editorialProvenance || null,
-      uiLocale: state.uiLocale || "es",
-    });
-    authHost.appendChild?.(notice);
+  if (authHost && typeof targetDoc?.createElement === "function") {
+    const existingNotice = getEl("authenticityLicenseIsolationNotice", targetDoc);
+    if (!existingNotice) {
+      const notice = targetDoc.createElement("div");
+      notice.innerHTML = renderAuthenticityAndLicenseSheetHtml({
+        activeWork: workCtx.activeWork,
+        activeLang: packLang,
+        editorialProvenance: state.editorialProvenance || null,
+        uiLocale: state.uiLocale || "es",
+        userVerified: Boolean(state.userVerifiedEdition),
+      });
+      authHost.appendChild?.(notice);
+    } else {
+      existingNotice.setAttribute?.("data-authenticity-state", state.userVerifiedEdition ? "verified" : "ready");
+    }
   }
 
   const packsPanel = getEl("offlinePacksCatalogPanel", targetDoc);
@@ -379,12 +381,5 @@ export function bindShareDrawerActionEvents(ctx = {}) {
     });
   }
 
-  const jumpOfflineBtn = getEl("btnJumpToOfflineFromShare", targetDoc);
-  if (jumpOfflineBtn && typeof jumpOfflineBtn.addEventListener === "function" && !jumpOfflineBtn._jumpOffBound) {
-    jumpOfflineBtn._jumpOffBound = true;
-    jumpOfflineBtn.addEventListener("click", () => {
-      ctx?.transitionSheet?.("offline", targetDoc, { fromUser: true, mode: "open" });
-    });
-  }
   return executeGaveta4Action;
 }

@@ -63,8 +63,8 @@ export function resolveDatosContextFromSearch(search = "", uiLocale = "es") {
   const lang = String(q.get("lang") || "").trim().toLowerCase();
   const work = String(q.get("work") || "").trim().toLowerCase();
   const territory = String(q.get("territory") || q.get("country") || "").trim().toUpperCase();
-  const backHref = buildDatosTargetHref("../", uiLocale, lang);
-  return { lang, territory, backHref };
+  const backHref = buildDatosTargetHref("../", uiLocale, lang, work);
+  return { lang, work, territory, backHref };
 }
 
 let activeDatosUiLocale = detectDatosUiLocale();
@@ -280,7 +280,7 @@ async function bootDatosPortal() {
       ? `Total legal -ND / no open supply: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`
       : `Barrera -ND / sin oferta abierta: ${(Number(doc.total_legal_nd_l1_speakers || 0) / 1e6).toFixed(1)}M L1 (${Number(doc.pct_world_legal_nd || 0).toFixed(2)}%)`;
     const ctxFilterBanner = initialCtx.lang || initialCtx.territory
-      ? `<p class="ek-meta ek-m-0" data-datos-context-filter="true">${activeDatosUiLocale === "en" ? "Filtered context" : "Contexto activo"}: <code>${esc([initialCtx.lang && `lang=${initialCtx.lang}`, initialCtx.territory && `territory=${initialCtx.territory}`].filter(Boolean).join(" · "))}</code> · <a href="${esc(buildDatosTargetHref("../", activeDatosUiLocale, initialCtx.lang))}">← ${activeDatosUiLocale === "en" ? "Open in reader" : "Abrir en lector"}</a></p>`
+      ? `<p class="ek-meta ek-m-0" data-datos-context-filter="true">${activeDatosUiLocale === "en" ? "Filtered context" : "Contexto activo"}: <code>${esc([initialCtx.lang && `lang=${initialCtx.lang}`, initialCtx.territory && `territory=${initialCtx.territory}`].filter(Boolean).join(" · "))}</code> · <a href="${esc(buildDatosTargetHref("../", activeDatosUiLocale, initialCtx.lang, initialCtx.work))}">← ${activeDatosUiLocale === "en" ? "Open in reader" : "Abrir en lector"}</a></p>`
       : "";
     const allGapCandidates = Array.isArray(countriesDoc?.top_priority_gaps) ? countriesDoc.top_priority_gaps : [];
     const territoryFilteredGaps = initialCtx.territory

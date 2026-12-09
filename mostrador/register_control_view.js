@@ -23,7 +23,11 @@ export function formatRegisterModeBadgeState({
   const isClassic = normReg === "clasica" || String(lang || "").toLowerCase() === "es-1909";
   const isBilingual = normReg === "bilingue" || Boolean(cleanBridge);
   if (!isClassic && !isBilingual) {
-    return { hidden: true, mode: "intergeneracional", text: "", ariaLabel: "" };
+    const text = isEn ? "Clear reading · Change" : "Lectura clara · Cambiar";
+    const ariaLabel = isEn
+      ? "Active reading mode: Clear reading. Open language and register options to switch"
+      : "Modo de lectura activo: Lectura clara. Abrir idiomas y registro para cambiar";
+    return { hidden: false, mode: "intergeneracional", text, ariaLabel };
   }
   if (isBilingual) {
     const srcIso = String(lang || "es").split("-")[0].toUpperCase();
@@ -59,11 +63,13 @@ export function syncRegisterModeBadgeDom(targetDoc, getEl, state = {}, { dataLay
     badgeEl.hidden = badgeState.hidden;
     badgeEl.textContent = badgeState.text;
     badgeEl.setAttribute?.("data-register-mode", badgeState.mode);
-    if (badgeState.ariaLabel) {
-      badgeEl.setAttribute?.("aria-label", badgeState.ariaLabel);
-    } else {
-      badgeEl.removeAttribute?.("aria-label");
-    }
+    badgeEl.setAttribute?.("aria-label", badgeState.ariaLabel || "");
+  }
+  for (const [id, mode] of [["btnRegIntergeneracional", "intergeneracional"], ["btnRegClasica", "clasica"], ["btnRegBilingue", "bilingue"]]) {
+    const b = getEl(id, targetDoc);
+    if (!b) continue;
+    b.setAttribute?.("aria-pressed", badgeState.mode === mode ? "true" : "false");
+    b.classList?.toggle?.("is-selected", badgeState.mode === mode);
   }
 
   const availableBooks =

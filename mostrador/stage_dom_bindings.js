@@ -218,7 +218,7 @@ export function bindStageDomEvents(ctx = {}) {
     bodyEl.setAttribute("data-work", curWork);
     const corpusOpen = Boolean(getEl("bibleLanguageAndRegisterDrawer", docRef)?.open);
     const compassOpen = Boolean(getEl("bibleCoordinateCompassModal", docRef)?.open);
-    const anyOverlay = corpusOpen || compassOpen || Boolean(state.activeModal);
+    const anyOverlay = corpusOpen || compassOpen || Boolean(state.activeModal && state.activeModal !== "more");
     bodyEl.setAttribute("data-overlay-open", anyOverlay ? "true" : "false");
   };
   syncBodyWorkAndOverlayAttrs(targetDoc);

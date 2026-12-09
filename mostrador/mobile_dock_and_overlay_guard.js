@@ -101,7 +101,9 @@ export function bindMobileDockAndOverlayGuard({
   const closeMorePopover = ({ restoreFocus = false } = {}) => {
     if (!morePop || morePop.hidden) return;
     morePop.hidden = true;
+    morePop.setAttribute?.("hidden", "");
     moreBtn?.setAttribute?.("aria-expanded", "false");
+    if (state.activeModal === "more") state.activeModal = null;
     doc?.body?.setAttribute?.("data-more-actions-open", "false");
     applyBackgroundInert(false);
     syncBodyWorkAndOverlayAttrs?.(doc);
@@ -116,7 +118,12 @@ export function bindMobileDockAndOverlayGuard({
     const corpusDrawer = getEl("bibleLanguageAndRegisterDrawer", doc);
     if (corpusDrawer) corpusDrawer.open = false;
     morePop.hidden = false;
+    morePop.removeAttribute?.("hidden");
+    if (morePop.style) {
+      morePop.style.zIndex = "110";
+    }
     moreBtn?.setAttribute?.("aria-expanded", "true");
+    state.activeModal = "more";
     doc?.body?.setAttribute?.("data-more-actions-open", "true");
     applyBackgroundInert(true);
     syncBodyWorkAndOverlayAttrs?.(doc);
@@ -124,6 +131,7 @@ export function bindMobileDockAndOverlayGuard({
 
   if (moreBtn && typeof moreBtn.addEventListener === "function") {
     moreBtn.addEventListener("click", (ev) => {
+      ev?.preventDefault?.();
       ev?.stopPropagation?.();
       if (!morePop) return;
       if (morePop.hidden) openMorePopover();
@@ -147,11 +155,11 @@ export function bindMobileDockAndOverlayGuard({
     }, { signal: ac.signal });
     doc.addEventListener("click", (ev) => {
       const tgt = ev?.target;
+      const isMoreBtn = tgt === moreBtn || Boolean(moreBtn?.contains?.(tgt)) || Boolean(tgt?.closest?.("#btnMoreWorkActions"));
       if (
         morePop &&
         !morePop.hidden &&
-        tgt !== moreBtn &&
-        !moreBtn?.contains?.(tgt) &&
+        !isMoreBtn &&
         !morePop.contains?.(tgt)
       ) {
         closeMorePopover({ restoreFocus: false });

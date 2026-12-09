@@ -16,7 +16,7 @@ import {
 import { listOrthographyProfilesForLang, renderWfstAndScriptioContinuaInspectorHtml } from "./orthography_wfst.js";
 import { parseBiblicalCoordinateReference } from "./reference.js";
 import { renderStudyBicanonicalAndDiachronicPanelHtml } from "./study_bicanonical_and_diachronic.js";
-import { buildRosettaMultiPivotCompareHtml, summarizeAnnotationIndexTotals, summarizeDiachronicAndBlindCalibration } from "./study_verse_viewmodel.js";
+import { buildRosettaMultiPivotCompareHtml } from "./study_verse_viewmodel.js";
 import {
   renderModernizeRegisterDiffHtml,
 } from "./workshop_elicit_and_cldf.js";
@@ -242,16 +242,6 @@ export function renderStudyL2CalibratePanels({
       uiLocale,
     });
     mountCardIntoHostFn?.(diachronicAuditPanel, auditCardHtml);
-    const corpusMetricsHtml =
-      `<details id="studyDeepCorpusMetricsDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${svgIcon("sliders", { size: 14 })} ${isEn ? "Research Studio: Corpus Calibration & Register Metrics" : "Modo Investigación: Totales del Corpus y Calibración"}</summary>` +
-      `<div class="ek-mt-xs">` +
-      summarizeAnnotationIndexTotals(state.annotationIndexReport || null, uiLocale).html +
-      summarizeDiachronicAndBlindCalibration({
-        corpusSummary: state.diachronicRegisterPayload?.corpus_summary || null,
-        blindReport: state.blindCalibrationReport || null,
-        uiLocale,
-      }) +
-      `</div></details>`;
     const bicanonDiaHtml = renderStudyBicanonicalAndDiachronicPanelHtml({
       book: state.book || "GEN",
       chapter: state.chapter || 1,
@@ -259,7 +249,7 @@ export function renderStudyL2CalibratePanels({
       verseText: chapterVerses[activeV] || "",
       uiLocale,
     });
-    diachronicAuditPanel.innerHTML = `${modernizeStudyHtml}${diachronicAuditPanel.innerHTML || ""}${bicanonDiaHtml}${unifiedCtxHtml}${corpusMetricsHtml}`;
+    diachronicAuditPanel.innerHTML = `${modernizeStudyHtml}${diachronicAuditPanel.innerHTML || ""}${bicanonDiaHtml}${unifiedCtxHtml}`;
     const diaSearchInp = getEl("diachronicSubstitutionsSearchInput", targetDoc);
     const diaTierSel = getEl("diachronicTierFilterSelect", targetDoc);
     const refreshDiachronicRulesList = () => {

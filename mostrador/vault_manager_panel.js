@@ -28,6 +28,16 @@ import {
   writeRecordToIndexedDb,
 } from "./vault_indexeddb.js";
 
+const REGIONAL_DIASPORA_TITLES_ES = Object.freeze({
+  mena_arab_fa_ur: "Medio Oriente y Norte de África · Árabe, persa y urdu",
+  south_asia: "Sur de Asia · Hindi, bengalí y nepalí",
+  eurasia_cyrl_tr: "Eurasia · Ruso y turco",
+  se_asia: "Sudeste Asiático · Indonesio, vietnamita, birmano y laosiano",
+  cjk: "Asia Oriental · Chino, japonés y coreano",
+  latn_eu_americas: "América y Europa · Español, inglés, francés, portugués e italiano",
+  africa_indigenous: "África y Lenguas Originarias · Suajili, hausa y o'dam",
+});
+
 const SEED_VAULT_FALLBACK_LANGS = Object.freeze([
   "he", "grc", "es", "en", "ar", "zh-Hans", "fr", "pt", "ru", "hi",
   "bn", "ur", "fa", "id", "tr", "it", "ja", "ko", "sw", "de",
@@ -232,7 +242,7 @@ export function renderVaultStorageManagerHtml({
       `<li class="vault-pack-row offline-compact-row${isMatrix ? " is-matrix-highlight" : ""}" data-vault-pack="${escapeHtml(langCode)}" data-vault-file="${escapeHtml(fileKey)}" data-vault-search="${escapeHtml(searchHay)}" data-vault-installed="${downloaded}"${priorityTag ? ` data-vault-priority="${escapeHtml(priorityTag)}"` : ""}>` +
       `<div class="vault-pack-info">` +
       `<strong>${escapeHtml(humanTitle)}</strong> ` +
-      `<span class="uls-badge bicanonical-badge">${escapeHtml(statusBadge)}</span>` +
+      `<span class="uls-badge bicanonical-badge ek-badge-compact"><bdi dir="ltr">${escapeHtml(statusBadge)}</bdi></span>` +
       (prog && prog.pct > 0 && prog.pct < 100
         ? `<progress class="vault-chunk-progress" data-chunk-progress="${prog.pct}" max="100" value="${prog.pct}">${prog.pct}%</progress>`
         : "") +
@@ -241,8 +251,8 @@ export function renderVaultStorageManagerHtml({
       `</div>` +
       `<div class="vault-pack-actions">` +
       (!downloaded
-        ? `<button type="button" class="uls-chip vault-download-btn" data-vault-download="${escapeHtml(langCode)}" data-vault-url="${escapeHtml(url)}" aria-label="${escapeHtml(isEn ? `Download ${langCode}` : `Descargar ${langCode}`)}">${svgIcon("download", { size: 14 })} ${isEn ? "Get" : "Bajar"} ${isMatrix ? "T0" : escapeHtml(langCode.toUpperCase())}</button>`
-        : `<button type="button" class="uls-chip vault-delete-btn" data-vault-delete="${escapeHtml(langCode)}" aria-label="${escapeHtml(isEn ? `Free ${langCode}` : `Liberar ${langCode}`)}">${isEn ? "Free" : "Quitar"} ${isMatrix ? "T0" : escapeHtml(langCode.toUpperCase())}</button>`) +
+        ? `<button type="button" class="uls-chip vault-download-btn" data-vault-download="${escapeHtml(langCode)}" data-vault-url="${escapeHtml(url)}" aria-label="${escapeHtml(isEn ? `Download ${langCode}` : `Descargar ${langCode}`)}">${svgIcon("download", { size: 14 })} ${isEn ? "Get" : "Bajar"} ${isMatrix ? (isEn ? "matrix" : "matriz") : escapeHtml(langCode.toUpperCase())}</button>`
+        : `<button type="button" class="uls-chip vault-delete-btn" data-vault-delete="${escapeHtml(langCode)}" aria-label="${escapeHtml(isEn ? `Free ${langCode}` : `Liberar ${langCode}`)}">${isEn ? "Free" : "Quitar"} ${isMatrix ? (isEn ? "matrix" : "matriz") : escapeHtml(langCode.toUpperCase())}</button>`) +
       `</div>` +
       `</li>`
     );
@@ -295,11 +305,12 @@ export function renderVaultStorageManagerHtml({
   const regionalZipsHtml = regionalZips.length > 0
     ? `<section id="vaultDiasporaZipsCard" class="ek-card ek-stack-xs ek-mt-xs" data-regional-zips="${regionalZips.length}">` +
       `<strong>${svgIcon("offline", { size: 14 })} ${isEn ? `Regional diaspora bundles (<bdi dir="ltr">${regionalZips.length} ZIPs · GitHub + Archive.org</bdi>)` : `Paquetes regionales para diáspora (<bdi dir="ltr">${regionalZips.length} ZIPs · GitHub + Archive.org</bdi>)`}</strong>` +
-      `<div class="ek-row-wrap">${regionalZips.map((z) => {
+      `<div class="ek-row-wrap ek-mt-xs">${regionalZips.map((z) => {
         const kb = Math.max(1, Math.round(Number(z.bytes || 0) / 1024));
         const href = String(z.release_url || z.archive_url || "pdf/").trim();
         const archiveLink = z.archive_url ? ` <a class="ek-meta" href="${escapeHtml(z.archive_url)}" target="_blank" rel="noopener"><bdi dir="ltr">Archive.org</bdi></a>` : "";
-        return `<span class="ek-row-wrap"><a class="uls-chip ek-badge-compact" href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(z.title || z.filename || z.id)} (<bdi dir="ltr">${kb} KB</bdi>)</a>${archiveLink}</span>`;
+        const zipTitle = isEn ? (z.title || z.filename || z.id) : (REGIONAL_DIASPORA_TITLES_ES[z.id] || z.title || z.filename || z.id);
+        return `<span class="ek-row-wrap"><a class="uls-chip ek-badge-compact" href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(zipTitle)} (<bdi dir="ltr">${kb} KB</bdi>)</a>${archiveLink}</span>`;
       }).join(" ")}</div>` +
       `</section>`
     : `<section id="vaultDiasporaZipsCard" class="ek-card ek-stack-xs ek-mt-xs" data-regional-zips="link"><a class="ek-meta" href="pdf/">${isEn ? "View 7 regional ZIP bundles & Archive.org mirrors →" : "Ver los 7 ZIPs regionales y espejos en Archive.org →"}</a></section>`;
@@ -307,11 +318,20 @@ export function renderVaultStorageManagerHtml({
   const cachedBooksCount = Array.isArray(cachedBooks) ? cachedBooks.length : 0;
   const cachedBooksSummaryHtml =
     `<div id="vaultCachedBooksRow" class="ek-row-between ek-mt-xs" data-cached-books-count="${cachedBooksCount}">` +
-    `<span class="ek-meta">${isEn ? `Offline books cache (Bible & Gospels · LRU): ${cachedBooksCount}` : `Caché libros offline (Biblia y Evangelios · LRU): ${cachedBooksCount}`}</span>` +
+    `<span class="ek-meta">${isEn ? `Saved offline books (Bible & Gospels): ${cachedBooksCount}` : `Libros guardados sin conexión (Biblia y Evangelios): ${cachedBooksCount}`}</span>` +
     (cachedBooksCount > 0
       ? `<button type="button" class="uls-chip" data-vault-clear-cached-books="true">${isEn ? "Clear cached books" : "Limpiar caché"}</button>`
       : "") +
     `</div>`;
+
+  const morePacksBlockHtml = remainingCodes.length > 0
+    ? `<div class="ek-mt-xs">` +
+      `<strong class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? `All offline languages (${remainingCodes.length})` : `Todos los idiomas sin conexión (${remainingCodes.length})`}</strong>` +
+      `<input type="search" id="vaultPacksFilterInput" class="ek-input-compact ek-mt-xs ek-mb-xs" value="${escapeHtml(filterQuery)}" placeholder="${escapeHtml(isEn ? "Filter language (pt, fr, ar, stp…)" : "Filtrar idioma (pt, fr, ar, stp…)")}" aria-label="${isEn ? "Filter language (pt, fr, ar, stp...)" : "Filtrar idioma (pt, fr, ar, stp...)"}">` +
+      `<ul class="vault-pack-list vault-pack-list-compact">${remainingRowsHtml}</ul>` +
+      packPagerHtml +
+      `</div>`
+    : "";
 
   return (
     `<section id="vaultStorageManagerPanel" class="vault-manager-card" data-standalone-offline-library="true" data-vault-langs-count="${mergedLangs.length}" data-installed-packs="${packMap.size}" data-installed-fonts="${(storedFonts || []).length}" data-cached-books="${cachedBooksCount}" data-tier0-offline-bundle-bytes="${tier0BundleBytes}" data-total-fonts="${totalFontsCount}" data-deep-projection-keys="${Array.isArray(DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"]) ? DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"].length : 5}" data-tech-key="ekovoz_vault_v2">` +
@@ -322,22 +342,16 @@ export function renderVaultStorageManagerHtml({
     cachedBooksSummaryHtml +
     `<progress class="vault-quota-bar" max="100" value="${pct}"${pct === 0 ? " hidden" : ""}>${pct}%</progress>` +
     `<ul class="vault-pack-list vault-pack-priority-list">${priorityRowsHtml}</ul>` +
+    `<details id="vaultMorePacksDetails" class="ek-card ek-stack-xs ek-mt-xs r9-stratum-accordion"${cleanFilter ? " open" : ""}>` +
+    `<summary class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? `More languages (${remainingCodes.length}), single-file readers & 7 ZIPs` : `Más idiomas (${remainingCodes.length}), lectores HTML y 7 ZIPs`}</summary>` +
     `<section id="vaultStandaloneOfflineReadersCard" class="ek-card ek-stack-xs ek-mt-xs" data-standalone-readers="5" data-quine-scope-packs="${mergedLangs.length}">` +
     `<strong>${svgIcon("book", { size: 14 })} ${isEn ? "Single-file HTML readers (open offline without installing)" : "Lectores HTML de un archivo (abren sin internet ni app)"}</strong>` +
     `<p class="ek-meta ek-m-0">${isEn ? `5 readers ready · Export package <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} editions):` : `5 lectores listos · Exportar paquete <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} ediciones):`}</p>` +
     `<div class="ek-row-wrap">${standaloneReadersHtml}</div>` +
     `</section>` +
     regionalZipsHtml +
-    (remainingCodes.length > 0
-      ? `<section id="vaultMorePacksDetails" class="ek-mt-xs">` +
-      `<strong class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? `All offline languages (${remainingCodes.length})` : `Todos los idiomas sin conexión (${remainingCodes.length})`}</strong>` +
-      `<div class="ek-mt-xs">` +
-      `<input type="search" id="vaultPacksFilterInput" class="ek-input-compact ek-mb-xs" value="${escapeHtml(filterQuery)}" placeholder="${escapeHtml(isEn ? "Filter language (pt, fr, ar, stp…)" : "Filtrar idioma (pt, fr, ar, stp…)")}" aria-label="${isEn ? "Filter language (pt, fr, ar, stp...)" : "Filtrar idioma (pt, fr, ar, stp...)"}">` +
-      `<ul class="vault-pack-list vault-pack-list-compact">${remainingRowsHtml}</ul>` +
-      packPagerHtml +
-      `</div>` +
-      `</section>`
-      : "") +
+    morePacksBlockHtml +
+    `</details>` +
     `</section>`
   );
 }

@@ -88,8 +88,15 @@ export function mountOfflineFontVaultSubpanel({
   }
   const diasporaZips = listRegionalDiasporaZips(state?.distributionMirrors).slice(0, 2);
   const ooniStatus = String(state?.ooniSeStatus || "").trim();
-  const ooniBadge = ooniStatus && ooniStatus !== "uncertain_no_sample"
-    ? `<span class="uls-badge" data-ooni-status="${escapeHtml(ooniStatus)}">${escapeHtml(state.empiricalRegime || "R1")} · ${isEn ? (state.preferLocalMirror ? "Local mirror preferred" : "Direct access available") : (state.preferLocalMirror ? "Espejo local preferido" : "Acceso directo disponible")}</span>`
+  const empiricalRegime = String(state?.empiricalRegime || "R1").trim().toUpperCase();
+  const activeWorkNow = String(state?.activeWork || "biblia").trim().toLowerCase();
+  const showOoniDiag =
+    activeWorkNow !== "evangelios" &&
+    Boolean(ooniStatus) &&
+    ooniStatus !== "uncertain_no_sample" &&
+    (empiricalRegime !== "R1" || Boolean(state?.preferLocalMirror));
+  const ooniBadge = showOoniDiag
+    ? `<span class="uls-badge" data-ooni-status="${escapeHtml(ooniStatus)}">${escapeHtml(empiricalRegime)} · ${isEn ? (state.preferLocalMirror ? "Local mirror preferred" : "Direct access available") : (state.preferLocalMirror ? "Espejo local preferido" : "Acceso directo disponible")}</span>`
     : "";
   const diasporaHtml = diasporaZips.length > 0
     ? diasporaZips
