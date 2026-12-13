@@ -274,9 +274,7 @@
     "share.fonts.details_title": "Fuentes tipográficas sin conexión (34 fuentes)",
     "footer.open_data": "Datos abiertos (CC0)",
     "about.guides.summary": "Edición de dominio público (CC0 1.0) · Verificación local de autenticidad e integridad sin rastreadores.",
-    "about.guides.index": "Índice de 34 guías de lectura",
-    "about.guides.full": "Documentación completa",
-    "about.guides.manifest": "Manifiesto SHA-256",
+    "about.guides.open_datos": "Auditoría completa, Berna 15.3 y guías abiertas en Datos →",
     "mostrador.status.unavailable": "Este idioma o pasaje aún no está disponible.",
     "mostrador.action.retry": "Reintentar",
     "support.intro": "Canal discreto de soporte y contacto. Anónimo por defecto, sin rastreadores ni cookies.",
@@ -362,6 +360,6 @@
     "evangelios.offlineBookNotice": "Datos sin conexión no disponibles para este pasaje.",
     "evangelios.studyNotes4nBtn": "Notas atrás (más grueso)",
     "mostrador.door.offline": "Sin conexión",
-    "workshop.subtab.validate": "4. Validar"
+    "corpus.open_census": "Explorar censo completo (7,164) en Datos →"
   }
 }

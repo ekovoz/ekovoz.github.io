@@ -20,8 +20,9 @@ import {
 import { hydrateFieldWorkshopStpLexicon } from "./mejorar_locks_pda.js";
 import { resolveActiveWorkDrawerContext } from "./projection_contract.js";
 import { extractVerseKeyWords, resolveDefaultStrongForPassage } from "./study_verse_viewmodel.js";
+import { resolveSurfacePlane } from "./surface_contract_l1.js";
+import { renderStorageAndRelayBoundaryHtml } from "./workshop_inbox_client.js";
 import { projectSurfaceLayoutFromState } from "./surface_compositor.js";
-import { renderStorageAndRelayBoundaryHtml } from "./research_studio_panel.js";
 import {
   bindElicitAndModernizeControls,
   filterElicitationItemsByCorpus,
@@ -31,7 +32,7 @@ import { projectLiveChapterWithOverlays, resolveLiveOverlayEntryForOsis, resolve
 
 const workshopSlotRunner = createLatestSlotRunner();
 const TALLER_32_ZST_LANGS = new Set(["adn", "ahr", "alw", "amo", "asj", "bdv", "bfz", "bgc", "bwo", "cug", "dhn", "dso", "ekk", "ena", "fin", "hau", "hrv", "hun", "jid", "kan", "mni", "ndg", "nob", "pol", "pon", "quc", "reg", "sbk", "slk", "stp", "wbi", "yao"]);
-export const HAREL_WORKSHOP_SUBTABS = ["patch", "ladder", "audit", "validate"];
+export const HAREL_WORKSHOP_SUBTABS = ["patch", "ladder", "audit"];
 export function resolveOverlayEntryForOsis(state, lang = "es", osis = "") { return resolveLiveOverlayEntryForOsis(state, lang, osis); }
 export function resolveVerseWithOverlay(state, lang = "es", osis = "", base = "") { return resolveLiveVerseWithOverlay(state, lang, osis, base); }
 export function resolveAtomicBatchForPassage(book, chapter, verse) {
@@ -73,18 +74,20 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
           ? dataLayer.loadMatrixChapter.bind(dataLayer)
           : null;
 
-    const knownTier2List = Array.isArray(state?.masterCensus?.tier2_nt_human_ot_workshop_corpora)
-      ? state.masterCensus.tier2_nt_human_ot_workshop_corpora.map((x) => String(x || "").trim().toLowerCase())
+    const hydratedMasterCensus = typeof dataLayer?.getHydratedMasterCensusSummary === "function" ? dataLayer.getHydratedMasterCensusSummary() : null;
+    const knownTier2List = Array.isArray(hydratedMasterCensus?.tier2_nt_human_ot_workshop_corpora)
+      ? hydratedMasterCensus.tier2_nt_human_ot_workshop_corpora.map((x) => String(x || "").trim().toLowerCase())
       : ["stp"];
-    const isTier2WorkshopLang = activeLang === "stp" || knownTier2List.includes(activeLang);
+    const isStpWorkshopLang = activeLang === "stp";
+    const isTier2WorkshopLang = isStpWorkshopLang || knownTier2List.includes(activeLang);
     const hasTallerPack = isTier2WorkshopLang || TALLER_32_ZST_LANGS.has(activeLang);
 
     const [matSettled, primaryStrongSettled, ladderSettled, fwSettled, stpLexSettled] = await Promise.allSettled([
       !state.lastNavResult?.matrix?.rows && loadMatFn ? loadMatFn(state.book || "GEN", state.chapter || 1) : Promise.resolve(null),
       resolvePrimaryStrongForVerse(state, dataLayer),
-      isTier2WorkshopLang && typeof dataLayer?.loadElicitationLadder250 === "function" ? dataLayer.loadElicitationLadder250() : Promise.resolve([]),
+      isStpWorkshopLang && typeof dataLayer?.loadElicitationLadder250 === "function" ? dataLayer.loadElicitationLadder250() : Promise.resolve([]),
       hasTallerPack && typeof dataLayer?.loadFieldWorkshopData === "function" ? dataLayer.loadFieldWorkshopData(activeLang) : Promise.resolve(null),
-      activeLang === "stp" && typeof dataLayer?.loadFieldWorkshopStpLexicon === "function" ? dataLayer.loadFieldWorkshopStpLexicon() : Promise.resolve(null),
+      isStpWorkshopLang && typeof dataLayer?.loadFieldWorkshopStpLexicon === "function" ? dataLayer.loadFieldWorkshopStpLexicon() : Promise.resolve(null),
     ]);
     if (matSettled.status === "fulfilled" && matSettled.value) {
       const matRes = matSettled.value;
@@ -149,11 +152,11 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
 
     const queueEl = getEl?.("cascadeImpactPreviewList", targetDoc);
     if (queueEl) {
-      const ladderSrc = filterElicitationItemsByCorpus(state.celfLadder250 || [], { lang: activeLang });
+      const ladderSrc = isStpWorkshopLang ? filterElicitationItemsByCorpus(state.celfLadder250 || [], { lang: activeLang }) : [];
       const effectiveBook = activeLang === "stp" && (!state.book || state.book === "GEN") ? "MAT" : (state.book || "GEN");
       queueEl.innerHTML =
         renderCascadeAndLadderHtml({
-          ladderItems: isTier2WorkshopLang || fwData ? ladderSrc : [],
+          ladderItems: isStpWorkshopLang ? ladderSrc : [],
           lang: activeLang,
           currentRef: osis,
           osis,
@@ -183,35 +186,24 @@ export async function hydrateImproveDrawerPanel(ctx = {}) {
       const submitHost = getEl?.("tallerArtifactsDynamicList", targetDoc) || getEl?.("tallerArtifactsCatalog", targetDoc);
       if (submitHost) {
         submitHost.innerHTML =
-          renderStorageAndRelayBoundaryHtml({
-            uiLocale: state.uiLocale || "es",
-            empiricalRegime: state.empiricalRegime || "R1",
-          }) +
           renderWorkshopSubmitTrayHtml({
             lang: activeLang,
             uiLocale: state.uiLocale || "es",
             trayItems: itemsNow,
             endpointConfigured: Boolean(WORKSHOP_INBOX_DEFAULT_ENDPOINT),
             submitStatusMessage: statusMsg,
+          }) +
+          renderStorageAndRelayBoundaryHtml({
+            uiLocale: state.uiLocale || "es",
+            empiricalRegime: state.empiricalRegime || "R1",
           });
       }
     };
     state.refreshWorkshopSubmitTray = renderSubmitTray;
     renderSubmitTray(state.lastWorkshopSubmitMessage || "");
-    const validatorHost = getEl?.("workshopDraftValidatorHost", targetDoc);
-    if (validatorHost) {
-      const isEnVal = String(state?.uiLocale || "es").trim().toLowerCase().startsWith("en");
-      const valHref = `datos/?lang=${encodeURIComponent(activeLang)}#validador`;
-      validatorHost.innerHTML =
-        `<section id="workshopExternalValidatorCard" class="ek-card ek-stack-sm" data-workshop-validator="true">` +
-        `<strong class="ek-title-sm">${isEnVal ? "Bulk draft validator (.usfm / .txt / .docx)" : "Validador masivo de borradores (.usfm / .txt / .docx)"}</strong>` +
-        `<p class="ek-meta ek-m-0">${isEnVal ? "Full file upload and the 8 quality gates live in the dedicated Open Data Lab so reading stays fast." : "La carga de archivos extensos y los 8 controles editoriales están en el portal de Datos Abiertos."}</p>` +
-        `<div><a id="linkWorkshopOpenValidator" class="btn-modal-action" href="${valHref}">${isEnVal ? "Open local validator in /datos/ →" : "Abrir validador local en /datos/ →"}</a></div>` +
-        `</section>`;
-    }
 
     bindImproveFormControlsInDrawer(null, ctx);
-    getEl?.("bibleFieldWorkshopSheet", targetDoc)?.setAttribute?.("data-workshop-tasks", "4");
+    getEl?.("bibleFieldWorkshopSheet", targetDoc)?.setAttribute?.("data-workshop-tasks", "3");
     projectSurfaceLayoutFromState(state, targetDoc, getEl);
     return contextHtml + formHtml;
   });

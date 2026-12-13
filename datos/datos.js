@@ -3,20 +3,15 @@
 // Decisión D7-WSH1 · SLICE-EKO-HIG16B-08 (Bilingüe ES/EN, 32 paquetes de taller Zstd, Berna 15.3)
 // ============================================================================
 
-import { auditExternalFileClient } from "../mostrador/concordance_search.js";
 import { formatEditionBreakdownLabel } from "../mostrador/catalog_counts_ssot.js";
 import { formatIsoLangPillBadge } from "../mostrador/human_labels.js";
 import { svgIcon } from "../mostrador/svg_icons.js";
+import { CLI_BRIDGE_SURFACE_MAP, L2_LAB_ROUTES } from "../mostrador/lab_and_cli_contract.js";
 import {
   MASTER_CENSUS_SUMMARY,
   TALLER_CC0_ARTIFACTS,
   TIER3A_CONTINUUMS,
-  validateAllEightLocksPda,
 } from "../mostrador/mejorar_locks_pda.js";
-import {
-  bindProvenanceVerifierEvents,
-  renderEditorialProvenanceCardHtml,
-} from "../mostrador/provenance_and_support_panel.js";
 
 function esc(val) {
   return String(val ?? "")
@@ -205,7 +200,6 @@ function applyDatosPortalLocaleChrome(uiLocale) {
     datosSubtitle: isEn ? "Public-domain field resources for linguists, translators, and researchers." : "Recursos de campo libres para lingüistas, traductores e investigadores.",
     datosUiToggleBtn: isEn ? "Español" : "English",
     datosStudioObservatoryLink: isEn ? "Pro Calibration & Hashes" : "Calibración y Hashes I+D",
-    datosWorkshopValidatorLink: isEn ? "Open validator in Workshop" : "Abrir validador en Taller",
     datosBackLink: isEn ? "← Back to reader" : "← Volver al lector",
     datosCc0Title: isEn
       ? "Open translation artifacts (CC0-1.0) · Field workshop packs (SSOT)"
@@ -366,6 +360,37 @@ async function bootDatosPortal() {
     }
   }
 
+  const syncDatosAccordionsByHash = (hashVal = "") => {
+    const cleanHash = String(hashVal || globalThis.location?.hash || "").toLowerCase();
+    const targetDetailByHash = {
+      "#validador": "datosValidatorDetails",
+      "#calibracion": "datosCalibrationDetails",
+      "#autenticidad": "datosBerneDisclosure",
+      "#berneverifyhost": "datosBerneDisclosure",
+      "#cobertura": "datosCoberturaDisclosure",
+    };
+    const activeDetId = targetDetailByHash[cleanHash] || "";
+    for (const det of Array.from(document.querySelectorAll("details.r9-stratum-accordion") || [])) {
+      if (activeDetId) {
+        det.open = det.id === activeDetId;
+      }
+      for (const sec of Array.from(det.children || [])) {
+        if (sec.tagName === "SECTION") {
+          sec.hidden = !det.open;
+        }
+      }
+      if (!det._datosToggleBound) {
+        det._datosToggleBound = true;
+        det.addEventListener("toggle", () => {
+          for (const sec of Array.from(det.children || [])) {
+            if (sec.tagName === "SECTION") sec.hidden = !det.open;
+          }
+        });
+      }
+    }
+  };
+  syncDatosAccordionsByHash();
+
   const renderAllLocalizedSections = () => {
     applyDatosPortalLocaleChrome(activeDatosUiLocale);
     syncBackLinkHref();
@@ -374,12 +399,26 @@ async function bootDatosPortal() {
     renderRelatedLanguages(activeDatosUiLocale);
     const berneSlot = document.getElementById("datosBerneCardSlot");
     if (berneSlot) {
-      berneSlot.innerHTML = renderEditorialProvenanceCardHtml(provJson, activeDatosUiLocale, {
-        masterCensus: censusJson,
-        includeBerneForm: true,
-      });
-      berneSlot._berneVerifierBound = false;
-      bindProvenanceVerifierEvents(berneSlot, provJson, activeDatosUiLocale, { doc: document });
+      import("./authenticity_lab.js")
+        .then((provMod) => {
+          const cardHtml = provMod.renderEditorialProvenanceCardHtml(provJson, activeDatosUiLocale, {
+            masterCensus: censusJson,
+            includeBerneForm: true,
+          });
+          const attestationHtml = provMod.renderEditorialAuditAttestationHtml({
+            masterCensus: censusJson,
+            uiLocale: activeDatosUiLocale,
+            surfacePlane: "technical",
+            idSuffix: "DatosLab",
+          });
+          berneSlot.innerHTML = `${cardHtml}${attestationHtml}`;
+          berneSlot._berneVerifierBound = false;
+          provMod.bindProvenanceVerifierEvents(berneSlot, provJson, activeDatosUiLocale, { doc: document });
+          syncDatosAccordionsByHash();
+        })
+        .catch(() => {
+          berneSlot.textContent = L2_LAB_ROUTES.authenticity;
+        });
     }
     renderOpenLicensingRadarSection();
   };
@@ -405,74 +444,32 @@ async function bootDatosPortal() {
     syncBackLinkHref();
   });
 
-  const fileInput = document.getElementById("datosDraftFileInput");
-  const draftInput = document.getElementById("datosDraftInput");
-  const runBtn = document.getElementById("btnRunDatosAudit");
-  const outEl = document.getElementById("datosAuditResult");
-
-  fileInput?.addEventListener("change", async () => {
-    const f = fileInput.files?.[0];
-    if (!f || !draftInput) return;
-    try {
-      const res = await auditExternalFileClient({
-        fileName: f.name,
-        bytes: new Uint8Array(await f.arrayBuffer()),
-      });
-      draftInput.value = res.extractedText || "";
-    } catch (err) {
-      if (outEl) {
-        outEl.hidden = false;
-        outEl.textContent = `Error reading/lectura: ${err?.message || "unknown"}`;
-      }
-    }
-  });
-
-  runBtn?.addEventListener("click", () => {
-    const isEn = activeDatosUiLocale === "en";
-    const text = String(draftInput?.value || "").trim();
-    if (!outEl) return;
-    outEl.hidden = false;
-    if (!text) {
-      outEl.textContent = isEn
-        ? "Paste or load a .usfm/.txt/.docx draft first."
-        : "Escribe o carga un borrador .usfm/.txt/.docx primero.";
-      return;
-    }
-    const res = validateAllEightLocksPda({ oldSurface: text, newSurface: text });
-    const passedCount = res.locks.filter((l) => l.passed).length;
-    const badges = res.locks
-      .map((lk) => `<span class="workshop-info-badge">${lk.passed ? svgIcon("check", { size: 13 }) : "×"} ${esc(lk.label)}</span>`)
-      .join(" ");
-    const heading = isEn
-      ? `Result: ${passedCount}/${res.locks.length} editorial checks passed`
-      : `Resultado: ${passedCount}/${res.locks.length} controles aprobados`;
-    outEl.innerHTML = `<strong>${heading}</strong><div class="ek-row-wrap ek-mt-xs">${badges}</div>`;
-  });
-
-  const proBovedaSlot = document.getElementById("datosProBovedaCalibSlot");
-  if (proBovedaSlot) {
-    try {
-      const [{ hydrateProBovedaStudyCalibration }, annResp, blindResp] = await Promise.all([
-        import("../mostrador/drawer_pro_boveda.js"),
-        fetch("../data/annotation_index_report.json", { cache: "no-store" }),
-        fetch("../data/blind_calibration_report.json", { cache: "no-store" }),
-      ]);
-      const annData = annResp?.ok ? await annResp.json() : null;
-      const blindData = blindResp?.ok ? await blindResp.json() : null;
-      await hydrateProBovedaStudyCalibration({
+  let labPromise = null;
+  const loadLabModule = () => {
+    if (!labPromise) labPromise = import("./validator_and_census_lab.js");
+    return labPromise;
+  };
+  const syncLabByHash = async () => {
+    const hash = String(globalThis.location?.hash || "").toLowerCase();
+    syncDatosAccordionsByHash(hash);
+    const labMod = await loadLabModule();
+    labMod.mountValidatorAndCensusLab({
+      doc: document,
+      getUiLocale: () => activeDatosUiLocale,
+      esc,
+    });
+    const proBovedaSlot = document.getElementById("datosProBovedaCalibSlot");
+    if (proBovedaSlot && (!hash || hash === "#calibracion" || hash === "#censo" || hash === "#validador")) {
+      await labMod.hydrateCalibrationLabSlot({
         slotEl: proBovedaSlot,
-        state: { book: "GEN", chapter: 1, verse: 1, lang: langInput?.value || "es", uiLocale: activeDatosUiLocale },
-        dataLayer: {
-          loadAnnotationIndexReport: async () => annData,
-          loadBlindCalibrationReport: async () => blindData,
-        },
+        lang: langInput?.value || "es",
+        uiLocale: activeDatosUiLocale,
       });
-    } catch {
-      proBovedaSlot.textContent = activeDatosUiLocale === "en"
-        ? "Calibration metrics available via /data/*.json."
-        : "Métricas de calibración disponibles al consultar /data/*.json.";
     }
-  }
+  };
+  globalThis.addEventListener?.("hashchange", () => { void syncLabByHash(); });
+  void syncLabByHash();
+  void Object.keys(CLI_BRIDGE_SURFACE_MAP).length;
 
   const ndRadarSlot = document.getElementById("datosOpenLicensingRadarSlot");
   if (ndRadarSlot) {
@@ -495,6 +492,8 @@ async function bootDatosPortal() {
     }
   }
 }
+
+export const hydrateDatosPortal = bootDatosPortal;
 
 if (typeof document !== "undefined") {
   bootDatosPortal().catch(() => { });

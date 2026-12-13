@@ -274,9 +274,7 @@
     "share.fonts.details_title": "Offline typography fonts (34 fonts)",
     "footer.open_data": "Open Data (CC0)",
     "about.guides.summary": "Public domain edition (CC0 1.0) · Local offline authenticity & integrity verification with zero trackers.",
-    "about.guides.index": "34 reading & reference guides",
-    "about.guides.full": "Full documentation",
-    "about.guides.manifest": "SHA-256 Manifest",
+    "about.guides.open_datos": "Full authenticity audit, Berne 15.3 & open guides in Data →",
     "mostrador.status.unavailable": "This language or passage is not available yet.",
     "mostrador.action.retry": "Retry",
     "support.intro": "Discreet support & contact channel. Anonymous by default, zero trackers or cookies.",
@@ -362,6 +360,6 @@
     "evangelios.offlineBookNotice": "Offline data unavailable for this passage.",
     "evangelios.studyNotes4nBtn": "Back notes (thicker)",
     "mostrador.door.offline": "Offline",
-    "workshop.subtab.validate": "4. Validate"
+    "corpus.open_census": "Browse full world census (7,164) in Data →"
   }
 }

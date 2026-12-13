@@ -1,16 +1,161 @@
 // ============================================================================
-// web/mostrador/drawer_pro_boveda.js — Costura Limpia LCOM4 >= 2 (Bóveda Pro Lazy)
-// Aloja telemetría I+D (AoA, MDD, chrF++, conservación léxica), Berna 15.3,
-// verificador local .ekpack, raíces Merkle, 34 fuentes Zstd y guías llms.txt.
-// Se carga exclusivamente bajo demanda (`import("./drawer_pro_boveda.js")`).
+// @ekovoz-spec[REQ-BIB-012 | D05-HIG17 | validator_and_census_lab.js]
+// Laboratorio Técnico L2 (`/datos/#validador`, `#censo`, `#calibracion`):
+// Validador local de 8 candados y calibración I+D cargado por hash en demanda.
 // ============================================================================
 
-import { BIBLE_CONSTANTS } from "./data_layer.js";
-import { decodeSdbhHierarchicalCode, translateNsm65PrimePhrase } from "./estudio.js";
-import { formatSourceCorpusLabel } from "./human_labels.js";
-import { renderEditorialProvenanceCardHtml, renderMasterCensusBoardSectionHtml } from "./provenance_and_support_panel.js";
-import { summarizeAnnotationIndexTotals, summarizeDiachronicAndBlindCalibration } from "./study_verse_viewmodel.js";
-import { svgIcon } from "./svg_icons.js";
+import { auditExternalFileClient } from "../mostrador/concordance_search.js";
+import { BIBLE_CONSTANTS } from "../mostrador/data_layer.js";
+import { decodeSdbhHierarchicalCode, translateNsm65PrimePhrase } from "../mostrador/estudio.js";
+import { formatSourceCorpusLabel } from "../mostrador/human_labels.js";
+import { validateAllEightLocksPda } from "../mostrador/mejorar_locks_pda.js";
+import { summarizeAnnotationIndexTotals, summarizeDiachronicAndBlindCalibration } from "../mostrador/study_verse_viewmodel.js";
+import { renderStudyBicanonicalAndDiachronicPanelHtml } from "../mostrador/study_bicanonical_and_diachronic.js";
+import { svgIcon } from "../mostrador/svg_icons.js";
+import {
+  renderEditorialProvenanceCardHtml,
+  renderMasterCensusBoardSectionHtml,
+} from "./authenticity_lab.js";
+import {
+  CLI_BRIDGE_SURFACE_MAP,
+  DEEP_PROJECTION_SUBKEYS,
+  L2_LAB_ROUTES,
+} from "../mostrador/lab_and_cli_contract.js";
+
+/**
+ * Monta los oyentes locales del Validador USFM/DOCX (8 controles deterministas) en `#datosExternalValidatorHost`.
+ */
+export function mountValidatorAndCensusLab({
+  doc = globalThis.document,
+  getUiLocale = () => "es",
+  esc = (v) => String(v ?? ""),
+} = {}) {
+  if (!doc) return { bound: false, cliCount: Object.keys(CLI_BRIDGE_SURFACE_MAP).length };
+
+  const fileInput = doc.getElementById("datosDraftFileInput");
+  const draftInput = doc.getElementById("datosDraftInput");
+  const runBtn = doc.getElementById("btnRunDatosAudit");
+  const outEl = doc.getElementById("datosAuditResult");
+
+  if (fileInput && !fileInput._ekLabBound) {
+    fileInput._ekLabBound = true;
+    fileInput.addEventListener("change", async () => {
+      const f = fileInput.files?.[0];
+      if (!f || !draftInput) return;
+      try {
+        const res = await auditExternalFileClient({
+          fileName: f.name,
+          bytes: new Uint8Array(await f.arrayBuffer()),
+        });
+        draftInput.value = res.extractedText || "";
+      } catch (err) {
+        if (outEl) {
+          outEl.hidden = false;
+          outEl.textContent = `Error reading/lectura: ${err?.message || "unknown"}`;
+        }
+      }
+    });
+  }
+
+  if (runBtn && !runBtn._ekLabBound) {
+    runBtn._ekLabBound = true;
+    runBtn.addEventListener("click", () => {
+      const isEn = String(getUiLocale() || "es").toLowerCase().startsWith("en");
+      const text = String(draftInput?.value || "").trim();
+      if (!outEl) return;
+      outEl.hidden = false;
+      if (!text) {
+        outEl.textContent = isEn
+          ? "Paste or load a .usfm/.txt/.docx draft first."
+          : "Escribe o carga un borrador .usfm/.txt/.docx primero.";
+        return;
+      }
+      const res = validateAllEightLocksPda({ oldSurface: text, newSurface: text });
+      const passedCount = res.locks.filter((l) => l.passed).length;
+      const badges = res.locks
+        .map((lk) => `<span class="workshop-info-badge">${lk.passed ? svgIcon("check", { size: 13 }) : "×"} ${esc(lk.label)}</span>`)
+        .join(" ");
+      const heading = isEn
+        ? `Result: ${passedCount}/${res.locks.length} editorial checks passed`
+        : `Resultado: ${passedCount}/${res.locks.length} controles aprobados`;
+      outEl.innerHTML = `<strong>${heading}</strong><div class="ek-row-wrap ek-mt-xs">${badges}</div>`;
+    });
+  }
+
+  return {
+    bound: true,
+    routes: L2_LAB_ROUTES,
+    schemaArtifacts: Object.keys(DEEP_PROJECTION_SUBKEYS).length,
+    cliCommands: Object.keys(CLI_BRIDGE_SURFACE_MAP).length,
+  };
+}
+
+/**
+ * Carga métricas de calibración e índice de anotación para `/datos/#calibracion`.
+ */
+export async function hydrateCalibrationLabSlot({
+  slotEl,
+  lang = "es",
+  uiLocale = "es",
+  fetchFn = globalThis.fetch,
+} = {}) {
+  if (!slotEl || typeof fetchFn !== "function") return { loaded: false };
+  const isEn = String(uiLocale || "es").toLowerCase().startsWith("en");
+  try {
+    const [annResp, blindResp] = await Promise.all([
+      fetchFn("../data/annotation_index_report.json", { cache: "no-store" }),
+      fetchFn("../data/blind_calibration_report.json", { cache: "no-store" }),
+    ]);
+    const ann = annResp?.ok ? await annResp.json() : null;
+    const blind = blindResp?.ok ? await blindResp.json() : null;
+    const tot = ann?.totals || {};
+    const evals = Number(blind?.verses_evaluated || 0);
+    const macula = Number(tot.nt_macula_tokens || 0);
+    const tagnt = Number(tot.nt_tagnt_spanish_tokens || 0);
+    const versesNt = Number(tot.versification_verses_nt || 0);
+    const versesOt = Number(tot.versification_verses_ot || 0);
+    slotEl.innerHTML =
+      `<div id="proBovedaCalibrationDetails" class="ek-stack-xs" data-lab-lang="${String(lang || "es")}">` +
+      `<div class="ek-row-wrap">` +
+      `<span class="workshop-info-badge">MACULA NT: ${macula.toLocaleString("en-US")}</span>` +
+      `<span class="workshop-info-badge">TAGNT ES: ${tagnt.toLocaleString("en-US")}</span>` +
+      `<span class="workshop-info-badge">Verses AT+NT: ${(versesOt + versesNt).toLocaleString("en-US")}</span>` +
+      `<span class="workshop-info-badge">${isEn ? "Blind cal.:" : "Cal. ciega:"} ${evals.toLocaleString("en-US")}</span>` +
+      `</div>` +
+      `<div id="proBovedaFullCardsSlot"></div>` +
+      `<p class="ek-meta ek-m-0">${isEn ? "Full technical calibration schemas loaded on demand." : "Esquemas técnicos cargados bajo demanda en esta vista."}</p>` +
+      `</div>`;
+    const fullSlot = slotEl.querySelector?.("#proBovedaFullCardsSlot");
+    if (fullSlot) {
+      await hydrateProBovedaStudyCalibration({
+        slotEl: fullSlot,
+        state: {
+          lang,
+          book: "GEN",
+          uiLocale,
+          annotationIndexReport: ann,
+          blindCalibrationReport: blind,
+        },
+        dataLayer: {
+          loadDiachronicRegisterAudit: async () => {
+            const r = await fetchFn("../data/diachronic_register_es.json", { cache: "no-store" });
+            return r?.ok ? r.json() : null;
+          },
+          loadOnomasticonCatalog: async () => {
+            const r = await fetchFn("../data/onomasticon_index.json", { cache: "no-store" });
+            return r?.ok ? r.json() : null;
+          },
+        },
+      }).catch(() => {});
+    }
+    return { loaded: true, macula, evals };
+  } catch {
+    slotEl.textContent = isEn
+      ? "Calibration metrics available via /data/*.json."
+      : "Métricas de calibración disponibles al consultar /data/*.json.";
+    return { loaded: false };
+  }
+}
 
 function escHtml(val) {
   return String(val ?? "")
@@ -22,7 +167,7 @@ function escHtml(val) {
 
 /**
  * Proyecta métricas I+D de conservación léxica (`annotation_index_report.json`) y benchmark `chrF++`
- * (`blind_calibration_report.json`) únicamente dentro de Bóveda Pro cuando el experto lo abre.
+ * (`blind_calibration_report.json`) dentro del plano técnico L2 (`/datos/#calibracion`).
  */
 export function renderAnnotationAndBlindCalibrationCardHtml({
   annotationReport = null,
@@ -79,11 +224,8 @@ export function renderAnnotationAndBlindCalibrationCardHtml({
     const ntSpanRatio = ((Number(ratios.nt_tagnt_spanish) || 0) * 100).toFixed(2);
     const minNtSpan = ((Number(thresholds.min_nt_tagnt_spanish) || 0.95) * 100).toFixed(0);
     const otUnannRatio = ((Number(ratios.ot_unannotated) || 0) * 100).toFixed(3);
-    const maxOtUnann = ((Number(thresholds.max_ot_unannotated) || 0.01) * 100).toFixed(1);
     const ntUnannRatio = ((Number(ratios.nt_unannotated) || 0) * 100).toFixed(3);
-    const maxNtUnann = ((Number(thresholds.max_nt_unannotated) || 0.005) * 100).toFixed(1);
     const otKetivRatio = ((Number(ratios.ot_ketiv) || 0) * 100).toFixed(3);
-    const maxOtKetiv = ((Number(thresholds.max_ot_ketiv) || 0.005) * 100).toFixed(1);
     const indexRelPath = String(
       annotationReport.index_rel_path || "obras/biblia/original_matrix/annotation_index_v1.tsv.zst",
     );
@@ -197,6 +339,17 @@ export function renderAnnotationAndBlindCalibrationCardHtml({
     if (totHtml || calHtml) parts.push(`<section class="ek-card ek-mt-sm" data-pro-boveda-corpus="true">${totHtml}${calHtml}</section>`);
   }
 
+  if (diachronicRegister) {
+    parts.push(
+      renderStudyBicanonicalAndDiachronicPanelHtml({
+        book: activeBook || "GEN",
+        chapter: 1,
+        verse: 1,
+        uiLocale,
+      }),
+    );
+  }
+
   if (masterCensus && typeof masterCensus === "object") {
     parts.push(renderMasterCensusBoardSectionHtml(masterCensus, uiLocale));
   }
@@ -224,7 +377,7 @@ export function renderAnnotationAndBlindCalibrationCardHtml({
 }
 
 /**
- * Hidrata bajo demanda los datos de Bóveda Pro dentro de Estudio (`annotationReport` + `blindCalibrationRows` + `diachronicRegister` + `masterCensus` + `editorialProvenance` + `onomasticon`).
+ * Hidrata bajo demanda los datos de Bóveda Pro dentro de `/datos/#calibracion` (`annotationReport` + `blindCalibrationRows` + `diachronicRegister` + `onomasticon`).
  */
 export async function hydrateProBovedaStudyCalibration({
   slotEl,

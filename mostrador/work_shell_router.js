@@ -122,26 +122,33 @@ export function resolveWorkShellRoute({
 }
 
 export function createLazyStudioOpener({ state, store, dataLayer: _dataLayer, doc, transitionSheet }) {
-  return async ({ activeTab = state?.activeStudioTab || "observatory" } = {}) => {
+  return async ({ activeTab = state?.activeStudioTab || "observatory", redirect = false } = {}) => {
     const normTab = normalizeStudioTab(activeTab);
     if (state) {
       state.activeStudioTab = normTab;
       state.surfacePlane = "technical";
     }
-    if (normTab === "research" || normTab === "workshop") {
-      if (typeof transitionSheet === "function") await transitionSheet("workshop", doc, { mode: "open" });
-      return { nonOcclusive: true, activeTab: normTab, activeSheet: "workshop" };
-    }
-    if (normTab === "exegesis" || normTab === "calibrate") {
-      if (typeof transitionSheet === "function") await transitionSheet("study", doc, { mode: "open" });
-      return { nonOcclusive: true, activeTab: normTab, activeSheet: "study" };
-    }
     const lang = encodeURIComponent(state?.lang || "es");
     const work = encodeURIComponent(state?.activeWork || "biblia");
-    const anchor = normTab === "observatory" ? "#cobertura" : "#calibracion";
-    const targetUrl = `datos/?work=${work}&lang=${lang}${anchor}`;
-    await transitionSheet?.("study", doc, { mode: "open" });
-    return { nonOcclusive: true, activeTab: normTab, activeSheet: "study", datosHref: targetUrl };
+    const book = state?.book ? `&book=${encodeURIComponent(state.book)}` : "";
+    const chapter = state?.chapter ? `&chapter=${encodeURIComponent(state.chapter)}` : "";
+    const anchor =
+      normTab === "workshop"
+        ? "#validador"
+        : normTab === "observatory"
+          ? "#censo"
+          : "#calibracion";
+    const targetUrl = `datos/?work=${work}&lang=${lang}${book}${chapter}${anchor}`;
+    if (redirect && doc?.defaultView?.location?.assign) {
+      doc.defaultView.location.assign(targetUrl);
+    }
+    return {
+      nonOcclusive: true,
+      activeTab: normTab,
+      activeSheet: null,
+      redirectedTo: targetUrl,
+      datosHref: targetUrl,
+    };
   };
 }
 

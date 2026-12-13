@@ -129,10 +129,11 @@ export function resolveMacroRegionId(regionCodeOrId) {
     return regionCodeOrId;
   }
   const str = String(regionCodeOrId || "").trim().toLowerCase();
+  if (!str) return null;
   if (REGION_SLUG_TO_ID[str]) return REGION_SLUG_TO_ID[str];
   const m = str.match(/^(?:region[_-]?)?0?([1-9]|1[0-2])$/);
   if (m) return Number(m[1]);
-  return 1;
+  return null;
 }
 
 function normalizeLangSearchToken(input) {
@@ -412,7 +413,7 @@ export function indexRegionShards(shards, catalog = { languages: [] }) {
 
   function listSubregions(macroRegionId) {
     const resolvedId = resolveMacroRegionId(macroRegionId);
-    const region = byRegion.get(resolvedId);
+    const region = resolvedId ? byRegion.get(resolvedId) : null;
     if (!region) return [];
     return region.subregions
       .slice()
@@ -421,7 +422,7 @@ export function indexRegionShards(shards, catalog = { languages: [] }) {
 
   function listByRegion(macroRegionId, subregionName = "") {
     const resolvedId = resolveMacroRegionId(macroRegionId);
-    const region = byRegion.get(resolvedId);
+    const region = resolvedId ? byRegion.get(resolvedId) : null;
     if (!region) return [];
     if (!subregionName) {
       return region.languages
@@ -526,4 +527,43 @@ export function listLanguagesWindow(indexOrShards, { query = "", macroRegionId =
     ? idx.search(query, { macroRegionId: macroRegionId || undefined, limit: cleanOffset + safeCap })
     : idx.listByRegion(macroRegionId || 1, subregionName);
   return (Array.isArray(full) ? full : []).slice(cleanOffset, cleanOffset + safeCap);
+}
+
+/**
+ * Embudo cero-tecleo de 3 capas (`SLICE-HIG17B-06`):
+ * Capa 0: estante local (`navigator.languages` + `Intl` timezone).
+ * Capa 1: 8-12 macro-regiones 3NF (sin wildcard Oceania).
+ * Capa 2: lenguas de la obra activa + enlace directo a `datos/#censo` para 7,164 lenguas.
+ */
+export function buildZeroTyping3LayerFunnel(indexOrShards, {
+  navigatorLanguages = [],
+  timeZone = "",
+  activeWork = "biblia",
+  selectedMacroRegionId = null,
+  subregionName = "",
+  limit = 24,
+  i18n = null,
+} = {}) {
+  const idx = indexOrShards && typeof indexOrShards.suggestLayer0 === "function"
+    ? indexOrShards
+    : indexRegionShards(Array.isArray(indexOrShards) ? indexOrShards : []);
+  const layer0LocalShelf = idx.suggestLayer0({ navigatorLanguages, timeZone }).slice(0, 8);
+  const layer1MacroRegions = listMacroRegions(i18n).map((r) => ({
+    ...r,
+    subregionCount: idx.listSubregions(r.id).length,
+    activeCount: (idx.byRegion?.get?.(r.id)?.languages || []).filter((l) => l.hasText).length,
+  }));
+  const resolvedReg = selectedMacroRegionId ? resolveMacroRegionId(selectedMacroRegionId) : null;
+  const layer2Pool = resolvedReg
+    ? idx.listByRegion(resolvedReg, subregionName)
+    : Array.from(idx.byIso?.values?.() || []).filter((l) => l.hasText);
+  return {
+    layers: 3,
+    requiresTyping: false,
+    activeWork: String(activeWork || "biblia").toLowerCase(),
+    layer0LocalShelf,
+    layer1MacroRegions,
+    layer2WorkLanguages: layer2Pool.slice(0, Math.max(1, Math.min(36, Number(limit) || 24))),
+    censusHref: "datos/#censo",
+  };
 }

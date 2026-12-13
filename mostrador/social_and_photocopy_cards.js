@@ -425,15 +425,15 @@ export function mountShareOpenGraphSocialCardPanel({
   const pngCard = renderOpenGraphSocialCardPng1200x630(ogCardOpts, targetDoc);
   const imgSrc = pngCard.pngDataUrl || ogCard.svgDataUrl;
   const captionLabel = isEn
-    ? "Visual Verse Card 1200×630 (ready to share):"
-    : "Tarjeta visual 1200×630 lista para compartir:";
+    ? "Visual verse card ready to share:"
+    : "Tarjeta del versículo lista para compartir:";
   const shareBtnLabel = isEn ? `${svgIcon("share", { size: 14 })} Share image` : `${svgIcon("share", { size: 14 })} Compartir imagen`;
   const downloadBtnLabel = isEn ? `${svgIcon("download", { size: 14 })} Download (PNG)` : `${svgIcon("download", { size: 14 })} Descargar (PNG)`;
   ogHost.innerHTML =
     `<div class="share-opengraph-card" data-social-card-dimensions="1200x630" data-framing-preset="${escHtml(preset)}">` +
     `<span class="share-opengraph-caption">${captionLabel}</span>` +
     `<div class="share-opengraph-framing-wrap">${renderSocialCardFramingPresetSelectorHtml({ framingPreset: preset, uiLocale: state.uiLocale || "es" })}</div>` +
-    `<img class="share-opengraph-img" src="${imgSrc}" alt="OpenGraph 1200x630" />` +
+    `<img class="share-opengraph-img" src="${imgSrc}" alt="${escHtml(`${bookDisplayName} ${state.chapter || 1}:${state.verse || 1}`)}" />` +
     `<div class="ek-row-wrap">` +
     `<button type="button" id="btnShareSocialCardImage" class="btn-modal-action">${shareBtnLabel}</button>` +
     `<a id="btnDownloadSocialCard1200x630" class="uls-chip share-opengraph-dl" href="${imgSrc}" download="${escHtml(ogFilename)}">${downloadBtnLabel}</a>` +

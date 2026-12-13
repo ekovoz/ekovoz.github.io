@@ -418,3 +418,122 @@ export function renderFormulaicParallelsCardHtml({
     `</article>`
   );
 }
+
+const TRAIL_BTN_TO_TRAIL_ID = Object.freeze({
+  btnTrailConsuelo: "TRAIL_CONSUELO",
+  btnTrailPaz: "TRAIL_PAZ_ANSIEDAD",
+  btnTrailPerdon: "TRAIL_PERDON",
+  btnTrailSabiduria: "TRAIL_SABIDURIA",
+  btnTrailFamilia: "TRAIL_FAMILIA",
+  btnTrailEsperanza: "TRAIL_ESPERANZA",
+  btnTrailOracion: "TRAIL_JUSTICIA",
+  btnTrailCreacion: "TRAIL_CAMINO_JESUS",
+});
+
+function parseLifeTrailRefString(osisRef = "") {
+  const m = String(osisRef || "").trim().match(/^([1-3]?[A-Z]{2,3})\.(\d+)\.(\d+)$/i);
+  if (!m) return null;
+  const book = m[1].toUpperCase(), chapter = Number(m[2]) || 1, verse = Number(m[3]) || 1;
+  return { book, chapter, verse, osis: `${book}.${chapter}.${verse}` };
+}
+
+export function hydrateLifeTrailsFromPericopesArtifact(artifact = null) {
+  const rawTrails = Array.isArray(artifact?.life_trails) ? artifact.life_trails : [];
+  const lifeTrails = rawTrails.map((t) => ({
+    ...t,
+    parsedAnchors: (Array.isArray(t?.anchor_refs) ? t.anchor_refs : []).map(parseLifeTrailRefString).filter(Boolean),
+  }));
+  const trailByButtonId = {};
+  for (const [btnId, trailId] of Object.entries(TRAIL_BTN_TO_TRAIL_ID)) {
+    const found = lifeTrails.find((t) => t.trail_id === trailId);
+    if (found) trailByButtonId[btnId] = found;
+  }
+  return {
+    lifeTrails,
+    trailByButtonId,
+    chapterPericopes: artifact?.chapter_pericopes && typeof artifact.chapter_pericopes === "object" ? artifact.chapter_pericopes : {},
+    masoreticAndGospel: Array.isArray(artifact?.masoretic_and_gospel_pericopes) ? artifact.masoretic_and_gospel_pericopes : [],
+    felices12Dichas: Array.isArray(artifact?.felices_12_dichas) ? artifact.felices_12_dichas : [],
+    felices28Plates: Array.isArray(artifact?.felices_28_plates) ? artifact.felices_28_plates : [],
+  };
+}
+
+export function bindLifeTrailsNavigation({
+  state,
+  dataLayer,
+  targetDoc,
+  getEl,
+  navigate,
+  hydrateBookAndChapterSelectors,
+  anchors = {},
+} = {}) {
+  const escapeTrailTitle = (trail) => escapeHtml(trail?.title_es || trail?.trail_id || "");
+  const renderStepper = (trail, stepIdx) => {
+    const stepperEl = getEl("activeLifeTrailStepper", targetDoc);
+    const list = Array.isArray(trail?.stepperAnchors) ? trail.stepperAnchors : trail?.parsedAnchors;
+    if (!stepperEl || !Array.isArray(list) || list.length === 0) return;
+    const total = list.length;
+    const safeIdx = ((Number(stepIdx ?? state.activeLifeTrailStepIndex ?? 0) || 0) % total + total) % total;
+    stepperEl.setAttribute?.("data-active-step-index", String(safeIdx));
+    const cur = list[safeIdx];
+    const nextIdx = (safeIdx + 1) % total;
+    const isEn = String(state.uiLocale || "es").toLowerCase().startsWith("en");
+    const chips = list.map((s, i) => `<button type="button" class="uls-chip" data-trail-step-index="${i}" aria-pressed="${i === safeIdx ? "true" : "false"}">${i + 1}. ${escapeHtml(`${s.book} ${s.chapter}:${s.verse}`)}</button>`).join(" ");
+    stepperEl.hidden = false;
+    stepperEl.setAttribute?.("data-active-trail-id", String(trail.trail_id || ""));
+    stepperEl.setAttribute?.("data-active-trail-icon", String(trail.icon_svg_id || ""));
+    stepperEl.innerHTML = `<span data-trail-step-counter="true"><strong>${escapeTrailTitle(trail)}</strong> · ${isEn ? `Step ${safeIdx + 1}/${total}` : `Paso ${safeIdx + 1}/${total}`} (${escapeHtml(`${cur.book} ${cur.chapter}:${cur.verse}`)})</span>${chips}<button type="button" id="btnLifeTrailNextStep" class="uls-chip" data-trail-step-index="${nextIdx}">${isEn ? `Next (${nextIdx + 1}/${total}) →` : `Siguiente (${nextIdx + 1}/${total}) →`}</button>`;
+    if (!stepperEl._trailStepperBound && typeof stepperEl.addEventListener === "function") {
+      stepperEl._trailStepperBound = true;
+      stepperEl.addEventListener("click", async (ev) => {
+        const idxAttr = (ev?.target?.closest ? ev.target.closest("[data-trail-step-index]") : ev?.target)?.getAttribute?.("data-trail-step-index");
+        const active = state.activeLifeTrail;
+        const stops = active?.stepperAnchors || active?.parsedAnchors || [];
+        if (idxAttr == null || stops.length === 0) return;
+        const targetIdx = Number(idxAttr) || 0;
+        const stop = stops[targetIdx];
+        if (!stop) return;
+        state.activeLifeTrailStepIndex = targetIdx;
+        await navigate({ book: stop.book, chapter: stop.chapter, verse: stop.verse }, targetDoc);
+        hydrateBookAndChapterSelectors(targetDoc);
+        renderStepper(active, targetIdx);
+      });
+    }
+  };
+  const TRAIL_FALLBACK_REFS = { btnTrailConsuelo: ["PSA.23.1", "PSA.46.1", "MAT.11.28", "REV.21.4"], btnTrailPaz: ["JHN.14.27", "PHP.4.6", "ISA.26.3", "PSA.4.8"], btnTrailPerdon: ["LUK.15.11", "1JN.1.9", "PSA.103.12", "ISA.1.18"], btnTrailSabiduria: ["JAS.1.5", "PRO.3.5", "PSA.119.105", "COL.3.16"], btnTrailAmor: ["1CO.13.4", "1JN.4.8", "JHN.3.16", "ROM.8.39"], btnTrailFamilia: ["1CO.13.4", "EPH.5.25", "COL.3.13", "JOS.24.15"], btnTrailEsperanza: ["ROM.8.28", "JER.29.11", "HEB.11.1", "TIT.2.13"], btnTrailOracion: ["MAT.6.9", "PHP.4.6", "1TH.5.17", "PSA.145.18"], btnTrailCreacion: ["GEN.1.1", "PSA.19.1", "JHN.1.3", "COL.1.16"] };
+  for (const [trailBtnId, anchor] of Object.entries(anchors)) {
+    const tBtn = getEl(trailBtnId, targetDoc);
+    if (!tBtn || typeof tBtn.addEventListener !== "function") continue;
+    tBtn.addEventListener("click", async () => {
+      state.activeTrailId = trailBtnId;
+      const fbStops = (TRAIL_FALLBACK_REFS[trailBtnId] || []).map(parseLifeTrailRefString).filter(Boolean);
+      const immediateTrail = state.hydratedLifeTrails?.trailByButtonId?.[trailBtnId] || { trail_id: trailBtnId, title_es: anchor?.label || tBtn.textContent?.trim() || trailBtnId, parsedAnchors: fbStops.length > 0 ? fbStops : [{ book: anchor.book, chapter: anchor.chapter, verse: anchor.verse, osis: `${anchor.book}.${anchor.chapter}.${anchor.verse}` }] };
+      if ((immediateTrail.parsedAnchors || []).length > 0) {
+        state.activeLifeTrail = { ...immediateTrail, stepperAnchors: immediateTrail.parsedAnchors };
+        state.activeLifeTrailStepIndex = 0;
+        renderStepper(state.activeLifeTrail, 0);
+      }
+      if (!state.hydratedLifeTrails && typeof dataLayer?.loadPericopesAndGlosses === "function") {
+        try {
+          const pgData = await dataLayer.loadPericopesAndGlosses();
+          if (pgData) state.hydratedLifeTrails = hydrateLifeTrailsFromPericopesArtifact(pgData);
+        } catch { /* Fallback */ }
+      }
+      const trailObj = state.hydratedLifeTrails?.trailByButtonId?.[trailBtnId] || immediateTrail;
+      if (trailObj?.icon_svg_id) tBtn.setAttribute?.("data-trail-icon", String(trailObj.icon_svg_id));
+      const baseAnchors = Array.isArray(trailObj?.parsedAnchors) ? trailObj.parsedAnchors : [];
+      let startIdx = baseAnchors.findIndex((a) => a.book === anchor.book && a.chapter === anchor.chapter && a.verse === anchor.verse);
+      const primaryStop = { book: anchor.book, chapter: anchor.chapter, verse: anchor.verse, osis: `${anchor.book}.${anchor.chapter}.${anchor.verse}` };
+      const stepperAnchors = startIdx >= 0 ? baseAnchors : [primaryStop, ...baseAnchors];
+      if (startIdx < 0) startIdx = 0;
+      const stop = stepperAnchors[startIdx] || anchor;
+      await navigate({ book: stop.book, chapter: stop.chapter, verse: stop.verse }, targetDoc);
+      hydrateBookAndChapterSelectors(targetDoc);
+      if (trailObj && stepperAnchors.length > 0) {
+        state.activeLifeTrail = { ...trailObj, stepperAnchors };
+        state.activeLifeTrailStepIndex = startIdx;
+        renderStepper(state.activeLifeTrail, startIdx);
+      }
+    });
+  }
+}

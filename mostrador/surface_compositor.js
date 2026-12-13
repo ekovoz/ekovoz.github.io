@@ -7,16 +7,15 @@
 import { HAREL_SHEET_MAP } from "./bridge_and_chapter.js";
 import { verifyArtifactProjectionClosure } from "./dom_projection_contracts.js";
 import { acquireInertRegion, releaseInertRegion } from "./mobile_dock_and_overlay_guard.js";
+import { resolvePluginSurfaceContract } from "./work_plugins.js";
 import {
   EXCLUSIVE_VISIBILITY_SLOTS,
   SURFACE_SLOT_MANIFEST,
-  WORK_LIFECYCLE,
   isWorkVisible,
   projectStoreAttributesToDom,
   resolveActiveWorkDrawerContext,
   resolveDrawerChromePriority,
   resolvePublicOrPreviewWork,
-  resolveWorkSurfaceContract,
   resolveWorkDrawerAdapter,
   syncStickyDrawerContextHeader
 } from "./projection_contract.js";
@@ -165,10 +164,7 @@ function projectAllSubtabsFromState(state = {}, rootDoc) {
   const bySheet = state.activeSubtabBySheet || DEFAULT_SUBTABS_BY_SHEET;
   const results = [];
   for (const [groupName, sheetId] of Object.entries(SUBTAB_GROUP_TO_SHEET)) {
-    const subtab =
-      groupName === "share" && (state.activeSheet === "offline" || state.activeSheet === "vault")
-        ? "offline"
-        : bySheet[sheetId] || DEFAULT_SUBTABS_BY_SHEET[sheetId];
+    const subtab = bySheet[sheetId] || DEFAULT_SUBTABS_BY_SHEET[sheetId];
     results.push(projectSubtabGroupToDom(rootDoc, groupName, subtab));
   }
   return results;
@@ -253,10 +249,10 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
   const isMobileEnv = viewWin ? isMobileSheetViewport(viewWin) : true;
   const isMobileModalOpen = Boolean(hasOpenSheet && state.mobileSheetOpen === true && isMobileEnv);
 
-  const surfaceContract = resolveWorkSurfaceContract(activeWork);
-  const allowedDoors = new Set(surfaceContract.availableDoors || []);
+  const surfaceContract = resolvePluginSurfaceContract(activeWork);
+  const allowedDoors = new Set(surfaceContract.availableDoors || surfaceContract.allowedSheets || []);
   const allowAnySheet = allowedDoors.size > 0;
-  const effectiveOpenSheet = hasOpenSheet;
+  const effectiveOpenSheet = hasOpenSheet && allowedDoors.has(normalizedSheet);
 
   const drawersHost = resolveEl("sovereignGlobalDrawersHost");
   if (drawersHost) {
@@ -299,7 +295,9 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
   if (rootDoc?.body?.setAttribute) {
     rootDoc.body.setAttribute("data-inspector-open", effectiveOpenSheet ? "true" : "false");
     rootDoc.body.setAttribute("data-mobile-sheet-open", isMobileModalOpen && effectiveOpenSheet ? "true" : "false");
-    if (isMobileModalOpen && effectiveOpenSheet) {
+    const appPopOpen = Boolean(resolveEl("appearancePopover") && resolveEl("appearancePopover").hidden === false);
+    const hasBlockingModal = Boolean(state.activeModal && state.activeModal !== "more");
+    if ((isMobileModalOpen && effectiveOpenSheet) || hasBlockingModal || appPopOpen) {
       rootDoc.body.setAttribute("data-overlay-open", "true");
     } else if (!state.activeModal) {
       rootDoc.body.setAttribute("data-overlay-open", "false");
@@ -337,9 +335,10 @@ export function projectSurfaceLayoutFromState(state = {}, rootDoc, getEl) {
   }
 
   const appPop = resolveEl("appearancePopover");
-  if (appPop && !appPop.hidden && state.activeModal && state.activeModal !== "appearance") {
+  if (appPop && !appPop.hidden && (effectiveOpenSheet || (state.activeModal && state.activeModal !== "appearance"))) {
     appPop.hidden = true;
     resolveEl("btnAppearanceMenu")?.setAttribute?.("aria-expanded", "false");
+    if (state.activeModal === "appearance") state.activeModal = null;
   }
 
   const lexHost = resolveEl("stpLexiconExplorerHost");
@@ -618,34 +617,28 @@ export function assertSlotVisibilityOwnership(rootDoc, state = {}) {
       violations.push("tabWorkEvangelios");
     }
   }
-  const normalizedSheet =
+  const activeWork = resolvePublicOrPreviewWork(state.activeWork, state);
+  const allowedDoors = new Set(resolvePluginSurfaceContract(activeWork).availableDoors || []);
+  const normalizedSheetRaw =
     state.activeSheet === "improve"
       ? "field"
       : state.activeSheet === "vault" || state.activeSheet === "offline"
         ? "offline"
         : state.activeSheet || null;
+  const normalizedSheet = normalizedSheetRaw && allowedDoors.has(normalizedSheetRaw) ? normalizedSheetRaw : null;
   const activeSubtabs = state.activeSubtabBySheet || DEFAULT_SUBTABS_BY_SHEET;
-  const shareSubtab = activeSubtabs.share || DEFAULT_SUBTABS_BY_SHEET.share || "card";
   for (const [sheetKey, cfg] of Object.entries(HAREL_SHEET_MAP)) {
     const panel = rootDoc.getElementById(cfg.panelId);
     if (!panel) continue;
     checked += 1;
-    const expectedOpen = Boolean(
-      normalizedSheet &&
-      (sheetKey === normalizedSheet ||
-        (sheetKey === "share" && normalizedSheet === "offline") ||
-        (sheetKey === "offline" && normalizedSheet === "share" && shareSubtab === "offline")),
-    );
+    const expectedOpen = Boolean(normalizedSheet && sheetKey === normalizedSheet);
     if (Boolean(panel.hidden) !== !expectedOpen) {
       violations.push(cfg.panelId);
     }
   }
   if (typeof rootDoc.querySelectorAll === "function") {
     for (const [groupName, sheetId] of Object.entries(SUBTAB_GROUP_TO_SHEET)) {
-      const activeSubtab =
-        groupName === "share" && normalizedSheet === "offline"
-          ? "offline"
-          : activeSubtabs[sheetId] || DEFAULT_SUBTABS_BY_SHEET[sheetId];
+      const activeSubtab = activeSubtabs[sheetId] || DEFAULT_SUBTABS_BY_SHEET[sheetId];
       for (const panel of Array.from(rootDoc.querySelectorAll(`[data-${groupName}-subtab-panel]`))) {
         checked += 1;
         const val = panel.getAttribute?.(`data-${groupName}-subtab-panel`);

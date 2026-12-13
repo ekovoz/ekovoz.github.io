@@ -203,7 +203,7 @@ export function renderUnified13Plus2SelectorHtml({
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const curId = String(activeProfileId || state?.activePrintProfileId || "02_2col_pastoral");
   const items = Array.isArray(CANONICAL_14_PLUS_2_EDITIONS_CATALOG)
-    ? CANONICAL_14_PLUS_2_EDITIONS_CATALOG.filter((e) => e && e.id !== "11_braille_nemeth_b70")
+    ? CANONICAL_14_PLUS_2_EDITIONS_CATALOG
     : [];
   const opts = items.map((ed) => {
     const sel = ed.id === curId ? " selected" : "";
@@ -218,7 +218,7 @@ export function renderUnified13Plus2SelectorHtml({
     `<div id="printUnified13Plus2Card" class="ek-stack-xs ek-mt-xs" data-print-catalog-unified="13+2">` +
     `<label class="ek-label-sm" for="printEdition13Plus2Select">${svgIcon("sliders", { size: 14 })} ${isEn ? "Edition format (13 web + 2 field kits · Interlinear)" : "Formato editorial (13 web + 2 campo · Interlineal)"}</label>` +
     `<select id="printEdition13Plus2Select" class="ek-select-compact">${opts}</select>` +
-    `<p id="printBrailleWebFallbackNote" class="ek-meta ek-m-0" data-braille-redirect="13_contraste_extremo_baja_vision" data-profile-id="13_baja_vision_18pt" data-cli-reference="11_braille_nemeth_b70">` +
+    `<p id="printBrailleWebFallbackNote" class="ek-meta ek-m-0" data-braille-redirect="13_contraste_extremo_baja_vision" data-profile-id="13_baja_vision_18pt">` +
     `${isEn
       ? `High-visibility 18 pt high-contrast layout ready for web print${archiveNote}`
       : `Alta visibilidad: diseño web en 18 pt y alto contraste${archiveNote}`}</p>` +

@@ -139,6 +139,7 @@ export function renderVaultStorageManagerHtml({
   uiLocale = "es",
   surfacePlane = "editorial",
   workspaceMode = "reader",
+  clearCacheArmed = false,
 } = {}) {
   const planeState = { surfacePlane, workspaceMode };
   const isTechVault = surfacePlane === "technical" || workspaceMode === "studio";
@@ -316,11 +317,14 @@ export function renderVaultStorageManagerHtml({
     : `<section id="vaultDiasporaZipsCard" class="ek-card ek-stack-xs ek-mt-xs" data-regional-zips="link"><a class="ek-meta" href="pdf/">${isEn ? "View 7 regional ZIP bundles & Archive.org mirrors →" : "Ver los 7 ZIPs regionales y espejos en Archive.org →"}</a></section>`;
 
   const cachedBooksCount = Array.isArray(cachedBooks) ? cachedBooks.length : 0;
+  const clearArmed = Boolean(clearCacheArmed);
   const cachedBooksSummaryHtml =
-    `<div id="vaultCachedBooksRow" class="ek-row-between ek-mt-xs" data-cached-books-count="${cachedBooksCount}">` +
+    `<div id="vaultCachedBooksRow" class="ek-row-between ek-row-wrap ek-mt-xs" data-cached-books-count="${cachedBooksCount}">` +
     `<span class="ek-meta">${isEn ? `Saved offline books (Bible & Gospels): ${cachedBooksCount}` : `Libros guardados sin conexión (Biblia y Evangelios): ${cachedBooksCount}`}</span>` +
     (cachedBooksCount > 0
-      ? `<button type="button" class="uls-chip" data-vault-clear-cached-books="true">${isEn ? "Clear cached books" : "Limpiar caché"}</button>`
+      ? (clearArmed
+        ? `<span class="ek-row-wrap" data-clear-cache-confirm-group="true"><button type="button" class="uls-chip" data-vault-clear-confirm="true">${isEn ? "Confirm clear cache" : "Confirmar borrar caché"}</button><button type="button" class="uls-chip" data-vault-clear-cancel="true">${isEn ? "Cancel" : "Cancelar"}</button></span>`
+        : `<button type="button" class="uls-chip" data-vault-clear-cached-books="true">${isEn ? "Clear cached books" : "Limpiar caché"}</button>`)
       : "") +
     `</div>`;
 
@@ -334,15 +338,19 @@ export function renderVaultStorageManagerHtml({
     : "";
 
   return (
-    `<section id="vaultStorageManagerPanel" class="vault-manager-card" data-standalone-offline-library="true" data-vault-langs-count="${mergedLangs.length}" data-installed-packs="${packMap.size}" data-installed-fonts="${(storedFonts || []).length}" data-cached-books="${cachedBooksCount}" data-tier0-offline-bundle-bytes="${tier0BundleBytes}" data-total-fonts="${totalFontsCount}" data-deep-projection-keys="${Array.isArray(DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"]) ? DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"].length : 5}" data-tech-key="ekovoz_vault_v2">` +
-    `<header class="vault-manager-header">` +
-    `<strong>${svgIcon("offline", { size: 14 })} ${isEn ? "Offline Device Library" : "Biblioteca sin conexión del dispositivo"}</strong>` +
+    `<section id="vaultStorageManagerPanel" class="vault-manager-card" data-standalone-offline-library="true" data-offline-cards="2" data-vault-langs-count="${mergedLangs.length}" data-installed-packs="${packMap.size}" data-installed-fonts="${(storedFonts || []).length}" data-cached-books="${cachedBooksCount}" data-tier0-offline-bundle-bytes="${tier0BundleBytes}" data-total-fonts="${totalFontsCount}" data-deep-projection-keys="${Array.isArray(DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"]) ? DEEP_PROJECTION_SUBKEYS["offline_packs_catalog.json"].length : 5}" data-tech-key="ekovoz_vault_v2">` +
+    `<article id="vaultDeviceCard" class="ek-card ek-stack-sm" data-offline-card="device">` +
+    `<header class="vault-manager-header ek-row-wrap">` +
+    `<strong>${svgIcon("offline", { size: 14 })} ${isEn ? "1. On this device" : "1. En este dispositivo"}</strong>` +
     `<span class="uls-badge" data-vault-quota-badge="true">${escapeHtml(summaryLabel)} · ${totalFontsCount} ${isEn ? "fonts" : "fuentes"} (<bdi dir="ltr">${formatMegabytes(tier0BundleBytes)}</bdi>)</span>` +
     `</header>` +
-    cachedBooksSummaryHtml +
     `<progress class="vault-quota-bar" max="100" value="${pct}"${pct === 0 ? " hidden" : ""}>${pct}%</progress>` +
     `<ul class="vault-pack-list vault-pack-priority-list">${priorityRowsHtml}</ul>` +
-    `<details id="vaultMorePacksDetails" class="ek-card ek-stack-xs ek-mt-xs r9-stratum-accordion"${cleanFilter ? " open" : ""}>` +
+    cachedBooksSummaryHtml +
+    `</article>` +
+    `<article id="vaultPortableMirrorsCard" class="ek-card ek-stack-sm ek-mt-xs" data-offline-card="portable">` +
+    `<strong class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? "2. Portable copy & mirrors" : "2. Copia portátil y espejos"}</strong>` +
+    `<details id="vaultMorePacksDetails" class="r9-stratum-accordion"${cleanFilter ? " open" : ""}>` +
     `<summary class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? `More languages (${remainingCodes.length}), single-file readers & 7 ZIPs` : `Más idiomas (${remainingCodes.length}), lectores HTML y 7 ZIPs`}</summary>` +
     `<section id="vaultStandaloneOfflineReadersCard" class="ek-card ek-stack-xs ek-mt-xs" data-standalone-readers="5" data-quine-scope-packs="${mergedLangs.length}">` +
     `<strong>${svgIcon("book", { size: 14 })} ${isEn ? "Single-file HTML readers (open offline without installing)" : "Lectores HTML de un archivo (abren sin internet ni app)"}</strong>` +
@@ -352,6 +360,7 @@ export function renderVaultStorageManagerHtml({
     regionalZipsHtml +
     morePacksBlockHtml +
     `</details>` +
+    `</article>` +
     `</section>`
   );
 }
@@ -430,10 +439,12 @@ export async function hydrateVaultStorageManagerPanel(ctx = {}) {
       uiLocale: state.uiLocale || "es",
       surfacePlane: state.surfacePlane || "editorial",
       workspaceMode: state.workspaceMode || "reader",
+      clearCacheArmed: Boolean(state._clearCacheArmed),
     });
   };
   await renderNow();
-  if (!state.distributionMirrors && typeof loadDistributionMirrors === "function") {
+  const isRestrictedRegime = /^R[345]$/i.test(String(state?.empiricalRegime || "R1").trim());
+  if (!isRestrictedRegime && !state.distributionMirrors && typeof loadDistributionMirrors === "function") {
     loadDistributionMirrors({ fetchImpl })
       .then((m) => {
         if (m) {
@@ -471,6 +482,19 @@ export async function hydrateVaultStorageManagerPanel(ctx = {}) {
       }
       const clrBooks = e?.target?.closest ? e.target.closest("[data-vault-clear-cached-books]") : e?.target?.getAttribute?.("data-vault-clear-cached-books") ? e.target : null;
       if (clrBooks) {
+        state._clearCacheArmed = true;
+        await renderNow();
+        return;
+      }
+      const clrCancel = e?.target?.closest ? e.target.closest("[data-vault-clear-cancel]") : e?.target?.getAttribute?.("data-vault-clear-cancel") ? e.target : null;
+      if (clrCancel) {
+        state._clearCacheArmed = false;
+        await renderNow();
+        return;
+      }
+      const clrConfirm = e?.target?.closest ? e.target.closest("[data-vault-clear-confirm]") : e?.target?.getAttribute?.("data-vault-clear-confirm") ? e.target : null;
+      if (clrConfirm) {
+        state._clearCacheArmed = false;
         const rows = await listRecordsFromIndexedDb(IDB_STORE_BOOKS, idbOverride);
         for (const r of rows) {
           const bkKey = r?.bookKey || r?.key;

@@ -19,7 +19,9 @@ import { syncActiveStrongInStudyDrawer, bindLifeTrailsNavigation } from "./drawe
 import { resolvePrintStageDescriptorsForTier } from "./print_stage_ribbon.js";
 import { bindCorpusPolyglotAndUiPreferences } from "./polyglot_picker_view.js";
 import { resolvePublicOrPreviewWork } from "./projection_contract.js";
-import { bindSupportContactDialog } from "./provenance_and_support_panel.js";
+import { createWorkPluginHost } from "./work_plugin_host.js";
+import { getWorkPlugin } from "./work_plugins.js";
+import { bindSupportContactDialog } from "./authenticity_sheet.js";
 import { ROSETTA_66_BOOKS, parseBiblicalCoordinateReference, searchSpotlightCorpus } from "./reference.js";
 import { attachRovingTabindex } from "./roving_and_master_detail.js";
 import { syncSisterWorksTabsDom } from "./sister_works_controller.js";
@@ -452,6 +454,7 @@ export function bindStageDomEvents(ctx = {}) {
       scales: APPEARANCE_SCALE_BINDINGS,
     },
   });
+  state.closeAppearancePopover = closeAppearancePopover;
   bindMobileDockAndOverlayGuard({ targetDoc, getEl, state, closeAppearancePopover, syncBodyWorkAndOverlayAttrs });
 
   const refInput = getEl("mostradorRefInput", targetDoc);
@@ -737,10 +740,15 @@ export function bindStageDomEvents(ctx = {}) {
     });
   }
 
+  const workPluginHost = createWorkPluginHost({
+    resolvePlugin: (id) => getWorkPlugin(id),
+  });
+
   const switchWork = async (workId, docRef = targetDoc, { pushHistory = true } = {}) => {
     const cleanWork = resolvePublicOrPreviewWork(workId, state);
     const prevWork = state.activeWork || "biblia";
     if (cleanWork !== "biblia" && state.activeSheet) await transitionSheet(null, docRef);
+    await workPluginHost.activateWork(cleanWork, { doc: docRef, state });
     if (store) setActiveWork(store, cleanWork);
     else state.activeWork = cleanWork;
     syncBodyWorkAndOverlayAttrs(docRef);

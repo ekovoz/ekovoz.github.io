@@ -80,12 +80,30 @@ export function hydrateOoniStateFromSnapshot(state = {}, snapshotDoc = null, cou
   return { regime: policy.regime, ooniSeStatus: seStatus, preferLocalMirror };
 }
 
+export function isRestrictedNetworkRegime(regime = "R1") {
+  return /^R[345]$/i.test(String(regime || "R1").trim());
+}
+
 export async function hydrateReactiveMirrorAndOoniContext({
   state = {},
   baseUrl = "",
   fetchImpl = globalThis.fetch,
   countryCode = "",
+  userInitiated = true,
 } = {}) {
+  const regimeNow = String(state?.empiricalRegime || "R1").trim().toUpperCase();
+  if (!userInitiated && isRestrictedNetworkRegime(regimeNow)) {
+    return {
+      mirrorsDoc: state?.distributionMirrors || null,
+      snapshotDoc: state?.ooniReachabilitySnapshot || null,
+      ooni: {
+        regime: regimeNow,
+        ooniSeStatus: state?.ooniSeStatus || "uncertain_no_sample",
+        preferLocalMirror: true,
+        skippedPassiveProbe: true,
+      },
+    };
+  }
   const [mirrorsDoc, snapshotDoc] = await Promise.all([
     state?.distributionMirrors || loadDistributionMirrors({ baseUrl, fetchImpl }),
     state?.ooniReachabilitySnapshot || loadOoniReachabilitySnapshot({ baseUrl, fetchImpl }),

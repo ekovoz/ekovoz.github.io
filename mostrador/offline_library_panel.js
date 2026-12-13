@@ -71,21 +71,8 @@ export function mountOfflineFontVaultSubpanel({
     { fontsCount: fontSummary.totalFonts || 34, fontsBytes: Number(fm?.total_zst_bytes) || 5543056 },
     state.uiLocale || "es",
   );
-  if (!state._mirrorsOoniRequested && typeof globalThis.fetch === "function") {
-    state._mirrorsOoniRequested = true;
-    Promise.resolve(
-      hydrateReactiveMirrorAndOoniContext({
-        state,
-        countryCode: state.countryIso2 || "",
-      }),
-    )
-      .then(() => {
-        if (typeof hydrateShareAndAuditDrawer === "function" && packsPanel?.isConnected !== false) {
-          hydrateShareAndAuditDrawer(targetDoc);
-        }
-      })
-      .catch(() => { });
-  }
+  // Cero sondas automáticas de red/OONI al abrir la gaveta (`SLICE-HIG17B-08`, Censored Planet 2020):
+  // únicamente bajo clic explícito del usuario en `#btnCheckMirrorAvailability`.
   const diasporaZips = listRegionalDiasporaZips(state?.distributionMirrors).slice(0, 2);
   const ooniStatus = String(state?.ooniSeStatus || "").trim();
   const empiricalRegime = String(state?.empiricalRegime || "R1").trim().toUpperCase();
@@ -121,10 +108,11 @@ export function mountOfflineFontVaultSubpanel({
     `<div id="shareOfflineFontImporterHost"></div>` +
     `</div>` +
     `<section id="offlineSimplexAndDiasporaZipsSummary" class="ek-card-muted ek-mt-xs" data-offline-package-tiers="true">` +
-    `<strong class="ek-title-sm">${isEn ? "Ready packages (<= 2 hops)" : "Paquetes listos (<= 2 saltos)"}</strong> ${ooniBadge}` +
+    `<div class="ek-row-wrap"><strong class="ek-title-sm">${isEn ? "Ready packages (<= 2 hops)" : "Paquetes listos (<= 2 saltos)"}</strong> ${ooniBadge}</div>` +
     `<p class="ek-meta ek-m-0">${isEn
       ? `Juan Simplex <= 2.5 MB (${escapeHtml(String(state?.lang || "es").toUpperCase())}) · 7 diaspora ZIP bundles · ${fontSummary.totalFonts || 34} Zstd fonts`
       : `Juan Simplex <= 2.5 MB (${escapeHtml(String(state?.lang || "es").toUpperCase())}) · 7 ZIPs diáspora · ${fontSummary.totalFonts || 34} fuentes Zstd`}</p>` +
+    `<div class="ek-row-wrap ek-mt-xs"><button type="button" id="btnCheckMirrorAvailability" class="uls-chip">${isEn ? "Check mirror status" : "Verificar espejos"}</button></div>` +
     (state?.distributionMirrors?.direct_simplex_pdfs
       ? (() => {
         const sHit = findDirectSimplexForLang(state.distributionMirrors, state.lang || "es");
@@ -134,6 +122,20 @@ export function mountOfflineFontVaultSubpanel({
       })()
       : (diasporaHtml ? `<div class="ek-row-wrap ek-mt-xs">${diasporaHtml}</div>` : "")) +
     `</section>`;
+  const checkMirrorBtn = getEl("btnCheckMirrorAvailability", targetDoc);
+  if (checkMirrorBtn && typeof checkMirrorBtn.addEventListener === "function" && !checkMirrorBtn._mirrorCheckBound) {
+    checkMirrorBtn._mirrorCheckBound = true;
+    checkMirrorBtn.addEventListener("click", async () => {
+      await hydrateReactiveMirrorAndOoniContext({
+        state,
+        countryCode: state.countryIso2 || "",
+        userInitiated: true,
+      }).catch(() => { });
+      if (typeof hydrateShareAndAuditDrawer === "function" && packsPanel?.isConnected !== false) {
+        hydrateShareAndAuditDrawer(targetDoc);
+      }
+    });
+  }
   const importerHost = getEl("shareOfflineFontImporterHost", targetDoc);
   if (importerHost) {
     mountOfflineFontNoticeWithLocalImporter(

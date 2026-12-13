@@ -78,11 +78,14 @@ export function bindMobileDockAndOverlayGuard({
   const syncMoreLabel = () => {
     if (!moreBtn) return;
     const isEn = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
-    const label = isEn ? "⋯ More" : "⋯ Más";
-    moreBtn.textContent = label;
+    const label = isEn ? "More" : "Más";
+    const spanText = moreBtn.querySelector?.("[data-more-label]");
+    if (spanText) spanText.textContent = label;
+    else if (!moreBtn.innerHTML?.includes?.("<svg")) moreBtn.textContent = `⋯ ${label}`;
     moreBtn.setAttribute?.("aria-label", isEn ? "More tools and portals" : "Más herramientas y portales");
   };
   syncMoreLabel();
+  state.closeMoreWorkActionsPopover = () => closeMorePopover({ restoreFocus: false });
 
   const applyBackgroundInert = (active) => {
     if (!active) {
@@ -170,6 +173,7 @@ export function bindMobileDockAndOverlayGuard({
   return () => {
     closeMorePopover({ restoreFocus: false });
     releaseAllTrackedRegions(heldRegions);
+    if (state.closeMoreWorkActionsPopover) state.closeMoreWorkActionsPopover = null;
     ac.abort();
   };
 }

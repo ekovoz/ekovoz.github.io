@@ -11,14 +11,10 @@ import { highlightStudyCardByStrongId, hydrateCulturalGlossesLexicon, hydratePhi
 import { hydratePericopesAndGlosses } from "./evangelios.js";
 import { resolveActiveWorkDrawerContext, resolveSurfacePlane } from "./projection_contract.js";
 import { parseBiblicalCoordinateReference } from "./reference.js";
-import {
-  bindLifeTrailsNavigation,
-  hydrateLifeTrailsFromPericopesArtifact,
-  renderStudyL2CalibratePanels,
-} from "./research_studio_panel.js";
 import { attachRovingTabindex, selectStudyMasterWordIndex } from "./roving_and_master_detail.js";
 import { FELICES_PLATE_TO_BIBLE_COORDINATE } from "./url_route_lens.js";
-import { hydrateOnomasticonAndUbsPanels, renderFormulaicParallelsCardHtml } from "./study_onomasticon_and_ubs.js";
+import { hydrateOnomasticonAndUbsPanels, renderFormulaicParallelsCardHtml, bindLifeTrailsNavigation, hydrateLifeTrailsFromPericopesArtifact } from "./study_onomasticon_and_ubs.js";
+export { bindLifeTrailsNavigation, hydrateLifeTrailsFromPericopesArtifact };
 import { buildRosettaMultiPivotCompareHtml } from "./study_verse_viewmodel.js";
 import { svgIcon } from "./svg_icons.js";
 import { bindStudyWordPagerEvents, resolveDefaultStudyPageSize } from "./study_word_pager.js";
@@ -44,8 +40,6 @@ function renderProBovedaStudyAccordionHtml(uiLocale = "es", { lang = "es", work 
     `</details>`
   );
 }
-
-export { bindLifeTrailsNavigation, hydrateLifeTrailsFromPericopesArtifact };
 
 /** Hidrata metadatos de nombres de libros (`web/data/book_names/<lang>.json`). */
 export function hydrateBookNamesSourceBadge(bookNamesDoc = null) {
@@ -492,18 +486,6 @@ export async function hydrateStudyDrawerPanel(ctx = {}) {
       }),
     );
   }
-  renderStudyL2CalibratePanels({
-    state,
-    targetDoc,
-    getEl,
-    matrixChapter,
-    rosettaIndex,
-    mountCardIntoHostFn: mountCardHtmlIntoHost,
-    hydrateStudyCallback: () => hydrateStudyDrawerPanel(ctx),
-    navigate,
-    hydrateBookAndChapterSelectors,
-    parseRefFn: parseBiblicalCoordinateReference,
-  });
 
   return html;
 }

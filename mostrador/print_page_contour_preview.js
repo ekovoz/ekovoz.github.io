@@ -267,7 +267,7 @@ export function bindPrintContourPreviewEvents({
   }
 }
 
-export function renderArchiveFullEditionsSummaryHtml(archiveDoc = null, activeLang = "es", uiLocale = "es") {
+export function renderArchiveFullEditionsSummaryHtml(archiveDoc = null, activeLang = "es", uiLocale = "es", { unwrapDetails = false } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const cleanLang = String(activeLang || "es").trim().toLowerCase() || "es";
   let allEditions = [];
@@ -277,6 +277,8 @@ export function renderArchiveFullEditionsSummaryHtml(archiveDoc = null, activeLa
     const exact = archiveDoc.editions[cleanLang];
     const values = Object.values(archiveDoc.editions).filter((x) => x && typeof x === "object");
     allEditions = exact ? [exact, ...values.filter((x) => x !== exact)] : values;
+  } else if (Array.isArray(archiveDoc?.entries)) {
+    allEditions = archiveDoc.entries;
   } else if (Array.isArray(archiveDoc?.full_editions)) {
     allEditions = archiveDoc.full_editions;
   } else {
@@ -308,11 +310,11 @@ export function renderArchiveFullEditionsSummaryHtml(archiveDoc = null, activeLa
   const portalLabel = isEn
     ? `Open ${cleanLang.toUpperCase()} PDF archive (${totalCount ? `${totalCount} Archive editions · 262 catalog` : "portal"})`
     : `Abrir archivo PDF de ${cleanLang.toUpperCase()} (${totalCount ? `${totalCount} en Archive · 262 catálogo` : "portal"})`;
+  const innerHost = `<div id="printArchiveFullEditionsHost" class="ek-mt-xs"><a class="ek-btn-link" href="${portalUrl}">${escapeHtml(portalLabel)}</a>${linksHtml}</div>`;
+  if (unwrapDetails) return innerHost;
   return (
     `<details id="printArchiveFullEditionsDetails" class="r9-stratum-accordion ek-mt-xs">` +
     `<summary class="ek-title-sm">${summaryTitle}</summary>` +
-    `<div id="printArchiveFullEditionsHost" class="ek-mt-xs">` +
-    `<a class="ek-btn-link" href="${portalUrl}">${escapeHtml(portalLabel)}</a>${linksHtml}` +
-    `</div></details>`
+    `${innerHost}</details>`
   );
 }

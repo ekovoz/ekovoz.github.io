@@ -3,11 +3,11 @@
 // Particionado LCOM4 en 3 submódulos cohesivos (`SLICE-H17A-12..13` / `D-H17-10`):
 //   1. `share_card_panel.js` (tarjeta OpenGraph, postal A6, enlace)
 //   2. `offline_library_panel.js` (fuentes Zstd, IndexedDB .ekpack, Opt-In SW, Sneakernet)
-//   3. `integrity_certificate_panel.js` (Ed25519, Merkle Root, Berna 15.3)
+//   3. `authenticity_sheet.js` (CC0 + Ed25519 Frame 0 L1 + puente a `/datos/#autenticidad`)
 // Cero mutaciones directas de visibilidad y cero atributos inline.
 // ============================================================================
 
-import { serializeMostradorRouteQuery } from "../i18n_ui.js";
+import { serializeMostradorRouteQuery } from "./url_route_lens.js";
 import { escapeHtml } from "./bridge_and_chapter.js";
 import { canonicalOrdinalOf } from "./canonical_versification.js";
 import {
@@ -20,7 +20,14 @@ import {
   sliceVaultEkpackRange,
 } from "./offline_mesh.js";
 import { resolveActiveWorkDrawerContext, resolveSurfacePlane, resolveWorkDrawerAdapter } from "./projection_contract.js";
-import { bindAuthenticitySheetIsolation, renderAuthenticityAndLicenseSheetHtml } from "./authenticity_sheet.js";
+import {
+  bindAuthenticitySheetIsolation,
+  hydrateEditorialIntegritySubpanel,
+  renderAuthenticityAndLicenseSheetHtml,
+  resolveSignedPackReceipt,
+  verifyManifestAndMerkleAudit,
+  verifyPackSignatureInteractive,
+} from "./authenticity_sheet.js";
 import { resolveSafeDownloadFilename } from "./stealth_filename.js";
 import { svgIcon } from "./svg_icons.js";
 import { hydrateVaultStorageManagerPanel, renderPortabilityResearchCardHtml } from "./vault_manager_panel.js";
@@ -30,12 +37,6 @@ import {
   mountOfflineFontVaultSubpanel,
   selectBimodalAirgapChannel,
 } from "./offline_library_panel.js";
-import {
-  hydrateEditorialIntegritySubpanel,
-  resolveSignedPackReceipt,
-  verifyManifestAndMerkleAudit,
-  verifyPackSignatureInteractive,
-} from "./integrity_certificate_panel.js";
 
 export const HAREL_DOSIS_SUBTABS = ["card"];
 export { selectBimodalAirgapChannel, verifyManifestAndMerkleAudit };

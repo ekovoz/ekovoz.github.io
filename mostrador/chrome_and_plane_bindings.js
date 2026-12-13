@@ -6,9 +6,10 @@
 
 import { getInertRegionRefCount } from "./mobile_dock_and_overlay_guard.js";
 import { resolveWorkSurfaceContract } from "./projection_contract.js";
-import { bindRegisterAndBridgeControls } from "./register_control_view.js";
 import { bindTopLayerDialogInspector } from "./roving_and_master_detail.js";
 import { createNativeDialogController } from "./state_store.js";
+import { getWorkPlugin, listWorkPlugins } from "./work_plugins.js";
+import { mountReadingRegisterControlsInAppearance } from "./reading_register_controls.js";
 
 /**
  * Formatea la insignia compacta del botón `Aa · <ISO>` indicando el idioma de menú activo (`D2-HIG15`).
@@ -55,9 +56,14 @@ export function syncAppearanceTriggerBadge(targetDoc, getEl, uiLocale = "es") {
  */
 export function filterCorpusLanguageDrawerByWork(activeWork = "biblia", targetDoc, getEl) {
   if (!targetDoc || typeof getEl !== "function") return "biblia";
+  const plugin = getWorkPlugin(activeWork);
   const contract = resolveWorkSurfaceContract(activeWork);
-  const work = contract.workId;
+  const work = plugin?.workId || contract.workId;
   const isBible = work === "biblia";
+  const tabsNav = getEl("sovereignWorkTabs", targetDoc);
+  if (tabsNav) {
+    tabsNav.setAttribute?.("data-registered-works", listWorkPlugins().map((p) => p.workId).join(","));
+  }
   const bibleRegisterEl = getEl("bibleRegisterSelector", targetDoc);
   if (bibleRegisterEl) bibleRegisterEl.hidden = !contract.showBibleRegisterSelector;
   const corpusModeTabsEl = getEl("corpusModeTabsBar", targetDoc);
@@ -145,16 +151,6 @@ export function bindChromeAndPlaneEvents({
 
   const openAppearancePopover = ({ focusRegister = false } = {}) => {
     const corpD = getEl("bibleLanguageAndRegisterDrawer", targetDoc);
-    if (focusRegister) {
-      closeAppearancePopover();
-      if (corpD) {
-        corpD.open = true;
-        corpD.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
-      }
-      const regTarget = getEl("btnRegIntergeneracional", targetDoc) || getEl("bibleRegisterSelector", targetDoc);
-      try { regTarget?.focus?.({ preventScroll: false }); } catch { }
-      return;
-    }
     if (!appearancePopover) return;
     if (corpD) corpD.open = false;
     const morePop = getEl("moreWorkActionsPopover", targetDoc);
@@ -171,9 +167,13 @@ export function bindChromeAndPlaneEvents({
       appearancePopover.style.maxHeight = "calc(100dvh - 64px)";
       appearancePopover.style.overflowY = "auto";
     }
+    if (focusRegister) {
+      const regTarget = getEl("btnRegIntergeneracional", targetDoc) || getEl("bibleRegisterSelector", targetDoc);
+      try { regTarget?.focus?.({ preventScroll: false }); } catch { }
+    }
   };
 
-  bindRegisterAndBridgeControls({
+  mountReadingRegisterControlsInAppearance({
     state,
     targetDoc,
     getEl,

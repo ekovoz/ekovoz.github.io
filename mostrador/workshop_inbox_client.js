@@ -406,6 +406,19 @@ export async function probeInboxRelayHealthLazy({
   }
 }
 
+export function renderStorageAndRelayBoundaryHtml({ uiLocale = "es", empiricalRegime = "R1" } = {}) {
+  const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
+  const isRestricted = /^R[345]$/i.test(String(empiricalRegime || "R1").trim());
+  const copy = isEn
+    ? isRestricted
+      ? "R3–R5 offline privacy active: your review drafts stay locally in this device until you copy or save them manually."
+      : "Your drafts stay saved in this device; direct submission happens only when you click Send."
+    : isRestricted
+      ? "Modo seguro R3–R5: tus borradores permanecen en tu dispositivo hasta que copies o guardes el archivo."
+      : "Tus borradores se guardan en tu dispositivo; solo se envían cuando pulsas Enviar.";
+  return `<div class="ek-card-muted ek-meta" data-storage-mode="idb-local-vs-pow-relay" data-empirical-regime="${String(empiricalRegime || "R1").trim().toUpperCase()}">${copy}</div>`;
+}
+
 export async function submitWorkshopBatch({
   endpoint = "",
   batch = null,

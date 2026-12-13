@@ -11,6 +11,41 @@ import {
   WORK_LIFECYCLE,
   isRegisteredWorkId,
 } from "./state_store.js";
+import {
+  CHROME_DRAWER_PRIORITY,
+  FORBIDDEN_L1_LEAK_TOKENS,
+  INTENT_LAYER_CONTRACT,
+  SINGLE_OWNER_CAPABILITY_MAP,
+  WORK_SURFACE_CONTRACT,
+  findForbiddenL1Leaks,
+  resolveDrawerChromePriority,
+  resolveSurfacePlane,
+  resolveWorkSurfaceContract,
+  validateTwoLayerContract,
+} from "./surface_contract_l1.js";
+import {
+  CLI_BRIDGE_SURFACE_MAP,
+  DEEP_PROJECTION_SUBKEYS,
+  L2_LAB_ROUTES,
+  resolveCliSurfaceKind,
+} from "./lab_and_cli_contract.js";
+
+export {
+  CHROME_DRAWER_PRIORITY,
+  CLI_BRIDGE_SURFACE_MAP,
+  DEEP_PROJECTION_SUBKEYS,
+  FORBIDDEN_L1_LEAK_TOKENS,
+  INTENT_LAYER_CONTRACT,
+  L2_LAB_ROUTES,
+  SINGLE_OWNER_CAPABILITY_MAP,
+  WORK_SURFACE_CONTRACT,
+  findForbiddenL1Leaks,
+  resolveCliSurfaceKind,
+  resolveDrawerChromePriority,
+  resolveSurfacePlane,
+  resolveWorkSurfaceContract,
+  validateTwoLayerContract,
+};
 
 /**
  * Ciclo de vida declarativo por obra editorial (`D1-R11`, `ARB-EKOVOZ-R11`).
@@ -139,41 +174,8 @@ export const SURFACE_SLOT_MANIFEST = Object.freeze({
 });
 
 /**
- * Declarative multi-work capability contract (`D9-HIG14` + `HIG4-C01`).
- * Bible exposes full study & workshop suites; sister works expose contextual Print, Share & Offline Library.
- */
-const WORK_SURFACE_CONTRACT = Object.freeze({
-  biblia: Object.freeze({
-    workId: "biblia",
-    releaseStage: "public",
-    availableDoors: Object.freeze(["print", "share", "offline", "field", "study"]),
-    showBibleCorpusTabs: true,
-    showBibleRegisterSelector: true,
-  }),
-  felices: Object.freeze({
-    workId: "felices",
-    releaseStage: "public",
-    availableDoors: Object.freeze(["print", "study", "share", "offline", "field"]),
-    showBibleCorpusTabs: false,
-    showBibleRegisterSelector: false,
-  }),
-  evangelios: Object.freeze({
-    workId: "evangelios",
-    releaseStage: "public",
-    availableDoors: Object.freeze(["print", "study", "share", "offline", "field"]),
-    showBibleCorpusTabs: false,
-    showBibleRegisterSelector: false,
-  }),
-});
-
-export function resolveWorkSurfaceContract(workId = "biblia") {
-  const key = String(workId || "biblia").trim().toLowerCase();
-  return WORK_SURFACE_CONTRACT[key] || WORK_SURFACE_CONTRACT.biblia;
-}
-
-/**
  * Registro declarativo de adaptadores multi-obra escalable a N obras (`D11-R10`).
- * Define el modo de adaptacion de cada gaveta sin condicionales dispersos en 4 archivos.
+ * Capacidades base (`WORK_SURFACE_CONTRACT`, `resolveWorkSurfaceContract`) re-exportadas desde `surface_contract_l1.js` / `WORK_PLUGINS`.
  */
 export const WORK_DRAWER_ADAPTERS = Object.freeze({
   biblia: Object.freeze({
@@ -208,7 +210,7 @@ export const WORK_REGISTRY = Object.freeze({
     sectionId: "bibleSovereignSection",
     tabButtonId: "tabWorkBiblia",
     langCatalogKey: "biblia",
-    surface: WORK_SURFACE_CONTRACT.biblia,
+    get surface() { return resolveWorkSurfaceContract("biblia"); },
     drawerAdapter: WORK_DRAWER_ADAPTERS.biblia,
   }),
   felices: Object.freeze({
@@ -216,7 +218,7 @@ export const WORK_REGISTRY = Object.freeze({
     sectionId: "felicesSovereignSection",
     tabButtonId: "tabWorkFelices",
     langCatalogKey: "felices",
-    surface: WORK_SURFACE_CONTRACT.felices,
+    get surface() { return resolveWorkSurfaceContract("felices"); },
     drawerAdapter: WORK_DRAWER_ADAPTERS.felices,
   }),
   evangelios: Object.freeze({
@@ -224,7 +226,7 @@ export const WORK_REGISTRY = Object.freeze({
     sectionId: "evangeliosSovereignSection",
     tabButtonId: "tabWorkEvangelios",
     langCatalogKey: "evangelios",
-    surface: WORK_SURFACE_CONTRACT.evangelios,
+    get surface() { return resolveWorkSurfaceContract("evangelios"); },
     drawerAdapter: WORK_DRAWER_ADAPTERS.evangelios,
   }),
 });
@@ -450,164 +452,9 @@ export function projectStoreAttributesToDom(state = {}, targetDoc) {
 }
 
 /**
- * Jerarquía visual de cromo 98% impresor / 2% estudioso-traductor (`D4-R13`, `SLICE-R13-06`).
- * Todas las gavetas permanecen 100% accesibles en DOM; las de uso diario se enfatizan sobre las de taller.
- */
-export const CHROME_DRAWER_PRIORITY = Object.freeze({
-  print: "primary",
-  share: "primary",
-  study: "primary",
-  field: "primary",
-  improve: "primary",
-});
-
-export function resolveDrawerChromePriority(sheetKey = "") {
-  const clean = String(sheetKey || "").trim().toLowerCase();
-  return CHROME_DRAWER_PRIORITY[clean] || "primary";
-}
-
-/**
- * Contrato SSOT de sub-claves profundas por artefacto JSON y artefactos estáticos (`D1-HIG6`).
- */
-export const DEEP_PROJECTION_SUBKEYS = Object.freeze({
-  "annotation_index_report.json": Object.freeze([
-    "totals.ketiv_tokens",
-    "totals.nt_macula_tokens",
-    "totals.nt_sr_tokens",
-    "totals.nt_tagnt_spanish_tokens",
-    "totals.tahot_qere_ketiv_rows",
-    "totals.tr_supplement_tokens",
-    "totals.versification_verses_nt",
-    "totals.versification_verses_ot",
-  ]),
-  "blind_calibration_report.json": Object.freeze(["verses_evaluated"]),
-  "diachronic_register_es.json": Object.freeze([
-    "corpus_summary.eight_locks_all_passed",
-    "corpus_summary.mean_eipen_l",
-    "corpus_summary.mean_mattr_50",
-    "corpus_summary.tier1_count",
-    "corpus_summary.tier2_count",
-    "corpus_summary.tier3_count",
-  ]),
-  "editorial_profiles.json": Object.freeze([
-    "print_profiles_14[].raw_preview",
-    "rust_domain_engines_telemetry.font_pool_bytes",
-    "rust_domain_engines_telemetry.fountain_lt_probe_packets",
-    "rust_domain_engines_telemetry.dropcap_typst_len",
-    "rust_domain_engines_telemetry.layflat_typst_len",
-  ]),
-  "elicitation_ladder_250.json": Object.freeze([
-    "items[].prompt_es",
-    "items[].prompt_en",
-    "items[].covered_nsm_primitives",
-    "items[].covered_high_freq_strongs",
-    "items[].covered_syntactic_frames",
-    "items[].marginal_gain_bits",
-  ]),
-  "field_workshop_stp.json": Object.freeze([
-    "stp_ot_lexicon_600[].en_gloss",
-    "external_audit_8_locks.pda_unbalanced_count",
-    "external_audit_8_locks.normalized_verses_count",
-    "external_audit_8_locks.input_source",
-    "patch_journal_lock_p2.error_reason",
-    "root_notes_stp.verses_mutated_count",
-    "root_notes_stp.updated_usfm_files_count",
-  ]),
-  "formulaic_index.json": Object.freeze(["templates[].parameterized_skeleton"]),
-  "master_census_summary.json": Object.freeze([
-    "stp_ledger_progress.completed_verses",
-    "stp_ledger_progress.nt_human_verified_verses",
-    "stp_ledger_progress.ot_workshop_scaffold_verses",
-    "stp_ledger_progress.total_batches_planned",
-  ]),
-  "offline_packs_catalog.json": Object.freeze([
-    "packs[].lang",
-    "packs[].tier",
-    "packs[].script",
-    "packs[].bytes",
-    "packs[].sha256",
-    "packs[].mount_base",
-  ]),
-  "pericopes_and_glosses.json": Object.freeze([
-    "life_trails[].anchor_refs",
-    "life_trails[].icon_svg_id",
-  ]),
-  "static_assets": Object.freeze([
-    "preview/0001.png",
-    "preview/0006.png",
-    "preview/0007.png",
-    "preview/0008.png",
-    "preview/0016.png",
-    "preview/0018.png",
-    "obras/biblia/packs/en/lector_offline_en.html",
-    "obras/biblia/packs/es/lector_offline_es.html",
-    "obras/biblia/packs/grc/lector_offline_grc.html",
-    "obras/biblia/packs/he/lector_offline_he.html",
-    "obras/biblia/packs/stp/lector_offline_stp.html",
-  ]),
-});
-
-/**
- * Frontera declarativa de los 21 subcomandos de `ekovoz-cli`: web pública vs. infraestructura CI (`D1-HIG6`).
- */
-export const CLI_BRIDGE_SURFACE_MAP = Object.freeze({
-  Compile: Object.freeze({ kind: "web-live", surface: "print:doses" }),
-  Pack: Object.freeze({ kind: "web-live", surface: "share:mesh" }),
-  ApplyPatch: Object.freeze({ kind: "web-live", surface: "workshop:patch" }),
-  AuditExternal: Object.freeze({ kind: "web-live", surface: "workshop:audit" }),
-  VerifyPack: Object.freeze({ kind: "web-live", surface: "share:graphics" }),
-  ModernizeAudit: Object.freeze({ kind: "web-live", surface: "workshop:audit" }),
-  StealthPack: Object.freeze({ kind: "web-live", surface: "print:doses" }),
-  ApplyCascade: Object.freeze({ kind: "web-live", surface: "workshop:ladder" }),
-  Census: Object.freeze({ kind: "web-live", surface: "workshop:audit" }),
-  ElicitSession: Object.freeze({ kind: "web-live", surface: "workshop:ladder" }),
-  ExtractRosetta: Object.freeze({ kind: "web-live", surface: "study:calibrate" }),
-  ExportTaller: Object.freeze({ kind: "web-live", surface: "workshop:audit" }),
-  CldfMirror: Object.freeze({ kind: "web-live", surface: "workshop:audit" }),
-  ModernizeRegister: Object.freeze({ kind: "web-live", surface: "workshop:audit" }),
-  FetchSources: Object.freeze({ kind: "cli-ci-only", surface: "ci" }),
-  BuildMatrix: Object.freeze({ kind: "cli-ci-only", surface: "ci" }),
-  NewLang: Object.freeze({ kind: "cli-ci-only", surface: "ci" }),
-  NewWork: Object.freeze({ kind: "cli-ci-only", surface: "ci" }),
-  VerifyCanon: Object.freeze({ kind: "cli-ci-only", surface: "ci" }),
-  CompleteBible: Object.freeze({ kind: "cli-ci-only", surface: "ci" }),
-  SyncJsConstants: Object.freeze({ kind: "cli-ci-only", surface: "ci" }),
-});
-
-export function resolveCliSurfaceKind(commandName = "") {
-  const key = String(commandName || "").trim();
-  const hit = CLI_BRIDGE_SURFACE_MAP[key];
-  return hit ? { command: key, ...hit } : { command: key, kind: "cli-ci-only", surface: "ci" };
-}
-
-/**
- * Contrato vinculante de revelación en 2 Capas (D1-HIG7 / ARB-EKOVOZ-140).
- * Capa 1: flujo esencial con 1 dueño por intención y 1 acción primaria visible.
- * Capa 2: 1 inspector técnico contextual por vista (`maxProdDetails = 18`).
- */
-export const INTENT_LAYER_CONTRACT = Object.freeze({
-  maxProdDetails: 18,
-  requireInteractiveFlow: true,
-  intents: Object.freeze({
-    read: Object.freeze({ primaryOwner: "bibleVerseViewport", inspectorDrawer: null, singlePrimaryCta: true }),
-    study: Object.freeze({ primaryOwner: "bibleEasyDrawerPanel", inspectorDrawer: "studyDeepCorpusMetricsDetails", singlePrimaryCta: true }),
-    print: Object.freeze({ primaryOwner: "biblePrintEditionsSheet", inspectorDrawer: "printEditorialPreviewsDetails", singlePrimaryCta: true }),
-    workshop: Object.freeze({ primaryOwner: "bibleFieldWorkshopSheet", inspectorDrawer: "tallerCc0DownloadsDetails", singlePrimaryCta: true }),
-    share: Object.freeze({ primaryOwner: "bibleShareAndAuditSheet", inspectorDrawer: null, singlePrimaryCta: true }),
-    offline: Object.freeze({ primaryOwner: "bibleOfflineLibrarySheet", inspectorDrawer: "offlinePacksCatalogPanel", singlePrimaryCta: true }),
-  }),
-});
-
-export function validateTwoLayerContract(detailsCount = 0, contract = INTENT_LAYER_CONTRACT) {
-  const maxAllowed = Number(contract?.maxProdDetails) || 18;
-  const count = Number(detailsCount) || 0;
-  return { valid: count <= maxAllowed, detailsCount: count, maxProdDetails: maxAllowed };
-}
-
-/**
- * Contrato declarativo de audiencia y superficie (`A-01 / SLICE-EKO-HIG16A-01`).
- * Garantiza una única barra editorial (`#bibleProgressiveSheetDoors`), jerarquía `<main>` para La Biblia
- * y aislamiento estricto de herramientas técnicas y obras en borrador (`?preview=1`).
+ * Contrato declarativo de audiencia y superficie (`A-01 / SLICE-EKO-HIG16A-01` + `D04-HIG17`).
+ * Las tablas L1 (`WORK_SURFACE_CONTRACT`, `SINGLE_OWNER_CAPABILITY_MAP`, `INTENT_LAYER_CONTRACT`)
+ * y L2/CLI (`DEEP_PROJECTION_SUBKEYS`, `CLI_BRIDGE_SURFACE_MAP`) residen en módulos dedicados.
  */
 const SURFACE_AUDIENCE_CONTRACT = Object.freeze({
   primaryStage: Object.freeze({ selector: "#bibleSovereignSection", tag: "MAIN", audience: "all" }),
@@ -617,25 +464,6 @@ const SURFACE_AUDIENCE_CONTRACT = Object.freeze({
   appearancePopover: Object.freeze({ selector: "#appearancePopover", audience: "all" }),
   evangeliosTab: Object.freeze({ selector: "#tabWorkEvangelios", audience: "public" }),
   datosPortal: Object.freeze({ selector: "#linkMoreDataPortal", route: "datos/", audience: "technical" }),
-});
-
-/**
- * Contrato de Dueño Único por Concepto (`Plan HIG9 · D1-HIG9`):
- * Cada capacidad o dimensión de estado tiene un único propietario en DOM y Store,
- * en el Plano Editorial unificado sin interruptores de "Modo Pro/Colaborar".
- */
-export const SINGLE_OWNER_CAPABILITY_MAP = Object.freeze({
-  appLocale: Object.freeze({ owner: "#ulsTriggerBtn", storeKey: "uiLocale", plane: "editorial" }),
-  corpusLang: Object.freeze({ owner: "#sovereignCorpusLangBtn", storeKey: "lang", plane: "editorial" }),
-  register: Object.freeze({ owner: "#bibleRegisterSelector", storeKey: "register", plane: "editorial" }),
-  paperFormat: Object.freeze({ owner: "#kindlePaperFormatSelector", storeKey: "paperFormat", plane: "editorial" }),
-  editions16: Object.freeze({ owner: "#printUnified13Plus2Host", storeKey: "edition", plane: "editorial" }),
-  typology12x16: Object.freeze({ owner: "#bibleBranchAndTypologyPanel", storeKey: "activeTypologyId", plane: "editorial" }),
-  studySheetPrimary: Object.freeze({ owner: "#bibleEasyDrawer", storeKey: "activeSheet", plane: "editorial" }),
-  printSheetPrimary: Object.freeze({ owner: "#btnOpenPrintEditionsSheet", storeKey: "activeSheet", plane: "editorial" }),
-  workshopSheetPrimary: Object.freeze({ owner: "#btnOpenFieldWorkshopSheet", storeKey: "activeSheet", plane: "editorial" }),
-  shareSheetPrimary: Object.freeze({ owner: "#btnOpenShareAndAuditSheet", storeKey: "activeSheet", plane: "editorial" }),
-  offlineSheetPrimary: Object.freeze({ owner: "#btnOpenOfflineLibrarySheet", storeKey: "activeSheet", plane: "editorial" }),
 });
 
 /**
@@ -662,23 +490,6 @@ function resolveWorkspaceMode(state = {}, search = "") {
   if (state?.workspaceMode === "studio" || state?.surfacePlane === "technical" || state?.activeLayer === "studio") return "studio";
   if (state?.workspaceMode === "reader" && state?.surfacePlane !== "technical" && state?.activeLayer !== "studio") return "reader";
   return resolveSurfacePlane(state, search) === "technical" ? "studio" : "reader";
-}
-
-/**
- * Resuelve el plano de superficie activo (`editorial` por defecto, `technical` bajo `?layer=studio` o alias `?mode=studio`).
- */
-export function resolveSurfacePlane(state = {}, search = "") {
-  if (state?.surfacePlane === "technical" || state?.workspaceMode === "studio" || state?.activeLayer === "studio") return "technical";
-  if (state?.surfacePlane === "editorial") return "editorial";
-  const rawSearch = String(search || state?.search || globalThis?.location?.search || "");
-  if (rawSearch) {
-    const params = new URLSearchParams(rawSearch.replace(/^\?/, ""));
-    const layer = String(params.get("layer") || "").trim().toLowerCase();
-    if (layer === "studio" || layer === "study" || layer === "workshop" || params.get("mode") === "studio") {
-      return "technical";
-    }
-  }
-  return "editorial";
 }
 
 export function normalizeStudioTab(rawTab = "") {

@@ -1,8 +1,18 @@
-// Ekovoz Service Worker clásico (ekovoz-mostrador-v81 · generado determinísticamente desde web/mostrador/sw_routing_core.js).
+// Ekovoz Service Worker clásico (ekovoz-mostrador-v84-9efccf13 · generado determinísticamente desde web/mostrador/sw_routing_core.js).
 // Cero sentencias ESM `export`/`import` para registro clásico universal; editar `sw_routing_core.js` y correr `node scripts/build_evangelios_v2_web.mjs`.
 // Opt-in persistido en CacheStorage para sobrevivir la suspensión efímera de 30s; fallback HTML restringido a `mode === "navigate"`.
-const CACHE_NAME = "ekovoz-mostrador-v81";
+const CACHE_NAME = "ekovoz-mostrador-v84-9efccf13";
 const OPT_IN_META_KEY = "/__ekovoz_meta/offline-opt-in";
+
+function deriveDeterministicCacheName(basePrefix, assets = []) {
+  let hash = 0x811c9dc5;
+  const payload = [...assets].sort().join("|");
+  for (let i = 0; i < payload.length; i += 1) {
+    hash ^= payload.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return `${basePrefix}-${hash.toString(16).padStart(8, "0")}`;
+}
 
 const SUPPORTED_BOOK_NAMES_LANGS = new Set([
   "ar",
@@ -29,7 +39,9 @@ const SHELL_CORE_ASSETS = [
   "/index.html",
   "/datos/",
   "/datos/index.html",
+  "/datos/authenticity_lab.js",
   "/datos/datos.js",
+  "/datos/validator_and_census_lab.js",
   "/mostrador.css",
   "/bible_constants.js",
   "/mostrador.js",
@@ -42,7 +54,6 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/chrome_static_i18n.js",
   "/mostrador/diglossic_chapter_renderer.js",
   "/mostrador/drawer_hydrators.js",
-  "/mostrador/drawer_pro_boveda.js",
   "/mostrador/drawer_study.js",
   "/mostrador/drawer_print.js",
   "/mostrador/drawer_workshop.js",
@@ -56,7 +67,6 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/authenticity_sheet.js",
   "/mostrador/share_card_panel.js",
   "/mostrador/offline_library_panel.js",
-  "/mostrador/integrity_certificate_panel.js",
   "/mostrador/drawer_share.js",
   "/mostrador/i18n.js",
   "/mostrador/human_labels.js",
@@ -101,9 +111,15 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/print_contour_worker_bridge.js",
   "/mostrador/print_page_contour_preview.js",
   "/mostrador/register_control_view.js",
-  "/mostrador/research_studio_panel.js",
+  "/mostrador/reading_register_controls.js",
   "/mostrador/svg_icons.js",
+  "/mostrador/work_plugin_host.js",
   "/mostrador/work_plugins.js",
+  "/mostrador/plugins/bible_plugin.js",
+  "/mostrador/plugins/evangelios_plugin.js",
+  "/mostrador/plugins/felices_plugin.js",
+  "/mostrador/surface_contract_l1.js",
+  "/mostrador/lab_and_cli_contract.js",
   "/mostrador/study_bicanonical_and_diachronic.js",
   "/mostrador/estudio.js",
   "/mostrador/estudio_rosetta_and_realia.js",
@@ -112,7 +128,6 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/recycled_list_window.js",
   "/mostrador/cross_work_bridge.js",
   "/mostrador/projection_contract.js",
-  "/mostrador/provenance_and_support_panel.js",
   "/mostrador/sauvola_canvas_oracle.js",
   "/mostrador/felices_stage_controller.js",
   "/mostrador/sister_works_controller.js",
@@ -143,6 +158,7 @@ const SHELL_CORE_ASSETS = [
   "/mostrador/roving_and_master_detail.js",
   "/mostrador/vault_indexeddb.js",
   "/mostrador/vault_manager_panel.js",
+  "/mostrador/boot.js",
   "/wasm/ekovoz_player_wasm.wasm",
   "/wasm/wasm_manifest.json",
   "/i18n/index.json",

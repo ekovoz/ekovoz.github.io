@@ -289,9 +289,10 @@ export function bindSupportContactDialog({
       `<label class="support-field-label">${escapeHtml(copy.replyLabel)}` +
       `<input type="text" id="supportReplyContactInput" name="reply_contact" maxlength="160" autocomplete="off" value="${escapeHtml(draft.replyContact || "")}" placeholder="${escapeHtml(copy.replyPlaceholder)}" /></label>` +
       `<label class="support-honeypot-field" hidden aria-hidden="true">Website<input type="text" id="supportHoneypotInput" name="website_hp" tabindex="-1" autocomplete="off" /></label>` +
-      `<div class="support-form-actions">` +
+      `<div class="support-form-actions ek-row-wrap">` +
       `<button type="submit" id="btnSubmitSupportReport" class="btn-modal-action">${escapeHtml(copy.submitBtn)}</button>` +
       `<button type="button" id="supportCopyReportBtn" class="uls-chip">${escapeHtml(copy.copyBtn)}</button>` +
+      `<button type="button" id="btnCheckRelayHealth" class="uls-chip">${escapeHtml(normalizeContactLocale(state.uiLocale).startsWith("es") ? "Verificar buzón" : "Check relay")}</button>` +
       `</div>` +
       `<div id="supportRelayHealthStatus" class="ek-meta" role="status" aria-live="polite"></div>` +
       `<div id="supportReportStatus" role="status" aria-live="polite"></div>` +
@@ -328,28 +329,16 @@ export function bindSupportContactDialog({
     lastFocusedEl = doc?.activeElement || btn;
     renderForm();
     const healthEl = resolve("supportRelayHealthStatus");
-    if (healthEl && typeof fetchImpl === "function") {
+    if (healthEl) {
       const isEn = !normalizeContactLocale(state.uiLocale).startsWith("es");
-      if (!isEndpointPermittedByDocumentCsp(endpoint, doc)) {
-        healthEl.setAttribute?.("data-relay-reachable", "false");
-        healthEl.textContent = isEn
+      healthEl.setAttribute?.("data-relay-reachable", "idle");
+      healthEl.textContent = !isEndpointPermittedByDocumentCsp(endpoint, doc)
+        ? (isEn
           ? "Strict offline mode — use “Copy report” (1 tap) without losing your message."
-          : "Modo sin conexión estricto — usa «Copiar reporte» (1 toque) sin perder tu mensaje.";
-      } else {
-        healthEl.textContent = isEn ? "Checking community inbox..." : "Verificando buzón comunitario...";
-        probeInboxRelayHealthLazy({
-          endpoint,
-          fetchImpl,
-          regime: state?.empiricalRegime || (state?.stealthMode ? "R4" : "R1"),
-        }).then((h) => {
-          const elNow = resolve("supportRelayHealthStatus");
-          if (!elNow) return;
-          elNow.setAttribute?.("data-relay-reachable", h.reachable ? "true" : "false");
-          elNow.textContent = h.reachable
-            ? (isEn ? "Direct submission channel online." : "Canal directo de envío disponible.")
-            : (isEn ? "Relay offline — use “Copy report” (1 tap) for offline sharing." : "Relay sin conexión — usa «Copiar reporte» (1 toque) sin perder tu mensaje.");
-        }).catch(() => {});
-      }
+          : "Modo sin conexión estricto — usa «Copiar reporte» (1 toque) sin perder tu mensaje.")
+        : (isEn
+          ? "No automatic probe sent. Click “Check relay” or submit directly."
+          : "Sin sondas automáticas al abrir. Pulsa «Verificar buzón» o envía directo.");
     }
     state.activeModal = "support";
     store?.setState?.({ activeModal: "support" }, "modal");
@@ -376,6 +365,28 @@ export function bindSupportContactDialog({
     body._supportClickBound = true;
     body.addEventListener("click", async (e) => {
       const targetId = e?.target?.id;
+      if (targetId === "btnCheckRelayHealth") {
+        const healthEl = resolve("supportRelayHealthStatus");
+        const isEn = !normalizeContactLocale(state.uiLocale).startsWith("es");
+        if (!healthEl || typeof fetchImpl !== "function" || !isEndpointPermittedByDocumentCsp(endpoint, doc)) {
+          if (healthEl) {
+            healthEl.setAttribute?.("data-relay-reachable", "false");
+            healthEl.textContent = isEn ? "Direct check unavailable offline." : "Verificación directa no disponible sin conexión.";
+          }
+          return;
+        }
+        healthEl.textContent = isEn ? "Checking community inbox..." : "Verificando buzón comunitario...";
+        const h = await probeInboxRelayHealthLazy({
+          endpoint,
+          fetchImpl,
+          regime: state?.empiricalRegime || (state?.stealthMode ? "R4" : "R1"),
+        }).catch(() => ({ reachable: false }));
+        healthEl.setAttribute?.("data-relay-reachable", h.reachable ? "true" : "false");
+        healthEl.textContent = h.reachable
+          ? (isEn ? "Direct submission channel online." : "Canal directo de envío disponible.")
+          : (isEn ? "Relay offline — use “Copy report” (1 tap) for offline sharing." : "Relay sin conexión — usa «Copiar reporte» (1 toque) sin perder tu mensaje.");
+        return;
+      }
       if (targetId !== "supportCopyReportBtn") return;
       const copy = activeCopy();
       const status = resolve("supportReportStatus");

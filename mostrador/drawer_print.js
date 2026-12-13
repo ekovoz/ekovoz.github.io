@@ -6,6 +6,7 @@
 // ============================================================================
 
 import { buildCssPagedMediaPrintHtml } from "./bimodal_tanda_print.js";
+import { escapeHtml } from "./bridge_and_chapter.js";
 import { findDirectSimplexForLang, loadDistributionMirrors } from "./distribution_and_ooni_client.js";
 import { renderEvangeliosPrintSheetHtml } from "./evangelios_v2_print_sheet.js";
 import { getWorkPlugin } from "./work_plugins.js";
@@ -294,13 +295,17 @@ export function renderPrintDrawerPanelsSyncInDrawer(ctx = {}) {
     }
     const directSimplex = findDirectSimplexForLang(state.distributionMirrors || null, activeCorpusCode);
     const portalsCleanHtml = renderCompactPdfPortalsSelectHtml(renderStaticPdfPortalsHtml(activeCorpusCode, state.uiLocale || "es"), state.uiLocale || "es", { directSimplex });
+    const totalArchiveEditions = Number(state.archiveFullEditions?.total_editions) || (state.archiveFullEditions?.editions && typeof state.archiveFullEditions.editions === "object" ? Object.keys(state.archiveFullEditions.editions).length : 0) || 262;
     const kitsAndSamplesSummary = `${svgIcon("book", { size: 14 })} ` + (isEn
-      ? "Direct PDFs (262 langs), Archive.org, Field Kits & 6 specimens"
-      : "PDFs directos (262 idiomas), Archive.org, Kits de campo y 6 muestras");
-    const archiveFullHtml = renderArchiveFullEditionsSummaryHtml(state.archiveFullEditions || null, activeCorpusCode, state.uiLocale || "es");
-    const fieldKitsInnerHtml = `${portalsCleanHtml}${renderFieldRefugeAndChecklistHtml(state.editorialProfiles || null, state.uiLocale || "es", { surfacePlane: resolveSurfacePlane(state) })}${renderEditorialPreviewsAndEngineTelemetryHtml({ editorialProfiles: state.editorialProfiles || null, uiLocale: state.uiLocale || "es" })}`;
+      ? `Archive.org (${totalArchiveEditions} editions), Direct PDFs & 80-Block Checklist`
+      : `Archive.org (${totalArchiveEditions} ediciones), PDFs directos y Checklist 80 Bloques`);
+    const archiveInnerHtml = renderArchiveFullEditionsSummaryHtml(state.archiveFullEditions || null, activeCorpusCode, state.uiLocale || "es", { unwrapDetails: true });
+    const fieldKitsInnerHtml = `${archiveInnerHtml}${portalsCleanHtml}${renderFieldRefugeAndChecklistHtml(state.editorialProfiles || null, state.uiLocale || "es", { surfacePlane: resolveSurfacePlane(state) })}${renderEditorialPreviewsAndEngineTelemetryHtml({ editorialProfiles: state.editorialProfiles || null, uiLocale: state.uiLocale || "es" })}`;
     const kitsDisclosureHtml = `<details id="printFieldKitsAndSamplesDetails" class="r9-stratum-accordion ek-mt-xs"><summary class="ek-title-sm">${kitsAndSamplesSummary}</summary>${fieldKitsInnerHtml}</details>`;
-    mountSlotView(fieldPdfsHost, { html: `${archiveFullHtml}${kitsDisclosureHtml}`, ownerId: "drawer_print:doses:field_pdfs", orderIndex: 2 });
+    const delgadoStepNote = `<p id="printDelgadoPassageAnchor" class="ek-meta ek-m-0" data-print-step="1">${isEn
+      ? `Step 1 (What to print): contextual cut ±1–3 sheets around ${escapeHtml(String(state.book || "GEN").toUpperCase())} ${Number(state.chapter) || 1}:${Number(state.verse) || 1} · Step 2: download or print with 80-block checklist`
+      : `Paso 1 (Qué imprimir): recorte ±1–3 hojas junto a ${escapeHtml(String(state.book || "GEN").toUpperCase())} ${Number(state.chapter) || 1}:${Number(state.verse) || 1} · Paso 2: descargar o imprimir con lista de 80 bloques`}</p>`;
+    mountSlotView(fieldPdfsHost, { html: `${delgadoStepNote}${kitsDisclosureHtml}`, ownerId: "drawer_print:doses:field_pdfs", orderIndex: 2 });
     const portalSel = getEl("printPdfPortalSelect", targetDoc);
     if (portalSel && typeof portalSel.addEventListener === "function" && !portalSel._portalSelBound) {
       portalSel._portalSelBound = true;

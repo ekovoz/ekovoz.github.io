@@ -1,13 +1,15 @@
 // ============================================================================
-// web/mostrador/provenance_and_support_panel.js — Proveniencia Editorial
-// (Berna Art. 15.3, Zenodo DOI, Bitcoin OpenTimestamps, Merkle Root) y Diálogo Discreto de Soporte (`INV-EKO-WEB-001`)
+// web/datos/authenticity_lab.js — Laboratorio L2 `/datos/#autenticidad`
+// Berna Art. 15.3 (SHA-256), OpenTimestamps, Merkle Roots, inspector `.ekpack`,
+// Onomasticon Zstd, `llms*.txt`, `downloads_manifest.json` y Censo Maestro.
+// Consolidado para el plano L2 desde `SLICE-HIG17B-10` (L1 ∩ L2 == ∅).
 // ============================================================================
 
-import { escapeHtml } from "./bridge_and_chapter.js";
-import { parseEkpackPreamble32Js, sha256BytesSyncPureJs } from "./ekpack_binary_codec.js";
-import { validateAllEightLocksPda } from "./mejorar.js";
-import { resolveCliSurfaceKind } from "./projection_contract.js";
-import { svgIcon } from "./svg_icons.js";
+import { escapeHtml } from "../mostrador/bridge_and_chapter.js";
+import { parseEkpackPreamble32Js, sha256BytesSyncPureJs } from "../mostrador/ekpack_binary_codec.js";
+import { validateAllEightLocksPda } from "../mostrador/mejorar.js";
+import { resolveCliSurfaceKind } from "../mostrador/projection_contract.js";
+import { svgIcon } from "../mostrador/svg_icons.js";
 
 const DEFAULT_PROVENANCE = Object.freeze({
   title: "Ekovoz: Open Polyglot Biblical Resources",
@@ -74,6 +76,7 @@ export function renderEditorialAuditAttestationHtml({
   ledgerBlake3Root = "",
   uiLocale = "es",
   idSuffix = "",
+  surfacePlane = "editorial",
 } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const normalizedSurface = String(verseSurface || "").normalize("NFC");
@@ -124,12 +127,12 @@ export function renderEditorialAuditAttestationHtml({
   const nyquistMs = Number(rt.wasm_and_optical_abi?.interval_ms) || 150;
   const bilateralDims = Array.isArray(rt.bilateral_filter_dims) ? rt.bilateral_filter_dims.join("x") : "4x4";
 
-  const isStudioAudit = arguments[0]?.surfacePlane === "technical";
+  const isStudioAudit = surfacePlane === "technical";
   const isVerifiedSig = ed25519Verified === true;
   const ed25519GateAttr = String(isVerifiedSig);
   const ed25519BadgeText = isVerifiedSig
     ? (isEn ? `${svgIcon("check", { size: 13 })} Signature verified` : `${svgIcon("check", { size: 13 })} Firma verificada`)
-    : "⛔ Ed25519 REJECTED";
+    : "Ed25519 REJECTED";
 
   const humanAttestationTitle = isEn
     ? "Editorial Authenticity & Integrity Check"
@@ -256,7 +259,7 @@ export function renderMasterCensusBoardSectionHtml(masterCensus = null, uiLocale
   );
 }
 
-export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = "es", { masterCensus = null, includeBerneForm = false, idSuffix = "" } = {}) {
+export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = "es", { masterCensus = null, includeBerneForm = true, idSuffix = "" } = {}) {
   const sfx = escapeHtml(String(idSuffix || ""));
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const p = provenance && typeof provenance === "object" ? { ...DEFAULT_PROVENANCE, ...provenance } : DEFAULT_PROVENANCE;
@@ -285,8 +288,9 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
   const felicesLlms = ["ar", "bn", "en", "es", "fa", "fr", "hi", "id", "it", "ja", "ko", "pt", "ru", "tr", "ur", "zh-Hans"];
   const llmsNavHtml =
     `<div id="provenanceLlmsGroupedIndex${sfx}" class="ek-mt-xs ek-stack-xs">` +
-    `<div><strong>${isEn ? "Bible guides (18):" : "Guías Biblia (18):"}</strong> ${bibliaLlms.map((l) => `<a class="uls-chip ek-badge-compact" href="llms/biblia/${l}.md">${l}</a>`).join(" ")}</div>` +
-    `<div><strong>${isEn ? "Beatitudes guides (16):" : "Guías Los Felices (16):"}</strong> ${felicesLlms.map((l) => `<a class="uls-chip ek-badge-compact" href="llms/felices/${l}.md">${l}</a>`).join(" ")}</div>` +
+    `<div class="ek-row-wrap"><a class="uls-chip" href="../llms.txt">llms.txt</a> <a class="uls-chip" href="../llms-full.txt">llms-full.txt</a> <a class="uls-chip" href="../downloads_manifest.json">downloads_manifest.json</a></div>` +
+    `<div><strong>${isEn ? "Bible guides (18):" : "Guías Biblia (18):"}</strong> ${bibliaLlms.map((l) => `<a class="uls-chip ek-badge-compact" href="../llms/biblia/${l}.md">${l}</a>`).join(" ")}</div>` +
+    `<div><strong>${isEn ? "Beatitudes guides (16):" : "Guías Los Felices (16):"}</strong> ${felicesLlms.map((l) => `<a class="uls-chip ek-badge-compact" href="../llms/felices/${l}.md">${l}</a>`).join(" ")}</div>` +
     `</div>`;
   const merkleRowsHtml = Object.entries(distRoots)
     .map(
@@ -301,10 +305,10 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
   const berneControlsHtml = includeBerneForm
     ? `<input type="text" id="bernePreimageInput${sfx}" class="ek-input-compact" placeholder="${isEn ? "Authorship phrase" : "Frase de autoría"}" aria-label="${isEn ? "Authorship verification phrase" : "Frase de verificación de autoría"}">` +
       `<button type="button" id="btnVerifyBerneCommitment${sfx}" class="uls-chip">${svgIcon("shield", { size: 14 })} ${isEn ? "Verify authorship phrase" : "Comprobar frase de autoría"}</button>`
-    : `<a id="linkBerneVerifyPortal${sfx}" class="uls-chip ek-btn-link" href="datos/#berneVerifyHost">${svgIcon("shield", { size: 14 })} ${isEn ? "Verify authorship & authenticity in Data Portal →" : "Comprobar autoría y autenticidad en Datos →"}</a>`;
+    : `<a id="linkBerneVerifyPortal${sfx}" class="uls-chip ek-btn-link" href="#autenticidad">${svgIcon("shield", { size: 14 })} ${isEn ? "Verify authorship & authenticity in Data Portal →" : "Comprobar autoría y autenticidad en Datos →"}</a>`;
 
   return (
-    `<div id="editorialProvenanceIntegrityCard${sfx}" class="editorial-provenance-card ek-stack-sm" data-berne-commitment="${escapeHtml(berne.creator_commitment_hash)}" data-manifest-version="${escapeHtml(manifestVersion)}" data-cli-bridge-kind="${escapeHtml(cliBridgeMeta.kind)}">` +
+    `<div id="editorialProvenanceIntegrityCard${sfx}" class="editorial-provenance-card ek-stack-sm" data-authenticity-lab="true" data-berne-commitment="${escapeHtml(berne.creator_commitment_hash)}" data-manifest-version="${escapeHtml(manifestVersion)}" data-cli-bridge-kind="${escapeHtml(cliBridgeMeta.kind)}">` +
     `<div id="berneCommitmentVerifierCard${sfx}" class="ek-stack-sm ek-mt-xs">` +
     `<div class="ek-row-wrap">` +
     berneControlsHtml +
@@ -320,7 +324,7 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
     `<dt>${isEn ? "Archival Verification Scheme" : "Esquema de Verificación Abierta"}</dt>` +
     `<dd>${escapeHtml(archiveLabel)} (v${escapeHtml(manifestVersion)})</dd>` +
     `<dt>${isEn ? "Compressed Proper Names Pack" : "Paquete de Nombres Propios"}</dt>` +
-    `<dd><a class="uls-chip ek-btn-link" href="${escapeHtml(String(ono?.path || "data/onomasticon_3657.json.zst"))}" download="onomasticon_3657.json.zst">${svgIcon("download", { size: 14 })} ${Number(ono?.entries_count || 3657).toLocaleString("en-US")} (${onoKb} KB Zstd)</a></dd>` +
+    `<dd><a class="uls-chip ek-btn-link" href="../${escapeHtml(String(ono?.path || "data/onomasticon_3657.json.zst"))}" download="onomasticon_3657.json.zst">${svgIcon("download", { size: 14 })} ${Number(ono?.entries_count || 3657).toLocaleString("en-US")} (${onoKb} KB Zstd)</a></dd>` +
     `<dt>${isEn ? "Timestamp & Integrity Hash" : "Sellado Temporal e Integridad"}</dt>` +
     `<dd>${escapeHtml(otsText)} (<code>${escapeHtml(otsReceiptExt)}</code>) · <code>${escapeHtml(merkle.slice(0, 20))}…</code></dd>` +
     `<dt>${isEn ? "Privacy Guarantee" : "Privacidad"}</dt>` +
@@ -329,17 +333,6 @@ export function renderEditorialProvenanceCardHtml(provenance = null, uiLocale = 
     llmsNavHtml +
     `<table id="distMerkleRootsTable${sfx}" class="ek-table-compact ek-mt-xs"><thead><tr><th>${isEn ? "Surface" : "Superficie"}</th><th>${isEn ? "Integrity fingerprint" : "Huella de integridad"}</th></tr></thead><tbody>${merkleRowsHtml}</tbody></table>` +
     renderMasterCensusBoardSectionHtml(masterCensus, uiLocale) +
-    `<section id="cliCiOnlyCommandsReference${sfx}" class="ek-subcard ek-mt-xs" data-cli-ci-count="7">` +
-    `<strong>${svgIcon("sliders", { size: 14 })} ${isEn ? "Maintainer CLI/CI Commands (Reproducible Build)" : "Comandos CLI/CI de Mantenedor (Compilación Reproducible)"}</strong>` +
-    `<ul class="ek-list-compact ek-mt-xs">` +
-    `<li><code>FetchSources</code> · <code>ekovoz-cli fetch-sources</code></li>` +
-    `<li><code>BuildMatrix</code> · <code>ekovoz-cli build-matrix</code></li>` +
-    `<li><code>NewLang</code> · <code>ekovoz-cli new-lang &lt;iso&gt;</code></li>` +
-    `<li><code>NewWork</code> · <code>ekovoz-cli new-work &lt;slug&gt;</code></li>` +
-    `<li><code>VerifyCanon</code> · <code>cargo test --workspace -j 1</code></li>` +
-    `<li><code>CompleteBible</code> · <code>ekovoz-cli compile --work biblia --lang all</code></li>` +
-    `<li><code>SyncJsConstants</code> · <code>cargo run -p xtask -j 1 -- build-web</code></li>` +
-    `</ul></section>` +
     `</details>` +
     `</div>`
   );
@@ -385,7 +378,3 @@ export function bindProvenanceVerifierEvents(containerEl, provenance = null, uiL
     }
   });
 }
-
-export {
-  bindSupportContactDialog,
-} from "./support_contact_modal.js";

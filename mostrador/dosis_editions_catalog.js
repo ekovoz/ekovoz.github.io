@@ -70,8 +70,6 @@ const EDITORIAL_PROFILE_PRIMARY_KEY_ALIASES = Object.freeze({
   "pulpit-folio": "09_atril_liturgico",
   "standard-1col": "10_evangelio_14_pericopas",
   "gospel-14-pericopes": "10_evangelio_14_pericopas",
-  "doc": "11_braille_nemeth_b70",
-  "braille-nemeth-b70": "11_braille_nemeth_b70",
   "mobile-9x16": "12_dislexia_espaciado_amplio",
   "dyslexia-wide": "12_dislexia_espaciado_amplio",
   "compact-2col": "13_contraste_extremo_baja_vision",
@@ -143,10 +141,11 @@ export function hydrateEditorialProfiles(artifact) {
       );
     }
   }
-  if (Array.isArray(artifact.canonical_9_plus_2_editions) && artifact.canonical_9_plus_2_editions.length >= 16) {
+  if (Array.isArray(artifact.canonical_9_plus_2_editions) && artifact.canonical_9_plus_2_editions.length >= 15) {
     const prevEdById = new Map(CANONICAL_14_PLUS_2_EDITIONS_CATALOG.map((item) => [item.id, item]));
     CANONICAL_14_PLUS_2_EDITIONS_CATALOG.length = 0;
     for (const ed of artifact.canonical_9_plus_2_editions) {
+      if (!ed || ed.id === "11_braille_nemeth_b70") continue;
       CANONICAL_14_PLUS_2_EDITIONS_CATALOG.push({
         ...(prevEdById.get(ed.id) || {}),
         ...ed,
@@ -408,9 +407,8 @@ export function resolveEditionGeometrySpec(profileId = "02_2col_pastoral", paper
     "08": 8.5, "09": 12.0, "10": 10.0, "11": 16.0, "12": 12.5, "13": 18.0, "14": 11.0,
   };
   const usePrefixDefaults = Boolean(numPrefix && exactIdx < 0 && prefixIdx < 0);
-  const isBraille11 = cleanId === "11_braille_nemeth_b70";
   const isExplicitSingleColumnVariant =
-    isBraille11 || (exactIdx < 0 && /1col|lectura|braille|baja_vision|pulpito|pliego_mural|interlineal/i.test(cleanId));
+    exactIdx < 0 && /1col|lectura|braille|baja_vision|pulpito|pliego_mural|interlineal/i.test(cleanId);
   return {
     profileId: exactIdx < 0 && numPrefix ? cleanId : found.id,
     columns: isExplicitSingleColumnVariant
@@ -418,11 +416,9 @@ export function resolveEditionGeometrySpec(profileId = "02_2col_pastoral", paper
       : usePrefixDefaults
         ? defaultColsByPrefix[resolvedPrefix] || 2
         : Number(found.columns) || defaultColsByPrefix[resolvedPrefix] || 2,
-    fontPt: isBraille11
-      ? 16.0
-      : usePrefixDefaults
-        ? defaultFontByPrefix[resolvedPrefix] || 9.5
-        : Number(found.fontPt) || defaultFontByPrefix[resolvedPrefix] || 9.5,
+    fontPt: usePrefixDefaults
+      ? defaultFontByPrefix[resolvedPrefix] || 9.5
+      : Number(found.fontPt) || defaultFontByPrefix[resolvedPrefix] || 9.5,
     leadingRatio: Number(found.leadingRatio) || 1.35,
     gutterMm: Number(found.gutterMm) || 20.0,
     paperSize,

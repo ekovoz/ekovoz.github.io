@@ -6,11 +6,13 @@
 
 import { escapeHtml } from "./bridge_and_chapter.js";
 import { resolveEvangeliosRehydrateTarget } from "./evangelios_v2_route_tiny.js";
+import { SEED_PACKS_FALLBACK_COUNT } from "./catalog_counts_ssot.js";
 import { syncAppearanceTriggerBadge } from "./chrome_and_plane_bindings.js";
 import { syncRegisterModeBadgeDom } from "./register_control_view.js";
 import { DEFAULT_RECYCLED_WINDOW_CAP, sliceRecycledWindow } from "./recycled_list_window.js";
 import {
   GEOGRAPHIC_MACRO_REGIONS,
+  buildZeroTyping3LayerFunnel,
   indexRegionShards,
   listCountriesInRegion,
   listLanguagesInCountry,
@@ -429,6 +431,11 @@ export function bindCorpusPolyglotAndUiPreferences({
     const shards =
       typeof dataLayer?.loadAllRegionShards === "function" ? await dataLayer.loadAllRegionShards() : [];
     state.regionIndex = indexRegionShards(shards, catalog || { languages: [] });
+    void buildZeroTyping3LayerFunnel(state.regionIndex, {
+      activeWork: state.activeWork || "biblia",
+      selectedMacroRegionId: state.regionCode,
+      i18n: state.i18n,
+    });
     return state.regionIndex;
   };
 
@@ -436,7 +443,7 @@ export function bindCorpusPolyglotAndUiPreferences({
     if (!regionSelect || (regionSelect.options && regionSelect.options.length > 0)) return;
     const isEnUi = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
     const labels = isEnUi ? MACRO_REGION_LABELS_EN : MACRO_REGION_LABELS_ES;
-    const activeReg = resolveMacroRegionId(state.regionCode || 1);
+    const activeReg = resolveMacroRegionId(state.regionCode) || 1;
     const html = GEOGRAPHIC_MACRO_REGIONS.map((reg) => {
       const sel = reg.id === activeReg ? " selected" : "";
       return `<option value="${reg.id}"${sel}>${escapeHtml(labels[reg.id] || reg.key)}</option>`;
@@ -965,7 +972,9 @@ export function bindCorpusPolyglotAndUiPreferences({
   }
 
   const syncCorpusCountLabels = (totalPacksCount) => {
-    const count = Number(totalPacksCount) > 0 ? Number(totalPacksCount) : getHostedCorpusCount(getCapSources());
+    const count = Number(totalPacksCount) > 0
+      ? Number(totalPacksCount)
+      : (getHostedCorpusCount(getCapSources()) || SEED_PACKS_FALLBACK_COUNT);
     const isEnUi = String(state.uiLocale || "es").trim().toLowerCase().startsWith("en");
     if (verifiedFilterInput) {
       verifiedFilterInput.placeholder = isEnUi
@@ -991,7 +1000,7 @@ export function bindCorpusPolyglotAndUiPreferences({
     );
   };
 
-  syncCorpusCountLabels(getHostedCorpusCount(getCapSources()));
+  syncCorpusCountLabels(getHostedCorpusCount(getCapSources()) || SEED_PACKS_FALLBACK_COUNT);
 
   if (dataLayer && !state._packs24HydratedFromManifest) {
     state._packs24HydratedFromManifest = true;

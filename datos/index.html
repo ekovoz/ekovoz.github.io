@@ -17,7 +17,7 @@
       </div>
       <div class="ek-row-wrap">
         <button type="button" id="datosUiToggleBtn" class="uls-chip workshop-chip-btn" data-datos-lang-toggle="true">English</button>
-        <a id="datosStudioObservatoryLink" class="btn-modal-action" href="#calibracion">Calibración y Hashes I+D</a>
+        <a id="datosStudioObservatoryLink" class="btn-modal-action" href="#calibracion"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"/></svg> Calibración y Hashes I+D</a>
         <a id="datosBackLink" class="uls-chip workshop-chip-btn" data-datos-back="true" data-intent="back-to-reader" href="../">← Volver al lector</a>
       </div>
     </header>
@@ -44,7 +44,6 @@
       <summary id="datosValidatorTitle" class="ek-title-sm">Validador local de borradores (.usfm / .txt / .docx · 8 controles)</summary>
       <section id="validador" class="ek-stack-sm ek-mt-xs">
         <div id="datosExternalValidatorHost" class="ek-stack-sm">
-          <p class="ek-meta ek-m-0"><a id="datosWorkshopValidatorLink" href="../?sheet=field&amp;subtab=validate">Abrir validador completo en el Taller del lector →</a></p>
           <p id="datosValidatorDesc" class="ek-meta ek-m-0">Ejecuta los 8 controles editoriales localmente en tu navegador sin subir archivos a internet.</p>
           <textarea id="datosDraftInput" class="ek-input" rows="4" placeholder="Pega un borrador o versículo USFM (\id GEN \c 1 \v 1 ...)"></textarea>
           <div class="ek-row-wrap">
@@ -67,9 +66,11 @@
     </details>
 
     <details id="datosBerneDisclosure" class="ek-card ek-stack-sm r9-stratum-accordion">
-      <summary id="datosBerneTitle" class="ek-title-sm">Verificación de Autenticidad y Autoría</summary>
-      <section id="berneVerifyHost" class="ek-stack-sm ek-mt-xs">
-        <div id="datosBerneCardSlot" class="ek-mt-xs"></div>
+      <summary id="datosBerneTitle" class="ek-title-sm"><svg class="ek-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg> Verificación de Autenticidad y Autoría</summary>
+      <section id="autenticidad" class="ek-stack-sm ek-mt-xs">
+        <div id="berneVerifyHost" class="ek-stack-sm">
+          <div id="datosBerneCardSlot" class="ek-mt-xs"></div>
+        </div>
       </section>
     </details>
 

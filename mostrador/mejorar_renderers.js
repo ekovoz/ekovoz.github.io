@@ -253,7 +253,7 @@ export function renderImproveDrawerHtml({
     `</div>` +
     `<label class="ek-label">` +
     `<span data-i18n="improve.proposed">${esc(t("improve.proposed"))}</span>` +
-    `<textarea id="improveNewSurfaceInput" class="ek-input" rows="2" placeholder="${isEn ? "Type how it sounds clearest in everyday speech..." : "Escribe cómo suena más claro y natural..."}">${esc(resolvedProposedSurface)}</textarea>` +
+    `<textarea id="improveNewSurfaceInput" class="ek-input workshop-verse-textarea" rows="3" placeholder="${isEn ? "Type how it sounds clearest in everyday speech..." : "Escribe cómo suena más claro y natural..."}">${esc(resolvedProposedSurface)}</textarea>` +
     `</label>` +
     `<label class="ek-label">` +
     `<span data-i18n="improve.reason_label">${esc(t("improve.reason_label"))}</span>` +
