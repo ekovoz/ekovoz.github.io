@@ -46,10 +46,25 @@ export function applyStaticChromeTranslations(targetDoc, uiLocale = "es", state 
   }
   const btnFelOpen = getEl("btnFelicesOpenInBible");
   if (btnFelOpen) {
-    btnFelOpen.textContent = pick("felices.open_in_bible", "📖 Abrir pasaje en La Biblia", "📖 Open passage in The Bible");
+    btnFelOpen.textContent = pick("felices.open_in_bible", "Abrir pasaje en La Biblia", "Open passage in The Bible");
   }
   const felDichaSel = getEl("felicesDichaSelect");
   if (felDichaSel && felDichaSel.options) {
+    const isFa = normLoc.startsWith("fa");
+    const faDichaTitles = {
+      "1": "خوشابه‌حال ۱ · مت ۵:۱ (صعود به کوه)",
+      "2": "خوشابه‌حال ۲ · مت ۵:۳ (مسکینان در روح)",
+      "3": "خوشابه‌حال ۳ · مت ۵:۴ (ماتم‌زدگان)",
+      "4": "خوشابه‌حال ۴ · مت ۵:۵ (فروتنان)",
+      "5": "خوشابه‌حال ۵ · مت ۵:۶ (تشنگان عدالت)",
+      "6": "خوشابه‌حال ۶ · مت ۵:۷ (رحیم‌دلان)",
+      "7": "خوشابه‌حال ۷ · مت ۵:۸ (پاک‌دلان)",
+      "8": "خوشابه‌حال ۸ · مت ۵:۹ (صلح‌دهندگان)",
+      "9": "خوشابه‌حال ۹ · مت ۵:۱۰ (جفادیدگان)",
+      "10": "خوشابه‌حال ۱۰ · مت ۵:۱۱ (سرزنش‌شدگان)",
+      "11": "خوشابه‌حال ۱۱ · مت ۵:۱۲ (شادی انبیا)",
+      "12": "خوشابه‌حال ۱۲ · مکا ۲۲:۱۴ (درخت حیات)",
+    };
     const enDichaTitles = {
       "1": "Beatitude 1 · Mt 5:1 (On the Mountain)",
       "2": "Beatitude 2 · Mt 5:3 (Poor in Spirit)",
@@ -80,17 +95,20 @@ export function applyStaticChromeTranslations(targetDoc, uiLocale = "es", state 
     };
     for (const opt of Array.from(felDichaSel.options)) {
       const k = String(opt.value || "");
-      const localized = pick(`felices.dicha.${k}`, esDichaTitles[k] || "", enDichaTitles[k] || "");
+      const localized = pick(`felices.dicha.${k}`, esDichaTitles[k] || "", (isFa ? faDichaTitles[k] : "") || enDichaTitles[k] || "");
       if (localized) opt.textContent = localized;
     }
   }
   const felPlateSel = getEl("felicesPlateSelect");
   if (felPlateSel && felPlateSel.options) {
+    const isFaPlate = normLoc.startsWith("fa");
     for (const opt of Array.from(felPlateSel.options)) {
       const txt = String(opt.textContent || "");
       opt.textContent = isEs
         ? txt.replace(/^Plate\b/i, "Lámina").replace(/\(Ps\s+/g, "(Sal ")
-        : txt.replace(/^Lámina\b/i, "Plate").replace(/\(Sal\s+/g, "(Ps ");
+        : isFaPlate
+          ? txt.replace(/^(?:Lámina|Plate)\b/i, "لوحه").replace(/\(Mt\s+/g, "(مت ").replace(/\((?:Ps|Sal)\s+/g, "(مز ")
+          : txt.replace(/^Lámina\b/i, "Plate").replace(/\(Sal\s+/g, "(Ps ");
     }
   }
   const rosettaInp = getEl("rosettaSearchInput");

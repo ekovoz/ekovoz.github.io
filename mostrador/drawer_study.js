@@ -31,12 +31,11 @@ function escHtml(val) {
 
 function renderProBovedaStudyAccordionHtml(uiLocale = "es", { lang = "es", work = "biblia" } = {}) {
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
-  const vvFmt = CANONICAL_TOTAL_VERSES.toLocaleString("en-US");
   const datosHref = `datos/?work=${encodeURIComponent(work)}&lang=${encodeURIComponent(lang)}#calibracion`;
   return (
     `<details id="proBovedaCalibrationDetails" class="r9-stratum-accordion ek-mt-sm" data-pro-boveda="true" data-contextual-details="true" data-canonical-total-verses="${CANONICAL_TOTAL_VERSES}">` +
-    `<summary>${isEn ? `Advanced options · Textual Fidelity & Open Lab (${vvFmt} vv.)` : `Opciones avanzadas · Fidelidad textual y laboratorio (${vvFmt} vv.)`}</summary>` +
-    `<div id="proBovedaStudyCalibSlot" class="ek-mt-xs"><p class="ek-meta">${isEn ? "Open to preview chapter register quality, or inspect full macro-corpus hashes and residual telemetry in Open Data." : "Abre para ver la calidad del pasaje o explora hashes, residuos e investigación completa en Datos Abiertos."} <a class="ek-btn-link" href="${escHtml(datosHref)}">${isEn ? "Open Lab (/datos/)" : "Ir a /datos/#calibracion"}</a></p></div>` +
+    `<summary>${isEn ? "More details & open data" : "Más detalles y datos abiertos"}</summary>` +
+    `<div id="proBovedaStudyCalibSlot" class="ek-mt-xs"><p class="ek-meta">${isEn ? "Open to review passage style clarity, or explore complete research benchmarks in Open Data." : "Abre para revisar la claridad del pasaje o consulta la investigación completa en Datos Abiertos."} <a class="ek-btn-link" href="${escHtml(datosHref)}">${isEn ? "Open calibration lab in Open Data →" : "Abrir laboratorio en Datos Abiertos →"}</a></p></div>` +
     `</details>`
   );
 }

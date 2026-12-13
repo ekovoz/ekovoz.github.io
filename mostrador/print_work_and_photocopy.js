@@ -65,7 +65,7 @@ workCtx.activeWork === "felices"
 ? "Prints continuous Gospel manuals (1..N or 4N booklet) in the active paper format."
 : "Imprime los manuales continuos de Evangelios (libro 1..N o cuadernillo 4N) en el papel activo.";
 const paperNow = normalizeStandardPaperFormat(state?.paperFormat || "a4");
-const bibleToggleBtn = `<button type="button" class="uls-chip" data-work-print-toggle-bible="true" aria-expanded="${state?.showBibleAnchorPrint ? "true" : "false"}">📖 ${isEn ? "Related Bible options" : "Lectura bíblica relacionada"}</button>`;
+const bibleToggleBtn = `<button type="button" class="uls-chip" data-work-print-toggle-bible="true" aria-expanded="${state?.showBibleAnchorPrint ? "true" : "false"}">${svgIcon("book", { size: 14 })} ${isEn ? "Related Bible options" : "Lectura bíblica relacionada"}</button>`;
 const workQuickHtml = workCtx.activeWork === "felices"
 ? `<div class="ek-row-wrap ek-mt-xs" data-work-print-controls="felices">` +
 `<button type="button" class="uls-chip" data-work-print-paper="letter" aria-pressed="${paperNow === "letter"}">${isEn ? "Letter (Carta)" : "Tamaño Carta"}</button>` +
@@ -317,6 +317,7 @@ return `<div class="ek-subcard ek-row-wrap"><strong class="ek-title-sm">${isEn ?
 export function renderEditorialPreviewsAndEngineTelemetryHtml({
 editorialProfiles = null,
 uiLocale = "es",
+includeTechnicalTelemetry = false,
 } = {}) {
 const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
 const previewFiles = ["0001.png", "0006.png", "0007.png", "0008.png", "0016.png", "0018.png"];
@@ -328,6 +329,14 @@ const thumbsHtml = previewFiles
 `<span>${escapeHtml(fn.replace(/\.png$/, ""))}</span></a>`,
 )
 .join(" ");
+if (!includeTechnicalTelemetry) {
+return (
+`<section id="printEditorialPreviewsDetails" class="ek-card-muted ek-mt-xs" data-preview-plates="6">` +
+`<strong class="ek-title-sm">${svgIcon("palette", { size: 14 })} ${isEn ? "Editorial Print Samples (6 plates)" : "Muestras reales de impresión (6 láminas)"}</strong>` +
+`<div class="ek-row-wrap ek-mt-xs">${thumbsHtml}</div>` +
+`</section>`
+);
+}
 const prof0 = Array.isArray(editorialProfiles?.print_profiles_14) ? editorialProfiles.print_profiles_14[0] : null;
 const rawSpec = String(prof0?.raw_preview || "").trim();
 const stealthMeta = editorialProfiles?.stealth_metadata || editorialProfiles || {};

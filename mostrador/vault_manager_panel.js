@@ -351,10 +351,10 @@ export function renderVaultStorageManagerHtml({
     `<article id="vaultPortableMirrorsCard" class="ek-card ek-stack-sm ek-mt-xs" data-offline-card="portable">` +
     `<strong class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? "2. Portable copy & mirrors" : "2. Copia portátil y espejos"}</strong>` +
     `<details id="vaultMorePacksDetails" class="r9-stratum-accordion"${cleanFilter ? " open" : ""}>` +
-    `<summary class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? `More languages (${remainingCodes.length}), single-file readers & 7 ZIPs` : `Más idiomas (${remainingCodes.length}), lectores HTML y 7 ZIPs`}</summary>` +
+    `<summary class="ek-title-sm">${svgIcon("book", { size: 14 })} ${isEn ? `More languages (${remainingCodes.length}), offline bridges & 7 ZIPs` : `Más idiomas (${remainingCodes.length}), accesos offline y 7 ZIPs`}</summary>` +
     `<section id="vaultStandaloneOfflineReadersCard" class="ek-card ek-stack-xs ek-mt-xs" data-standalone-readers="5" data-quine-scope-packs="${mergedLangs.length}">` +
-    `<strong>${svgIcon("book", { size: 14 })} ${isEn ? "Single-file HTML readers (open offline without installing)" : "Lectores HTML de un archivo (abren sin internet ni app)"}</strong>` +
-    `<p class="ek-meta ek-m-0">${isEn ? `5 readers ready · Export package <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} editions):` : `5 lectores listos · Exportar paquete <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} ediciones):`}</p>` +
+    `<strong>${svgIcon("book", { size: 14 })} ${isEn ? "Offline language installers & bridges" : "Accesos e instaladores sin conexión por idioma"}</strong>` +
+    `<p class="ek-meta ek-m-0">${isEn ? `5 quick installers ready · Package <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} editions):` : `5 instaladores rápidos · Paquete <bdi dir="ltr">${escapeHtml(String(activeLang || "es").toUpperCase())}</bdi> (${mergedLangs.length} ediciones):`}</p>` +
     `<div class="ek-row-wrap">${standaloneReadersHtml}</div>` +
     `</section>` +
     regionalZipsHtml +

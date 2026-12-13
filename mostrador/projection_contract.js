@@ -253,7 +253,6 @@ const SEMANTIC_CAPABILITY_SELECTORS = Object.freeze([
   '[data-capability="corpus_262_catalog"]',
   '[data-capability="adaptive_mobile_thumb_dock"]',
   '[data-capability="recycled_list_window_36"]',
-  '[data-capability="braille_nemeth_b70"]',
 ]);
 
 export function resolveWorkDrawerAdapter(state = {}) {
@@ -290,7 +289,7 @@ export function resolveActiveWorkDrawerContext(state = {}) {
       weekNum: null,
       anchorOsis,
       workLabel,
-      pillText: `🎨 ${workLabel} (${anchorOsis})`,
+      pillText: `${workLabel} (${anchorOsis})`,
       bannerText: isEn
         ? `${workLabel} · Biblical anchor: ${anchorOsis}`
         : `${workLabel} · Pasaje ancla en Biblia: ${anchorOsis}`,
@@ -309,7 +308,7 @@ export function resolveActiveWorkDrawerContext(state = {}) {
         encounterId: encId,
         anchorOsis,
         workLabel,
-        pillText: `🌅 ${workLabel} (${anchorOsis})`,
+        pillText: `${workLabel} (${anchorOsis})`,
         bannerText: isEn
           ? `${workLabel} · Biblical anchor: ${anchorOsis}`
           : `${workLabel} · Pasaje ancla en Biblia: ${anchorOsis}`,
@@ -327,7 +326,7 @@ export function resolveActiveWorkDrawerContext(state = {}) {
       weekNum,
       anchorOsis,
       workLabel,
-      pillText: `🌅 ${workLabel} (${anchorOsis})`,
+      pillText: `${workLabel} (${anchorOsis})`,
       bannerText: isEn
         ? `${workLabel} · Biblical anchor: ${anchorOsis}`
         : `${workLabel} · Pasaje ancla en Biblia: ${anchorOsis}`,
@@ -340,7 +339,7 @@ export function resolveActiveWorkDrawerContext(state = {}) {
     weekNum: null,
     anchorOsis,
     workLabel: isEn ? "Bible" : "Biblia",
-    pillText: `📖 ${displayPassage}`,
+    pillText: `${displayPassage}`,
     bannerText: "",
   };
 }
@@ -459,7 +458,7 @@ export function projectStoreAttributesToDom(state = {}, targetDoc) {
 const SURFACE_AUDIENCE_CONTRACT = Object.freeze({
   primaryStage: Object.freeze({ selector: "#bibleSovereignSection", tag: "MAIN", audience: "all" }),
   progressiveDoors: Object.freeze({ selector: '[data-capability="print_first_stage_ribbon"]', singleToolbar: true, audience: "all" }),
-  inSituDeepLayer: Object.freeze({ selector: "#proBovedaStudyAccordionSlot", lensParam: "layer=studio", audience: "all" }),
+  inSituDeepLayer: Object.freeze({ selector: "#proBovedaStudyAccordionSlot", route: "datos/#calibracion", audience: "technical" }),
   drawersHost: Object.freeze({ selector: "#sovereignGlobalDrawersHost", audience: "all" }),
   appearancePopover: Object.freeze({ selector: "#appearancePopover", audience: "all" }),
   evangeliosTab: Object.freeze({ selector: "#tabWorkEvangelios", audience: "public" }),

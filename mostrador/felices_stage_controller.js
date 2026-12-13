@@ -155,12 +155,13 @@ export function bindFelicesStageEvents(ctx = {}) {
   if (felicesSec) {
     felicesSec.setAttribute?.("data-desktop-fold-compact", "true");
     felicesSec.setAttribute?.("data-pdf-above-fold", "true");
-    felicesSec.setAttribute?.("data-pdf-routed-to-print", "true");
+    felicesSec.removeAttribute?.("data-pdf-routed-to-print");
   }
   const pdfGrp = felicesSec?.querySelector?.(".felices-pdf-download-group");
   if (pdfGrp) {
-    pdfGrp.hidden = true;
-    pdfGrp.setAttribute?.("data-routed-to-print", "true");
+    pdfGrp.hidden = false;
+    pdfGrp.removeAttribute?.("hidden");
+    pdfGrp.removeAttribute?.("data-routed-to-print");
   }
   syncFelicesCoverAndCtaContext(state.activePlateIndex);
 

@@ -105,13 +105,7 @@ export function createMostradorBootstrap({ createMostradorController }) {
       edition: route.profile || "02_2col_pastoral",
       paperFormat: route.format || "a4",
       activeIntent: route.intent || options.activeIntent || "read",
-      surfaceMode: (
-        route.layer === "study" ||
-        route.layer === "studio" ||
-        new URLSearchParams(String(win.location?.search || "").replace(/^\?/, "")).get("mode") === "studio"
-      )
-        ? "studio"
-        : (options.surfaceMode || "reader"),
+      surfaceMode: options.surfaceMode || "reader",
     });
     if (route.layer) controller.state.activeLayer = route.layer;
     if (route.studioTab) controller.state.activeStudioTab = route.studioTab;

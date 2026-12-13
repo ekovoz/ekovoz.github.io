@@ -388,12 +388,12 @@ export let MASTER_CENSUS_SUMMARY = {
 };
 
 export const TALLER_CC0_ARTIFACTS = [
-  { id: "01_diccionario", file: "01_diccionario_strong_es_glosa.tsv", label: "📘 1. Diccionario Strong ↔ Glosa Puente (TSV)" },
-  { id: "02_concordancia", file: "02_concordancia_exhaustiva.tsv", label: "🔍 2. Concordancia Exhaustiva por Raíz (TSV)" },
-  { id: "03_plantilla", file: "03_plantilla_correcciones_campo.toml", label: "📝 3. Plantilla de Correcciones de Campo L1–L5 (TOML)" },
-  { id: "04_historias", file: "04_100_historias_biblicas_orales.md", label: "🗣️ 4. 100 Historias Bíblicas Orales (Markdown)" },
-  { id: "05_armonizacion", file: "05_guia_armonizacion_comunitaria_cc0.md", label: "🤝 5. Guía de Armonización Comunitaria CC0" },
-  { id: "06_escalera250", file: "06_escalera_elicitacion_250_versiculos.tsv", label: "🪜 6. Escalera Submodular CELF de 250 Versículos (TSV)" },
+  { id: "01_diccionario", file: "01_diccionario_strong_es_glosa.tsv", label: "1. Diccionario Strong ↔ Glosa Puente (TSV)" },
+  { id: "02_concordancia", file: "02_concordancia_exhaustiva.tsv", label: "2. Concordancia Exhaustiva por Raíz (TSV)" },
+  { id: "03_plantilla", file: "03_plantilla_correcciones_campo.toml", label: "3. Plantilla de Correcciones de Campo L1–L5 (TOML)" },
+  { id: "04_historias", file: "04_100_historias_biblicas_orales.md", label: "4. 100 Historias Bíblicas Orales (Markdown)" },
+  { id: "05_armonizacion", file: "05_guia_armonizacion_comunitaria_cc0.md", label: "5. Guía de Armonización Comunitaria CC0" },
+  { id: "06_escalera250", file: "06_escalera_elicitacion_250_versiculos.tsv", label: "6. Escalera Submodular CELF de 250 Versículos (TSV)" },
 ];
 
 export function sanitizePipeField(value) {

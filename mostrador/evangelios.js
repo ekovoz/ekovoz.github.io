@@ -2,6 +2,7 @@
 
 import { formatCopyForSurfacePlane } from "./human_labels.js";
 import { ROSETTA_66_BOOKS } from "./reference.js";
+import { svgIcon } from "./svg_icons.js";
 import {
   FELICES_PLATE_TO_BIBLE_COORDINATE,
   parseInitialRouteAndLocale as parseRouteCore,
@@ -436,8 +437,8 @@ export function renderFelicesSocraticWonderCardHtml(plateIndex = 1, uiLang = "es
   return (
     `<div class="felices-socratic-wonder-inner" data-plate-number="${pNum}" data-plate-type="${escapeHtml(typeStr)}" data-ui-lang="${escapeHtml(uiLang)}">` +
     `<div class="felices-wonder-header">` +
-    `<strong class="felices-wonder-title">✨ ${escapeHtml(titleStr)}</strong>` +
-    `<span class="uls-badge felices-wonder-cite-badge" data-wonder-cite="${escapeHtml(citaStr)}">📖 ${escapeHtml(readableCita)} (${escapeHtml(typeStr)})</span>` +
+    `<strong class="felices-wonder-title">${escapeHtml(titleStr)}</strong>` +
+    `<span class="uls-badge felices-wonder-cite-badge" data-wonder-cite="${escapeHtml(citaStr)}">${svgIcon("book", { size: 13 })} ${escapeHtml(readableCita)} (${escapeHtml(typeStr)})</span>` +
     `</div>` +
     `<ol class="felices-wonder-list">${questionsHtml}</ol>` +
     `</div>`

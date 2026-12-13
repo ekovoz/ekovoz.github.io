@@ -5,6 +5,10 @@
 // ============================================================================
 
 export const SEED_PACKS_FALLBACK_COUNT = 262;
+export const SEED_ORIGINAL_T0_COUNT = 2;
+export const SEED_FULL_BIBLES_COUNT = 82;
+export const SEED_NEW_TESTAMENTS_COUNT = 104;
+export const SEED_PORTIONS_COUNT = 74;
 export const SEED_FONTS_FALLBACK_COUNT = 34;
 export const SEED_FONTS_FALLBACK_BYTES = 5716563;
 const SEED_TOTAL_ASSETS_FALLBACK_MB = "18.4";

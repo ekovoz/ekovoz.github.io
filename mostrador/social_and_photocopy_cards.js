@@ -464,7 +464,7 @@ export function mountShareOpenGraphSocialCardPanel({
         const canShareFiles = typeof globalThis.navigator.canShare !== "function" || globalThis.navigator.canShare({ files: [file] });
         if (canShareFiles) {
           try {
-            await globalThis.navigator.share({ files: [file], title: `${state.book || "GEN"} ${state.chapter || 1}:${state.verse || 1}` });
+            await globalThis.navigator.share({ files: [file], title: `${bookDisplayName} ${state.chapter || 1}:${state.verse || 1}` });
             return;
           } catch { }
         }

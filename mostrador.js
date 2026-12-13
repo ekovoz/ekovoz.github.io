@@ -146,7 +146,7 @@ export function createMostradorController(options = {}) {
                         ? bookMeta.es || bookMeta.en
                         : bookMeta.en
                     : state.book);
-            compassBtn.textContent = `🧭 ${bookTitle} ${state.chapter}:${state.verse}`;
+            compassBtn.textContent = `${bookTitle} ${state.chapter}:${state.verse}`;
             compassBtn.setAttribute("data-current-osis", `${state.book}.${state.chapter}.${state.verse}`);
             compassBtn.setAttribute("data-nsm-subtitle", locMeta.nsm_subtitle || locMeta.nsmSubtitle || "");
         }
@@ -415,6 +415,7 @@ export function createMostradorController(options = {}) {
         const viewport = getEl("bibleVerseViewport", targetDoc);
         if (viewport) {
             viewport.setAttribute("data-status", STATUS.LOADING);
+            viewport.setAttribute("aria-label", i18nInstance?.t?.("mostrador.status.loading") || "");
             viewport.setAttribute("data-current-ref", `${state.book}.${state.chapter}`);
             viewport.setAttribute("data-lang", state.lang);
             const textDir = isRtlLocale(state.lang) ? "rtl" : "ltr";

@@ -520,8 +520,8 @@ export function isRegisteredWorkId(workId, lifecycle = WORK_LIFECYCLE) {
 
 const ALLOWED_SHEETS_BY_WORK = Object.freeze({
   biblia: new Set(["print", "study", "share", "offline", "field"]),
-  felices: new Set(["print", "share", "offline", "field"]),
-  evangelios: new Set(["print", "share", "offline", "field"]),
+  felices: new Set(["print", "share", "offline"]),
+  evangelios: new Set(["print", "share", "offline"]),
 });
 
 export function setActiveWork(store, workId, lifecycle = WORK_LIFECYCLE) {

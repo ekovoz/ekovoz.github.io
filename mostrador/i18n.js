@@ -554,11 +554,11 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
 
   if (isEs) {
     return {
-      bibliaTab: "📖 Biblia (66)",
-      felicesTab: "🎨 Dichas (8)",
+      bibliaTab: "Biblia (66)",
+      felicesTab: "Dichas (8)",
       corpusPrefix: "Biblia",
       uiLabel: "Interfaz",
-      compassBtn: "🧭 Brújula",
+      compassBtn: "Brújula",
       dichaLabels: [
         "1 · Pobres en espíritu (Mt 5:3)",
         "2 · Los que lloran (Mt 5:4)",
@@ -577,24 +577,24 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
         "Lámina 5 · La Cosecha",
         "Lámina 6 · La Plenitud",
       ],
-      openInBible: "📖 Abrir Mateo 5 en Biblia",
+      openInBible: "Abrir Mateo 5 en Biblia",
       registerPulse: {
-        siglo21: "🌡️ Contemporáneo · Lectura clara",
-        clasico: "🏛️ Clásico · Tradición histórica",
-        ninos: "🌱 Niños · Lectura guiada",
-        facil: "🤝 Lectura fácil · Claridad máxima",
-        original: "📜 Texto original · Hebreo y Griego",
+        siglo21: "Contemporáneo · Lectura clara",
+        clasico: "Clásico · Tradición histórica",
+        ninos: "Niños · Lectura guiada",
+        facil: "Lectura fácil · Claridad máxima",
+        original: "Texto original · Hebreo y Griego",
       },
     };
   }
 
   if (isPt) {
     return {
-      bibliaTab: "📖 Bíblia (66)",
-      felicesTab: "🎨 Bem-aventuranças (8)",
+      bibliaTab: "Bíblia (66)",
+      felicesTab: "Bem-aventuranças (8)",
       corpusPrefix: "Bíblia",
       uiLabel: "Interface",
-      compassBtn: "🧭 Bússola",
+      compassBtn: "Bússola",
       dichaLabels: [
         "1 · Humildes de espírito (Mt 5:3)",
         "2 · Os que choram (Mt 5:4)",
@@ -613,24 +613,24 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
         "Lâmina 5 · A Colheita",
         "Lâmina 6 · A Plenitude",
       ],
-      openInBible: "📖 Abrir Mateus 5 na Bíblia",
+      openInBible: "Abrir Mateus 5 na Bíblia",
       registerPulse: {
-        siglo21: "🌡️ Contemporâneo · Leitura clara",
-        clasico: "🏛️ Clássico · Base histórica",
-        ninos: "🌱 Crianças · Leitura guiada",
-        facil: "🤝 Leitura fácil · Clareza máxima",
-        original: "📜 Texto original · Hebraico e Grego",
+        siglo21: "Contemporâneo · Leitura clara",
+        clasico: "Clássico · Base histórica",
+        ninos: "Crianças · Leitura guiada",
+        facil: "Leitura fácil · Clareza máxima",
+        original: "Texto original · Hebraico e Grego",
       },
     };
   }
 
   if (isFr) {
     return {
-      bibliaTab: "📖 Bible (66)",
-      felicesTab: "🎨 Béatitudes (8)",
+      bibliaTab: "Bible (66)",
+      felicesTab: "Béatitudes (8)",
       corpusPrefix: "Bible",
       uiLabel: "Interface",
-      compassBtn: "🧭 Boussole",
+      compassBtn: "Boussole",
       dichaLabels: [
         "1 · Pauvres en esprit (Mt 5:3)",
         "2 · Ceux qui pleurent (Mt 5:4)",
@@ -649,23 +649,23 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
         "Planche 5 · La Moisson",
         "Planche 6 · La Plénitude",
       ],
-      openInBible: "📖 Ouvrir Matthieu 5 dans la Bible",
+      openInBible: "Ouvrir Matthieu 5 dans la Bible",
       registerPulse: {
-        siglo21: "🌡️ Contemporain · Lecture claire",
-        clasico: "🏛️ Classique · Base historique",
-        ninos: "🌱 Enfants · Lecture guidée",
-        facil: "🤝 Lecture facile · Clarté maximale",
-        original: "📜 Texte original · Hébreu et Grec",
+        siglo21: "Contemporain · Lecture claire",
+        clasico: "Classique · Base historique",
+        ninos: "Enfants · Lecture guidée",
+        facil: "Lecture facile · Clarté maximale",
+        original: "Texte original · Hébreu et Grec",
       },
     };
   }
 
   return {
-    bibliaTab: "📖 Bible (66)",
-    felicesTab: "🎨 Beatitudes (8)",
+    bibliaTab: "Bible (66)",
+    felicesTab: "Beatitudes (8)",
     corpusPrefix: "Bible",
     uiLabel: "UI",
-    compassBtn: "🧭 Compass",
+    compassBtn: "Compass",
     dichaLabels: [
       "1 · Poor in spirit (Matt 5:3)",
       "2 · Those who mourn (Matt 5:4)",
@@ -684,13 +684,13 @@ export function localizeWorkChromeLabels(locale = DEFAULT_LOCALE) {
       "Plate 5 · The Harvest",
       "Plate 6 · The Fullness",
     ],
-    openInBible: "📖 Open Matthew 5 in Bible",
+    openInBible: "Open Matthew 5 in Bible",
     registerPulse: {
-      siglo21: "🌡️ Contemporary · Clear reading",
-      clasico: "🏛️ Classic · Historical baseline",
-      ninos: "🌱 Children · Guided reading",
-      facil: "🤝 Easy read · Maximum clarity",
-      original: "📜 Original text · Hebrew & Greek",
+      siglo21: "Contemporary · Clear reading",
+      clasico: "Classic · Historical baseline",
+      ninos: "Children · Guided reading",
+      facil: "Easy read · Maximum clarity",
+      original: "Original text · Hebrew & Greek",
     },
   };
 }

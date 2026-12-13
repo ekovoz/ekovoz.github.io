@@ -3,7 +3,14 @@
 // Decisión D7-WSH1 · SLICE-EKO-HIG16B-08 (Bilingüe ES/EN, 32 paquetes de taller Zstd, Berna 15.3)
 // ============================================================================
 
-import { formatEditionBreakdownLabel } from "../mostrador/catalog_counts_ssot.js";
+import {
+  SEED_FULL_BIBLES_COUNT,
+  SEED_NEW_TESTAMENTS_COUNT,
+  SEED_ORIGINAL_T0_COUNT,
+  SEED_PACKS_FALLBACK_COUNT,
+  SEED_PORTIONS_COUNT,
+  formatEditionBreakdownLabel,
+} from "../mostrador/catalog_counts_ssot.js";
 import { formatIsoLangPillBadge } from "../mostrador/human_labels.js";
 import { svgIcon } from "../mostrador/svg_icons.js";
 import { CLI_BRIDGE_SURFACE_MAP, L2_LAB_ROUTES } from "../mostrador/lab_and_cli_contract.js";
@@ -136,12 +143,16 @@ export function renderCensusCard(censusData, uiLocale = activeDatosUiLocale) {
     })
     .join("");
 
+  const t0 = Number(tierMap.get("T0") ?? SEED_ORIGINAL_T0_COUNT);
+  const t1 = Number(tierMap.get("T1") ?? SEED_FULL_BIBLES_COUNT);
+  const t2 = Number(tierMap.get("T2") ?? SEED_NEW_TESTAMENTS_COUNT);
+  const t3 = Number(tierMap.get("T3") ?? SEED_PORTIONS_COUNT);
   const editionBreakdown = formatEditionBreakdownLabel(
     {
-      completeBibles: tierMap.get("T1") || 82,
-      newTestaments: tierMap.get("T2") || 105,
-      portions: tierMap.get("T3") || 74,
-      totalPacks: (tierMap.get("T0") || 2) + (tierMap.get("T1") || 82) + (tierMap.get("T2") || 105) + (tierMap.get("T3") || 74),
+      completeBibles: t1,
+      newTestaments: t2,
+      portions: t3,
+      totalPacks: t0 + t1 + t2 + t3 || SEED_PACKS_FALLBACK_COUNT,
     },
     uiLocale,
   );

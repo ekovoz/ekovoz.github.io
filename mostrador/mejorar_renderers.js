@@ -144,7 +144,7 @@ export function renderWorkshopReviewContextCardHtml({
     })
     .join(" ");
   const keywordsSection = chipsHtml
-    ? `<div class="ek-stack-xs"><span class="ek-meta">${isEn ? "Key original words:" : "Palabras clave del original:"}</span><div class="ek-row-wrap">${chipsHtml}</div></div>`
+    ? `<div class="ek-stack-xs"><span class="ek-meta">${isEn ? "Key original words:" : "Palabras clave del original:"}</span><span class="ek-meta">${isEn ? "Tap a word to focus your review on it." : "Toca una palabra para enfocar tu revisión en ella."}</span><div class="ek-row-wrap">${chipsHtml}</div></div>`
     : "";
   const approveLabel = isApproved
     ? isEn ? `${svgIcon("check", { size: 14 })} Added: Sounds clear` : `${svgIcon("check", { size: 14 })} Agregado: Se entiende claro`

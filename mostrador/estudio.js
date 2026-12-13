@@ -194,9 +194,9 @@ export function humanizeSemanticTagChain(rawTag, uiLocale = "es") {
   const isEn = !String(uiLocale || "es").trim().toLowerCase().startsWith("es");
   const cleanedRaw = String(rawTag || "")
     .replace(/\[[HG]\d{3,5}(?:\+[HG]\d{3,5})*\]/gi, "")
-    .replace(/\|\s*CLICS3:[^|]+/gi, "");
+    .replace(/(?:\||;|\s)*\b(?:CLICS3|CONCEPTICON|PRED|REF):[^|;]+/gi, "");
   const parts = cleanedRaw
-    .split("|")
+    .split(/[|;]/)
     .map((p) => p.trim())
     .filter((p) => p && !SEMANTIC_TAG_SILENT.has(p.toUpperCase()));
   const human = [];
@@ -240,8 +240,15 @@ export function humanizeSemanticTagChain(rawTag, uiLocale = "es") {
         continue;
       }
     }
+    const rolePrefix = /^(?:ROLE):([a-z0-9_-]+)$/i.exec(p);
+    if (rolePrefix) {
+      const rMap = { v: ["Verbo / acción", "Verb / action"], n: ["Sustantivo", "Noun"], adj: ["Adjetivo", "Adjective"], adv: ["Adverbio", "Adverb"], p: ["Preposición", "Preposition"], conj: ["Conjunción", "Conjunction"], pron: ["Pronombre", "Pronoun"] };
+      const hitRole = rMap[rolePrefix[1].toLowerCase()];
+      human.push(hitRole ? (isEn ? hitRole[1] : hitRole[0]) : rolePrefix[1]);
+      continue;
+    }
     const bare = p
-      .replace(/^(?:NSM_65:)?(?:SDBH|LN|MACULA|EVID|VOICE|PRIM):/i, "")
+      .replace(/^(?:NSM_65:)?(?:SDBH|LN|MACULA|EVID|VOICE|PRIM|ROLE|CLAUSE):/i, "")
       .replace(/_/g, " ")
       .trim()
       .toLowerCase();
@@ -326,8 +333,8 @@ export function formatHumanReadable15ColFields(row = {}, uiLocale = "es") {
   const decodedNsm = decodeSdbhHierarchicalCode(rawNsm, uiLocale);
   const strongBadges = [...new Set([...decodedDomain.strongBadges, ...decodedNsm.strongBadges])];
 
-  const roleHuman = !rawRole || rawRole === "∅" ? (isEn ? "Lexical core" : "Núcleo léxico") : rawRole;
-  const clauseHuman = !rawClause || rawClause === "∅" ? "C1" : rawClause;
+  const roleHuman = !rawRole || rawRole === "∅" ? (isEn ? "Lexical core" : "Núcleo léxico") : humanizeSemanticTagChain(rawRole, uiLocale) || (isEn ? "Lexical core" : "Núcleo léxico");
+  const clauseHuman = !rawClause || rawClause === "∅" ? "C1" : humanizeSemanticTagChain(rawClause, uiLocale) || "C1";
   const domainHuman = humanizeSemanticTagChain(rawDomain, uiLocale) || decodedDomain.label || "General";
 
   let nsmCandidate = resolveCoherentNsm65ForDomain(rawDomain, rawNsm, uiLocale, row);
@@ -391,7 +398,7 @@ export function renderStudy14ColDrawerHtml(matrixShard, options = {}) {
   const wordSummaryText = `${normalizedRows.length} ${isEn ? "of" : "de"} ${rawRows.length} ${isEn ? "words" : "palabras"}`;
   const scopeVerseLabel = `${isEn ? "Current verse" : "Versículo actual"} (v. ${activeVerseNum})`;
   const scopeChapterLabel = `${isEn ? "Full chapter" : "Capítulo completo"} (${rawRows.length})`;
-  const scopeGmisLabel = isEn ? "4-Line Scaffolding" : "Andamiaje en 4 Líneas";
+  const scopeGmisLabel = isEn ? "4-Line Interlinear" : "Interlineal de 4 líneas";
   const showBicanonBadge = bicanon && bicanon.regime !== "identical";
   const scopeBarHtml =
     `<div class="study-scope-bar" role="group" aria-label="${isEn ? "Interlinear Matrix Scope" : "Alcance de Matriz Interlineal"}">` +
@@ -611,7 +618,7 @@ export function renderStudyStrataCards(matrixShard, options = {}) {
   const renderNsmLi = (r) => `<li data-nsm-strong="${escapeHtml(r.c07_strong_id)}"><strong>${escapeHtml(r.c05_orig_text)}</strong> · <span class="nsm-lexical-gloss">${escapeHtml(r.c12_gloss_es)}</span> <code>${escapeHtml(r.c07_strong_id)}</code> → <span class="nsm-human-gloss">${escapeHtml(formatNsmSentenceCase(formatHumanReadable15ColFields(r, uiLocale).nsmHuman))}</span></li>`;
   const nsmPrimary = (nsmContent.length > 0 ? nsmContent : nsmFunc).slice(0, 8);
   const nsmExtraFunc = nsmContent.length > 0 ? nsmFunc.slice(0, 6) : [];
-  const nsmHeading = humanizeUiCopy(isEn ? `Stratum 1 · Universal Semantic Primitives NSM-65 (${book} ${chapter}:${verse})` : `Estrato 1 · Primitivos Semánticos Universales NSM-65 (${book} ${chapter}:${verse})`, uiLocale);
+  const nsmHeading = humanizeUiCopy(isEn ? `Universal Core Meanings (${book} ${chapter}:${verse})` : `Sentido básico universal (${book} ${chapter}:${verse})`, uiLocale);
   const nsmEmpty = humanizeUiCopy(isEn ? "No NSM-65 primitives recorded for this verse" : "Sin primitivos NSM-65 registrados en este versículo", uiLocale);
   const nsmHtml =
     `<div class="stratum-card nsm65-stratum" data-stratum="nsm65" data-ref="${escapeHtml(activeOsis)}">` +
@@ -666,7 +673,7 @@ export function renderStudyStrataCards(matrixShard, options = {}) {
   }).slice(0, 4);
   const realiaHtml =
     `<div class="stratum-card realia-metrology-stratum" data-stratum="realia-metrology" data-ref="${escapeHtml(activeOsis)}">` +
-    `<strong class="stratum-title">${svgIcon("layers", { size: 14 })} ${isEn ? `Stratum 2 · Material Realia & 24 Everyday Metrological Units (${escapeHtml(book)} ${chapter}:${verse})` : `Estrato 2 · Realia Material y 24 Unidades Metrológicas Cotidianas (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
+    `<strong class="stratum-title">${svgIcon("layers", { size: 14 })} ${isEn ? `Biblical culture & everyday measures (${escapeHtml(book)} ${chapter}:${verse})` : `Cultura bíblica y medidas cotidianas (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
     `<ul class="study-list stratum-list">` +
     combinedRealia
       .map((re) => {
@@ -719,7 +726,7 @@ export function renderStudyStrataCards(matrixShard, options = {}) {
   const includeInlineRosettaInTsk = Boolean(options.includeInlineRosettaInTsk);
   const tskHtml =
     `<div class="stratum-card tsk-crossrefs-stratum" data-stratum="tsk" data-ref="${escapeHtml(activeOsis)}" data-primary-strong="${escapeHtml(firstStrong)}">` +
-    `<strong class="stratum-title">${svgIcon("link", { size: 14 })} ${isEn ? `Stratum 3 · Intertextual OT↔NT Echoes (TSK · ${escapeHtml(book)} ${chapter}:${verse} · ${escapeHtml(firstStrong)})` : `Estrato 3 · Ecos Intertextuales AT↔NT (TSK · ${escapeHtml(book)} ${chapter}:${verse} · ${escapeHtml(firstStrong)})`}</strong>` +
+    `<strong class="stratum-title">${svgIcon("link", { size: 14 })} ${isEn ? `OT↔NT parallel passages (${escapeHtml(book)} ${chapter}:${verse})` : `Pasajes paralelos AT↔NT (${escapeHtml(book)} ${chapter}:${verse})`}</strong>` +
     `<div class="tsk-pills-row">` +
     baseTsk
       .slice(0, 3)

@@ -3,6 +3,8 @@
 // Paridad 1:1 con crates/editorial-typeset/src/orthography.rs (jiemakel/seco-hfst + ASVLeipzig/cor-asv-fst).
 // Cero dependencias de Node.js, cero prefijos literales "[bn-BD]", cero reemplazo ciego /k/g -> "c".
 
+import { svgIcon } from "./svg_icons.js";
+
 export const SCRIPTIO_CONTINUA_7_SCRIPTS = Object.freeze([
   "Hans",
   "Hant",
@@ -730,7 +732,7 @@ export function renderWfstAndScriptioContinuaInspectorHtml({
 
   const whitelistHtml = whitelist
     .slice(0, 10)
-    .map((w) => `<span class="uls-badge" data-protected-loanword="${w}">🛡️ ${w}</span>`)
+    .map((w) => `<span class="uls-badge" data-protected-loanword="${w}">${svgIcon("shield", { size: 12 })} ${w}</span>`)
     .join(" ");
 
   const scriptioBadges = SCRIPTIO_CONTINUA_7_SCRIPTS.map(
@@ -746,7 +748,7 @@ export function renderWfstAndScriptioContinuaInspectorHtml({
     `data-protected-loanwords-count="${whitelist.length}" ` +
     `data-zwsp-boundaries="${zwspCount}">` +
     `<div class="ek-row-between">` +
-    `<strong>🔤 ${isEn ? "Orthography Variant" : "Variante Ortográfica"} (${activeProfile.label || resolvedProfileId})</strong>` +
+    `<strong>${svgIcon("sliders", { size: 14 })} ${isEn ? "Orthography Variant" : "Variante Ortográfica"} (${activeProfile.label || resolvedProfileId})</strong>` +
     `<select id="wfstInspectorProfileSelect" class="ek-select-pill" aria-label="${isEn ? "Orthography Profile" : "Perfil Ortográfico"}">${profileOptionsHtml}</select>` +
     `<span class="uls-badge">${isEn ? "Protected loanwords" : "Préstamos protegidos"}: ${whitelist.length}</span>` +
     `</div>` +

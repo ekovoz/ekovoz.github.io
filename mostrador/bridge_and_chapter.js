@@ -26,6 +26,8 @@ import {
   transduceOrthographyWeb,
 } from "./orthography_wfst.js";
 
+import { svgIcon } from "./svg_icons.js";
+
 export { CROSS_WORK_BRIDGE_TABLE, MOSTRADOR_DOM_BINDINGS, projectCrossWorkCoordinate };
 
 export const HAREL_SHEET_MAP = {
@@ -642,7 +644,7 @@ export function renderChapterPreviewHtml(
       msg
     )}</p><div class="ek-row-wrap ek-mt-sm"><button type="button" id="btnRetryNavigation" class="uls-chip" data-i18n="mostrador.action.retry">${escapeHtml(
       retryLabel
-    )}</button><button type="button" id="btnOpenCelf250FromUnavailable" class="uls-chip" data-action="open-celf250-workshop">✏️ Iniciar traducción de campo</button></div></div>`;
+    )}</button><button type="button" id="btnOpenCelf250FromUnavailable" class="uls-chip" data-action="open-celf250-workshop">${svgIcon("workshop", { size: 14 })} Iniciar traducción de campo</button></div></div>`;
   }
 
   const selectedVerse = Math.max(1, Number(options.selectedVerse) || 1);

@@ -211,6 +211,7 @@ export function humanizeUiCopy(rawText, uiLocale = "es", { allowExpert = false, 
   if (!src || allowExpert || String(register || "human").toLowerCase() === "scientific") return src;
   const isEn = String(uiLocale || "es").trim().toLowerCase().startsWith("en");
   const replacements = [
+    [/\b(?:Estrato|Stratum)\s+[123]\s*·\s*/gi, ""],
     [/\bPrimitivos Semánticos Universales NSM-65\b/gi, isEn ? "Universal Core Meanings" : "Sentido básico universal"],
     [/\bUniversal Semantic Primitives NSM-65\b/gi, "Universal Core Meanings"],
     [/\bNSM-65\b/gi, isEn ? "Core meaning" : "Sentido básico"],
