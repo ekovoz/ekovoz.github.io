@@ -1,12 +1,12 @@
+import { extractGlyphContoursWithWorkerWasm } from "../mostrador/dosis.js";
+import { formatSauvolaStepLabel } from "../mostrador/i18n.js";
+
 // ============================================================================
 // web/mostrador/sauvola_canvas_oracle.js — Oráculo Óptico Real Shafait-Sauvola + Kanungo + Gray 2×2 (SLICE-V2C-14)
 // @req[BIB-V2-16] @req[BIB-V2-19] Cero fórmulas lineales ficticias (DEB-V2C-09).
 // Binarización adaptativa de Sauvola O(1)/px con doble tabla de área sumada Float64Array (Shafait et al., 2008),
 // degradación morfológica estocástica de Kanungo (1994) y característica de Euler 8-conexa exacta por bit-quads 2×2 de Gray (1971).
 // ============================================================================
-
-import { formatSauvolaStepLabel } from "./human_labels.js";
-import { extractGlyphContoursWithWorkerWasm } from "./tanda_print_worker.js";
 
 /**
  * LUT exacta de 16 entradas sobre bit-quads 2×2 (Gray 1971, conectividad 8 para tinta `1`, 4 para fondo `0`):
