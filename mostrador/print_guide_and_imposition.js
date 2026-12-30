@@ -1039,7 +1039,28 @@ export function bindImpositionAndLayoutButtons({
     const curDir = ["ar", "fa", "he", "ur", "ug", "ps", "sd"].includes(String(state?.lang || "").toLowerCase())
       ? "rtl"
       : "ltr";
-    const impParams = { totalPages: 16, paperThicknessMm: 0.09, rtl: curDir === "rtl" };
+    const curIsEn = String(state?.uiLocale || "es").trim().toLowerCase().startsWith("en");
+    const scopeEl = typeof getEl === "function"
+      ? getEl("doseScopeSelect", targetDoc)
+      : targetDoc?.getElementById?.("doseScopeSelect");
+    const rawScope = String(
+      scopeEl?.value ||
+      (state?.selectedNaturalStagePreset ? `preset:${state.selectedNaturalStagePreset}` : state?.activeDoseScope || "1")
+    );
+    const estPages = rawScope === "1"
+      ? 4
+      : rawScope === "2"
+        ? 16
+        : rawScope === "preset:evangelios4"
+          ? 80
+          : rawScope === "preset:nt27"
+            ? 280
+            : rawScope === "preset:salmosProverbios"
+              ? 120
+              : rawScope === "3"
+                ? 1200
+                : 16;
+    const impParams = { totalPages: estPages, paperThicknessMm: 0.09, rtl: curDir === "rtl" };
     const imp = typeof overrideImpositionPlan === "function"
       ? overrideImpositionPlan(impParams)
       : computeSaddleStitchImpositionPlan(impParams);
@@ -1052,7 +1073,6 @@ export function bindImpositionAndLayoutButtons({
         uiLocale: state?.uiLocale || "es",
       })
       : { summaryText: `${curFontPt}pt · ${curCols} col · ${curPaper}` };
-    const curIsEn = String(state?.uiLocale || "es").trim().toLowerCase().startsWith("en");
     const svgDiagram = renderImpositionDuplexSvgDiagram({
       uiLocale: state?.uiLocale || "es",
       dir: curDir,
@@ -1061,17 +1081,17 @@ export function bindImpositionAndLayoutButtons({
       orientation: curOrientation,
       paperFormat: curPaper,
       duplex: curDuplex,
-      totalPages: 4,
+      totalPages: estPages,
       simpleCaption: false,
     });
     const summaryBanner = curIsEn
-      ? `<div class="ek-meta ek-mt-xs" data-reactive-imposition="true"><strong>${imp.sheetCount} folded sheets · Constant folio ${imp.folioSumConstant}</strong> · ${escapeSimple(budgetCalc.summaryText)}</div>`
-      : `<div class="ek-meta ek-mt-xs" data-reactive-imposition="true"><strong>${imp.sheetCount} pliegos doblados · Folio constante ${imp.folioSumConstant}</strong> · ${escapeSimple(budgetCalc.summaryText)}</div>`;
+      ? `<div class="ek-meta ek-mt-xs" data-reactive-imposition="true" data-estimated-pages="${estPages}" data-scope="${escapeSimple(rawScope)}"><strong>${imp.sheetCount} folded sheets · ${estPages} pp. · Constant folio ${imp.folioSumConstant}</strong> · ${escapeSimple(budgetCalc.summaryText)}</div>`
+      : `<div class="ek-meta ek-mt-xs" data-reactive-imposition="true" data-estimated-pages="${estPages}" data-scope="${escapeSimple(rawScope)}"><strong>${imp.sheetCount} pliegos doblados · ${estPages} págs. · Folio constante ${imp.folioSumConstant}</strong> · ${escapeSimple(budgetCalc.summaryText)}</div>`;
     const legacyPreview = typeof renderImpositionAndLayoutPreviewHtml === "function"
       ? renderImpositionAndLayoutPreviewHtml({
         mode: resolvedMode,
         paper: curPaper,
-        pageCount: 16,
+        pageCount: estPages,
         columns: curCols,
         fontPt: curFontPt,
         orientation: curOrientation,
@@ -1085,6 +1105,7 @@ export function bindImpositionAndLayoutButtons({
 
   if (typeof getEl === "function") {
     for (const ctrlId of [
+      "doseScopeSelect",
       "kindleFontSizeSlider",
       "kindleColumnSelector",
       "kindlePaperFormatSelector",
